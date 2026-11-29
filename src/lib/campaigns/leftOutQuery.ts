@@ -18,18 +18,23 @@ type Blast = LeftOutBlast & { excludeBookedEventId?: string | null };
 
 /** Members the filter matches that this blast won't reach. */
 function leftOutWhere(filter: MemberFilter, blast: Blast): Prisma.MemberWhereInput {
-  return { AND: [buildMemberWhere(filter), { NOT: buildMemberWhere(recipientFilter({}, blast)) }] };
+  // The send's own conditions, with the filter's one send-time choice.
+  return { AND: [buildMemberWhere(filter), { NOT: buildMemberWhere(recipientFilter({ includeHeldBack: filter.includeHeldBack }, blast)) }] };
 }
+
+/** The blast's settings with the filter's "Also send to addresses the email check couldn't confirm". */
+const withHeldBack = (filter: MemberFilter, blast: Blast): Blast => ({ ...blast, includeHeldBack: !!filter.includeHeldBack });
 
 /** Not booked, as "Exclude booked members" means it (the send's own rule). */
 function notBookedWhere(blast: Blast): Prisma.MemberWhereInput {
   return buildMemberWhere({ excludeBookedIn: { eventId: blast.excludeBookedEventId ?? null } });
 }
 
-const SETTINGS = ['marketingOptIn', 'awaitingPasswordSetup', 'emailVerified', 'emailBounced', 'mobileVerified', 'contactMethod'] as const;
+const SETTINGS = ['marketingOptIn', 'awaitingPasswordSetup', 'emailVerified', 'emailBounced', 'emailHeldBack', 'mobileVerified', 'contactMethod'] as const;
 
 /** How many are left out for each reason, largest first. Nothing when no channel is ticked. */
-export async function countLeftOut(filter: MemberFilter, blast: Blast): Promise<LeftOutGroup[]> {
+export async function countLeftOut(filter: MemberFilter, sent: Blast): Promise<LeftOutGroup[]> {
+  const blast = withHeldBack(filter, sent);
   if (!blast.sendEmail && !blast.sendSms) return [];
   const base = leftOutWhere(filter, blast);
   // Counted by settings, not member by member: a handful of groups even for
@@ -59,7 +64,8 @@ export interface LeftOutList extends LeftOutGroup {
 }
 
 /** "See who": each reason with the first names (A to Z), up to `perReason` of them. */
-export async function listLeftOut(filter: MemberFilter, blast: Blast, perReason = 50): Promise<LeftOutList[]> {
+export async function listLeftOut(filter: MemberFilter, sent: Blast, perReason = 50): Promise<LeftOutList[]> {
+  const blast = withHeldBack(filter, sent);
   if (!blast.sendEmail && !blast.sendSms) return [];
   const base = leftOutWhere(filter, blast);
   const [rows, bookedIds] = await Promise.all([
@@ -68,7 +74,7 @@ export async function listLeftOut(filter: MemberFilter, blast: Blast, perReason 
       orderBy: { name: 'asc' },
       select: {
         id: true, name: true, email: true, mobile: true,
-        marketingOptIn: true, awaitingPasswordSetup: true, emailVerified: true, emailBounced: true, mobileVerified: true, contactMethod: true,
+        marketingOptIn: true, awaitingPasswordSetup: true, emailVerified: true, emailBounced: true, emailHeldBack: true, mobileVerified: true, contactMethod: true,
       },
     }),
     blast.excludeBooked

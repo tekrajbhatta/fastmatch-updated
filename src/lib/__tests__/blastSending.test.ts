@@ -35,7 +35,7 @@ describe('isPermanentAddressRejection', () => {
 describe('recipientFilter: reach', () => {
   const ways = (blast: { sendEmail: boolean; sendSms: boolean; ignorePreference: boolean }) =>
     ((buildMemberWhere(recipientFilter({}, blast)).AND as any[])[0].OR) as any[];
-  const EMAIL = { emailVerified: true, emailBounced: false, contactMethod: { in: ['EMAIL_AND_SMS', 'EMAIL'] } };
+  const EMAIL = { emailVerified: true, emailBounced: false, emailHeldBack: false, contactMethod: { in: ['EMAIL_AND_SMS', 'EMAIL'] } };
   const SMS = { mobileVerified: true, contactMethod: { in: ['EMAIL_AND_SMS', 'SMS'] } };
 
   it('email only: a confirmed address that accepts email and hasn’t bounced', () => {
@@ -48,11 +48,19 @@ describe('recipientFilter: reach', () => {
   });
 
   it('"Ignore preference": contact method is ignored; a dead or unconfirmed address still isn’t used', () => {
-    expect(ways({ sendEmail: true, sendSms: false, ignorePreference: true })).toEqual([{ emailVerified: true, emailBounced: false }]);
+    expect(ways({ sendEmail: true, sendSms: false, ignorePreference: true })).toEqual([{ emailVerified: true, emailBounced: false, emailHeldBack: false }]);
     // Never an empty {}: Prisma drops one beside another condition in an OR,
     // which once left bounced members out of the text too.
-    expect(ways({ sendEmail: true, sendSms: true, ignorePreference: true })).toEqual([{ emailVerified: true, emailBounced: false }, { mobileVerified: true }]);
+    expect(ways({ sendEmail: true, sendSms: true, ignorePreference: true })).toEqual([{ emailVerified: true, emailBounced: false, emailHeldBack: false }, { mobileVerified: true }]);
     expect(ways({ sendEmail: false, sendSms: true, ignorePreference: true })).toEqual([{ mobileVerified: true }]);
+  });
+
+  it('leaves out addresses the email check couldn\'t confirm, unless the send includes them (29 Nov)', () => {
+    const emailWay = (filter: Record<string, unknown>) => ((buildMemberWhere(recipientFilter(filter, { sendEmail: true, sendSms: false, ignorePreference: false })).AND as any[])[0].OR)[0];
+    expect(emailWay({})).toMatchObject({ emailHeldBack: false });
+    expect(emailWay({ includeHeldBack: true })).not.toHaveProperty('emailHeldBack');
+    // The Members screen (no blast rules) lists everyone.
+    expect(buildMemberWhere({})).not.toHaveProperty('emailHeldBack');
   });
 
   it('never reaches a member who unsubscribed, "Ignore preference" or not (the user, 7 Oct)', () => {

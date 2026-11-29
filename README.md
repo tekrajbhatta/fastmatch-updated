@@ -81,7 +81,14 @@ patterns as the FastmatchLive codebase.
   at the time Mailgun gives (`src/lib/emails/retry.ts`; every email gets one
   retry, blasts several). Members still refused are kept on the send
   (`emailFailedIds`), and History offers "Send to the N who missed out" (an
-  email-only resend, `/sends/:sendId/missed`). `GET /api/admin/sms-credits` is a placeholder for the provider
+  email-only resend, `/sends/:sendId/missed`).
+
+  **Email check** (29 Nov 2026): every address was checked with DeBounce and
+  imported with `npm run import-email-check` (`src/scripts/importEmailCheck.ts`,
+  `src/lib/emailCheck.ts`): Invalid → marked bounced; Unknown/Risky → held back
+  from email blasts (`Member.emailHeldBack`, shown on the admin member page)
+  until a send ticks "Also send to addresses the email check couldn't confirm"
+  (Send tab, one send at a time) or the member uses a link we emailed them. `GET /api/admin/sms-credits` is a placeholder for the provider
   balance banner ("194.250 credits remaining"). Email sending is real
   (Mailgun over SMTP); SMS is a real Cellcast implementation. Both fall back
   to `console.log` when credentials are absent.

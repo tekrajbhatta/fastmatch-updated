@@ -27,6 +27,8 @@ interface MemberDetail {
   city: { name: string } | null;
   // Gil (Q15): shown, and changeable here (all but admin access).
   contactMethod: string; marketingOptIn: boolean; emailBounced: boolean; bounceReason: string | null;
+  // The email check (Nov 2026): held back from blasts when it couldn't confirm the address.
+  emailHeldBack: boolean; emailCheck: string | null;
   emailVerified: boolean; mobileVerified: boolean; isAdmin: boolean; awaitingPasswordSetup: boolean; passwordSetByAdmin: boolean;
   bookings: Booking[];
   matches: { id: string; result: string; memberAId: string; memberBId: string }[];
@@ -42,7 +44,7 @@ export default function MemberDetailPage() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     name: '', email: '', mobile: '', gender: 'MALE', dateOfBirth: '', cityId: '',
-    contactMethod: 'EMAIL_AND_SMS', marketingOptIn: false, emailBounced: false, emailVerified: false, mobileVerified: false,
+    contactMethod: 'EMAIL_AND_SMS', marketingOptIn: false, emailBounced: false, emailHeldBack: false, emailVerified: false, mobileVerified: false,
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +76,7 @@ export default function MemberDetailPage() {
       contactMethod: member.contactMethod,
       marketingOptIn: member.marketingOptIn,
       emailBounced: member.emailBounced,
+      emailHeldBack: member.emailHeldBack,
       emailVerified: member.emailVerified,
       mobileVerified: member.mobileVerified,
     });
@@ -146,6 +149,14 @@ export default function MemberDetailPage() {
               note={member.emailBounced ? `Booking and results emails still go to it.${member.bounceReason ? ` The mail service said: “${member.bounceReason}”` : ''}` : undefined}
               warn={member.emailBounced}
             />
+            {(member.emailCheck || member.emailHeldBack) && (
+              <InfoRow
+                label="Email check"
+                value={member.emailHeldBack ? 'Couldn’t confirm it: held back from email blasts' : (member.emailCheck ?? '')}
+                note={member.emailHeldBack ? `Booking and results emails still go to it.${member.emailCheck ? ` The check said: “${member.emailCheck}”` : ''}` : undefined}
+                warn={member.emailHeldBack}
+              />
+            )}
             <InfoRow label="Email confirmed" value={member.emailVerified ? 'Yes' : 'No'} warn={!member.emailVerified} />
             <InfoRow label="Mobile confirmed" value={member.mobileVerified ? 'Yes' : 'No'} warn={!member.mobileVerified} />
             <InfoRow label="Terms & Conditions" value={member.agreedTerms ? `Accepted${member.agreedTermsAt ? ` on ${new Date(member.agreedTermsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}` : 'Not yet accepted'} warn={!member.agreedTerms} />
@@ -187,6 +198,7 @@ export default function MemberDetailPage() {
             </Field>
             <Tick label="Receive special offers" hint="Blasts go only to members who opted in." checked={form.marketingOptIn} onChange={(v) => setForm({ ...form, marketingOptIn: v })} />
             <Tick label="Email bounced" hint="Leaves this address out of email blasts. Untick once it's been fixed to include it again. Booking and results emails go to it either way." checked={form.emailBounced} onChange={(v) => setForm({ ...form, emailBounced: v })} />
+            <Tick label="Held back after the email check" hint="The email check couldn't confirm this address, so it's left out of email blasts. Untick it if you know the address works." checked={form.emailHeldBack} onChange={(v) => setForm({ ...form, emailHeldBack: v })} />
             <Tick label="Email confirmed" checked={form.emailVerified} onChange={(v) => setForm({ ...form, emailVerified: v })} />
             <Tick label="Mobile confirmed" hint="Both must be confirmed to book online." checked={form.mobileVerified} onChange={(v) => setForm({ ...form, mobileVerified: v })} />
             {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}

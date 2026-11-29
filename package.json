@@ -20,6 +20,7 @@
     "rewrite-site-address": "tsx src/scripts/rewriteSiteAddress.ts",
     "unmark-sender-bounces": "tsx src/scripts/unmarkSenderBounces.ts",
     "record-missed-recipients": "tsx src/scripts/recordMissedRecipients.ts",
+    "import-email-check": "tsx src/scripts/importEmailCheck.ts",
     "test": "vitest run"
   },
   "prisma": {

@@ -77,6 +77,8 @@ export const blastFilterSchema = z.object({
   contactMethods: z.preprocess(blank, z.array(z.enum(CONTACT_METHODS)).max(CONTACT_METHODS.length).optional()),
   // Saved by older blasts. Every send is opted-in members only anyway (recipientFilter).
   marketingOptInOnly: z.preprocess(blank, z.boolean().optional()),
+  // The Send tab's "Also send to addresses the email check couldn't confirm".
+  includeHeldBack: z.preprocess(blank, z.boolean().optional()),
 });
 export type BlastFilter = z.infer<typeof blastFilterSchema>;
 

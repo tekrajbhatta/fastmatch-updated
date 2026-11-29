@@ -60,6 +60,7 @@ const patchSchema = z.object({
   contactMethod: z.enum(['EMAIL_AND_SMS', 'EMAIL', 'SMS', 'DO_NOT_CONTACT']).optional(),
   marketingOptIn: z.boolean().optional(),
   emailBounced: z.boolean().optional(),
+  emailHeldBack: z.boolean().optional(),
   emailVerified: z.boolean().optional(),
   mobileVerified: z.boolean().optional(),
 });
@@ -111,7 +112,7 @@ export const PATCH = withErrorHandling(async (req: NextRequest, ctx: { params: P
   // A changed number must be an Australian mobile (Gil, Q21); one already
   // saved is left alone, whatever it is. A mobile can't be removed, but a
   // member imported without one can be saved without one until it's added.
-  const current = await prisma.member.findUniqueOrThrow({ where: { id: params.id }, select: { mobile: true } });
+  const current = await prisma.member.findUniqueOrThrow({ where: { id: params.id }, select: { mobile: true, email: true } });
   const typedMobile = data.mobile.trim();
   if (!typedMobile && current.mobile.trim()) {
     return NextResponse.json({ error: 'Please enter a mobile number.' }, { status: 400 });
@@ -129,6 +130,9 @@ export const PATCH = withErrorHandling(async (req: NextRequest, ctx: { params: P
     ...(data.marketingOptIn !== undefined ? { marketingOptIn: data.marketingOptIn } : {}),
     // Unticking "Email bounced" starts emailing them again; the old reason goes with it.
     ...(data.emailBounced !== undefined ? { emailBounced: data.emailBounced, ...(data.emailBounced ? {} : { bounceReason: null }) } : {}),
+    ...(data.emailHeldBack !== undefined ? { emailHeldBack: data.emailHeldBack } : {}),
+    // A new address: what the email check said was about the old one.
+    ...(data.email.trim().toLowerCase() !== current.email.trim().toLowerCase() ? { emailHeldBack: false, emailCheck: null } : {}),
     ...(data.emailVerified !== undefined ? { emailVerified: data.emailVerified } : {}),
     ...(data.mobileVerified !== undefined ? { mobileVerified: data.mobileVerified } : {}),
   };

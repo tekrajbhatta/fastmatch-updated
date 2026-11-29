@@ -104,6 +104,14 @@ model Member {
   contactMethod  ContactMethod @default(EMAIL_AND_SMS)
   emailBounced   Boolean   @default(false)
   bounceReason   String?
+  // An email check (DeBounce, 29 Nov 2026) couldn't confirm the address
+  // works ("Unknown", "Risky"): left out of email blasts until a blast is
+  // sent with "Also send to addresses the email check couldn't confirm", or
+  // the member proves it works by using a link we emailed them. Not bounced:
+  // booking and results emails go as usual (src/scripts/importEmailCheck.ts).
+  emailHeldBack  Boolean   @default(false)
+  // What that check said ("Unknown: Unreachable"), for the admin's member page.
+  emailCheck     String?
   isAdmin        Boolean   @default(false)
   // True for an account made for a friend someone else booked in: they never
   // chose a password. Their booking email carries a one-time "set your

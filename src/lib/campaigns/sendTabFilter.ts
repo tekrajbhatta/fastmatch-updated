@@ -23,11 +23,18 @@ export interface SendTabBoxes {
   cityId: string;
   /** None ticked: any contact method. */
   contactMethods: ContactMethod[];
+  /**
+   * "Also send to addresses the email check couldn't confirm" (members held
+   * back after it, Member.emailHeldBack). For one send at a time: it's saved
+   * with the send, but the tab always opens with it unticked, so a test to a
+   * small group can't carry on into the next blast by accident.
+   */
+  includeHeldBack: boolean;
 }
 
 // The saved-filter keys the Send tab shows. Anything else in the filter (the
 // Members list's search) is kept as it is.
-const SEND_TAB_KEYS = ['ageMin', 'ageMax', 'gender', 'cityId', 'contactMethods'] as const;
+const SEND_TAB_KEYS = ['ageMin', 'ageMax', 'gender', 'cityId', 'contactMethods', 'includeHeldBack'] as const;
 
 const asRecord = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
@@ -43,6 +50,8 @@ export function boxesFromSavedFilter(saved: unknown): SendTabBoxes {
     gender: f.gender === 'MALE' || f.gender === 'FEMALE' ? f.gender : '',
     cityId: typeof f.cityId === 'string' ? f.cityId : '',
     contactMethods: CONTACT_METHODS.filter((m) => methods.includes(m)),
+    // Never ticked to begin with (see SendTabBoxes).
+    includeHeldBack: false,
   };
 }
 
@@ -62,6 +71,7 @@ export function filterWithBoxes(saved: unknown, boxes: SendTabBoxes): Record<str
   if (boxes.cityId) next.cityId = boxes.cityId;
   const methods = CONTACT_METHODS.filter((m) => boxes.contactMethods.includes(m));
   if (methods.length) next.contactMethods = methods;
+  if (boxes.includeHeldBack) next.includeHeldBack = true;
   return next;
 }
 

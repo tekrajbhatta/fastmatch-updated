@@ -48,6 +48,8 @@ function ViewBlastInner() {
   const [boxes, setBoxes] = useState<SendTabBoxes | null>(null);
   const [savedFilter, setSavedFilter] = useState<unknown>({});
   const [previewCount, setPreviewCount] = useState<number | null>(null);
+  // Members in the filter held back after the email check (not in the count).
+  const [previewHeldBack, setPreviewHeldBack] = useState(0);
   const [previewMembers, setPreviewMembers] = useState<PreviewMember[]>([]);
   const [showMembers, setShowMembers] = useState(false);
   const [activeSend, setActiveSend] = useState<Send | null>(null);
@@ -144,6 +146,7 @@ function ViewBlastInner() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || typeof data.count !== 'number') throw new Error();
       setPreviewCount(data.count);
+      setPreviewHeldBack(typeof data.heldBack === 'number' ? data.heldBack : 0);
       setPreviewMembers(data.members ?? []);
       setShowMembers(false);
       return data.count;
@@ -411,6 +414,23 @@ function ViewBlastInner() {
             </div>
             <p className="mt-1.5 text-xs text-ink/50">How each member asked to be contacted. Leave all unticked for any.</p>
           </Field>
+          {campaign.sendEmail && (
+            <label className="mb-4 flex items-start gap-2 text-sm text-ink">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={boxes.includeHeldBack}
+                onChange={(e) => changeBoxes({ includeHeldBack: e.target.checked })}
+              />
+              <span>
+                Also send to addresses the email check couldn&apos;t confirm
+                <span className="mt-0.5 block text-xs text-ink/50">
+                  Held back after the November email check: it couldn&apos;t tell whether they still work (BigPond addresses can&apos;t be checked at all).
+                  Tick it to try a small group; it&apos;s unticked again for the next send.
+                </span>
+              </span>
+            </label>
+          )}
           {savedParts.map((part) => (
             <div key={part.key} className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-cream/60 px-3 py-2 text-sm">
               <span className="text-ink/70">Also saved with this blast (from the Members list): <b className="text-ink">{part.label}</b></span>
@@ -428,6 +448,11 @@ function ViewBlastInner() {
                   </button>
                 )}
               </div>
+              {previewHeldBack > 0 && (
+                <p className="mt-1 text-xs text-ink/60">
+                  Not counted: {countOf(previewHeldBack, 'member', 'members')} the email check couldn&apos;t confirm (held back).
+                </p>
+              )}
               {showMembers && (
                 <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-plum/10 bg-white">
                   {previewMembers.map((m) => (

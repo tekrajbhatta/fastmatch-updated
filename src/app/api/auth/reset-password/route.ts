@@ -77,7 +77,12 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
   // the link only works from the address on the account (it's tied to it),
   // so using it proves they read that inbox — members imported from the old
   // site with an unconfirmed address no longer have to confirm it separately.
-  await prisma.member.update({ where: { id: member.id }, data: { passwordHash, passwordSetByAdmin: false, emailVerified: true } });
+  // For the same reason the address works: an earlier bounce or the email
+  // check's doubt (held back from blasts) no longer applies.
+  await prisma.member.update({
+    where: { id: member.id },
+    data: { passwordHash, passwordSetByAdmin: false, emailVerified: true, emailBounced: false, bounceReason: null, emailHeldBack: false },
+  });
   // "Too many attempts… or use Forgot password?": the new password works straight away.
   await clearLoginLock(member.email, clientIp(req));
 

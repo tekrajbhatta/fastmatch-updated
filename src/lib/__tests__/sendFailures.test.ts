@@ -265,6 +265,21 @@ describe('blast batch: pacing and members who missed out', () => {
     expect(db.raw).toHaveLength(0);
   });
 
+  it('skips an address the email check couldn\'t confirm, unless the send includes them (29 Nov)', async () => {
+    db.members.set('m01', member('m01', { emailHeldBack: true }));
+    db.members.set('m02', member('m02'));
+    db.send = blast(['m01', 'm02']);
+    sendEmail.mockImplementation(async () => {});
+    const { processCampaignSendBatch } = await import('../campaigns/runSend');
+    await processCampaignSendBatch('s1');
+    expect(sendEmail.mock.calls.map((c) => c[0].to)).toEqual(['m02@example.test']);
+
+    sendEmail.mockClear();
+    db.send = blast(['m01', 'm02'], {}, { filterSnapshot: { includeHeldBack: true } });
+    await processCampaignSendBatch('s1');
+    expect(sendEmail.mock.calls.map((c) => c[0].to)).toEqual(['m01@example.test', 'm02@example.test']);
+  });
+
   it('a resend to those who missed out is email only, even for an email-and-text blast', async () => {
     db.members.set('m01', member('m01'));
     db.send = blast(['m01'], { sendSms: true }, { retryOfId: 's0' });

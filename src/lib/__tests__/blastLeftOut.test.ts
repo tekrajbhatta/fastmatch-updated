@@ -11,7 +11,7 @@ import { recipientFilter } from '@/lib/campaigns/audience';
  */
 
 const ok: LeftOutMember = {
-  marketingOptIn: true, awaitingPasswordSetup: false, emailVerified: true, emailBounced: false,
+  marketingOptIn: true, awaitingPasswordSetup: false, emailVerified: true, emailBounced: false, emailHeldBack: false,
   mobileVerified: true, contactMethod: 'EMAIL_AND_SMS', hasMobile: true, booked: false,
 };
 const emailOnly: LeftOutBlast = { sendEmail: true, sendSms: false, ignorePreference: false };
@@ -84,6 +84,17 @@ describe('the counts on the blast page', () => {
     expect(leftOutReason({ ...ok, contactMethod: 'EMAIL', mobileVerified: false }, both)).toBeNull();
   });
 
+  it('an address the email check couldn\'t confirm is held back, unless the send includes them (29 Nov)', () => {
+    const email = { sendEmail: true, sendSms: false, ignorePreference: false };
+    const held = { ...ok, emailHeldBack: true };
+    expect(leftOutReason(held, email)).toBe('email:held-back');
+    expect(leftOutPart({ key: 'email:held-back', count: 1632 })).toBe('1,632 have an email address the email check couldn’t confirm (held back)');
+    expect(leftOutReason(held, { ...email, includeHeldBack: true })).toBeNull();
+    // A bounced address is "bounced" whatever the check said; an email-and-text blast still texts them.
+    expect(leftOutReason({ ...held, emailBounced: true }, email)).toBe('email:bounced');
+    expect(leftOutReason(held, { ...email, sendSms: true })).toBeNull();
+  });
+
   it('has wording for every reason it can give', () => {
     for (const key of LEFT_OUT_ORDER) expect(leftOutPart({ key, count: 2 })).not.toContain('can’t be reached');
   });
@@ -107,18 +118,20 @@ describe('agrees with the send about who gets the blast', () => {
   it('for every combination of settings and blast options', () => {
     const flags = [false, true];
     let checked = 0;
-    for (const sendEmail of flags) for (const sendSms of flags) for (const ignorePreference of flags) for (const excludeBooked of flags) {
-      const blast = { sendEmail, sendSms, ignorePreference, excludeBooked };
-      // The send's own rules, on top of an empty filter (src/lib/campaigns/audience.ts).
-      const rules = buildMemberWhere(recipientFilter({}, blast)) as Record<string, unknown>;
+    for (const sendEmail of flags) for (const sendSms of flags) for (const ignorePreference of flags) for (const excludeBooked of flags)
+    for (const includeHeldBack of flags) {
+      const blast = { sendEmail, sendSms, ignorePreference, excludeBooked, includeHeldBack };
+      // The send's own rules, on top of a filter with only the Send tab's
+      // "Also send to addresses the email check couldn't confirm" (src/lib/campaigns/audience.ts).
+      const rules = buildMemberWhere(recipientFilter({ includeHeldBack }, blast)) as Record<string, unknown>;
       for (const marketingOptIn of flags) for (const awaitingPasswordSetup of flags) for (const emailVerified of flags)
-      for (const emailBounced of flags) for (const mobileVerified of flags) for (const hasMobile of flags) for (const booked of flags)
+      for (const emailBounced of flags) for (const emailHeldBack of flags) for (const mobileVerified of flags) for (const hasMobile of flags) for (const booked of flags)
       for (const contactMethod of ['EMAIL_AND_SMS', 'EMAIL', 'SMS', 'DO_NOT_CONTACT']) {
-        const m = { marketingOptIn, awaitingPasswordSetup, emailVerified, emailBounced, mobileVerified, hasMobile, booked, contactMethod };
+        const m = { marketingOptIn, awaitingPasswordSetup, emailVerified, emailBounced, emailHeldBack, mobileVerified, hasMobile, booked, contactMethod };
         expect(leftOutReason(m, blast) === null, JSON.stringify({ blast, m })).toBe(meets(rules, m));
         checked += 1;
       }
     }
-    expect(checked).toBe(16 * 512);
+    expect(checked).toBe(32 * 1024);
   });
 });

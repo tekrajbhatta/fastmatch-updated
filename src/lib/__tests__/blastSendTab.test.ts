@@ -38,12 +38,12 @@ describe('the Send tab and the saved filter', () => {
 
   it('opens with the saved filter filled in', () => {
     expect(boxesFromSavedFilter(saved)).toEqual({
-      ageMin: '28', ageMax: '40', gender: 'FEMALE', cityId: 'syd', contactMethods: ['EMAIL_AND_SMS', 'SMS'],
+      ageMin: '28', ageMax: '40', gender: 'FEMALE', cityId: 'syd', contactMethods: ['EMAIL_AND_SMS', 'SMS'], includeHeldBack: false,
     });
   });
 
   it('opens empty for a blast with no saved filter, or a damaged one', () => {
-    const empty = { ageMin: '', ageMax: '', gender: '', cityId: '', contactMethods: [] };
+    const empty = { ageMin: '', ageMax: '', gender: '', cityId: '', contactMethods: [], includeHeldBack: false };
     expect(boxesFromSavedFilter(null)).toEqual(empty);
     expect(boxesFromSavedFilter({})).toEqual(empty);
     expect(boxesFromSavedFilter({ gender: 'X', contactMethods: 'SMS', ageMin: 'abc' })).toEqual(empty);
@@ -58,6 +58,15 @@ describe('the Send tab and the saved filter', () => {
     expect(filterWithBoxes(saved, boxesFromSavedFilter(saved))).toEqual({
       ...saved, contactMethods: ['EMAIL_AND_SMS', 'SMS'],
     });
+  });
+
+  it('"Also send to addresses the email check couldn\'t confirm" is for one send: saved with it, unticked next time (29 Nov)', () => {
+    const ticked = filterWithBoxes(saved, { ...boxesFromSavedFilter(saved), includeHeldBack: true });
+    expect(ticked).toMatchObject({ includeHeldBack: true, search: 'gil' });
+    // Reopened: unticked, and saving again drops it.
+    const reopened = boxesFromSavedFilter(ticked);
+    expect(reopened.includeHeldBack).toBe(false);
+    expect(filterWithBoxes(ticked, reopened)).not.toHaveProperty('includeHeldBack');
   });
 
   it('says what else the saved filter limits the blast to', () => {

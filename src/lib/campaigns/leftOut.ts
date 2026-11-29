@@ -15,7 +15,7 @@
  * No imports: the blast page uses it in the browser to word the counts.
  */
 
-export type EmailProblem = 'preference' | 'bounced' | 'unconfirmed';
+export type EmailProblem = 'preference' | 'bounced' | 'unconfirmed' | 'held-back';
 export type SmsProblem = 'preference' | 'no-mobile' | 'unconfirmed';
 
 /** What the reasons are worked out from: a member's settings, as the send reads them. */
@@ -24,6 +24,8 @@ export interface LeftOutMember {
   awaitingPasswordSetup: boolean;
   emailVerified: boolean;
   emailBounced: boolean;
+  /** Held back after the email check (it couldn't confirm the address). */
+  emailHeldBack: boolean;
   mobileVerified: boolean;
   contactMethod: string;
   /** Has a mobile number at all (some imported members have none). */
@@ -37,6 +39,8 @@ export interface LeftOutBlast {
   sendSms: boolean;
   ignorePreference: boolean;
   excludeBooked?: boolean;
+  /** "Also send to addresses the email check couldn't confirm" (the Send tab). */
+  includeHeldBack?: boolean;
 }
 
 export interface LeftOutGroup { key: string; count: number }
@@ -50,6 +54,7 @@ export function emailProblem(m: LeftOutMember, blast: LeftOutBlast): EmailProble
   // Bounced first: an address that bounces can't be confirmed either.
   if (m.emailBounced) return 'bounced';
   if (!m.emailVerified) return 'unconfirmed';
+  if (m.emailHeldBack && !blast.includeHeldBack) return 'held-back';
   return null;
 }
 
@@ -77,7 +82,7 @@ export function leftOutReason(m: LeftOutMember, blast: LeftOutBlast): string | n
   return [email && `email:${email}`, sms && `sms:${sms}`].filter(Boolean).join('+');
 }
 
-const EMAIL_PROBLEMS: EmailProblem[] = ['preference', 'unconfirmed', 'bounced'];
+const EMAIL_PROBLEMS: EmailProblem[] = ['preference', 'unconfirmed', 'bounced', 'held-back'];
 const SMS_PROBLEMS: SmsProblem[] = ['preference', 'no-mobile', 'unconfirmed'];
 
 /** Every key, in the order reasons with the same count are listed. */
@@ -109,6 +114,7 @@ const EMAIL_WORDING: Record<EmailProblem, Wording> = {
   preference: ['doesn’t want to be contacted by email', 'don’t want to be contacted by email'],
   unconfirmed: ['hasn’t confirmed their email address', 'haven’t confirmed their email address'],
   bounced: ['has an email address that bounced', 'have an email address that bounced'],
+  'held-back': ['has an email address the email check couldn’t confirm (held back)', 'have an email address the email check couldn’t confirm (held back)'],
 };
 const SMS_WORDING: Record<SmsProblem, Wording> = {
   preference: ['doesn’t want to be contacted by SMS', 'don’t want to be contacted by SMS'],

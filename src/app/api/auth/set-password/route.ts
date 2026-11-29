@@ -138,6 +138,10 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
       marketingOptIn: data.marketingOptIn,
       awaitingPasswordSetup: false,
       emailVerified: true,
+      // The link came by email, so the address works: no bounce or email-check doubt.
+      emailBounced: false,
+      bounceReason: null,
+      emailHeldBack: false,
       agreedTerms: true,
       agreedTermsAt: new Date(),
       // A changed number isn't verified, whatever the old one was.

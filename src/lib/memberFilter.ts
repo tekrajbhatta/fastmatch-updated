@@ -36,6 +36,9 @@ export interface MemberFilter {
   // that hasn't bounced, and a text for a confirmed mobile. A bounced member
   // can still get the text part of a blast.
   reachableBy?: { email: boolean; sms: boolean; respectContactMethod: boolean };
+  // Blasts: also email addresses the email check couldn't confirm (held back,
+  // Member.emailHeldBack). Off unless the Send tab's box is ticked for a send.
+  includeHeldBack?: boolean;
 }
 
 export function buildMemberWhere(filter: MemberFilter): Prisma.MemberWhereInput {
@@ -67,7 +70,14 @@ export function buildMemberWhere(filter: MemberFilter): Prisma.MemberWhereInput 
     // to a stranger. (Never an empty {} here: Prisma drops one that sits
     // beside another condition in an OR.)
     const ways: Prisma.MemberWhereInput[] = [];
-    if (email) ways.push({ emailVerified: true, emailBounced: false, ...(respectContactMethod ? { contactMethod: { in: ['EMAIL_AND_SMS', 'EMAIL'] } } : {}) });
+    if (email) {
+      ways.push({
+        emailVerified: true, emailBounced: false,
+        // Held back after the email check, unless this send includes them.
+        ...(filter.includeHeldBack ? {} : { emailHeldBack: false }),
+        ...(respectContactMethod ? { contactMethod: { in: ['EMAIL_AND_SMS', 'EMAIL'] } } : {}),
+      });
+    }
     if (sms) ways.push({ mobileVerified: true, ...(respectContactMethod ? { contactMethod: { in: ['EMAIL_AND_SMS', 'SMS'] } } : {}) });
     // Its own AND, so it can't clash with the search's OR. No channel: nobody.
     where.AND = [{ OR: ways.length ? ways : [{ id: { in: [] } }] }];

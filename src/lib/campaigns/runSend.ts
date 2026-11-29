@@ -149,6 +149,9 @@ export async function processCampaignSendBatch(sendId: string) {
   const recipientIds = idList(send.recipientIds);
   // A resend to those who missed out is email only (they had any text already).
   const sendSms = campaign.sendSms && !send.retryOfId;
+  // Sent with "Also send to addresses the email check couldn't confirm" (saved
+  // with the send's filter; a resend to those who missed out copies it).
+  const includeHeldBack = (send.filterSnapshot as { includeHeldBack?: unknown } | null)?.includeHeldBack === true;
   const batchEnd = Math.min(send.sentCount + BATCH_SIZE, recipientIds.length);
 
   // SMS recipients are collected here and sent in a SINGLE bulk request after
@@ -187,6 +190,8 @@ export async function processCampaignSendBatch(sendId: string) {
         // is skipped, not the whole member: they may still get the text part.
         recipient.emailVerified &&
         !recipient.emailBounced &&
+        // Held back after the email check, unless this send includes them.
+        (!recipient.emailHeldBack || includeHeldBack) &&
         (recipient.contactMethod === 'EMAIL_AND_SMS' || recipient.contactMethod === 'EMAIL' || campaign.ignorePreference)
       ) {
         try {

@@ -25,10 +25,16 @@ export const POST = withErrorHandling(async (req: NextRequest, ctx: { params: Pr
   const parsed = blastFilterSchema.safeParse(body?.filter ?? campaign.filter ?? {});
   if (!parsed.success) return NextResponse.json({ error: BAD_FILTER }, { status: 400 });
 
-  const where = buildMemberWhere(recipientFilter(await withMobileMatches(parsed.data as MemberFilter), campaign));
+  const filter = await withMobileMatches(parsed.data as MemberFilter);
+  const where = buildMemberWhere(recipientFilter(filter, campaign));
 
-  const [count, members] = await Promise.all([
+  const [count, withHeldBack, members] = await Promise.all([
     prisma.member.count({ where }),
+    // How many more the box "Also send to addresses the email check couldn't
+    // confirm" would add (0 when it's ticked, or the blast doesn't email).
+    filter.includeHeldBack || !campaign.sendEmail
+      ? Promise.resolve(null)
+      : prisma.member.count({ where: buildMemberWhere(recipientFilter({ ...filter, includeHeldBack: true }, campaign)) }),
     prisma.member.findMany({
       where,
       select: { id: true, name: true, email: true, mobile: true, gender: true, contactMethod: true, city: { select: { name: true } } },
@@ -36,5 +42,5 @@ export const POST = withErrorHandling(async (req: NextRequest, ctx: { params: Pr
     }),
   ]);
 
-  return NextResponse.json({ count, members });
+  return NextResponse.json({ count, heldBack: withHeldBack === null ? 0 : Math.max(0, withHeldBack - count), members });
 });
