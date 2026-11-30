@@ -11,6 +11,8 @@ export interface MembersScreenFilter {
   cityId?: string;
   ageMin?: number;
   ageMax?: number;
+  // Clicked a link in a blast email (Gil's alone: a franchisee's list ignores it).
+  clickedBlast?: boolean;
 }
 
 const toAge = (v: string | null) => {
@@ -27,6 +29,7 @@ export function memberFilterFromParams(params: URLSearchParams): MembersScreenFi
     cityId: params.get('cityId') || undefined,
     ageMin: toAge(params.get('ageMin')),
     ageMax: toAge(params.get('ageMax')),
+    clickedBlast: params.get('clickedBlast') === '1' ? true : undefined,
   };
 }
 
@@ -37,6 +40,7 @@ export function memberFilterToParams(f: MembersScreenFilter): URLSearchParams {
   if (f.cityId) params.set('cityId', f.cityId);
   if (f.ageMin != null) params.set('ageMin', String(f.ageMin));
   if (f.ageMax != null) params.set('ageMax', String(f.ageMax));
+  if (f.clickedBlast) params.set('clickedBlast', '1');
   return params;
 }
 
@@ -52,5 +56,6 @@ export function describeMemberFilter(f: MembersScreenFilter, cityName?: string):
   else if (f.ageMin != null) parts.push(`Age ${f.ageMin} and over`);
   else if (f.ageMax != null) parts.push(`Age up to ${f.ageMax}`);
   if (f.cityId) parts.push(`City: ${cityName ?? '…'}`);
+  if (f.clickedBlast) parts.push('Clicked a blast');
   return parts;
 }

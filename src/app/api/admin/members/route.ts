@@ -53,6 +53,8 @@ export const GET = withErrorHandling(async (req: NextRequest) => {
   // Same parsing as the members screen and its blast page — see memberFilterFromParams.
   const filter: MemberFilter = await withMobileMatches(memberFilterFromParams(params));
   if (staff.cityIds) filter.cityIds = staff.cityIds;
+  // Blast clicks are Gil's: a franchisee's search ignores the filter.
+  if (!staff.isAdmin) delete filter.clickedBlast;
   const where = buildMemberWhere(filter);
   // Member activity (last login, profile updated) is Gil's alone: a
   // franchisee's list has neither the columns nor the sort.

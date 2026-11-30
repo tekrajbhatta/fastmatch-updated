@@ -97,7 +97,10 @@ patterns as the FastmatchLive codebase.
   member and link) and 302s to the address stored in `BlastLink` — never one
   from the request, and only on this site. A bad token goes to the homepage.
   Not tracked: Unsubscribe, Update your details, other sites, tel:/mailto:,
-  test sends and every transactional email. Mailgun's own click tracking stays off. `GET /api/admin/sms-credits` is a placeholder for the provider
+  test sends and every transactional email. Mailgun's own click tracking stays off.
+  Gil sees them on a blast's Clicks tab (`/api/admin/campaigns/:id/clicks`),
+  on each member's page, and with the Members list's "Clicked a blast"
+  filter (`clickedBlast=1`, kept by a blast made from that list). `GET /api/admin/sms-credits` is a placeholder for the provider
   balance banner ("194.250 credits remaining"). Email sending is real
   (Mailgun over SMTP); SMS is a real Cellcast implementation. Both fall back
   to `console.log` when credentials are absent.

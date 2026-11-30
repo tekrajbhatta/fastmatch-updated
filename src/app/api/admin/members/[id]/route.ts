@@ -9,6 +9,8 @@ import { withErrorHandling } from '@/lib/withErrorHandling';
 import { nameProblemSentence } from '@/lib/personName';
 import { isAustralianMobile, sameMobile, AU_MOBILE_MESSAGE } from '@/lib/mobile';
 import { calculateAge } from '@/lib/age';
+import { eventIdInLink, linkLabel } from '@/lib/campaigns/clickLabels';
+import { timeZoneForCity } from '@/lib/timezone';
 
 // GET /api/admin/members/:id — "click a member to view their details" on
 // the real Members screen. Includes their booking and match history.
@@ -38,7 +40,13 @@ export const GET = withErrorHandling(async (req: NextRequest, ctx: { params: Pro
         take: EVENT_VIEWS_SHOWN,
         include: { event: { select: { id: true, name: true, startsAt: true, venue: { select: { name: true, address: true } }, city: { select: { name: true } } } } },
       },
-      _count: { select: { eventViews: true } },
+      // Links they clicked in blast emails (src/lib/blastLinks.ts), latest first.
+      blastClicks: {
+        orderBy: { lastClickedAt: 'desc' },
+        take: EVENT_VIEWS_SHOWN,
+        select: { linkId: true, clickCount: true, firstClickedAt: true, lastClickedAt: true, link: { select: { url: true, campaign: { select: { id: true, title: true } } } } },
+      },
+      _count: { select: { eventViews: true, blastClicks: true } },
     },
   });
 
@@ -47,9 +55,26 @@ export const GET = withErrorHandling(async (req: NextRequest, ctx: { params: Pro
   });
 
   // Never return the password hash or the pending SMS verification code to the admin UI
-  const { passwordHash, mobileVerificationCode, ...safeMember } = member;
+  const { passwordHash, mobileVerificationCode, blastClicks, ...safeMember } = member;
 
-  return NextResponse.json({ ...safeMember, matches });
+  // Each clicked link named as on the blast's Clicks tab: an event page by the event.
+  const eventIds = [...new Set(blastClicks.map((c) => eventIdInLink(c.link.url)).filter((e): e is string => !!e))];
+  const events = eventIds.length
+    ? await prisma.event.findMany({ where: { id: { in: eventIds } }, select: { id: true, name: true, startsAt: true, city: { select: { name: true } } } })
+    : [];
+  const eventById = new Map(events.map((e) => [e.id, {
+    name: e.name,
+    date: e.startsAt.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: timeZoneForCity(e.city?.name) }),
+  }]));
+  const clicks = blastClicks.map((c) => {
+    const eventId = eventIdInLink(c.link.url);
+    return {
+      linkId: c.linkId, clickCount: c.clickCount, firstClickedAt: c.firstClickedAt, lastClickedAt: c.lastClickedAt,
+      blast: c.link.campaign, link: linkLabel(c.link.url, eventId ? eventById.get(eventId) : null),
+    };
+  });
+
+  return NextResponse.json({ ...safeMember, blastClicks: clicks, matches });
 });
 
 const ON_FRANCHISES_PAGE = 'This is a franchisee’s login, not a member: change it on the Franchises page.';

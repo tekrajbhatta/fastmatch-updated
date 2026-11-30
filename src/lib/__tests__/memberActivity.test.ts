@@ -208,6 +208,17 @@ describe('the Members list and its CSV export', () => {
     expect(h.findManyArgs[0].orderBy).toEqual([{ lastLoginAt: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }]);
   });
 
+  it('"Clicked a blast" filters Gil\'s list, and is ignored on a franchisee\'s (batch 4)', async () => {
+    h.members = [memberRow()];
+    const { GET } = await import('@/app/api/admin/members/route');
+    h.staff = { member: memberRow({ id: 'gil', isAdmin: true }), isAdmin: true, cityIds: null, agreement: null };
+    await GET(req('GET', '/api/admin/members?clickedBlast=1'));
+    expect(h.findManyArgs[0].where).toMatchObject({ blastClicks: { some: {} } });
+    h.staff = { member: memberRow({ id: 'fr', isFranchisee: true }), isAdmin: false, cityIds: ['city-1'], agreement: null };
+    await GET(req('GET', '/api/admin/members?clickedBlast=1'));
+    expect(h.findManyArgs[1].where).not.toHaveProperty('blastClicks');
+  });
+
   it('a franchisee\'s list has neither, and its order doesn\'t change', async () => {
     h.members = [memberRow()];
     h.staff = { member: memberRow({ id: 'fr', isFranchisee: true }), isAdmin: false, cityIds: ['city-1'], agreement: null };

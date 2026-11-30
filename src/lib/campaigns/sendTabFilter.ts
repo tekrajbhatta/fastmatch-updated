@@ -83,5 +83,8 @@ export function filterWithBoxes(saved: unknown, boxes: SendTabBoxes): Record<str
 export function otherSavedFilterParts(saved: unknown): { key: string; label: string }[] {
   const f = asRecord(saved);
   const search = typeof f.search === 'string' ? f.search.trim() : '';
-  return search ? [{ key: 'search', label: describeMemberFilter({ search })[0] }] : [];
+  return [
+    ...(search ? [{ key: 'search', label: describeMemberFilter({ search })[0] }] : []),
+    ...(f.clickedBlast === true ? [{ key: 'clickedBlast', label: describeMemberFilter({ clickedBlast: true })[0] }] : []),
+  ];
 }

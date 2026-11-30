@@ -7,7 +7,7 @@ import { linkClass } from '@/components/site/button';
 export const metadata: Metadata = { title: 'Privacy policy' };
 
 /** When this policy last changed, shown at the top (update it with the wording). */
-const LAST_UPDATED = '28 November 2026';
+const LAST_UPDATED = '1 December 2026';
 
 export default function PrivacyPage() {
   return (
@@ -28,6 +28,7 @@ export default function PrivacyPage() {
             <li><b>At our events:</b> whether you checked in, your number for the night, the choices you make about the people you meet (&ldquo;Date&rdquo;, &ldquo;Friend&rdquo; or &ldquo;No&rdquo;) and your matches.</li>
             <li><b>Messages you send us:</b> what you write on our Contact and Feedback pages and, if you use Tell A Friend, your friend&apos;s first name, email address, mobile number, gender and age.</li>
             <li><b>When you use the website:</b> a cookie that keeps you logged in (for up to 30 days), and the internet (IP) address of your device, which our server records in its logs and uses for a short time to stop repeated attempts, such as many wrong passwords. On the night of an event, choices you haven&apos;t sent yet are kept on your own phone until you send them.</li>
+            <li><b>How you use our website and emails:</b> when you last logged in and last changed your details, which event pages you open while you&apos;re logged in, and which links you click in our event news and offers emails, and when.</li>
           </Ul>
           <P>Card payments are made on the secure payment page of Stripe, our payment provider: Fast Match never sees or stores your card number. We don&apos;t ask for your address, occupation, income or bank details, and our website doesn&apos;t set any advertising or tracking cookies of its own.</P>
 
@@ -37,6 +38,7 @@ export default function PrivacyPage() {
             <li>To run our events: checking you in, showing you the people you can choose from on the night, and working out your matches.</li>
             <li>To send you messages about your account and your bookings, such as confirmations, reminders, changes to an event and your results. These are about your own bookings, so we send them whatever your contact preferences.</li>
             <li>With your consent, to send you our event news and offers by email and text. You can stop them at any time with the Unsubscribe link in any of our emails, the opt-out link in any of our texts, or on <Link href="/account" className={linkClass}>My account</Link>.</li>
+            <li>To see which events and offers interest our members, so we can plan our events and the news we send.</li>
             <li>To answer your messages, look after our records, improve our events and keep our website secure.</li>
           </Ul>
 
@@ -45,7 +47,7 @@ export default function PrivacyPage() {
             <li><b>Your matches.</b> When you and another member choose each other (a Date or Friend match), you each receive the other&apos;s name, email address and mobile number, by email and on My Match History. People you don&apos;t match with never see your contact details.</li>
             <li><b>People at your event.</b> On the night, the other people checked in who can choose you see your name and your number for the night.</li>
             <li><b>Fast Match.</b> Our staff can see your details, bookings, choices and matches, to run our events and answer your questions.</li>
-            <li><b>Our service providers,</b> who handle information for us to run the website: Stripe (card payments), Mailgun (our emails), DeBounce (checking that email addresses still work), Cellcast (our text messages), YouTube (the video on our home page, which YouTube provides under its own privacy policy) and our website hosting provider. Some of them may store or process information outside Australia.</li>
+            <li><b>Our service providers,</b> who handle information for us to run the website: Stripe (card payments), Mailgun (our emails), DeBounce (checking that email addresses still work), Cellcast (our text messages), YouTube (the video on our home page, which YouTube provides under its own privacy policy), Cloudflare (our website&apos;s network, which also counts visits to the website without using cookies) and our website hosting provider. Some of them may store or process information outside Australia.</li>
           </Ul>
           <P>We don&apos;t sell your information. We may also disclose it where the law requires or allows us to.</P>
 

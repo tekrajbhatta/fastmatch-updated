@@ -10,6 +10,8 @@ import EmailPreview from '@/components/EmailPreview';
 import Modal from '@/components/Modal';
 import { withOptOut } from '@/lib/sms/optOut';
 import { countOf } from '@/lib/plural';
+import { activityTime } from '@/lib/memberSort';
+import { EVENT_TIME_ZONE } from '@/lib/datetime';
 import {
   boxesFromSavedFilter, filterWithBoxes, otherSavedFilterParts,
   CONTACT_METHODS, CONTACT_METHOD_LABELS, type SendTabBoxes,
@@ -32,6 +34,12 @@ interface Send {
 /** How many a send's email missed (Mailgun kept refusing for now), for "Send to the N who missed out". */
 const missedCount = (s: Send) => (Array.isArray(s.emailFailedIds) ? s.emailFailedIds.length : 0);
 interface City { id: string; name: string; }
+interface Clicks {
+  members: number; clicks: number;
+  links: { id: string; url: string; label: string; members: number; clicks: number }[];
+  people: { memberId: string; name: string; email: string; link: string; clicks: number; firstClickedAt: string; lastClickedAt: string }[];
+  more: number;
+}
 // Matches what POST /preview already returns (capped at 200 rows).
 interface PreviewMember { id: string; name: string; email: string; mobile: string; gender: string; contactMethod: string; city: { name: string }; }
 
@@ -39,7 +47,10 @@ function ViewBlastInner() {
   const { id } = useParams<{ id: string }>();
   const search = useSearchParams();
   const router = useRouter();
-  const [tab, setTab] = useState<'details' | 'send' | 'history'>((search.get('tab') as any) ?? 'details');
+  const [tab, setTab] = useState<'details' | 'send' | 'history' | 'clicks'>((search.get('tab') as any) ?? 'details');
+  // The Clicks tab (src/lib/blastLinks.ts): loaded when it's opened.
+  const [clicks, setClicks] = useState<Clicks | null>(null);
+  const [clicksFailed, setClicksFailed] = useState(false);
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [sends, setSends] = useState<Send[]>([]);
   const [cities, setCities] = useState<City[]>([]);
@@ -106,6 +117,15 @@ function ViewBlastInner() {
     // A number or nothing: an error reply (say the login ran out) has no credits, and the strip just stays hidden.
     fetch('/api/admin/sms-credits').then((r) => r.json()).then((d) => setSmsCredits(typeof d?.credits === 'number' ? d.credits : null)).catch(() => {});
   }, [id]);
+
+  useEffect(() => {
+    if (tab !== 'clicks') return;
+    setClicksFailed(false);
+    fetch(`/api/admin/campaigns/${id}/clicks`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setClicks)
+      .catch(() => setClicksFailed(true));
+  }, [tab, id]);
 
   // Shared by preview and send so the count shown is built from exactly the
   // same filter that gets locked in: the saved filter with the boxes applied
@@ -328,7 +348,7 @@ function ViewBlastInner() {
       )}
 
       <div className="mb-4 flex gap-2">
-        {(['details', 'send', 'history'] as const).map((t) => (
+        {(['details', 'send', 'history', 'clicks'] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === t ? 'bg-plum text-white' : 'bg-plum/10 text-plum'}`}>
             {t === 'details' ? 'Preview' : t.charAt(0).toUpperCase() + t.slice(1)}
           </button>
@@ -500,6 +520,54 @@ function ViewBlastInner() {
             </>
           )}
         </Card>
+      )}
+
+      {tab === 'clicks' && (
+        <div className="space-y-4">
+          {clicksFailed ? <p role="alert" className="text-sm text-coral">The clicks couldn&apos;t be loaded. Please try again.</p> : !clicks ? <Loader label="Loading clicks…" /> : (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-plum/10 p-4"><div className="text-2xl font-extrabold text-plum">{clicks.members.toLocaleString('en-AU')}</div><div className="text-xs font-bold uppercase text-ink/50">Members who clicked</div></div>
+                <div className="rounded-xl bg-plum/10 p-4"><div className="text-2xl font-extrabold text-plum">{clicks.clicks.toLocaleString('en-AU')}</div><div className="text-xs font-bold uppercase text-ink/50">Clicks in all</div></div>
+              </div>
+              <p className="text-xs text-ink/50">
+                Clicks on this blast&apos;s links to pages on fastmatch.com.au, in emails sent from 1 December 2026. Unsubscribe and &ldquo;Update your details&rdquo; aren&apos;t counted,
+                nor are links to other websites. A few clicks may be a company&apos;s email security checking a link before the person sees it.
+              </p>
+              <Card>
+                <h2 className="mb-3 font-extrabold text-ink">Links</h2>
+                {clicks.links.length === 0 && <p className="text-sm text-ink/40">No tracked links yet: they&apos;re set up when the blast is next sent.</p>}
+                <div className="space-y-2">
+                  {clicks.links.map((l) => (
+                    <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-cream/40 p-3 text-sm">
+                      <a href={l.url} target="_blank" rel="noopener noreferrer" className="font-bold text-ink hover:text-plum hover:underline">{l.label}</a>
+                      <span className="text-ink/60">{countOf(l.members, 'member', 'members')} · {countOf(l.clicks, 'click', 'clicks')}</span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+              <Card>
+                <h2 className="mb-3 font-extrabold text-ink">Who clicked</h2>
+                {clicks.people.length === 0 && <p className="text-sm text-ink/40">Nobody yet.</p>}
+                <div className="space-y-2">
+                  {clicks.people.map((p) => (
+                    <div key={`${p.memberId}-${p.link}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-cream/40 p-3">
+                      <div>
+                        <a href={`/admin/members/${p.memberId}`} className="text-sm font-bold text-ink hover:text-plum hover:underline">{p.name}</a>
+                        <div className="text-xs text-ink/50">{p.email} · {p.link}</div>
+                      </div>
+                      <div className="text-right text-xs text-ink/60">
+                        <div><b className="text-ink">{p.clicks === 1 ? 'Clicked once' : `Clicked ${p.clicks} times`}</b></div>
+                        <div>Last {activityTime(p.lastClickedAt, EVENT_TIME_ZONE)}{p.clicks > 1 && <> · first {activityTime(p.firstClickedAt, EVENT_TIME_ZONE)}</>}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {clicks.more > 0 && <p className="mt-2 text-xs text-ink/50">And {clicks.more.toLocaleString('en-AU')} more, clicked earlier.</p>}
+              </Card>
+            </>
+          )}
+        </div>
       )}
 
       {tab === 'history' && (

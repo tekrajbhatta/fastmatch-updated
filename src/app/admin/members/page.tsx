@@ -46,7 +46,7 @@ export default function AdminMembersPage() {
   const [totals, setTotals] = useState<Totals | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [filters, setFilters] = useState({ search: '', gender: '', cityId: '', ageMin: '', ageMax: '' });
+  const [filters, setFilters] = useState({ search: '', gender: '', cityId: '', ageMin: '', ageMax: '', clickedBlast: false });
   // The filter the list on screen was actually loaded with. Export and Blast
   // use THIS, not the boxes above — someone who edits a box without pressing
   // "Apply filters" must not export or blast a different set from the one
@@ -63,6 +63,7 @@ export default function AdminMembersPage() {
     if (filters.cityId) params.set('cityId', filters.cityId);
     if (filters.ageMin) params.set('ageMin', filters.ageMin);
     if (filters.ageMax) params.set('ageMax', filters.ageMax);
+    if (isAdmin && filters.clickedBlast) params.set('clickedBlast', '1');
     return params;
   }
 
@@ -88,6 +89,7 @@ export default function AdminMembersPage() {
     setFilters({
       search: f.search ?? '', gender: f.gender ?? '', cityId: f.cityId ?? '',
       ageMin: f.ageMin != null ? String(f.ageMin) : '', ageMax: f.ageMax != null ? String(f.ageMax) : '',
+      clickedBlast: !!f.clickedBlast,
     });
     loadMembers(1, withMemberSort(memberFilterToParams(f).toString(), memberSortFromParams(new URLSearchParams(window.location.search))));
     fetch('/api/cities').then((r) => r.json()).then(setCities);
@@ -144,9 +146,17 @@ export default function AdminMembersPage() {
           <Field label="Age to"><Input type="number" inputMode="numeric" value={filters.ageMax} onChange={(e) => setFilters({ ...filters, ageMax: e.target.value })} /></Field>
           </>)}
         </div>
+        {/* Members who clicked a link in a blast email (src/lib/blastLinks.ts). */}
+        {isAdmin && (!phone || moreFilters) && (
+          <label className="mb-2 flex items-center gap-2 text-sm text-ink">
+            <input type="checkbox" checked={filters.clickedBlast} onChange={(e) => setFilters({ ...filters, clickedBlast: e.target.checked })} />
+            Clicked a blast
+            <span className="text-xs text-ink/50">(clicked a link in one of our blast emails)</span>
+          </label>
+        )}
         {phone && (
           <button type="button" onClick={() => setMoreFilters((v) => !v)} className="mb-2 text-sm font-bold text-plum hover:underline" aria-expanded={moreFilters}>
-            {moreFilters ? 'Fewer filters' : 'More filters (gender, city, age)'}
+            {moreFilters ? 'Fewer filters' : isAdmin ? 'More filters (gender, city, age, clicks)' : 'More filters (gender, city, age)'}
           </button>
         )}
         <div className="mt-2 flex flex-wrap gap-2">

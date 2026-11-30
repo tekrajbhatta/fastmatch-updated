@@ -38,7 +38,9 @@ interface MemberDetail {
     eventId: string; firstViewedAt: string; lastViewedAt: string; viewCount: number;
     event: { id: string; name: string; startsAt: string; venue: { name: string; address: string | null }; city: { name: string } | null };
   }[];
-  _count: { eventViews: number };
+  // Links they clicked in blast emails (src/lib/blastLinks.ts), latest first.
+  blastClicks: { linkId: string; clickCount: number; firstClickedAt: string; lastClickedAt: string; blast: { id: string; title: string }; link: string }[];
+  _count: { eventViews: number; blastClicks: number };
   emailVerified: boolean; mobileVerified: boolean; isAdmin: boolean; awaitingPasswordSetup: boolean; passwordSetByAdmin: boolean;
   bookings: Booking[];
   matches: { id: string; result: string; memberAId: string; memberBId: string }[];
@@ -278,6 +280,29 @@ export default function MemberDetailPage() {
         </div>
         {member._count.eventViews > member.eventViews.length && (
           <p className="mt-2 text-xs text-ink/50">And {member._count.eventViews - member.eventViews.length} more, viewed earlier.</p>
+        )}
+      </Card>
+
+      <Card className="mb-6">
+        <h2 className="font-extrabold text-ink">Blast clicks ({member._count.blastClicks})</h2>
+        <p className="mb-3 text-sm text-ink/60">Links they clicked in our blast emails, latest first.</p>
+        {member.blastClicks.length === 0 && <p className="text-sm text-ink/40">None yet.</p>}
+        <div className="space-y-2">
+          {member.blastClicks.map((c) => (
+            <div key={c.linkId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-cream/40 p-3">
+              <div>
+                <a href={`/admin/blasts/${c.blast.id}?tab=clicks`} className="text-sm font-bold text-ink hover:text-plum hover:underline">{c.blast.title}</a>
+                <div className="text-xs text-ink/50">{c.link}</div>
+              </div>
+              <div className="text-right text-xs text-ink/60">
+                <div><b className="text-ink">{c.clickCount === 1 ? 'Clicked once' : `Clicked ${c.clickCount} times`}</b></div>
+                <div>Last {activityTime(c.lastClickedAt, EVENT_TIME_ZONE)}{c.clickCount > 1 && <> · first {activityTime(c.firstClickedAt, EVENT_TIME_ZONE)}</>}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {member._count.blastClicks > member.blastClicks.length && (
+          <p className="mt-2 text-xs text-ink/50">And {member._count.blastClicks - member.blastClicks.length} more, clicked earlier.</p>
         )}
       </Card>
 
