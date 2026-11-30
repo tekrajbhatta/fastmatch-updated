@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { ownDetailsChanged } from '@/lib/memberActivity';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { getSessionMember } from '@/lib/auth';
@@ -117,6 +118,11 @@ export const PATCH = withErrorHandling(async (req: NextRequest) => {
   // The mobile is saved only when it's a new number, as typed (trimmed), the
   // way sign-up saves it. The same number written differently is left as it
   // was, so what was confirmed is what stays on the account.
+  // The time they last changed their own details, only if this save changes
+  // any (the email is changed later, from the link: src/lib/memberActivity.ts).
+  const changedDetails = ownDetailsChanged(member, {
+    name: data.name, cityId, ...(mobileChanged ? { mobile: data.mobile } : {}), ...(dob ? { dateOfBirth: dob } : {}),
+  });
   const updated = await prisma.member.update({
     where: { id: member.id },
     data: {
@@ -124,6 +130,7 @@ export const PATCH = withErrorHandling(async (req: NextRequest) => {
       cityId,
       ...(mobileChanged ? { mobile: data.mobile, mobileVerified: false } : {}),
       ...(dob ? { dateOfBirth: dob } : {}),
+      ...(changedDetails ? { profileUpdatedAt: new Date() } : {}),
     },
   });
   const smsSent = mobileChanged ? await sendMobileVerification(updated) : undefined;

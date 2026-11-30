@@ -9,8 +9,23 @@ import { calculateAge } from '@/lib/age';
 import { countOf } from '@/lib/plural';
 import { useIsPhone } from '@/lib/useMediaQuery';
 import { useStaff, useCityChoices } from '@/components/StaffContext';
+import { memberSortFromParams, withMemberSort, nextMemberSort, activityTime, MEMBER_SORT_KEYS, MEMBER_SORT_LABELS, type MemberSort, type MemberSortKey } from '@/lib/memberSort';
+import { EVENT_TIME_ZONE } from '@/lib/datetime';
 
-interface Member { id: string; name: string; email: string; mobile: string; city: { name: string }; gender: string; dateOfBirth: string; _count: { bookings: number }; }
+interface Member {
+  id: string; name: string; email: string; mobile: string; city: { name: string }; gender: string; dateOfBirth: string; _count: { bookings: number };
+  // Gil's list only (src/lib/memberActivity.ts).
+  lastLoginAt?: string | null; profileUpdatedAt?: string | null;
+}
+
+/** The "Sort by" choices: the usual order, then each activity latest or earliest first. */
+const SORT_CHOICES: { value: string; label: string; sort: MemberSort | null }[] = [
+  { value: '', label: 'Newest members first', sort: null },
+  ...MEMBER_SORT_KEYS.flatMap((by) => [
+    { value: `${by}:desc`, label: `${MEMBER_SORT_LABELS[by]}, latest first`, sort: { by, dir: 'desc' as const } },
+    { value: `${by}:asc`, label: `${MEMBER_SORT_LABELS[by]}, earliest first`, sort: { by, dir: 'asc' as const } },
+  ]),
+];
 interface Totals { count: number; male: number; female: number; totalMatches: number; }
 interface City { id: string; name: string; }
 
@@ -74,7 +89,7 @@ export default function AdminMembersPage() {
       search: f.search ?? '', gender: f.gender ?? '', cityId: f.cityId ?? '',
       ageMin: f.ageMin != null ? String(f.ageMin) : '', ageMax: f.ageMax != null ? String(f.ageMax) : '',
     });
-    loadMembers(1, memberFilterToParams(f).toString());
+    loadMembers(1, withMemberSort(memberFilterToParams(f).toString(), memberSortFromParams(new URLSearchParams(window.location.search))));
     fetch('/api/cities').then((r) => r.json()).then(setCities);
   }, []);
 
@@ -83,6 +98,20 @@ export default function AdminMembersPage() {
   }
 
   const appliedFilter = memberFilterFromParams(new URLSearchParams(applied));
+  // The order the list on screen is in (the CSV export follows it).
+  const appliedSort = memberSortFromParams(new URLSearchParams(applied));
+  const sortBy = (sort: MemberSort | null) => loadMembers(1, withMemberSort(applied, sort));
+  const sortHeading = (by: MemberSortKey) => {
+    const active = appliedSort?.by === by;
+    return (
+      <th className="px-4 py-3" aria-sort={active ? (appliedSort!.dir === 'desc' ? 'descending' : 'ascending') : 'none'}>
+        <button type="button" onClick={() => sortBy(nextMemberSort(appliedSort, by))} className="inline-flex items-center gap-1 font-bold uppercase hover:text-plum" title="Sort by this">
+          {MEMBER_SORT_LABELS[by]}
+          <span aria-hidden className={active ? 'text-plum' : 'text-ink/25'}>{active && appliedSort!.dir === 'asc' ? '▲' : '▼'}</span>
+        </button>
+      </th>
+    );
+  };
   const appliedSummary = describeMemberFilter(appliedFilter, cities.find((c) => c.id === appliedFilter.cityId)?.name);
 
   return (
@@ -98,7 +127,7 @@ export default function AdminMembersPage() {
 
       <Card className="mb-6">
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <Field label="Search"><Input type="search" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') loadMembers(1, filterParams().toString()); }} placeholder="Name, email, mobile" /></Field>
+          <Field label="Search"><Input type="search" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') loadMembers(1, withMemberSort(filterParams().toString(), appliedSort)); }} placeholder="Name, email, mobile" /></Field>
           {(!phone || moreFilters) && (<>
           <Field label="Gender">
             <Select value={filters.gender} onChange={(e) => setFilters({ ...filters, gender: e.target.value })}>
@@ -121,8 +150,20 @@ export default function AdminMembersPage() {
           </button>
         )}
         <div className="mt-2 flex flex-wrap gap-2">
-          <Button onClick={() => loadMembers(1, filterParams().toString())}>Apply filters</Button>
+          <Button onClick={() => loadMembers(1, withMemberSort(filterParams().toString(), appliedSort))}>Apply filters</Button>
           {isAdmin && <Button variant="ghost" onClick={handleExport}>Export CSV</Button>}
+          {isAdmin && (
+            <label className="ml-auto flex items-center gap-2 text-sm text-ink/70">
+              <span className="whitespace-nowrap">Sort by</span>
+              <Select
+                aria-label="Sort by"
+                value={appliedSort ? `${appliedSort.by}:${appliedSort.dir}` : ''}
+                onChange={(e) => sortBy(SORT_CHOICES.find((c) => c.value === e.target.value)?.sort ?? null)}
+              >
+                {SORT_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </Select>
+            </label>
+          )}
         </div>
       </Card>
 
@@ -134,7 +175,7 @@ export default function AdminMembersPage() {
             <span className="text-ink/70">{appliedSummary.length ? appliedSummary.join(' · ') : isAdmin ? 'none (every member)' : 'none (every member in your locations)'}</span>
           </div>
           {isAdmin && (
-            <Button onClick={() => router.push(`/admin/members/blast?${applied}`)} disabled={totals.count === 0}>
+            <Button onClick={() => router.push(`/admin/members/blast?${withMemberSort(applied, null)}`)} disabled={totals.count === 0}>
               Click here to blast these filtered members
             </Button>
           )}
@@ -163,6 +204,11 @@ export default function AdminMembersPage() {
                 </div>
                 <div className="break-all text-sm text-ink/60">{m.email}</div>
                 <div className="text-sm text-ink/60">{m.mobile} · {m.gender === 'MALE' ? 'Male' : 'Female'} · {calculateAge(new Date(m.dateOfBirth))} · {m.city?.name}</div>
+                {isAdmin && (
+                  <div className="mt-1 text-xs text-ink/50">
+                    Last login: {activityTime(m.lastLoginAt, EVENT_TIME_ZONE)} · Profile updated: {activityTime(m.profileUpdatedAt, EVENT_TIME_ZONE)}
+                  </div>
+                )}
               </>
             );
             return isAdmin
@@ -175,11 +221,11 @@ export default function AdminMembersPage() {
       <div className="overflow-x-auto rounded-xl border border-ink/10 bg-white">
         <table className="w-full whitespace-nowrap text-sm">
           <thead className="bg-cream/50 text-left text-xs font-bold uppercase text-ink/50">
-            <tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Mobile</th><th className="px-4 py-3">Gender</th><th className="px-4 py-3">Age</th><th className="px-4 py-3">City</th><th className="px-4 py-3">Events attended</th>{isAdmin && <th className="px-4 py-3 text-right">Action</th>}</tr>
+            <tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Mobile</th><th className="px-4 py-3">Gender</th><th className="px-4 py-3">Age</th><th className="px-4 py-3">City</th><th className="px-4 py-3">Events attended</th>{isAdmin && <>{sortHeading('lastLogin')}{sortHeading('profileUpdated')}</>}{isAdmin && <th className="px-4 py-3 text-right">Action</th>}</tr>
           </thead>
           <tbody>
             {loadingMembers ? (
-              <tr><td colSpan={8}><Loader label="Loading members…" /></td></tr>
+              <tr><td colSpan={isAdmin ? 10 : 7}><Loader label="Loading members…" /></td></tr>
             ) : members.map((m) => (
               <tr key={m.id} className={`border-t border-ink/5 ${isAdmin ? 'cursor-pointer hover:bg-cream/30' : ''}`} onClick={isAdmin ? () => router.push(`/admin/members/${m.id}`) : undefined}>
                 <td className="px-4 py-3 font-bold text-ink">{m.name}</td>
@@ -189,6 +235,10 @@ export default function AdminMembersPage() {
                 <td className="px-4 py-3 text-ink/60">{calculateAge(new Date(m.dateOfBirth))}</td>
                 <td className="px-4 py-3 text-ink/60">{m.city?.name}</td>
                 <td className="px-4 py-3"><Badge tone="green">{m._count.bookings}</Badge></td>
+                {isAdmin && <>
+                  <td className="px-4 py-3 text-ink/60">{activityTime(m.lastLoginAt, EVENT_TIME_ZONE)}</td>
+                  <td className="px-4 py-3 text-ink/60">{activityTime(m.profileUpdatedAt, EVENT_TIME_ZONE)}</td>
+                </>}
                 {isAdmin && <td className="px-4 py-3 text-right">
                   {/* Same destination as clicking the row: a visible target,
                       as on the events list. */}

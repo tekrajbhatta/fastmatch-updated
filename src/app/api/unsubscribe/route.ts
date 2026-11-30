@@ -18,6 +18,8 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
   if (!read?.ok) return NextResponse.json({ error: 'This unsubscribe link is invalid or has expired.' }, { status: 400 });
 
   // updateMany: the account may have been removed since the email was sent.
-  await prisma.member.updateMany({ where: { id: read.memberId }, data: { marketingOptIn: false } });
+  // Only if they were getting them: that's when it's a change of their own
+  // details (profileUpdatedAt, src/lib/memberActivity.ts). Already off: nothing to do.
+  await prisma.member.updateMany({ where: { id: read.memberId, marketingOptIn: true }, data: { marketingOptIn: false, profileUpdatedAt: new Date() } });
   return NextResponse.json({ ok: true });
 });

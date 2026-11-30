@@ -86,6 +86,8 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
         agreedTermsAt: pending.createdAt, // when they ticked the box
         marketingOptIn: d.marketingOptIn,
         emailVerified: true,
+        // Finishing sign-up logs them in (src/lib/memberActivity.ts).
+        lastLoginAt: new Date(),
       },
     });
   } catch (err) {

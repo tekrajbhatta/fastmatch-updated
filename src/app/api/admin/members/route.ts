@@ -12,6 +12,7 @@ import { sendEmailVerification, sendMobileVerification } from '@/lib/memberVerif
 import { sendEmail } from '@/lib/emails/send';
 import { registeredByAdminEmail, registeredLinks } from '@/lib/emails/signupEmails';
 import { withMobileMatches } from '@/lib/memberSearch';
+import { memberSortFromParams, memberOrderBy } from '@/lib/memberSort';
 import { z } from 'zod';
 import { PASSWORD_MAX, PASSWORD_TOO_LONG } from '@/lib/tokens';
 
@@ -53,6 +54,9 @@ export const GET = withErrorHandling(async (req: NextRequest) => {
   const filter: MemberFilter = await withMobileMatches(memberFilterFromParams(params));
   if (staff.cityIds) filter.cityIds = staff.cityIds;
   const where = buildMemberWhere(filter);
+  // Member activity (last login, profile updated) is Gil's alone: a
+  // franchisee's list has neither the columns nor the sort.
+  const sort = staff.isAdmin ? memberSortFromParams(params) : null;
 
   const [members, total, maleCount, femaleCount, totalMatches] = await Promise.all([
     prisma.member.findMany({
@@ -61,11 +65,12 @@ export const GET = withErrorHandling(async (req: NextRequest) => {
         // dateOfBirth is needed for the Age column on the Members screen —
         // age is computed client-side rather than stored.
         id: true, name: true, email: true, mobile: true, gender: true, dateOfBirth: true, createdAt: true,
+        ...(staff.isAdmin ? { lastLoginAt: true, profileUpdatedAt: true } : {}),
         city: { select: { name: true } },
         // "Events attended": paid, at events that have happened (src/lib/attended.ts).
         _count: { select: { bookings: { where: attendedBookingWhere() } } },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: memberOrderBy(sort),
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),

@@ -112,6 +112,13 @@ model Member {
   emailHeldBack  Boolean   @default(false)
   // What that check said ("Unknown: Unreachable"), for the admin's member page.
   emailCheck     String?
+  // Member activity (Gil, Dec 2026), for the admin. lastLoginAt: the last time
+  // the site signed them in (the login form, finishing sign-up, the Welcome
+  // form). profileUpdatedAt: the last time THEY changed their own details
+  // (src/lib/memberActivity.ts). Deliberately not @updatedAt: bounces,
+  // imports, the email check and admin edits change the row too.
+  lastLoginAt      DateTime?
+  profileUpdatedAt DateTime?
   isAdmin        Boolean   @default(false)
   // True for an account made for a friend someone else booked in: they never
   // chose a password. Their booking email carries a one-time "set your
@@ -151,6 +158,10 @@ model Member {
   franchiseFrom   DateTime?
   franchiseTill   DateTime?
   franchiseCities City[]    @relation("FranchiseCities")
+
+  // The admin's Members list sorts by these.
+  @@index([lastLoginAt])
+  @@index([profileUpdatedAt])
 }
 
 model City {

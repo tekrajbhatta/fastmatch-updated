@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
+import { ownDetailsChanged } from '@/lib/memberActivity';
 import { readPurposeToken, PASSWORD_MAX, PASSWORD_TOO_LONG } from '@/lib/tokens';
 import { signSession, SESSION_COOKIE_OPTIONS, rememberDevice } from '@/lib/auth';
 import { calculateAge } from '@/lib/age';
@@ -125,6 +126,12 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
     return NextResponse.json({ error: 'Please choose your city.' }, { status: 400 });
   }
   const gender = data.gender && member._count.bookings === 0 ? data.gender : member.gender;
+  const now = new Date();
+  // Their own details, over what the friend who booked them in typed: the
+  // time is kept only if they changed something (src/lib/memberActivity.ts).
+  const changedDetails = ownDetailsChanged(member, {
+    name: data.name, mobile: data.mobile, cityId: data.cityId, dateOfBirth: dob, marketingOptIn: data.marketingOptIn,
+  });
 
   const updated = await prisma.member.update({
     where: { id: member.id },
@@ -142,6 +149,9 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
       emailBounced: false,
       bounceReason: null,
       emailHeldBack: false,
+      // The Welcome form logs them in.
+      lastLoginAt: now,
+      ...(changedDetails || gender !== member.gender ? { profileUpdatedAt: now } : {}),
       agreedTerms: true,
       agreedTermsAt: new Date(),
       // A changed number isn't verified, whatever the old one was.

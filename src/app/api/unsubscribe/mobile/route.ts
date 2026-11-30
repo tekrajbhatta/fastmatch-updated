@@ -30,6 +30,8 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
   const candidates = await prisma.$queryRaw<{ id: string; mobile: string }[]>`
     SELECT id, mobile FROM \`Member\` WHERE REGEXP_REPLACE(mobile, '[^0-9]', '') LIKE ${`%${wanted.slice(-9)}`}`;
   const ids = candidates.filter((m) => sameMobile(m.mobile, wanted)).map((m) => m.id);
-  if (ids.length) await prisma.member.updateMany({ where: { id: { in: ids } }, data: { marketingOptIn: false } });
+  // Only if they were getting them: that's when it's a change of their own
+  // details (profileUpdatedAt, src/lib/memberActivity.ts). Already off: nothing to do.
+  if (ids.length) await prisma.member.updateMany({ where: { id: { in: ids }, marketingOptIn: true }, data: { marketingOptIn: false, profileUpdatedAt: new Date() } });
   return NextResponse.json({ ok: true });
 });

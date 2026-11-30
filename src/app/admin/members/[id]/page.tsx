@@ -12,6 +12,8 @@ import { AU_MOBILE_MESSAGE } from '@/lib/mobile';
 import { bookingStatusLabel } from '@/lib/paymentMethod';
 import { latestAdultDateOfBirth } from '@/lib/age';
 import { hasStripePayment } from '@/lib/stripePayment';
+import { activityTime } from '@/lib/memberSort';
+import { EVENT_TIME_ZONE } from '@/lib/datetime';
 
 interface Booking {
   id: string; badge: number; status: string; paidAmount: string; checkedIn: boolean;
@@ -29,6 +31,8 @@ interface MemberDetail {
   contactMethod: string; marketingOptIn: boolean; emailBounced: boolean; bounceReason: string | null;
   // The email check (Nov 2026): held back from blasts when it couldn't confirm the address.
   emailHeldBack: boolean; emailCheck: string | null;
+  // Member activity (src/lib/memberActivity.ts).
+  lastLoginAt: string | null; profileUpdatedAt: string | null;
   emailVerified: boolean; mobileVerified: boolean; isAdmin: boolean; awaitingPasswordSetup: boolean; passwordSetByAdmin: boolean;
   bookings: Booking[];
   matches: { id: string; result: string; memberAId: string; memberBId: string }[];
@@ -162,6 +166,9 @@ export default function MemberDetailPage() {
             <InfoRow label="Terms & Conditions" value={member.agreedTerms ? `Accepted${member.agreedTermsAt ? ` on ${new Date(member.agreedTermsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}` : 'Not yet accepted'} warn={!member.agreedTerms} />
             <InfoRow label="Password" value={member.awaitingPasswordSetup ? 'Not set yet (added by a friend)' : member.passwordSetByAdmin ? 'The one FastMatch set (they’ll be asked to keep or change it)' : 'Their own'} />
             {member.isAdmin && <InfoRow label="Admin access" value="Yes" />}
+            {/* Sydney time. "Profile updated" is only their own changes, not Gil's edits. */}
+            <InfoRow label="Last login" value={activityTime(member.lastLoginAt, EVENT_TIME_ZONE)} />
+            <InfoRow label="Profile updated" value={activityTime(member.profileUpdatedAt, EVENT_TIME_ZONE)} note={member.profileUpdatedAt ? 'When they last changed their own details.' : undefined} />
           </dl>
         </Card>
       )}

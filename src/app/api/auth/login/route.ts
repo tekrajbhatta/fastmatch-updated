@@ -98,6 +98,11 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
   const locked = franchiseLockedReason(member);
   if (locked) return NextResponse.json({ error: locked }, { status: 403 });
 
+  // Last login, for the admin (src/lib/memberActivity.ts). Never in the way
+  // of logging in: a failure here is only logged.
+  await prisma.member.update({ where: { id: member.id }, data: { lastLoginAt: new Date() } })
+    .catch((err) => console.error('Login: could not record the time', err));
+
   const token = signSession(member);
   // Something still to do before they can book (email or mobile unconfirmed,
   // terms not accepted), or a password the admin set that they haven't yet

@@ -39,7 +39,8 @@ describe('the opt-out link in blast texts: by mobile number', () => {
     h.candidates = [{ id: 'a', mobile: '0412 345 678' }, { id: 'b', mobile: '+61412345678' }, { id: 'c', mobile: '0512 345 678' }];
     const res = await POST(post('/api/unsubscribe/mobile', { mobile: '0412-345-678' }));
     expect(res.status).toBe(200);
-    expect(h.updates).toEqual([{ where: { id: { in: ['a', 'b'] } }, data: { marketingOptIn: false } }]);
+    // Only those still getting offers; the time is their own change of details (src/lib/memberActivity.ts).
+    expect(h.updates).toEqual([{ where: { id: { in: ['a', 'b'] }, marketingOptIn: true }, data: { marketingOptIn: false, profileUpdatedAt: expect.any(Date) } }]);
   });
 
   it('answers the same when the number isn\'t ours, so it can\'t be used to look members up', async () => {
@@ -65,7 +66,7 @@ describe('the Unsubscribe link in blast emails', () => {
     const token = jwt.sign({ memberId: 'm1', purpose: 'unsubscribe' }, 'test-secret-for-g4');
     const res = await POST(post('/api/unsubscribe', { token }));
     expect(res.status).toBe(200);
-    expect(h.updates).toEqual([{ where: { id: 'm1' }, data: { marketingOptIn: false } }]);
+    expect(h.updates).toEqual([{ where: { id: 'm1', marketingOptIn: true }, data: { marketingOptIn: false, profileUpdatedAt: expect.any(Date) } }]);
   });
 
   it('refuses a token that isn\'t an unsubscribe link', async () => {
@@ -84,7 +85,7 @@ describe('the one-click unsubscribe in blast emails\' headers (RFC 8058; Gil, 7 
     const req = new NextRequest(`https://fastmatch.test/api/unsubscribe/one-click?token=${token}`, { method: 'POST', body: 'List-Unsubscribe=One-Click', headers: { 'content-type': 'application/x-www-form-urlencoded' } });
     const res = await POST(req);
     expect(res.status).toBe(200);
-    expect(h.updates).toEqual([{ where: { id: 'm9' }, data: { marketingOptIn: false } }]);
+    expect(h.updates).toEqual([{ where: { id: 'm9', marketingOptIn: true }, data: { marketingOptIn: false, profileUpdatedAt: expect.any(Date) } }]);
   });
 
   it('opened as a link (or by a mail scanner), it changes nothing and goes to the page that asks', async () => {

@@ -11,6 +11,8 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
   const member = await getSessionMember(req);
   if (!member) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
 
-  await prisma.member.update({ where: { id: member.id }, data: { marketingOptIn: false } });
+  // Only if they were getting them: that's when it's a change of their own
+  // details (profileUpdatedAt, src/lib/memberActivity.ts). Already off: nothing to do.
+  await prisma.member.updateMany({ where: { id: member.id, marketingOptIn: true }, data: { marketingOptIn: false, profileUpdatedAt: new Date() } });
   return NextResponse.json({ ok: true });
 });

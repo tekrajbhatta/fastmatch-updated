@@ -60,7 +60,7 @@ async function applyEmailChange(t: { memberId: string; email?: string; from?: st
   try {
     // A new address hasn't bounced: one that did stays marked on the old
     // address only (it used to stay "bounced" for good, and no blasts came).
-    await prisma.member.update({ where: { id: member.id }, data: { email: t.email, emailVerified: true, emailBounced: false, bounceReason: null, emailHeldBack: false, emailCheck: null } });
+    await prisma.member.update({ where: { id: member.id }, data: { email: t.email, emailVerified: true, emailBounced: false, bounceReason: null, emailHeldBack: false, emailCheck: null, profileUpdatedAt: new Date() } });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') return NextResponse.json(taken, { status: 409 });
     throw err;
