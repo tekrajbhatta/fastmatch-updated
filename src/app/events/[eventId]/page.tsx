@@ -18,6 +18,7 @@ import { checkInState, checkInWindow } from '@/lib/eventNight';
 import { formatPrice } from '@/lib/price';
 import { calculateAge } from '@/lib/age';
 import { NETWORK_ERROR } from '@/lib/networkError';
+import { whenShown } from '@/lib/pageShown';
 
 interface EventDetail {
   id: string;
@@ -101,6 +102,20 @@ export default function EventDetailPage() {
     const code = new URLSearchParams(window.location.search).get('code');
     if (code) setDiscountCode(code.trim().toUpperCase().slice(0, 50));
   }, [eventId]);
+
+  // A logged-in member opening this page is counted, once per page opened, for
+  // the admin (src/lib/eventViews.ts). Only from here, in the browser: a link
+  // prefetch never runs this, and a page opened ahead of time waits until it's
+  // really shown. The server leaves out Gil and franchisees.
+  const viewCounted = useRef<string | null>(null);
+  useEffect(() => {
+    if (!me || viewCounted.current === eventId) return;
+    viewCounted.current = eventId;
+    whenShown(document, () => {
+      // The answer is read, so the request finishes (it's otherwise left open).
+      fetch(`/api/events/${eventId}/view`, { method: 'POST' }).then((r) => r.text()).catch(() => {});
+    });
+  }, [me, eventId]);
 
   // Coming Back from the payment page can restore this page exactly as it was
   // left — mid-"Booking…". Reset the button so they can try again.

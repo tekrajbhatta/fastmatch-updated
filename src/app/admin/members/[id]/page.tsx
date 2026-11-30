@@ -33,6 +33,12 @@ interface MemberDetail {
   emailHeldBack: boolean; emailCheck: string | null;
   // Member activity (src/lib/memberActivity.ts).
   lastLoginAt: string | null; profileUpdatedAt: string | null;
+  // Event pages they opened while logged in (src/lib/eventViews.ts), latest first, and how many in all.
+  eventViews: {
+    eventId: string; firstViewedAt: string; lastViewedAt: string; viewCount: number;
+    event: { id: string; name: string; startsAt: string; venue: { name: string; address: string | null }; city: { name: string } | null };
+  }[];
+  _count: { eventViews: number };
   emailVerified: boolean; mobileVerified: boolean; isAdmin: boolean; awaitingPasswordSetup: boolean; passwordSetByAdmin: boolean;
   bookings: Booking[];
   matches: { id: string; result: string; memberAId: string; memberBId: string }[];
@@ -247,6 +253,32 @@ export default function MemberDetailPage() {
             </div>
           ))}
         </div>
+      </Card>
+
+      <Card className="mb-6">
+        {/* Logged in, on the event's own page; times on Sydney's clock. */}
+        <h2 className="font-extrabold text-ink">Events viewed ({member._count.eventViews})</h2>
+        <p className="mb-3 text-sm text-ink/60">Event pages they opened while logged in, latest first.</p>
+        {member.eventViews.length === 0 && <p className="text-sm text-ink/40">None yet.</p>}
+        <div className="space-y-2">
+          {member.eventViews.map((v) => (
+            <div key={v.eventId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-cream/40 p-3">
+              <div>
+                <a href={`/admin/events/${v.event.id}`} className="text-sm font-bold text-ink hover:text-plum hover:underline">{v.event.name}</a>
+                <div className="text-xs text-ink/50">
+                  {venueLine(v.event.venue)} · {new Date(v.event.startsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: timeZoneForCity(v.event.city?.name) })}
+                </div>
+              </div>
+              <div className="text-right text-xs text-ink/60">
+                <div><b className="text-ink">{v.viewCount === 1 ? 'Viewed once' : `Viewed ${v.viewCount} times`}</b></div>
+                <div>Last {activityTime(v.lastViewedAt, EVENT_TIME_ZONE)}{v.viewCount > 1 && <> · first {activityTime(v.firstViewedAt, EVENT_TIME_ZONE)}</>}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {member._count.eventViews > member.eventViews.length && (
+          <p className="mt-2 text-xs text-ink/50">And {member._count.eventViews - member.eventViews.length} more, viewed earlier.</p>
+        )}
       </Card>
 
       <Card className="mb-6">

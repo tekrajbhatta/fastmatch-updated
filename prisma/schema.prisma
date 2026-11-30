@@ -144,6 +144,7 @@ model Member {
   ratingsReceived Rating[] @relation("RatingsReceived")
   matchesAsA     Match[]   @relation("MatchAsMemberA")
   matchesAsB     Match[]   @relation("MatchAsMemberB")
+  eventViews     EventView[]
 
   // Never store raw card data — Stripe customer/payment method references only
   stripeCustomerId String?
@@ -294,6 +295,7 @@ model Event {
   matches  Match[]
   feedback Feedback[]
   excludedFromCampaigns Campaign[] @relation("CampaignExcludeBooked")
+  views    EventView[]
 
   @@index([startsAt])
   @@index([themeId])
@@ -547,6 +549,23 @@ model CampaignSend {
   retryOfId       String?
   startedAt       DateTime           @default(now())
   completedAt     DateTime?
+}
+
+// Event pages a member opened while logged in (Gil, Dec 2026): one row per
+// member and event, not one per view. Recorded by the page itself once it's
+// open in the browser (POST /api/events/:id/view), so a link prefetch never
+// counts. Not for Gil or franchisees. Goes with the member or the event.
+model EventView {
+  member        Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  memberId      String
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId       String
+  firstViewedAt DateTime
+  lastViewedAt  DateTime
+  viewCount     Int      @default(1)
+
+  @@id([memberId, eventId])
+  @@index([eventId])
 }
 
 // "Member Feedback" — what members send from the Feedback page. Emailed to

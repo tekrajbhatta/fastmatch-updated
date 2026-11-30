@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth';
+
+/** The member page lists this many event views at most (the latest), and says how many more. */
+const EVENT_VIEWS_SHOWN = 200;
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { nameProblemSentence } from '@/lib/personName';
 import { isAustralianMobile, sameMobile, AU_MOBILE_MESSAGE } from '@/lib/mobile';
@@ -29,6 +32,13 @@ export const GET = withErrorHandling(async (req: NextRequest, ctx: { params: Pro
         },
         orderBy: { createdAt: 'desc' },
       },
+      // Event pages they opened while logged in (src/lib/eventViews.ts), latest first.
+      eventViews: {
+        orderBy: { lastViewedAt: 'desc' },
+        take: EVENT_VIEWS_SHOWN,
+        include: { event: { select: { id: true, name: true, startsAt: true, venue: { select: { name: true, address: true } }, city: { select: { name: true } } } } },
+      },
+      _count: { select: { eventViews: true } },
     },
   });
 
