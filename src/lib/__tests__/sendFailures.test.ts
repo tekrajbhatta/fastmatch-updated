@@ -22,6 +22,8 @@ const db = vi.hoisted(() => ({
   // Other sends of the blast (for startMissedSend), and those it creates.
   otherSends: [] as any[],
   created: [] as any[],
+  // A blast's tracked links (src/lib/blastLinks.ts), as the database keeps them.
+  blastLinks: [] as { campaignId: string; url: string; urlHash: string }[],
 }));
 
 vi.mock('../prisma', () => ({
@@ -35,6 +37,16 @@ vi.mock('../prisma', () => ({
         create: async ({ data }: any) => { const row = { id: `new${db.created.length + 1}`, ...data }; db.created.push(row); return row; },
       },
     })),
+    blastLink: {
+      createMany: vi.fn(async ({ data }: any) => {
+        for (const r of data) if (!db.blastLinks.some((l) => l.campaignId === r.campaignId && l.urlHash === r.urlHash)) db.blastLinks.push(r);
+        return { count: data.length };
+      }),
+      findMany: vi.fn(async ({ where }: any) => db.blastLinks
+        .map((l, i) => ({ ...l, id: `link${i + 1}` }))
+        .filter((l) => l.campaignId === where.campaignId && where.urlHash.in.includes(l.urlHash))
+        .map((l) => ({ id: l.id, url: l.url }))),
+    },
     member: {
       findUnique: vi.fn(async ({ where }: any) => db.members.get(where.id) ?? null),
       findMany: vi.fn(async ({ where }: any) => (where.id.in as string[]).map((id) => db.members.get(id)).filter(Boolean)),
@@ -107,6 +119,7 @@ beforeEach(() => {
   db.raw.length = 0;
   db.otherSends = [];
   db.created.length = 0;
+  db.blastLinks.length = 0;
   process.env.JWT_SECRET = 'test-secret';
 });
 
@@ -289,6 +302,35 @@ describe('blast batch: pacing and members who missed out', () => {
     await processCampaignSendBatch('s1');
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(sendSmsBulk).not.toHaveBeenCalled();
+  });
+
+  it('each member\'s email links to this site through their own tracked link; Unsubscribe and the rest stay as they were (Dec 2026)', async () => {
+    const APP = 'https://fastmatch.com.au';
+    const before = process.env.APP_URL;
+    process.env.APP_URL = APP;
+    try {
+      for (const id of ['m01', 'm02']) db.members.set(id, member(id));
+      db.send = blast(['m01', 'm02'], { id: 'c1', bookingLink: `${APP}/events/e1`, freeText: '<!--rich--><p>See <a href="https://venue.example.com">the venue</a>.</p>' });
+      sendEmail.mockImplementation(async () => {});
+      const { processCampaignSendBatch } = await import('../campaigns/runSend');
+      const { readClickToken } = await import('../blastLinks');
+      await processCampaignSendBatch('s1');
+
+      // One tracked link for the blast (Book Now), however many members.
+      expect(db.blastLinks).toEqual([{ campaignId: 'c1', url: `${APP}/events/e1`, urlHash: expect.any(String) }]);
+      for (const [i, call] of sendEmail.mock.calls.entries()) {
+        const html: string = call[0].html;
+        const tokens = [...html.matchAll(/href="https:\/\/fastmatch\.com\.au\/r\/([^"]+)"/g)].map((m) => readClickToken(m[1], 'test-secret'));
+        expect(tokens).toEqual([{ linkId: 'link1', memberId: ['m01', 'm02'][i] }]);
+        expect(html).not.toContain(`href="${APP}/events/e1"`);
+        expect(html).toContain(`href="${APP}/unsubscribe?token=`);
+        expect(html).toContain(`href="${APP}/account/edit-profile"`);
+        expect(html).toContain('href="https://venue.example.com"');
+        expect(html).toContain('href="mailto:gil@fastmatch.com.au"');
+      }
+    } finally {
+      if (before === undefined) delete process.env.APP_URL; else process.env.APP_URL = before;
+    }
   });
 
   it('"Send to the N who missed out" starts a resend of exactly those, once', async () => {

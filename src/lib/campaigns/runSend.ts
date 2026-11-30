@@ -13,6 +13,8 @@ import { withMobileMatches } from '../memberSearch';
 import { maskMobile } from '../logMask';
 import { blastFilterSchema, BAD_FILTER } from './fields';
 import { waitForBlastSlot } from './pacing';
+import { trackableUrls, trackLinks, clickUrl } from '../blastLinks';
+import { ensureBlastLinks } from './blastClicks';
 import type { Prisma } from '@prisma/client';
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
@@ -164,6 +166,25 @@ export async function processCampaignSendBatch(sendId: string) {
   const owners = sendSms ? await textOwners(recipientIds, campaign.ignorePreference) : null;
   // Which recipients each number belongs to, to put failed texts against them.
   const byMobile = new Map<string, string[]>();
+  // The email's content, the same for everyone but the Unsubscribe link.
+  const emailFields = {
+    emailBody: campaign.emailBody,
+    heading: campaign.heading,
+    freeText: campaign.freeText,
+    eventDetailsText: campaign.eventDetailsText,
+    bookingLink: campaign.bookingLink,
+    photoUrl: campaign.photoUrl,
+    bannerImageUrl: campaign.bannerImageUrl,
+    venueLogoUrl: campaign.venueLogoUrl,
+  };
+  // Its links to pages on this site, tracked when a member clicks them
+  // (src/lib/blastLinks.ts): each address gets its BlastLink row once, and
+  // each member's email links to /r/<link>.<member>.<signature>. Unsubscribe
+  // and "Update your details" aren't tracked.
+  const linkIds = campaign.sendEmail
+    ? await ensureBlastLinks(campaign.id, trackableUrls(resolveCampaignEmailHtml(emailFields, `${process.env.APP_URL}/unsubscribe`, cleanRichHtml)))
+    : new Map<string, string>();
+
   // Recipients something failed for in this batch (counted once each).
   const failedIds = new Set<string>();
   // Of those, the ones whose email Mailgun kept refusing for now (not a dead
@@ -197,20 +218,13 @@ export async function processCampaignSendBatch(sendId: string) {
         try {
           const unsubscribeToken = jwt.sign({ memberId: recipient.id, purpose: 'unsubscribe' }, JWT_SECRET, { algorithm: 'HS256' });
           const unsubscribeUrl = `${process.env.APP_URL}/unsubscribe?token=${unsubscribeToken}`;
-          const html = resolveCampaignEmailHtml(
-            {
-              emailBody: campaign.emailBody,
-              heading: campaign.heading,
-              freeText: campaign.freeText,
-              eventDetailsText: campaign.eventDetailsText,
-              bookingLink: campaign.bookingLink,
-              photoUrl: campaign.photoUrl,
-              bannerImageUrl: campaign.bannerImageUrl,
-              venueLogoUrl: campaign.venueLogoUrl,
-            },
-            unsubscribeUrl,
+          const html = trackLinks(
             // Cleaned again as it goes out (it was when saved).
-            cleanRichHtml,
+            resolveCampaignEmailHtml(emailFields, unsubscribeUrl, cleanRichHtml),
+            (url) => {
+              const linkId = linkIds.get(url);
+              return linkId ? clickUrl(linkId, recipient.id) : null;
+            },
           );
           // This sender's turn (src/lib/campaigns/pacing.ts): one blast email
           // every 1.5 seconds across the site, under Mailgun's limit.

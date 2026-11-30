@@ -145,6 +145,7 @@ model Member {
   matchesAsA     Match[]   @relation("MatchAsMemberA")
   matchesAsB     Match[]   @relation("MatchAsMemberB")
   eventViews     EventView[]
+  blastClicks    BlastClick[]
 
   // Never store raw card data — Stripe customer/payment method references only
   stripeCustomerId String?
@@ -525,6 +526,8 @@ model Campaign {
   updatedAt DateTime @updatedAt
 
   sends CampaignSend[]
+  // Its links on this site, tracked when clicked (src/lib/blastLinks.ts).
+  links BlastLink[]
 }
 
 // One row per actual send of a Campaign — this is what the "History" tab
@@ -549,6 +552,39 @@ model CampaignSend {
   retryOfId       String?
   startedAt       DateTime           @default(now())
   completedAt     DateTime?
+}
+
+// A link in a blast's email to a page on this site, tracked when a member
+// clicks it (Gil, Dec 2026; src/lib/blastLinks.ts): one row per blast and
+// address. The email links to /r/<link>.<member>.<signature>, and the
+// address itself is only ever read from here, never from the link, so a
+// link can't be made to go anywhere else.
+model BlastLink {
+  id         String       @id @default(cuid())
+  campaign   Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignId String
+  url        String       @db.VarChar(2048)
+  // SHA-256 of url: the unique key (an address can be longer than an index allows).
+  urlHash    String       @db.Char(64)
+  createdAt  DateTime     @default(now())
+  clicks     BlastClick[]
+
+  @@unique([campaignId, urlHash])
+}
+
+// Clicks on a blast's tracked link: one row per member and link (so per
+// member, blast and address), with the first and last time and how many.
+model BlastClick {
+  member         Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  memberId       String
+  link           BlastLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  linkId         String
+  firstClickedAt DateTime
+  lastClickedAt  DateTime
+  clickCount     Int       @default(1)
+
+  @@id([memberId, linkId])
+  @@index([linkId])
 }
 
 // Event pages a member opened while logged in (Gil, Dec 2026): one row per

@@ -88,7 +88,16 @@ patterns as the FastmatchLive codebase.
   `src/lib/emailCheck.ts`): Invalid → marked bounced; Unknown/Risky → held back
   from email blasts (`Member.emailHeldBack`, shown on the admin member page)
   until a send ticks "Also send to addresses the email check couldn't confirm"
-  (Send tab, one send at a time) or the member uses a link we emailed them. `GET /api/admin/sms-credits` is a placeholder for the provider
+  (Send tab, one send at a time) or the member uses a link we emailed them.
+
+  **Link tracking** (Dec 2026, `src/lib/blastLinks.ts`): as each blast email
+  goes out, its links to pages on this site become
+  `/r/<link>.<member>.<HMAC signature>` (key from `JWT_SECRET`, no expiry).
+  `src/app/r/[token]/route.ts` records the click (`BlastClick`, one row per
+  member and link) and 302s to the address stored in `BlastLink` — never one
+  from the request, and only on this site. A bad token goes to the homepage.
+  Not tracked: Unsubscribe, Update your details, other sites, tel:/mailto:,
+  test sends and every transactional email. Mailgun's own click tracking stays off. `GET /api/admin/sms-credits` is a placeholder for the provider
   balance banner ("194.250 credits remaining"). Email sending is real
   (Mailgun over SMTP); SMS is a real Cellcast implementation. Both fall back
   to `console.log` when credentials are absent.
