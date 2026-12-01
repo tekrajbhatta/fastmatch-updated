@@ -1,10 +1,11 @@
 'use client';
 
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { Field, Input, Select, Button, Card, Badge, Loader, BackLink } from '@/components/ui';
 import BlastTestSend from '@/components/BlastTestSend';
 import BlastSendProgress, { blastOutcome } from '@/components/BlastSendProgress';
+import { ProgressBar } from '@/components/Spinner';
 import SmsCounter from '@/components/SmsCounter';
 import EmailPreview from '@/components/EmailPreview';
 import Modal from '@/components/Modal';
@@ -73,6 +74,10 @@ function ViewBlastInner() {
   // The send that has just COMPLETED, so the admin gets told it finished
   // instead of being left staring at "sending…".
   const [justSent, setJustSent] = useState<Send | null>(null);
+  // The send whose progress is being shown, to say when it has finished.
+  const watchedSend = useRef<string | null>(null);
+  // Counts failed checks, so a dropped connection doesn't stop the updates.
+  const [pollRetry, setPollRetry] = useState(0);
   // The send request is in flight (see handleConfirmSend).
   const [startingSend, setStartingSend] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -92,12 +97,27 @@ function ViewBlastInner() {
       return c;
     });
   }
-  function loadHistory() {
-    fetch(`/api/admin/campaigns/${id}/sends`).then((r) => r.json()).then((data) => {
-      setSends(data);
-      const inProgress = data.find((s: Send) => s.status === 'SENDING' || s.status === 'PAUSED');
-      setActiveSend(inProgress ?? null);
-    });
+  /**
+   * The History list and the send in progress, if any. A send going when the
+   * page opened (Gil left the page and came back) is shown with its live
+   * progress, exactly as one started here; when the send being shown
+   * finishes, it says so ("1,480 / 1,480 sent").
+   */
+  async function refreshSends(): Promise<boolean> {
+    const data: unknown = await fetch(`/api/admin/campaigns/${id}/sends`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!Array.isArray(data)) return false;
+    const list = data as Send[];
+    setSends(list);
+    const inFlight = list.find((s) => s.status === 'SENDING' || s.status === 'PAUSED') ?? null;
+    setActiveSend(inFlight);
+    if (inFlight) {
+      watchedSend.current = inFlight.id;
+    } else if (watchedSend.current) {
+      const done = list.find((s) => s.id === watchedSend.current);
+      watchedSend.current = null;
+      if (done?.status === 'SENT') setJustSent(done);
+    }
+    return true;
   }
 
   // The real rendered email, via the same function the send loop uses.
@@ -112,11 +132,22 @@ function ViewBlastInner() {
       setSavedFilter(c.filter ?? {});
       setBoxes(boxesFromSavedFilter(c.filter));
     });
-    loadHistory(); loadRenderedPreview();
+    refreshSends(); loadRenderedPreview();
     fetch('/api/cities').then((r) => r.json()).then(setCities);
     // A number or nothing: an error reply (say the login ran out) has no credits, and the strip just stays hidden.
     fetch('/api/admin/sms-credits').then((r) => r.json()).then((d) => setSmsCredits(typeof d?.credits === 'number' ? d.credits : null)).catch(() => {});
   }, [id]);
+
+  // While a send is going, its numbers update every 2 seconds on every tab,
+  // whether it was started on this page or was already going when it opened.
+  useEffect(() => {
+    if (activeSend?.status !== 'SENDING') return;
+    const timer = setTimeout(() => {
+      refreshSends().then((ok) => { if (!ok) setPollRetry((n) => n + 1); });
+    }, 2000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSend, pollRetry]);
 
   useEffect(() => {
     if (tab !== 'clicks') return;
@@ -217,33 +248,15 @@ function ViewBlastInner() {
       if (!res.ok) {
         setSendError(typeof data.error === 'string' ? data.error : 'The blast could not be sent.');
         // A send already going (or paused) shows with its Pause / Cancel buttons.
-        loadHistory();
+        await refreshSends();
         return;
       }
-      // Poll for progress
-      await pollSend();
+      // Its progress, updated every 2 seconds until it's done.
+      await refreshSends();
     } catch {
       setSendError('The blast could not be sent. Check your connection and try again.');
     } finally {
       setStartingSend(false);
-    }
-  }
-
-  async function pollSend() {
-    loadHistory();
-    const latest = await fetch(`/api/admin/campaigns/${id}/sends`).then((r) => r.json());
-    const current = latest[0];
-
-    // Only an in-flight send belongs in `activeSend`. This used to assign
-    // `latest[0]` unconditionally, so a FINISHED send stayed there and the
-    // progress block — whose label was a two-way ternary with no completion
-    // branch — sat on "N/N sending…" forever.
-    const inFlight = current && (current.status === 'SENDING' || current.status === 'PAUSED');
-    setActiveSend(inFlight ? current : null);
-    setJustSent(current && current.status === 'SENT' ? current : null);
-
-    if (current && current.status === 'SENDING') {
-      setTimeout(() => pollSend(), 2000);
     }
   }
 
@@ -277,13 +290,13 @@ function ViewBlastInner() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setHistoryError(typeof data.error === 'string' ? data.error : 'It could not be sent. Please try again.');
-        loadHistory();
+        await refreshSends();
         return;
       }
       setConfirmingMissed(null);
       setJustSent(null);
       setTab('send');
-      await pollSend();
+      await refreshSends();
     } catch {
       setHistoryError('It could not be sent. Check your connection and try again.');
     } finally {
@@ -294,12 +307,12 @@ function ViewBlastInner() {
   async function handlePause() {
     if (!activeSend) return;
     await fetch(`/api/admin/campaigns/${id}/sends/${activeSend.id}/pause`, { method: 'POST' });
-    loadHistory();
+    await refreshSends();
   }
   async function handleResume() {
     if (!activeSend) return;
     await fetch(`/api/admin/campaigns/${id}/sends/${activeSend.id}/resume`, { method: 'POST' });
-    pollSend();
+    await refreshSends();
   }
   async function handleCancel() {
     if (!activeSend) return;
@@ -307,7 +320,7 @@ function ViewBlastInner() {
     await fetch(`/api/admin/campaigns/${id}/sends/${activeSend.id}/cancel`, { method: 'POST' }).catch(() => null);
     setCancelling(false);
     setConfirmingCancel(false);
-    loadHistory();
+    await refreshSends();
   }
 
   if (!campaign || !boxes) return <Loader label="Loading blast…" />;
@@ -590,6 +603,16 @@ function ViewBlastInner() {
                   </div>
                   <Badge tone={s.status === 'SENT' ? 'green' : 'muted'}>{s.status}</Badge>
                 </div>
+                {/* Still going: its progress, updated every 2 seconds (refreshSends). */}
+                {(s.status === 'SENDING' || s.status === 'PAUSED') && (
+                  <div className="mt-2">
+                    <ProgressBar value={s.sentCount} max={Math.max(s.totalRecipients, 1)} label="Blast sending progress" barClassName={s.status === 'PAUSED' ? 'bg-ink/30' : 'bg-plum'} />
+                    <p className="mt-1 text-xs text-ink/50">
+                      {s.status === 'PAUSED' ? 'Paused. ' : 'Sending now: this updates as it goes. '}
+                      <button type="button" onClick={() => setTab('send')} className="font-bold text-plum underline">{s.status === 'PAUSED' ? 'Resume or cancel it on the Send tab' : 'Pause or cancel it on the Send tab'}</button>
+                    </p>
+                  </div>
+                )}
                 {canResend && (
                   <Button variant="ghost" onClick={() => { setHistoryError(null); setConfirmingMissed(s); }} className="mt-2 w-full">
                     Send to the {countOf(missed, 'member', 'members')} who missed out

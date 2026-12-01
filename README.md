@@ -41,7 +41,14 @@ patterns as the FastmatchLive codebase.
 - **Members**: search/filter with summary totals (count, gender split, total
   matches) alongside the results — **paginated** (50 per page) and totals
   computed via database-level aggregates rather than loading rows, since
-  the real member count is 64,286 and only going to grow. Individual member
+  the real member count is 64,286 and only going to grow. Page numbers with
+  First/Last and "Go to page" (`src/components/Pagination.tsx`,
+  `src/lib/pageItems.ts`); the page is kept in the address, so a reload or
+  Back from a member returns to it. The CSV export streams in batches of
+  5,000 (`src/app/api/admin/members/export/route.ts`) instead of loading every
+  member at once. Tested Dec 2026 with about 200,000 members: any page in
+  under half a second, the export in about 16 s using ~440 MB (it used 1.9 GB
+  before). Individual member
   detail view (`GET /api/admin/members/:id`, includes booking and match
   history — "click a member to view their details" on the real screen).
   **Filter and Blast** (`POST /api/admin/members/filter-and-blast`) — takes
@@ -62,7 +69,9 @@ patterns as the FastmatchLive codebase.
   any freely-typed address/number, not a fixed one) → edit if still Unused →
   **Send Blast Now** (`/send`, starts a new `CampaignSend`) → **pause/
   resume/cancel** per-send (`/sends/:sendId/pause` etc.) → **History**
-  (`GET /sends`, every past send of this blast).
+  (`GET /sends`, every past send of this blast). A send still going shows its
+  progress on the Send tab and a progress bar in History, updated every 2
+  seconds, including after the admin leaves the blast and comes back.
 
   **Batched, not one long loop**: real list sizes run 100-5,000, which risks
   a serverless timeout if sent in one request. `processCampaignSendBatch()`
@@ -99,8 +108,11 @@ patterns as the FastmatchLive codebase.
   Not tracked: Unsubscribe, Update your details, other sites, tel:/mailto:,
   test sends and every transactional email. Mailgun's own click tracking stays off.
   Gil sees them on a blast's Clicks tab (`/api/admin/campaigns/:id/clicks`),
-  on each member's page, and with the Members list's "Clicked a blast"
-  filter (`clickedBlast=1`, kept by a blast made from that list). `GET /api/admin/sms-credits` is a placeholder for the provider
+  on each member's page, and with the Members list's "Clicked a link in"
+  filter: one blast (`clickedBlast=<blast id>`, choices from
+  `/api/admin/members/clicked-blasts`, newest first) or any blast
+  (`clickedBlast=any`; an older `1` means the same). A blast made from that
+  list keeps it. `GET /api/admin/sms-credits` is a placeholder for the provider
   balance banner ("194.250 credits remaining"). Email sending is real
   (Mailgun over SMTP); SMS is a real Cellcast implementation. Both fall back
   to `console.log` when credentials are absent.

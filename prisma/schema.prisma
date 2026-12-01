@@ -161,9 +161,10 @@ model Member {
   franchiseTill   DateTime?
   franchiseCities City[]    @relation("FranchiseCities")
 
-  // The admin's Members list sorts by these.
+  // The admin's Members list sorts by these (createdAt: its usual order, newest first).
   @@index([lastLoginAt])
   @@index([profileUpdatedAt])
+  @@index([createdAt])
 }
 
 model City {

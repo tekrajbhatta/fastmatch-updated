@@ -16,7 +16,20 @@ const h = vi.hoisted(() => ({ admin: null as any, queries: [] as string[] }));
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     blastLink: { findMany: vi.fn(async () => [{ id: 'L1', url: 'https://fastmatch.com.au/events/e1' }, { id: 'L2', url: 'https://fastmatch.com.au/events' }]) },
-    $queryRaw: vi.fn(async (strings: TemplateStringsArray) => { h.queries.push(strings.join('?')); return [{ members: BigInt(2), clicks: BigInt(5) }]; }),
+    $queryRaw: vi.fn(async (strings: TemplateStringsArray) => {
+      const text = strings.join('?');
+      h.queries.push(text);
+      // The choices' "N members clicked", per blast; otherwise one blast's totals.
+      if (/GROUP BY l.`campaignId`/.test(text)) return [{ campaignId: 'c2', clickers: BigInt(7) }];
+      return [{ members: BigInt(2), clicks: BigInt(5) }];
+    }),
+    campaign: {
+      findMany: vi.fn(async () => [
+        { id: 'c1', title: 'Day 1', sends: [{ startedAt: new Date('2026-11-30T02:00:00Z') }] },
+        { id: 'c3', title: 'Never sent', sends: [] },
+        { id: 'c2', title: 'Day 2', sends: [{ startedAt: new Date('2026-11-30T20:41:00Z') }] },
+      ]),
+    },
     blastClick: {
       findMany: vi.fn(async () => [
         { linkId: 'L1', clickCount: 3, firstClickedAt: new Date('2026-12-01T00:00:00Z'), lastClickedAt: new Date('2026-12-01T01:00:00Z'), member: { id: 'm1', name: 'Olivia', email: 'olivia@example.com' } },
@@ -35,24 +48,49 @@ vi.mock('@/lib/auth', async (orig) => ({
 
 beforeEach(() => { h.admin = null; h.queries = []; });
 
-describe('"Clicked a blast" on the Members list', () => {
-  it('means members with a click on any blast link', () => {
+describe('"Clicked a link in" on the Members list (a blast, or any)', () => {
+  it('one blast means a click on one of its own links; "any" (or true, as saved before Dec 2026) any blast\'s', () => {
+    expect(buildMemberWhere({ clickedBlast: 'cm123' })).toMatchObject({ blastClicks: { some: { link: { campaignId: 'cm123' } } } });
+    expect(buildMemberWhere({ clickedBlast: 'any' })).toMatchObject({ blastClicks: { some: {} } });
     expect(buildMemberWhere({ clickedBlast: true })).toMatchObject({ blastClicks: { some: {} } });
     expect(buildMemberWhere({})).not.toHaveProperty('blastClicks');
   });
 
-  it('travels in the address, and says so in "Filter currently applied"', () => {
-    const f = memberFilterFromParams(new URLSearchParams('cityId=syd&clickedBlast=1'));
-    expect(f).toMatchObject({ cityId: 'syd', clickedBlast: true });
-    expect(memberFilterToParams(f).get('clickedBlast')).toBe('1');
-    expect(memberFilterFromParams(new URLSearchParams('clickedBlast=yes')).clickedBlast).toBeUndefined();
-    expect(describeMemberFilter({ clickedBlast: true })).toEqual(['Clicked a blast']);
+  it('travels in the address (an earlier link\'s "1" still meaning any), and says which in "Filter currently applied"', () => {
+    const f = memberFilterFromParams(new URLSearchParams('cityId=syd&clickedBlast=cm123'));
+    expect(f).toMatchObject({ cityId: 'syd', clickedBlast: 'cm123' });
+    expect(memberFilterToParams(f).get('clickedBlast')).toBe('cm123');
+    expect(memberFilterFromParams(new URLSearchParams('clickedBlast=1')).clickedBlast).toBe('any');
+    expect(memberFilterFromParams(new URLSearchParams('clickedBlast=any')).clickedBlast).toBe('any');
+    for (const bad of ['', 'a b', '<x>', 'x'.repeat(65)]) expect(memberFilterFromParams(new URLSearchParams({ clickedBlast: bad })).clickedBlast, bad).toBeUndefined();
+    expect(describeMemberFilter({ clickedBlast: 'cm123' }, undefined, 'We’re back!!')).toEqual(['Clicked a link in “We’re back!!”']);
+    expect(describeMemberFilter({ clickedBlast: 'cm123' })).toEqual(['Clicked a link in “a chosen blast”']);
+    expect(describeMemberFilter({ clickedBlast: 'any' })).toEqual(['Clicked a link in any blast']);
   });
 
-  it('a blast made from that list keeps it, and its Send tab shows it with a Remove button', () => {
-    const saved = blastFilterSchema.parse({ cityId: 'syd', clickedBlast: true });
-    expect(saved).toEqual({ cityId: 'syd', clickedBlast: true });
-    expect(otherSavedFilterParts(saved)).toEqual([{ key: 'clickedBlast', label: 'Clicked a blast' }]);
+  it('a blast made from that list keeps it (old saved ones too), and its Send tab shows it with a Remove button', () => {
+    expect(blastFilterSchema.parse({ cityId: 'syd', clickedBlast: 'cm123' })).toEqual({ cityId: 'syd', clickedBlast: 'cm123' });
+    expect(blastFilterSchema.parse({ clickedBlast: true })).toEqual({ clickedBlast: true });
+    expect(blastFilterSchema.safeParse({ clickedBlast: 'not an id!' }).success).toBe(false);
+    expect(otherSavedFilterParts({ clickedBlast: 'cm123' })).toEqual([{ key: 'clickedBlast', label: 'Clicked a link in “a chosen blast”' }]);
+    expect(otherSavedFilterParts({ clickedBlast: true })).toEqual([{ key: 'clickedBlast', label: 'Clicked a link in any blast' }]);
+  });
+});
+
+describe('the "Clicked a link in" choices', () => {
+  const list = async () => {
+    const { GET } = await import('@/app/api/admin/members/clicked-blasts/route');
+    return GET(new NextRequest('https://fastmatch.com.au/api/admin/members/clicked-blasts'));
+  };
+
+  it('are Gil\'s only', async () => {
+    expect((await list()).status).toBe(403);
+  });
+
+  it('are the blasts with tracked links, the most recently sent first, each with how many members clicked', async () => {
+    h.admin = { id: 'gil', isAdmin: true };
+    const body = await (await list()).json();
+    expect(body.map((b: any) => [b.title, b.clickers])).toEqual([['Day 2', 7], ['Day 1', 0], ['Never sent', 0]]);
   });
 });
 

@@ -39,9 +39,10 @@ export interface MemberFilter {
   // Blasts: also email addresses the email check couldn't confirm (held back,
   // Member.emailHeldBack). Off unless the Send tab's box is ticked for a send.
   includeHeldBack?: boolean;
-  // Members who have clicked a link in any blast email (src/lib/blastLinks.ts):
+  // Members who have clicked a link in a blast's emails (src/lib/blastLinks.ts):
+  // a blast's id, or "any" (or true, as saved before Dec 2026) for any blast.
   // Gil's Members filter, and a blast made from it.
-  clickedBlast?: boolean;
+  clickedBlast?: boolean | string;
 }
 
 export function buildMemberWhere(filter: MemberFilter): Prisma.MemberWhereInput {
@@ -66,7 +67,8 @@ export function buildMemberWhere(filter: MemberFilter): Prisma.MemberWhereInput 
   if (filter.marketingOptInOnly) where.marketingOptIn = true;
   if (filter.contactMethods?.length) where.contactMethod = { in: filter.contactMethods };
   if (filter.excludeBounced) where.emailBounced = false;
-  if (filter.clickedBlast) where.blastClicks = { some: {} };
+  if (filter.clickedBlast === true || filter.clickedBlast === 'any') where.blastClicks = { some: {} };
+  else if (typeof filter.clickedBlast === 'string' && filter.clickedBlast) where.blastClicks = { some: { link: { campaignId: filter.clickedBlast } } };
   if (filter.excludeAwaitingPasswordSetup) where.awaitingPasswordSetup = false;
   if (filter.reachableBy) {
     const { email, sms, respectContactMethod } = filter.reachableBy;

@@ -79,8 +79,9 @@ export const blastFilterSchema = z.object({
   marketingOptInOnly: z.preprocess(blank, z.boolean().optional()),
   // The Send tab's "Also send to addresses the email check couldn't confirm".
   includeHeldBack: z.preprocess(blank, z.boolean().optional()),
-  // From the Members list's "Clicked a blast": kept, or the blast would go to everyone else too.
-  clickedBlast: z.preprocess(blank, z.boolean().optional()),
+  // From the Members list's "Clicked a link in": a blast's id or "any" (true,
+  // saved before Dec 2026, is "any"). Kept, or the blast would go to everyone else too.
+  clickedBlast: z.preprocess(blank, z.union([z.literal(true), z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)]).optional()),
 });
 export type BlastFilter = z.infer<typeof blastFilterSchema>;
 

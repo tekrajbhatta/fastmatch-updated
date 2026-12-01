@@ -61,12 +61,15 @@ export default function BlastFilteredMembersPage() {
   const [starting, setStarting] = useState(false);
 
   const filter = useMemo(() => memberFilterFromParams(new URLSearchParams(query ?? '')), [query]);
-  const summary = describeMemberFilter(filter, cities.find((c) => c.id === filter.cityId)?.name);
+  // Every blast's title, for "Clicked a link in “…”" (the list below leaves some out).
+  const [blastTitles, setBlastTitles] = useState<Record<string, string>>({});
+  const summary = describeMemberFilter(filter, cities.find((c) => c.id === filter.cityId)?.name, filter.clickedBlast ? blastTitles[filter.clickedBlast] : undefined);
   const campaignId = selected && selected !== NEW ? selected : null;
   const dirty = JSON.stringify({ title, content }) !== savedSnapshot;
 
   function loadBlasts() {
     return fetch('/api/admin/campaigns').then((r) => r.json()).then((list: BlastOption[]) => {
+      setBlastTitles(Object.fromEntries(list.map((b) => [b.id, b.title])));
       // "Stop re-using" blasts that have been sent can't be sent again.
       setBlasts(list.filter((b) => b.reusable || !b.hasBeenSent));
     });

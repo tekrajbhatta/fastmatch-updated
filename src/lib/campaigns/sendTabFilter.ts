@@ -85,6 +85,10 @@ export function otherSavedFilterParts(saved: unknown): { key: string; label: str
   const search = typeof f.search === 'string' ? f.search.trim() : '';
   return [
     ...(search ? [{ key: 'search', label: describeMemberFilter({ search })[0] }] : []),
-    ...(f.clickedBlast === true ? [{ key: 'clickedBlast', label: describeMemberFilter({ clickedBlast: true })[0] }] : []),
+    ...(f.clickedBlast === true || f.clickedBlast === 'any'
+      ? [{ key: 'clickedBlast', label: describeMemberFilter({ clickedBlast: 'any' })[0] }]
+      : typeof f.clickedBlast === 'string' && f.clickedBlast
+        ? [{ key: 'clickedBlast', label: describeMemberFilter({ clickedBlast: f.clickedBlast })[0] }]
+        : []),
   ];
 }
