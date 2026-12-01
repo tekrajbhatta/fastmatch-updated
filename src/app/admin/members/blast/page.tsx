@@ -12,6 +12,7 @@ import EmailPreview from '@/components/EmailPreview';
 import Modal from '@/components/Modal';
 import { countOf } from '@/lib/plural';
 import { leftOutSentence, leftOutPart, type LeftOutGroup } from '@/lib/campaigns/leftOut';
+import { backToMembersList, savedMembersList } from '@/lib/membersListReturn';
 
 interface BlastOption { id: string; title: string; blastStatus: string; reusable: boolean; hasBeenSent: boolean }
 interface City { id: string; name: string }
@@ -39,6 +40,8 @@ const EMPTY: BlastContent = {
  */
 export default function BlastFilteredMembersPage() {
   const [query, setQuery] = useState<string | null>(null);
+  // Where the Members list was left in this tab (src/lib/membersListReturn.ts).
+  const [savedList, setSavedList] = useState<string | null>(null);
   const [cities, setCities] = useState<City[]>([]);
   const [blasts, setBlasts] = useState<BlastOption[]>([]);
   const [smsCredits, setSmsCredits] = useState<number | null>(null);
@@ -78,6 +81,7 @@ export default function BlastFilteredMembersPage() {
   useEffect(() => {
     // Normalised, so only the Members screen's own filter fields come along.
     setQuery(memberFilterToParams(memberFilterFromParams(new URLSearchParams(window.location.search))).toString());
+    setSavedList(savedMembersList());
     fetch('/api/cities').then((r) => r.json()).then(setCities);
     fetch('/api/admin/sms-credits').then((r) => r.json()).then((d) => setSmsCredits(typeof d?.credits === 'number' ? d.credits : null)).catch(() => {});
     loadBlasts();
@@ -206,7 +210,9 @@ export default function BlastFilteredMembersPage() {
 
   if (query === null) return <Loader />;
   const canSend = !!selected && (content.sendEmail || content.sendSms) && (audience?.recipients ?? 0) > 0 && !saving;
-  const backHref = `/admin/members${query ? `?${query}` : ''}`;
+  // Back to the list that was left (same page and sort) when it had this
+  // filter; otherwise this filter's first page.
+  const backHref = backToMembersList(savedList, query);
 
   return (
     <div className="mx-auto max-w-2xl">

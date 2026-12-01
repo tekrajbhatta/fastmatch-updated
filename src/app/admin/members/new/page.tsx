@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Card, BackLink } from '@/components/ui';
 import NewMemberFields, { BLANK_NEW_MEMBER, type NewMemberForm } from '@/components/NewMemberFields';
+import { backToMembersList, savedMembersList, MEMBERS_LIST } from '@/lib/membersListReturn';
 
 /**
  * The Members page's "Add member" (Gil, Q30: "you should be able to add
@@ -19,9 +20,12 @@ export default function AddMemberPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<{ id: string; name: string; missed: string[] } | null>(null);
+  // "Back to members": the list as it was left (src/lib/membersListReturn.ts).
+  const [backHref, setBackHref] = useState(MEMBERS_LIST);
 
   useEffect(() => {
     fetch('/api/cities').then((r) => r.json()).then(setCities);
+    setBackHref(backToMembersList(savedMembersList()));
   }, []);
 
   const set = (patch: Partial<NewMemberForm>) => setForm((f) => ({ ...f, ...patch }));
@@ -64,7 +68,7 @@ export default function AddMemberPage() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <BackLink href="/admin/members">Back to members</BackLink>
+      <BackLink href={backHref}>Back to members</BackLink>
       <h1 className="mb-1 text-2xl font-extrabold text-ink">Add member</h1>
       <p className="mb-6 text-sm text-ink/60">
         Registers someone without booking them into an event (to add them to an event, use its &ldquo;Add a new member&rdquo;).

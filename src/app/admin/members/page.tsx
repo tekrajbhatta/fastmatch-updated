@@ -12,6 +12,7 @@ import { useStaff, useCityChoices } from '@/components/StaffContext';
 import { memberSortFromParams, withMemberSort, nextMemberSort, activityTime, MEMBER_SORT_KEYS, MEMBER_SORT_LABELS, type MemberSort, type MemberSortKey } from '@/lib/memberSort';
 import { EVENT_TIME_ZONE } from '@/lib/datetime';
 import Pagination from '@/components/Pagination';
+import { rememberMembersList, MEMBERS_LIST } from '@/lib/membersListReturn';
 
 interface Member {
   id: string; name: string; email: string; mobile: string; city: { name: string }; gender: string; dateOfBirth: string; _count: { bookings: number };
@@ -88,18 +89,23 @@ export default function AdminMembersPage() {
     setLoadingMembers(true);
     fetch(`/api/admin/members?${params}`).then((r) => r.json()).then((data) => {
       if (seq !== loadSeq.current) return;
+      // Past the end (the last member on that page deleted since, or an old
+      // address): the last page instead.
+      if (data.page > data.totalPages) { loadMembers(data.totalPages, query, scrollToList); return; }
       setLoadingMembers(false);
       setMembers(data.members);
       setTotals(data.totals);
       setTotalPages(data.totalPages);
       setPage(data.page);
       if (data.pageSize) setPageSize(data.pageSize);
-      // The address keeps the filter, sort and page, so coming Back from a
-      // member's page lands on the same page of the same list.
+      // The address keeps the filter, sort and page, so the browser's Back
+      // from a member's page lands on the same page of the same list, and
+      // it's remembered for the "Back to members" links.
       const address = new URLSearchParams(query);
       if (data.page > 1) address.set('page', String(data.page));
       const qs = address.toString();
       window.history.replaceState(window.history.state, '', qs ? `?${qs}` : window.location.pathname);
+      rememberMembersList(qs ? `${MEMBERS_LIST}?${qs}` : MEMBERS_LIST);
       if (scrollToList) listTop.current?.scrollIntoView({ block: 'start' });
     }).catch(() => { if (seq === loadSeq.current) setLoadingMembers(false); });
   }

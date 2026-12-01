@@ -14,6 +14,7 @@ import { latestAdultDateOfBirth } from '@/lib/age';
 import { hasStripePayment } from '@/lib/stripePayment';
 import { activityTime } from '@/lib/memberSort';
 import { EVENT_TIME_ZONE } from '@/lib/datetime';
+import { backToMembersList, savedMembersList, MEMBERS_LIST } from '@/lib/membersListReturn';
 
 interface Booking {
   id: string; badge: number; status: string; paidAmount: string; checkedIn: boolean;
@@ -67,6 +68,11 @@ export default function MemberDetailPage() {
   // that has paid bookings behind it should never be enough.
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // "Back to members" (and after a delete): the list as it was left, same
+  // page, filter and sort (src/lib/membersListReturn.ts).
+  const [backHref, setBackHref] = useState(MEMBERS_LIST);
+  useEffect(() => { setBackHref(backToMembersList(savedMembersList())); }, []);
 
   useEffect(() => {
     fetch(`/api/admin/members/${id}`).then((r) => r.json()).then(setMember);
@@ -128,7 +134,7 @@ export default function MemberDetailPage() {
       setConfirmingDelete(false);
       return;
     }
-    router.push('/admin/members');
+    router.push(backHref);
     router.refresh();
   }
 
@@ -138,7 +144,7 @@ export default function MemberDetailPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink href="/admin/members">Back to members</BackLink>
+      <BackLink href={backHref}>Back to members</BackLink>
       <h1 className="mb-1 text-2xl font-extrabold text-ink">{member.name}</h1>
       <p className="mb-6 text-sm text-ink/60">
         {[member.email, member.mobile || 'No mobile', member.city?.name ?? 'No city', `${age} years old`].join(' · ')}
@@ -346,7 +352,7 @@ export default function MemberDetailPage() {
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="ghost" onClick={() => router.push('/admin/members')}>Back to Members</Button>
+        <Button variant="ghost" onClick={() => router.push(backHref)}>Back to Members</Button>
         {!editing && <Button onClick={startEditing}>Edit member</Button>}
         {!confirmingDelete && <Button variant="danger" onClick={() => { setConfirmingDelete(true); setError(null); }}>Delete member</Button>}
       </div>

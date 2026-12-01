@@ -43,8 +43,11 @@ patterns as the FastmatchLive codebase.
   computed via database-level aggregates rather than loading rows, since
   the real member count is 64,286 and only going to grow. Page numbers with
   First/Last and "Go to page" (`src/components/Pagination.tsx`,
-  `src/lib/pageItems.ts`); the page is kept in the address, so a reload or
-  Back from a member returns to it. The CSV export streams in batches of
+  `src/lib/pageItems.ts`). The page, filter and sort are kept in the address
+  (a reload or the browser's Back returns to them) and remembered for the
+  browser tab, so "Back to members" on a member's page, Add member and the
+  blast page returns to the list as it was left
+  (`src/lib/membersListReturn.ts`). The CSV export streams in batches of
   5,000 (`src/app/api/admin/members/export/route.ts`) instead of loading every
   member at once. Tested Dec 2026 with about 200,000 members: any page in
   under half a second, the export in about 16 s using ~440 MB (it used 1.9 GB
