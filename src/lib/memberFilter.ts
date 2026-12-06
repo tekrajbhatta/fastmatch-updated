@@ -1,5 +1,8 @@
 import { Prisma } from '@prisma/client';
 import { birthDateRange } from './age';
+import { joinedDays } from './memberFilterParams';
+import { startOfDayIn, addDays } from './zonedTime';
+import { EVENT_TIME_ZONE } from './datetime';
 
 // Shared shape used by both GET /api/admin/members (search/filter screen)
 // and Campaign.filter (who a newsletter/SMS blast goes to). One filter
@@ -43,6 +46,10 @@ export interface MemberFilter {
   // a blast's id, or "any" (or true, as saved before Dec 2026) for any blast.
   // Gil's Members filter, and a blast made from it.
   clickedBlast?: boolean | string;
+  // Joined (Member.createdAt) on or after / up to these Sydney days,
+  // "YYYY-MM-DD" (memberFilterParams.ts). Gil's Members filter and blasts.
+  joinedFrom?: string;
+  joinedTo?: string;
 }
 
 export function buildMemberWhere(filter: MemberFilter): Prisma.MemberWhereInput {
@@ -93,6 +100,15 @@ export function buildMemberWhere(filter: MemberFilter): Prisma.MemberWhereInput 
     const eventId = filter.excludeBookedIn.eventId;
     where.bookings = {
       none: { status: 'CONFIRMED', ...(eventId ? { eventId } : { event: { startsAt: { gte: new Date() } } }) },
+    };
+  }
+
+  const [joinedFrom, joinedTo] = joinedDays(filter.joinedFrom, filter.joinedTo);
+  if (joinedFrom || joinedTo) {
+    // Whole days on Sydney's clock: from 12:00 am on the first to the end of the last.
+    where.createdAt = {
+      ...(joinedFrom ? { gte: startOfDayIn(joinedFrom, EVENT_TIME_ZONE) } : {}),
+      ...(joinedTo ? { lt: startOfDayIn(addDays(joinedTo, 1), EVENT_TIME_ZONE) } : {}),
     };
   }
 

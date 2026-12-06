@@ -64,6 +64,24 @@ canvas{display:block;max-width:100%;height:auto;border-radius:4px;box-shadow:0 8
 .btn:disabled{opacity:.55;cursor:default}
 .note{color:var(--muted);font-size:.82rem;margin:12px 0 0}
 #status{font-size:.85rem;font-weight:700;min-height:1.2em}
+/* Rich text (Dec 2026): "Venue, date and ages", "Subheading" and "Offer label"
+   are small editors like the blast's Heading and Free text. The text box shows
+   the ad's own background and colours, so white words can be seen. */
+.rte{position:relative;border:1.5px solid var(--line);border-radius:8px;background:var(--field)}
+.rte:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+.rte .bar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 6px;border-bottom:1px solid var(--line);user-select:none}
+.rte .bar button{border:0;background:none;color:var(--fg);border-radius:6px;min-width:30px;height:30px;padding:0 8px;font-size:.8rem;line-height:1}
+.rte .bar button:hover,.rte .bar button[aria-expanded="true"]{background:var(--cream)}
+.rte .bar button[aria-pressed="true"]{background:var(--cream);color:var(--plum);box-shadow:inset 0 0 0 1px var(--plum)}
+.rte .bar .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+/* Weight 500: Chrome counts 600 and up as bold already, so "Bold" would take it off. */
+.rte .ed{min-height:58px;max-height:260px;overflow-y:auto;padding:9px 11px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;font-weight:500;line-height:1.4;outline:none;border-radius:0 0 6px 6px}
+.rte .menu{position:absolute;left:4px;top:100%;z-index:5;width:250px;max-width:calc(100vw - 48px);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;box-shadow:0 8px 24px rgba(30,12,60,.18);display:flex;flex-wrap:wrap;gap:6px}
+.rte .menu[hidden]{display:none}
+.rte .sw{width:28px;height:28px;padding:0;border-radius:6px;border:1px solid rgba(0,0,0,.25)}
+.rte .menu .txt{border:0;background:none;color:var(--plum);font-weight:800;font-size:.78rem;text-decoration:underline;padding:4px 2px}
+.rte .menu .size{border:1px solid var(--line);background:var(--field);color:var(--fg);border-radius:6px;padding:5px 8px;font-size:.8rem;font-weight:700}
+.rte .menu .size:hover{border-color:var(--plum)}
 </style>
 </head>
 <body>
@@ -92,12 +110,12 @@ canvas{display:block;max-width:100%;height:auto;border-radius:4px;box-shadow:0 8
       <input type="text" id="badge">
       <label for="head">Headline</label>
       <input type="text" id="head">
-      <label for="venue">Venue, date and ages <small>(shown prominently each week)</small></label>
-      <textarea id="venue"></textarea>
-      <label for="sub">Subheading</label>
-      <textarea id="sub"></textarea>
-      <label for="offerLabel">Offer label <small>(same size as the subheading)</small></label>
-      <input type="text" id="offerLabel">
+      <label id="venue-label">Venue, date and ages <small>(shown prominently each week)</small></label>
+      <div class="rte" data-field="venue"></div>
+      <label id="sub-label">Subheading</label>
+      <div class="rte" data-field="sub"></div>
+      <label id="offerLabel-label">Offer label <small>(same size as the subheading)</small></label>
+      <div class="rte" data-field="offerLabel"></div>
       <label for="offerText">Offer line</label>
       <input type="text" id="offerText">
       <label for="code">Discount code <small>(leave empty for none)</small></label>
@@ -169,13 +187,113 @@ function applyPreset(i){
   syncForm();draw();save();
 }
 function syncForm(){
-  FIELDS.forEach(function(k){$(k).value=state[k]||''});
+  FIELDS.forEach(function(k){
+    if(RICH_FIELDS.indexOf(k)>=0)$(k).innerHTML=linesHtml(toLines(state[k]));
+    else $(k).value=state[k]||'';
+  });
+  editorLook();
   $('focus').value=state.focus;
   Array.prototype.forEach.call($('tpls').children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-tpl')===state.tpl))});
   Array.prototype.forEach.call($('presets').children,function(b,i){b.setAttribute('aria-pressed',String(i===state.preset))});
   photoEls.forEach(function(b,i){b.setAttribute('aria-pressed',String(!state.custom&&i===state.img))});
   Array.prototype.forEach.call($('tabs').children,function(b,i){b.setAttribute('aria-selected',String(i===state.fmt))});
 }
+
+/* ---------- rich text (Dec 2026) ----------
+   "Venue, date and ages", "Subheading" and "Offer label" can be bold, italic,
+   underlined, coloured, highlighted and sized, like a blast's Heading and Free
+   text (no links: a picture can't have one). Their value is either plain text
+   (the starting points, "Make an ad" on an event, an ad saved before this) or
+   RICH followed by HTML. Whatever the HTML, only its words and those styles are
+   read (domLines) and only that is ever put back on the page (linesHtml), so
+   nothing else in a link or a saved ad can get into the page. */
+var RICH='<!--rich-->';
+var RICH_FIELDS=['venue','sub','offerLabel'];
+var EDITOR_PX=16; /* the editors' normal text size: "Size" is relative to it */
+var SIZE_PCTS=[70,85,100,115,130,150,175,200];
+var TEXT_COLOURS=[['White','#ffffff'],['Green','#a4ce39'],['Red','#e1382e'],['Yellow','#ffd43b'],['Orange','#ff922b'],['Pink','#f783ac'],['Light blue','#74c0fc'],['Lilac','#d0bfff'],['Black','#1f1a24'],['Plum','#3d1e6d']];
+var HIGHLIGHTS=[['Yellow','#fff200'],['Light green','#c8f59a'],['Pink','#ffc2e2'],['Light blue','#bde0fe'],['Orange','#ffd8a8'],['Grey','#e5e5e5'],['White','#ffffff'],['Plum','#3d1e6d']];
+function isColour(v){return /^#[0-9a-f]{3,8}$/i.test(v)||/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i.test(v)}
+function isClear(v){return v==='transparent'||/^rgba\(.*,\s*0\s*\)$/i.test(v)}
+/* A run of words in one style: {t, b, i, u, col, bg, sz}; a line is a list of runs. */
+function sameStyle(a,b){return !!a.b===!!b.b&&!!a.i===!!b.i&&!!a.u===!!b.u&&(a.col||'')===(b.col||'')&&(a.bg||'')===(b.bg||'')&&(a.sz||1)===(b.sz||1)}
+function styleOf(el,st){
+  var n={b:st.b,i:st.i,u:st.u,col:st.col,bg:st.bg,sz:st.sz},tag=el.tagName,css=el.style;
+  if(tag==='B'||tag==='STRONG')n.b=true;
+  if(tag==='I'||tag==='EM')n.i=true;
+  if(tag==='U')n.u=true;
+  if(tag==='FONT'){var fc=el.getAttribute('color');if(fc&&isColour(fc))n.col=fc}
+  if(css){
+    if(css.fontWeight)n.b=css.fontWeight==='bold'||css.fontWeight==='bolder'||+css.fontWeight>=600;
+    if(css.fontStyle)n.i=css.fontStyle==='italic'||css.fontStyle==='oblique';
+    var td=css.textDecorationLine||css.textDecoration;if(td)n.u=/underline/.test(td);
+    if(css.color&&isColour(css.color))n.col=css.color;
+    var bg=css.backgroundColor;if(bg){if(isClear(bg))n.bg='';else if(isColour(bg))n.bg=bg}
+    var fs=/^(\d+(?:\.\d+)?)px$/.exec(css.fontSize||'');
+    if(fs)n.sz=Math.min(2.5,Math.max(0.5,Math.round(+fs[1]/EDITOR_PX*100)/100));
+  }
+  return n;
+}
+/* The lines of an editor (or of parsed HTML): words and styles only. */
+function domLines(root){
+  var lines=[[]];
+  function cur(){return lines[lines.length-1]}
+  function add(text,st){
+    text.replace(/\u00a0/g,' ').split('\n').forEach(function(part,i){
+      if(i>0)lines.push([]);
+      if(!part)return;
+      var line=cur(),last=line[line.length-1];
+      if(last&&sameStyle(last,st))last.t+=part;
+      else line.push({t:part,b:!!st.b,i:!!st.i,u:!!st.u,col:st.col||'',bg:st.bg||'',sz:st.sz||1});
+    });
+  }
+  function walk(node,st){
+    Array.prototype.forEach.call(node.childNodes,function(ch){
+      if(ch.nodeType===3){add(ch.data,st);return}
+      if(ch.nodeType!==1)return;
+      var tag=ch.tagName;
+      if(tag==='BR'){lines.push([]);return}
+      if(/^(SCRIPT|STYLE|TEMPLATE|IMG|SVG|IFRAME|OBJECT|EMBED|VIDEO|AUDIO|CANVAS|INPUT|TEXTAREA|SELECT|BUTTON)$/.test(tag))return;
+      var block=/^(DIV|P|LI|UL|OL|H[1-6]|BLOCKQUOTE|SECTION|ARTICLE)$/.test(tag);
+      if(block&&cur().length)lines.push([]);
+      walk(ch,styleOf(ch,st));
+      if(block&&cur().length)lines.push([]);
+    });
+  }
+  walk(root,{});
+  while(lines.length&&!lines[lines.length-1].length)lines.pop();
+  return lines;
+}
+var linesCache={};
+function toLines(v){
+  v=String(v||'');
+  if(v.indexOf(RICH)!==0)return v.split('\n').map(function(l){return l?[{t:l,b:false,i:false,u:false,col:'',bg:'',sz:1}]:[]});
+  if(linesCache[v])return linesCache[v];
+  /* A parsed document is inert: nothing in it runs or loads. */
+  var doc=new DOMParser().parseFromString('<!DOCTYPE html><body>'+v.slice(RICH.length)+'</body>','text/html');
+  var lines=domLines(doc.body);
+  if(Object.keys(linesCache).length>60)linesCache={};
+  return (linesCache[v]=lines);
+}
+function hasWords(lines){return lines.some(function(l){return l.some(function(r){return r.t.trim()})})}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+/* Lines back to HTML, for an editor and for saving: one div a line. */
+function linesHtml(lines){
+  return lines.map(function(line){
+    if(!line.length)return '<div><br></div>';
+    return '<div>'+line.map(function(r){
+      var css=[];
+      if(r.b)css.push('font-weight:bold');
+      if(r.i)css.push('font-style:italic');
+      if(r.u)css.push('text-decoration:underline');
+      if(r.col&&isColour(r.col))css.push('color:'+r.col);
+      if(r.bg&&isColour(r.bg))css.push('background-color:'+r.bg);
+      if(r.sz&&r.sz!==1)css.push('font-size:'+(Math.round(r.sz*EDITOR_PX*10)/10)+'px');
+      return css.length?'<span style="'+css.join(';')+'">'+esc(r.t)+'</span>':esc(r.t);
+    }).join('')+'</div>';
+  }).join('');
+}
+function editorValue(ed){var lines=domLines(ed);return hasWords(lines)?RICH+linesHtml(lines):''}
 
 /* ---------- drawing ---------- */
 function wrap(c,text,maxW){
@@ -219,6 +337,73 @@ function column(c,x,y,maxW,s,draw,T){
     });
     c.letterSpacing='0px';gap(after);
   }
+  /* A rich field: each line wrapped by words across its styles; a line's
+     height follows its biggest words. Blank lines add nothing, as before. */
+  function rich(value,wt,px,color,lhm,after,fam,caps,ls,stroke){
+    var lines=toLines(value);
+    if(!hasWords(lines))return;
+    fam=fam||FONT;
+    function setFont(r){
+      /* Bold: Manrope's heaviest weight, or, for words that are already that
+         heavy (and Space Mono), a thicker outline. */
+      c.font=(r.i?'italic ':'')+(r.b&&fam===FONT&&wt<800?800:wt)+' '+Math.round(px*r.sz*s)+'px '+fam;
+      c.letterSpacing=ls?Math.round(ls*r.sz*s)+'px':'0px';
+    }
+    lines.forEach(function(line){
+      if(!line.some(function(r){return r.t.trim()}))return;
+      var items=[];
+      line.forEach(function(r){
+        String(caps?r.t.toUpperCase():r.t).split(/(\s+)/).forEach(function(part){
+          if(!part)return;
+          if(/^\s+$/.test(part)){items.push({sp:true,pieces:[{t:' ',r:r}]});return}
+          var last=items[items.length-1];
+          if(last&&!last.sp)last.pieces.push({t:part,r:r});else items.push({sp:false,pieces:[{t:part,r:r}]});
+        });
+      });
+      items.forEach(function(it){
+        it.w=0;
+        it.pieces.forEach(function(p){setFont(p.r);p.w=c.measureText(p.t).width;it.w+=p.w});
+      });
+      var rows=[],row=[],rowW=0,pending=[];
+      items.forEach(function(it){
+        if(it.sp){if(row.length)pending.push(it);return}
+        var pw=pending.reduce(function(a,p){return a+p.w},0);
+        if(row.length&&rowW+pw+it.w>maxW){rows.push(row);row=[it];rowW=it.w}
+        else{row=row.concat(pending,[it]);rowW+=pw+it.w}
+        pending=[];
+      });
+      if(row.length)rows.push(row);
+      rows.forEach(function(r){
+        var pieces=[];r.forEach(function(it){pieces=pieces.concat(it.pieces)});
+        var big=0;pieces.forEach(function(p){big=Math.max(big,px*p.r.sz*s)});
+        var lh=big*lhm;cy+=lh;
+        if(!draw)return;
+        var by=cy-lh*0.22,cx=x;
+        pieces.forEach(function(p){p.x=cx;cx+=p.w});
+        /* Highlights first, behind the words: one band for words next to each other. */
+        for(var a=0;a<pieces.length;a++){
+          var bg=pieces[a].r.bg;if(!bg)continue;
+          var b2=a,hi=0;while(b2+1<pieces.length&&pieces[b2+1].r.bg===bg)b2++;
+          for(var q=a;q<=b2;q++)hi=Math.max(hi,px*pieces[q].r.sz*s);
+          /* A little wider than the words, but not over a letter right next to them ("Nov,"). */
+          var padL=a===0||pieces[a-1].t===' '?hi*0.12:0,padR=b2===pieces.length-1||pieces[b2+1].t===' '?hi*0.12:0;
+          c.fillStyle=bg;c.fillRect(pieces[a].x-padL,by-hi*0.86,pieces[b2].x+pieces[b2].w-pieces[a].x+padL+padR,hi*1.12);
+          a=b2;
+        }
+        pieces.forEach(function(p){
+          var col=p.r.col||color,size=px*p.r.sz*s;
+          setFont(p.r);c.textAlign='left';c.textBaseline='alphabetic';
+          if(p.t!==' '){
+            c.fillStyle=col;c.fillText(p.t,p.x,by);
+            var extra=p.r.b&&!(fam===FONT&&wt<800)?size*0.045:0,sw=(stroke?stroke*s:0)+extra;
+            if(sw){c.strokeStyle=col;c.lineWidth=sw;c.lineJoin='round';c.strokeText(p.t,p.x,by)}
+          }
+          if(p.r.u){c.fillStyle=col;c.fillRect(p.x,by+size*0.1,p.w,Math.max(1,size*0.06))}
+        });
+      });
+    });
+    c.letterSpacing='0px';gap(after);
+  }
   c.textBaseline='alphabetic';
   if(state.badge.trim()){
     font(800,24);c.letterSpacing=Math.round(1.5*s)+'px';
@@ -227,9 +412,9 @@ function column(c,x,y,maxW,s,draw,T){
     c.letterSpacing='0px';cy+=ph;gap(34);
   }
   block(state.head,800,98,T.head,1.05,22,null,false,-1);
-  block(state.venue,800,42,T.venue,1.3,24);
-  block(state.sub,600,38,T.sub,1.38,26);
-  block(state.offerLabel,700,38,T.label,1.3,50,T.labelFont,T.labelCaps,1.5,T.labelStroke);
+  rich(state.venue,800,42,T.venue,1.3,24);
+  rich(state.sub,600,38,T.sub,1.38,26);
+  rich(state.offerLabel,700,38,T.label,1.3,50,T.labelFont,T.labelCaps,1.5,T.labelStroke);
   block(state.offerText,800,48,T.offer,1.2,30);
   var rowH=64*s,cx=x,rowY=cy,hasRow=false;
   if(state.code.trim()){
@@ -328,6 +513,135 @@ function dlAll(){
     .then(function(){say('Saved.')}).catch(fail);
 }
 
+/* ---------- the rich text editors ---------- */
+/* The text box in the ad's own colours: the template's background, and the
+   line's own colour and lettering. */
+function editorLook(){
+  var T=theme(),own={venue:T.venue,sub:T.sub,offerLabel:T.label};
+  RICH_FIELDS.forEach(function(k){
+    var ed=$(k);if(!ed)return;
+    ed.style.background=T.bg;ed.style.color=own[k];
+    if(k==='offerLabel'){ed.style.fontFamily=T.labelFont||FONT;ed.style.textTransform=T.labelCaps?'uppercase':'none';ed.style.letterSpacing='.04em'}
+  });
+}
+var lastRange=null; /* the selection last seen in an editor: what a button acts on */
+function closeMenus(){
+  Array.prototype.forEach.call(document.querySelectorAll('.rte .menu'),function(m){m.hidden=true});
+  Array.prototype.forEach.call(document.querySelectorAll('.rte .bar [aria-expanded]'),function(b){b.setAttribute('aria-expanded','false')});
+}
+function restoreIn(k){
+  var ed=$(k);ed.focus({preventScroll:true});
+  if(lastRange&&lastRange.k===k&&ed.contains(lastRange.r.startContainer)&&ed.contains(lastRange.r.endContainer)){
+    var sel=window.getSelection();sel.removeAllRanges();sel.addRange(lastRange.r);
+  }
+}
+function edited(k){state[k]=editorValue($(k));draw();save();pressedIn(k)}
+function command(k,name,arg){
+  restoreIn(k);
+  document.execCommand('styleWithCSS',false,true);
+  document.execCommand(name,false,arg);
+  closeMenus();edited(k);
+}
+function sizeIn(k,pct){
+  restoreIn(k);
+  /* The browser's own sizes are 1 to 7: mark the words with 7, then put the size in its place. */
+  document.execCommand('styleWithCSS',false,false);
+  document.execCommand('fontSize',false,'7');
+  var ed=$(k),px=(EDITOR_PX*pct/100)+'px';
+  Array.prototype.forEach.call(ed.querySelectorAll('font[size="7"]'),function(f){
+    var sp=document.createElement('span');sp.style.fontSize=px;
+    while(f.firstChild)sp.appendChild(f.firstChild);
+    f.parentNode.replaceChild(sp,f);
+  });
+  Array.prototype.forEach.call(ed.querySelectorAll('[style*="xxx-large"]'),function(e){e.style.fontSize=px});
+  closeMenus();edited(k);
+}
+function pressedIn(k){
+  var bar=$(k).parentNode.querySelector('.bar');
+  ['bold','italic','underline'].forEach(function(n){
+    var b=bar.querySelector('[data-cmd="'+n+'"]');
+    var on=false;try{on=document.queryCommandState(n)}catch(e){}
+    b.setAttribute('aria-pressed',String(on));
+  });
+}
+function buildEditors(){
+  Array.prototype.forEach.call(document.querySelectorAll('.rte'),function(box){
+    var k=box.getAttribute('data-field'),label=$(k+'-label');
+    var bar=document.createElement('div');bar.className='bar';bar.setAttribute('role','toolbar');
+    bar.setAttribute('aria-label','Formatting for '+label.firstChild.textContent.trim());
+    function btn(html,title,onClick,extra){
+      var b=document.createElement('button');b.type='button';b.innerHTML=html;b.title=title;b.setAttribute('aria-label',title);
+      if(extra)Object.keys(extra).forEach(function(a){b.setAttribute(a,extra[a])});
+      /* Pressing a button mustn't take the words out of the text box. */
+      b.addEventListener('mousedown',function(e){e.preventDefault()});
+      b.addEventListener('click',onClick);bar.appendChild(b);return b;
+    }
+    function sep(){var d=document.createElement('span');d.className='sep';d.setAttribute('aria-hidden','true');bar.appendChild(d)}
+    function menu(name,fill){
+      var m=document.createElement('div');m.className='menu';m.hidden=true;m.setAttribute('role','menu');m.setAttribute('data-menu',name);
+      m.addEventListener('mousedown',function(e){e.preventDefault()});
+      fill(m);bar.appendChild(m);return m;
+    }
+    function swatches(m,list,onPick){
+      list.forEach(function(c){
+        var b=document.createElement('button');b.type='button';b.className='sw';b.title=c[0];b.setAttribute('aria-label',c[0]);b.setAttribute('role','menuitem');
+        b.style.background=c[1];b.addEventListener('click',function(){onPick(c[1])});m.appendChild(b);
+      });
+    }
+    var colourMenu=menu('colour',function(m){swatches(m,TEXT_COLOURS,function(c){command(k,'foreColor',c)})});
+    var highlightMenu=menu('highlight',function(m){
+      swatches(m,HIGHLIGHTS,function(c){command(k,'hiliteColor',c)});
+      var none=document.createElement('button');none.type='button';none.className='txt';none.textContent='No highlight';none.setAttribute('role','menuitem');
+      none.addEventListener('click',function(){command(k,'hiliteColor','transparent')});m.appendChild(none);
+    });
+    var sizeMenu=menu('size',function(m){
+      SIZE_PCTS.forEach(function(pct){
+        var b=document.createElement('button');b.type='button';b.className='size';b.setAttribute('role','menuitem');
+        b.textContent=pct===100?'100% (normal)':pct+'%';b.addEventListener('click',function(){sizeIn(k,pct)});m.appendChild(b);
+      });
+    });
+    function toggle(m,b){
+      var open=m.hidden;closeMenus();
+      if(open){m.hidden=false;b.setAttribute('aria-expanded','true')}
+    }
+    btn('<b>B</b>','Bold',function(){command(k,'bold')},{'data-cmd':'bold','aria-pressed':'false'});
+    btn('<i>I</i>','Italic',function(){command(k,'italic')},{'data-cmd':'italic','aria-pressed':'false'});
+    btn('<u>U</u>','Underline',function(){command(k,'underline')},{'data-cmd':'underline','aria-pressed':'false'});
+    sep();
+    var cb=btn('<b style="border-bottom:3px solid #e1382e;line-height:1">A</b> Colour','Text colour',function(){toggle(colourMenu,cb)},{'aria-expanded':'false','data-menu':'colour'});
+    var hb=btn('<b style="background:#fff200;color:#2b2630;padding:0 2px;line-height:1.2">A</b> Highlight','Highlight',function(){toggle(highlightMenu,hb)},{'aria-expanded':'false','data-menu':'highlight'});
+    var sb=btn('Size \u25be','Text size',function(){toggle(sizeMenu,sb)},{'aria-expanded':'false','data-menu':'size'});
+    sep();
+    btn('Clear formatting','Clear the formatting of the selected words',function(){command(k,'removeFormat')});
+    box.insertBefore(bar,box.firstChild);
+
+    var ed=document.createElement('div');ed.className='ed';ed.id=k;ed.contentEditable='true';
+    ed.setAttribute('role','textbox');ed.setAttribute('aria-multiline','true');ed.setAttribute('aria-labelledby',k+'-label');
+    ed.spellcheck=true;
+    ed.addEventListener('focus',function(){try{document.execCommand('defaultParagraphSeparator',false,'div')}catch(e){}});
+    ed.addEventListener('input',function(){edited(k)});
+    /* Pasted words come in plain: format them here. */
+    ed.addEventListener('paste',function(e){
+      e.preventDefault();
+      var t=(e.clipboardData||window.clipboardData).getData('text/plain');
+      document.execCommand('insertText',false,t);
+    });
+    ed.addEventListener('pointerdown',function(){closeMenus()});
+    box.insertBefore(ed,bar.nextSibling);
+    label.addEventListener('click',function(){ed.focus()});
+  });
+  document.addEventListener('selectionchange',function(){
+    var sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+    var r=sel.getRangeAt(0);
+    RICH_FIELDS.forEach(function(k){
+      var ed=$(k);
+      if(ed&&ed.contains(r.startContainer)&&ed.contains(r.endContainer)){lastRange={k:k,r:r.cloneRange()};pressedIn(k)}
+    });
+  });
+  /* A menu closes when something else on the page is pressed. */
+  document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.rte'))closeMenus()});
+}
+
 /* ---------- UI build ---------- */
 [{id:'brand',n:'Brand colours'},{id:'classic',n:'Classic black & red'}].forEach(function(tp){
   var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=tp.n;b.setAttribute('data-tpl',tp.id);
@@ -357,7 +671,11 @@ FORMATS.forEach(function(f,i){
   b.innerHTML='<b></b><span></span>';b.firstChild.textContent=f.name;b.lastChild.textContent=f.dim;
   b.onclick=function(){state.fmt=i;syncForm();draw();save()};$('tabs').appendChild(b);
 });
-FIELDS.forEach(function(k){$(k).addEventListener('input',function(){state[k]=this.value;draw();save()})});
+buildEditors();
+FIELDS.forEach(function(k){
+  if(RICH_FIELDS.indexOf(k)>=0)return; /* the editors' own listeners (buildEditors) */
+  $(k).addEventListener('input',function(){state[k]=this.value;draw();save()});
+});
 $('focus').addEventListener('input',function(){state.focus=+this.value;draw();save()});
 $('dlOne').onclick=dlOne;$('dlAll').onclick=dlAll;
 

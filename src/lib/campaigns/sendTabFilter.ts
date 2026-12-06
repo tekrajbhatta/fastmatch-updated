@@ -1,4 +1,4 @@
-import { describeMemberFilter } from '../memberFilterParams';
+import { describeMemberFilter, joinedDayParam } from '../memberFilterParams';
 
 /**
  * The boxes on a blast's Send tab, read from and written back to the blast's
@@ -30,11 +30,14 @@ export interface SendTabBoxes {
    * small group can't carry on into the next blast by accident.
    */
   includeHeldBack: boolean;
+  /** Joined from / to: Sydney days, "YYYY-MM-DD", or empty for any. */
+  joinedFrom: string;
+  joinedTo: string;
 }
 
 // The saved-filter keys the Send tab shows. Anything else in the filter (the
 // Members list's search) is kept as it is.
-const SEND_TAB_KEYS = ['ageMin', 'ageMax', 'gender', 'cityId', 'contactMethods', 'includeHeldBack'] as const;
+const SEND_TAB_KEYS = ['ageMin', 'ageMax', 'gender', 'cityId', 'contactMethods', 'includeHeldBack', 'joinedFrom', 'joinedTo'] as const;
 
 const asRecord = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
@@ -52,6 +55,8 @@ export function boxesFromSavedFilter(saved: unknown): SendTabBoxes {
     contactMethods: CONTACT_METHODS.filter((m) => methods.includes(m)),
     // Never ticked to begin with (see SendTabBoxes).
     includeHeldBack: false,
+    joinedFrom: joinedDayParam(f.joinedFrom) ?? '',
+    joinedTo: joinedDayParam(f.joinedTo) ?? '',
   };
 }
 
@@ -72,6 +77,10 @@ export function filterWithBoxes(saved: unknown, boxes: SendTabBoxes): Record<str
   const methods = CONTACT_METHODS.filter((m) => boxes.contactMethods.includes(m));
   if (methods.length) next.contactMethods = methods;
   if (boxes.includeHeldBack) next.includeHeldBack = true;
+  const joinedFrom = joinedDayParam(boxes.joinedFrom);
+  const joinedTo = joinedDayParam(boxes.joinedTo);
+  if (joinedFrom) next.joinedFrom = joinedFrom;
+  if (joinedTo) next.joinedTo = joinedTo;
   return next;
 }
 

@@ -15,7 +15,7 @@ import Pagination from '@/components/Pagination';
 import { rememberMembersList, MEMBERS_LIST } from '@/lib/membersListReturn';
 
 interface Member {
-  id: string; name: string; email: string; mobile: string; city: { name: string }; gender: string; dateOfBirth: string; _count: { bookings: number };
+  id: string; name: string; email: string; mobile: string; city: { name: string }; gender: string; dateOfBirth: string; createdAt: string; _count: { bookings: number };
   // Gil's list only (src/lib/memberActivity.ts).
   lastLoginAt?: string | null; profileUpdatedAt?: string | null;
 }
@@ -31,6 +31,9 @@ const SORT_CHOICES: { value: string; label: string; sort: MemberSort | null }[] 
     { value: `${by}:asc`, label: `${MEMBER_SORT_LABELS[by]}, earliest first`, sort: { by, dir: 'asc' as const } },
   ]),
 ];
+/** "1 Dec 2026": the Sydney day a member joined. */
+const joinedDay = (at: string) => new Date(at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: EVENT_TIME_ZONE });
+
 interface Totals { count: number; male: number; female: number; totalMatches: number; }
 interface City { id: string; name: string; }
 
@@ -57,7 +60,7 @@ export default function AdminMembersPage() {
   const loadSeq = useRef(0);
   // The top of the list, scrolled to when another page is chosen at the bottom.
   const listTop = useRef<HTMLDivElement>(null);
-  const [filters, setFilters] = useState({ search: '', gender: '', cityId: '', ageMin: '', ageMax: '', clickedBlast: '' });
+  const [filters, setFilters] = useState({ search: '', gender: '', cityId: '', ageMin: '', ageMax: '', clickedBlast: '', joinedFrom: '', joinedTo: '' });
   // "Clicked a link in": the blasts with tracked links, latest sent first (Gil's only).
   const [clickedBlasts, setClickedBlasts] = useState<ClickedBlast[]>([]);
   // The filter the list on screen was actually loaded with. Export and Blast
@@ -77,6 +80,8 @@ export default function AdminMembersPage() {
     if (filters.ageMin) params.set('ageMin', filters.ageMin);
     if (filters.ageMax) params.set('ageMax', filters.ageMax);
     if (isAdmin && filters.clickedBlast) params.set('clickedBlast', filters.clickedBlast);
+    if (filters.joinedFrom) params.set('joinedFrom', filters.joinedFrom);
+    if (filters.joinedTo) params.set('joinedTo', filters.joinedTo);
     return params;
   }
 
@@ -118,6 +123,7 @@ export default function AdminMembersPage() {
       search: f.search ?? '', gender: f.gender ?? '', cityId: f.cityId ?? '',
       ageMin: f.ageMin != null ? String(f.ageMin) : '', ageMax: f.ageMax != null ? String(f.ageMax) : '',
       clickedBlast: f.clickedBlast ?? '',
+      joinedFrom: f.joinedFrom ?? '', joinedTo: f.joinedTo ?? '',
     });
     const fromAddress = new URLSearchParams(window.location.search);
     const startPage = Number(fromAddress.get('page'));
@@ -141,7 +147,7 @@ export default function AdminMembersPage() {
   const sortHeading = (by: MemberSortKey) => {
     const active = appliedSort?.by === by;
     return (
-      <th className="px-4 py-3" aria-sort={active ? (appliedSort!.dir === 'desc' ? 'descending' : 'ascending') : 'none'}>
+      <th className="px-3 py-3" aria-sort={active ? (appliedSort!.dir === 'desc' ? 'descending' : 'ascending') : 'none'}>
         <button type="button" onClick={() => sortBy(nextMemberSort(appliedSort, by))} className="inline-flex items-center gap-1 font-bold uppercase hover:text-plum" title="Sort by this">
           {MEMBER_SORT_LABELS[by]}
           <span aria-hidden className={active ? 'text-plum' : 'text-ink/25'}>{active && appliedSort!.dir === 'asc' ? '▲' : '▼'}</span>
@@ -181,9 +187,15 @@ export default function AdminMembersPage() {
           <Field label="Age to"><Input type="number" inputMode="numeric" value={filters.ageMax} onChange={(e) => setFilters({ ...filters, ageMax: e.target.value })} /></Field>
           </>)}
         </div>
+        {(!phone || moreFilters) && (
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {/* The day they joined, on Sydney's clock (Gil, Dec 2026: everyone
+              who registered since his ads started). Either can be left empty. */}
+          <Field label="Joined from"><Input type="date" aria-label="Joined from" value={filters.joinedFrom} onChange={(e) => setFilters({ ...filters, joinedFrom: e.target.value })} /></Field>
+          <Field label="Joined to"><Input type="date" aria-label="Joined to" value={filters.joinedTo} onChange={(e) => setFilters({ ...filters, joinedTo: e.target.value })} /></Field>
         {/* Members who clicked a link in a blast's emails (src/lib/blastLinks.ts). */}
-        {isAdmin && (!phone || moreFilters) && (
-          <div className="mb-2 max-w-xl">
+        {isAdmin && (
+          <div className="mb-2 sm:col-span-3">
             <Field label="Clicked a link in">
               <Select aria-label="Clicked a link in" value={filters.clickedBlast} onChange={(e) => setFilters({ ...filters, clickedBlast: e.target.value })}>
                 <option value="">Not filtered</option>
@@ -202,9 +214,11 @@ export default function AdminMembersPage() {
             </Field>
           </div>
         )}
+        </div>
+        )}
         {phone && (
           <button type="button" onClick={() => setMoreFilters((v) => !v)} className="mb-2 text-sm font-bold text-plum hover:underline" aria-expanded={moreFilters}>
-            {moreFilters ? 'Fewer filters' : isAdmin ? 'More filters (gender, city, age, clicks)' : 'More filters (gender, city, age)'}
+            {moreFilters ? 'Fewer filters' : isAdmin ? 'More filters (gender, city, age, joined, clicks)' : 'More filters (gender, city, age, joined)'}
           </button>
         )}
         <div className="mt-2 flex flex-wrap gap-2">
@@ -263,6 +277,7 @@ export default function AdminMembersPage() {
                 </div>
                 <div className="break-all text-sm text-ink/60">{m.email}</div>
                 <div className="text-sm text-ink/60">{m.mobile} · {m.gender === 'MALE' ? 'Male' : 'Female'} · {calculateAge(new Date(m.dateOfBirth))} · {m.city?.name}</div>
+                <div className="text-xs text-ink/50">Joined {joinedDay(m.createdAt)}</div>
                 {isAdmin && (
                   <div className="mt-1 text-xs text-ink/50">
                     Last login: {activityTime(m.lastLoginAt, EVENT_TIME_ZONE)} · Profile updated: {activityTime(m.profileUpdatedAt, EVENT_TIME_ZONE)}
@@ -279,26 +294,29 @@ export default function AdminMembersPage() {
       // A computer: the table (it scrolls sideways if the window is narrow).
       <div className="overflow-x-auto rounded-xl border border-ink/10 bg-white">
         <table className="w-full whitespace-nowrap text-sm">
-          <thead className="bg-cream/50 text-left text-xs font-bold uppercase text-ink/50">
-            <tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Mobile</th><th className="px-4 py-3">Gender</th><th className="px-4 py-3">Age</th><th className="px-4 py-3">City</th><th className="px-4 py-3">Events attended</th>{isAdmin && <>{sortHeading('lastLogin')}{sortHeading('profileUpdated')}</>}{isAdmin && <th className="px-4 py-3 text-right">Action</th>}</tr>
+          {/* Headings may take two lines ("Events / attended"), so the table
+              fits its box with the Joined column too; the rows stay on one. */}
+          <thead className="whitespace-normal bg-cream/50 text-left align-bottom text-xs font-bold uppercase text-ink/50">
+            <tr><th className="px-3 py-3">Name</th><th className="px-3 py-3">Email</th><th className="px-3 py-3">Mobile</th><th className="px-3 py-3">Gender</th><th className="px-3 py-3">Age</th><th className="px-3 py-3">City</th><th className="px-3 py-3">Events attended</th><th className="px-3 py-3">Joined</th>{isAdmin && <>{sortHeading('lastLogin')}{sortHeading('profileUpdated')}</>}{isAdmin && <th className="px-3 py-3 text-right">Action</th>}</tr>
           </thead>
           <tbody>
             {loadingMembers ? (
-              <tr><td colSpan={isAdmin ? 10 : 7}><Loader label="Loading members…" /></td></tr>
+              <tr><td colSpan={isAdmin ? 11 : 8}><Loader label="Loading members…" /></td></tr>
             ) : members.map((m) => (
               <tr key={m.id} className={`border-t border-ink/5 ${isAdmin ? 'cursor-pointer hover:bg-cream/30' : ''}`} onClick={isAdmin ? () => router.push(`/admin/members/${m.id}`) : undefined}>
-                <td className="px-4 py-3 font-bold text-ink">{m.name}</td>
-                <td className="px-4 py-3 text-ink/60">{m.email}</td>
-                <td className="px-4 py-3 text-ink/60">{m.mobile}</td>
-                <td className="px-4 py-3 text-ink/60">{m.gender === 'MALE' ? 'Male' : 'Female'}</td>
-                <td className="px-4 py-3 text-ink/60">{calculateAge(new Date(m.dateOfBirth))}</td>
-                <td className="px-4 py-3 text-ink/60">{m.city?.name}</td>
-                <td className="px-4 py-3"><Badge tone="green">{m._count.bookings}</Badge></td>
+                <td className="px-3 py-3 font-bold text-ink">{m.name}</td>
+                <td className="px-3 py-3 text-ink/60">{m.email}</td>
+                <td className="px-3 py-3 text-ink/60">{m.mobile}</td>
+                <td className="px-3 py-3 text-ink/60">{m.gender === 'MALE' ? 'Male' : 'Female'}</td>
+                <td className="px-3 py-3 text-ink/60">{calculateAge(new Date(m.dateOfBirth))}</td>
+                <td className="px-3 py-3 text-ink/60">{m.city?.name}</td>
+                <td className="px-3 py-3"><Badge tone="green">{m._count.bookings}</Badge></td>
+                <td className="px-3 py-3 text-ink/60">{joinedDay(m.createdAt)}</td>
                 {isAdmin && <>
-                  <td className="px-4 py-3 text-ink/60">{activityTime(m.lastLoginAt, EVENT_TIME_ZONE)}</td>
-                  <td className="px-4 py-3 text-ink/60">{activityTime(m.profileUpdatedAt, EVENT_TIME_ZONE)}</td>
+                  <td className="px-3 py-3 text-ink/60">{activityTime(m.lastLoginAt, EVENT_TIME_ZONE)}</td>
+                  <td className="px-3 py-3 text-ink/60">{activityTime(m.profileUpdatedAt, EVENT_TIME_ZONE)}</td>
                 </>}
-                {isAdmin && <td className="px-4 py-3 text-right">
+                {isAdmin && <td className="px-3 py-3 text-right">
                   {/* Same destination as clicking the row: a visible target,
                       as on the events list. */}
                   <Link

@@ -39,11 +39,12 @@ describe('the Send tab and the saved filter', () => {
   it('opens with the saved filter filled in', () => {
     expect(boxesFromSavedFilter(saved)).toEqual({
       ageMin: '28', ageMax: '40', gender: 'FEMALE', cityId: 'syd', contactMethods: ['EMAIL_AND_SMS', 'SMS'], includeHeldBack: false,
+      joinedFrom: '', joinedTo: '',
     });
   });
 
   it('opens empty for a blast with no saved filter, or a damaged one', () => {
-    const empty = { ageMin: '', ageMax: '', gender: '', cityId: '', contactMethods: [], includeHeldBack: false };
+    const empty = { ageMin: '', ageMax: '', gender: '', cityId: '', contactMethods: [], includeHeldBack: false, joinedFrom: '', joinedTo: '' };
     expect(boxesFromSavedFilter(null)).toEqual(empty);
     expect(boxesFromSavedFilter({})).toEqual(empty);
     expect(boxesFromSavedFilter({ gender: 'X', contactMethods: 'SMS', ageMin: 'abc' })).toEqual(empty);

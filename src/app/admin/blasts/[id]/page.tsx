@@ -427,6 +427,9 @@ function ViewBlastInner() {
                 <option value="">All</option>{cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </Select>
             </Field>
+            {/* The day they joined, on Sydney's clock. Either can be left empty. */}
+            <Field label="Joined from"><Input type="date" aria-label="Joined from" value={boxes.joinedFrom} onChange={(e) => changeBoxes({ joinedFrom: e.target.value })} /></Field>
+            <Field label="Joined to"><Input type="date" aria-label="Joined to" value={boxes.joinedTo} onChange={(e) => changeBoxes({ joinedTo: e.target.value })} /></Field>
           </div>
           {/* Ticks, not a dropdown, so "select both" above can be followed.
               None ticked: any. */}

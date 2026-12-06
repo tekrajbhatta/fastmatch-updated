@@ -3,6 +3,7 @@ import { cleanStoredRich } from '../richTextClean';
 import { oneLine } from '../escapeHtml';
 import { normaliseLink, pictureUrl } from '../eventInput';
 import { CONTACT_METHODS } from './sendTabFilter';
+import { joinedDayParam } from '../memberFilterParams';
 
 /**
  * A blast's editable content, as accepted by PATCH /api/admin/campaigns/:id
@@ -82,6 +83,10 @@ export const blastFilterSchema = z.object({
   // From the Members list's "Clicked a link in": a blast's id or "any" (true,
   // saved before Dec 2026, is "any"). Kept, or the blast would go to everyone else too.
   clickedBlast: z.preprocess(blank, z.union([z.literal(true), z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)]).optional()),
+  // "Joined from / to" (the Members list and the Send tab): whole Sydney days.
+  // Kept, or a blast for new members would go to every member.
+  joinedFrom: z.preprocess(blank, z.string().refine((v) => joinedDayParam(v) !== undefined).optional()),
+  joinedTo: z.preprocess(blank, z.string().refine((v) => joinedDayParam(v) !== undefined).optional()),
 });
 export type BlastFilter = z.infer<typeof blastFilterSchema>;
 

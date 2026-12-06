@@ -39,7 +39,12 @@ patterns as the FastmatchLive codebase.
 - **Discount codes**: list/create/edit/delete — editing an existing (including
   expired) code works instead of only being able to create new ones.
 - **Members**: search/filter with summary totals (count, gender split, total
-  matches) alongside the results — **paginated** (50 per page) and totals
+  matches) alongside the results. "Joined from / to" (Dec 2026) filters by
+  the day a member joined (`Member.createdAt`, whole Sydney days, either end
+  optional): on the list, in its "Joined" column and CSV, and as two boxes on
+  a blast's Send tab (`joinedFrom`/`joinedTo`, kept by `blastFilterSchema`).
+  Imported members kept their old site's join date (none: 10 Nov 2026, the
+  import day). The list is **paginated** (50 per page), with totals
   computed via database-level aggregates rather than loading rows, since
   the real member count is 64,286 and only going to grow. Page numbers with
   First/Last and "Go to page" (`src/components/Pagination.tsx`,

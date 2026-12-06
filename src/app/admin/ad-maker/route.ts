@@ -9,8 +9,12 @@ import { requireStaff } from '@/lib/staff';
  * (his note: "These should be available to franchisees also"). "Make an ad"
  * on an event opens it filled in (src/lib/adMaker.ts).
  *
- * ad-maker.html beside this file is Gil's page exactly as he sent it
- * (fastmatch-ad-maker-standalone.html): a newer version just replaces it. It
+ * ad-maker.html beside this file is Gil's page as he sent it
+ * (fastmatch-ad-maker-standalone.html), with one change of ours (Dec 2026):
+ * "Venue, date and ages", "Subheading" and "Offer label" are rich text
+ * editors (bold, italic, underline, colour, highlight, size), drawn by its
+ * column() as styled runs. A newer version from Gil needs that change made
+ * again (the block marked "rich text (Dec 2026)" and the three editors). It
  * draws the images in the browser and sends nothing anywhere; it loads its
  * zip tool from cdnjs and its fonts from Google Fonts. Not in public/,
  * where anyone could open it: its starting points carry Gil's discount codes.
