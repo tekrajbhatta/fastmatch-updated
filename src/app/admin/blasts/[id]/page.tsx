@@ -62,6 +62,8 @@ function ViewBlastInner() {
   const [previewCount, setPreviewCount] = useState<number | null>(null);
   // Members in the filter held back after the email check (not in the count).
   const [previewHeldBack, setPreviewHeldBack] = useState(0);
+  // How many "Leave out members this blast has already been sent to" left out of that count.
+  const [previewAlreadySent, setPreviewAlreadySent] = useState(0);
   const [previewMembers, setPreviewMembers] = useState<PreviewMember[]>([]);
   const [showMembers, setShowMembers] = useState(false);
   const [activeSend, setActiveSend] = useState<Send | null>(null);
@@ -198,6 +200,7 @@ function ViewBlastInner() {
       if (!res.ok || typeof data.count !== 'number') throw new Error();
       setPreviewCount(data.count);
       setPreviewHeldBack(typeof data.heldBack === 'number' ? data.heldBack : 0);
+      setPreviewAlreadySent(typeof data.alreadySent === 'number' ? data.alreadySent : 0);
       setPreviewMembers(data.members ?? []);
       setShowMembers(false);
       return data.count;
@@ -467,6 +470,24 @@ function ViewBlastInner() {
               </span>
             </label>
           )}
+          {/* Once the blast has gone out (or the box is already ticked): who it reached is recorded (BlastRecipient). */}
+          {(sends.length > 0 || boxes.leaveOutSent) && (
+            <label className="mb-4 flex items-start gap-2 text-sm text-ink">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={boxes.leaveOutSent}
+                onChange={(e) => changeBoxes({ leaveOutSent: e.target.checked })}
+              />
+              <span>
+                Leave out members this blast has already been sent to
+                <span className="mt-0.5 block text-xs text-ink/50">
+                  Anyone an earlier send of this blast reached, by email or text. Members it didn&apos;t reach (an email that failed, or someone left out at the time) still get it.
+                  It stays ticked for this blast until you untick it.
+                </span>
+              </span>
+            </label>
+          )}
           {savedParts.map((part) => (
             <div key={part.key} className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-cream/60 px-3 py-2 text-sm">
               <span className="text-ink/70">Also saved with this blast (from the Members list): <b className="text-ink">{part.label}</b></span>
@@ -487,6 +508,11 @@ function ViewBlastInner() {
               {previewHeldBack > 0 && (
                 <p className="mt-1 text-xs text-ink/60">
                   Not counted: {countOf(previewHeldBack, 'member', 'members')} the email check couldn&apos;t confirm (held back).
+                </p>
+              )}
+              {previewAlreadySent > 0 && (
+                <p className="mt-1 text-xs text-ink/60">
+                  Left out: {countOf(previewAlreadySent, 'member', 'members')} this blast has already been sent to.
                 </p>
               )}
               {showMembers && (

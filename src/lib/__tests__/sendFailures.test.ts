@@ -24,6 +24,9 @@ const db = vi.hoisted(() => ({
   created: [] as any[],
   // A blast's tracked links (src/lib/blastLinks.ts), as the database keeps them.
   blastLinks: [] as { campaignId: string; url: string; urlHash: string }[],
+  // Who each blast reached (BlastRecipient), and whether writing it should fail.
+  reached: [] as { campaignId: string; memberId: string }[],
+  reachedFails: false,
 }));
 
 vi.mock('../prisma', () => ({
@@ -46,6 +49,14 @@ vi.mock('../prisma', () => ({
         .map((l, i) => ({ ...l, id: `link${i + 1}` }))
         .filter((l) => l.campaignId === where.campaignId && where.urlHash.in.includes(l.urlHash))
         .map((l) => ({ id: l.id, url: l.url }))),
+    },
+    blastRecipient: {
+      createMany: vi.fn(async ({ data, skipDuplicates }: any) => {
+        if (db.reachedFails) throw new Error('database unavailable');
+        expect(skipDuplicates).toBe(true);
+        for (const r of data) if (!db.reached.some((x) => x.campaignId === r.campaignId && x.memberId === r.memberId)) db.reached.push({ campaignId: r.campaignId, memberId: r.memberId });
+        return { count: data.length };
+      }),
     },
     member: {
       findUnique: vi.fn(async ({ where }: any) => db.members.get(where.id) ?? null),
@@ -120,6 +131,8 @@ beforeEach(() => {
   db.otherSends = [];
   db.created.length = 0;
   db.blastLinks.length = 0;
+  db.reached.length = 0;
+  db.reachedFails = false;
   process.env.JWT_SECRET = 'test-secret';
 });
 
@@ -428,5 +441,65 @@ describe('result emails (item 15)', () => {
     const html = sendEmail.mock.calls[0][0].html as string;
     expect(html).not.toContain('b2@example.test');
     expect(html).toContain('Sorry you did not have any mutual matches');
+  });
+});
+
+/**
+ * Who a blast reached (Dec 2026), for the Send tab's "Leave out members this
+ * blast has already been sent to": recorded as each email or text goes out.
+ */
+describe('blast batch: who it reached', () => {
+  const blast = (ids: string[], over: Record<string, unknown> = {}) => ({
+    id: 's1', campaignId: 'c1', status: 'SENDING', sentCount: 0, failedCount: 0, recipientIds: ids,
+    campaign: { id: 'c1', sendEmail: true, sendSms: true, ignorePreference: false, subject: 'Hi', smsBody: 'Hi', emailBody: null, heading: 'Hi', freeText: 'x', ...over },
+  });
+
+  it('records everyone an email or a text went to, and nobody a message failed for', async () => {
+    for (const m of [
+      member('m01'), // email and text
+      member('m02'), // email refused for now, text fine: reached by text
+      member('m03', { emailBounced: true }), // text only
+      member('m04', { emailBounced: true }), // no email, text refused: not reached
+      member('m05', { marketingOptIn: false }), // unsubscribed since: nothing
+    ]) db.members.set(m.id, m);
+    db.send = blast(['m01', 'm02', 'm03', 'm04', 'm05']);
+    sendEmail.mockImplementation(async ({ to }: { to: string }) => {
+      if (to === 'm02@example.test') throw Object.assign(new Error('421 try again later'), { responseCode: 421, command: 'DATA' });
+    });
+    sendSmsBulk.mockImplementation(async ({ to }: { to: string[] }) => ({ sent: to.length - 1, failed: [{ to: '0400000004', reason: 'invalid' }] }));
+
+    const { processCampaignSendBatch } = await import('../campaigns/runSend');
+    await processCampaignSendBatch('s1');
+
+    expect(db.reached.map((r) => r.memberId).sort()).toEqual(['m01', 'm02', 'm03']);
+    expect(db.reached.every((r) => r.campaignId === 'c1')).toBe(true);
+  });
+
+  it('an email-only blast records only who it emailed', async () => {
+    for (const m of [member('m01'), member('m02', { emailVerified: false })]) db.members.set(m.id, m);
+    db.send = blast(['m01', 'm02'], { sendSms: false });
+    sendEmail.mockImplementation(async () => {});
+
+    const { processCampaignSendBatch } = await import('../campaigns/runSend');
+    await processCampaignSendBatch('s1');
+
+    expect(db.reached.map((r) => r.memberId)).toEqual(['m01']);
+  });
+
+  it('a problem recording it doesn\'t stop the send or count the email as failed', async () => {
+    for (const m of [member('m01'), member('m02')]) db.members.set(m.id, m);
+    db.send = blast(['m01', 'm02'], { sendSms: false });
+    db.reachedFails = true;
+    sendEmail.mockImplementation(async () => {});
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const { processCampaignSendBatch } = await import('../campaigns/runSend');
+    const result = await processCampaignSendBatch('s1');
+
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+    expect(result).toMatchObject({ sentCount: 2, failedCount: 0, status: 'SENT' });
+    expect(db.memberUpdates).toEqual([]);
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
   });
 });

@@ -24,19 +24,26 @@ import type { MemberFilter } from '../memberFilter';
  * further contact unless they finished registering. "Ignore preference"
  * overrides people's choices, not the fact that they never made one.
  *
+ * With "Leave out members this blast has already been sent to" (saved in the
+ * filter as leaveOutSent), anyone an earlier send of this blast reached is
+ * left out too (BlastRecipient). It needs the blast's id: without one (the
+ * Members list's "blast these filtered members" page) it does nothing.
+ *
  * One function, used by the send itself AND every count shown before it, so
  * "N members will receive this" is always the number that actually go.
  */
 export function recipientFilter(
   base: MemberFilter,
-  blast: { sendEmail: boolean; sendSms: boolean; ignorePreference: boolean; excludeBooked?: boolean; excludeBookedEventId?: string | null },
+  blast: { id?: string; sendEmail: boolean; sendSms: boolean; ignorePreference: boolean; excludeBooked?: boolean; excludeBookedEventId?: string | null },
 ): MemberFilter {
+  const { leaveOutSent, notSentBlastId: _ignored, ...rest } = base;
   return {
-    ...base,
+    ...rest,
     marketingOptInOnly: true,
     reachableBy: { email: blast.sendEmail, sms: blast.sendSms, respectContactMethod: !blast.ignorePreference },
     excludeAwaitingPasswordSetup: true,
     // Applies whatever "Ignore preference" says: it's about who's coming, not consent.
     ...(blast.excludeBooked ? { excludeBookedIn: { eventId: blast.excludeBookedEventId ?? null } } : {}),
+    ...(leaveOutSent && blast.id ? { notSentBlastId: blast.id } : {}),
   };
 }

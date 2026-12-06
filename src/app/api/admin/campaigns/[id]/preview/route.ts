@@ -28,13 +28,17 @@ export const POST = withErrorHandling(async (req: NextRequest, ctx: { params: Pr
   const filter = await withMobileMatches(parsed.data as MemberFilter);
   const where = buildMemberWhere(recipientFilter(filter, campaign));
 
-  const [count, withHeldBack, members] = await Promise.all([
+  const [count, withHeldBack, withSent, members] = await Promise.all([
     prisma.member.count({ where }),
     // How many more the box "Also send to addresses the email check couldn't
     // confirm" would add (0 when it's ticked, or the blast doesn't email).
     filter.includeHeldBack || !campaign.sendEmail
       ? Promise.resolve(null)
       : prisma.member.count({ where: buildMemberWhere(recipientFilter({ ...filter, includeHeldBack: true }, campaign)) }),
+    // How many "Leave out members this blast has already been sent to" leaves out (only when it's ticked).
+    filter.leaveOutSent
+      ? prisma.member.count({ where: buildMemberWhere(recipientFilter({ ...filter, leaveOutSent: false }, campaign)) })
+      : Promise.resolve(null),
     prisma.member.findMany({
       where,
       select: { id: true, name: true, email: true, mobile: true, gender: true, contactMethod: true, city: { select: { name: true } } },
@@ -42,5 +46,10 @@ export const POST = withErrorHandling(async (req: NextRequest, ctx: { params: Pr
     }),
   ]);
 
-  return NextResponse.json({ count, heldBack: withHeldBack === null ? 0 : Math.max(0, withHeldBack - count), members });
+  return NextResponse.json({
+    count,
+    heldBack: withHeldBack === null ? 0 : Math.max(0, withHeldBack - count),
+    alreadySent: withSent === null ? 0 : Math.max(0, withSent - count),
+    members,
+  });
 });

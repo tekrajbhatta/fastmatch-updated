@@ -15,6 +15,7 @@ import { blastFilterSchema, BAD_FILTER } from './fields';
 import { waitForBlastSlot } from './pacing';
 import { trackableUrls, trackLinks, clickUrl } from '../blastLinks';
 import { ensureBlastLinks } from './blastClicks';
+import { recordBlastRecipients } from './blastRecipients';
 import type { Prisma } from '@prisma/client';
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
@@ -215,6 +216,7 @@ export async function processCampaignSendBatch(sendId: string) {
         (!recipient.emailHeldBack || includeHeldBack) &&
         (recipient.contactMethod === 'EMAIL_AND_SMS' || recipient.contactMethod === 'EMAIL' || campaign.ignorePreference)
       ) {
+        let emailed = false;
         try {
           const unsubscribeToken = jwt.sign({ memberId: recipient.id, purpose: 'unsubscribe' }, JWT_SECRET, { algorithm: 'HS256' });
           const unsubscribeUrl = `${process.env.APP_URL}/unsubscribe?token=${unsubscribeToken}`;
@@ -236,6 +238,7 @@ export async function processCampaignSendBatch(sendId: string) {
             listUnsubscribe: `${process.env.APP_URL}/api/unsubscribe/one-click?token=${unsubscribeToken}`,
             attempts: BLAST_EMAIL_ATTEMPTS,
           });
+          emailed = true;
         } catch (err) {
           failedIds.add(recipient.id);
           // Only the mail server refusing the address itself marks it bounced;
@@ -249,6 +252,9 @@ export async function processCampaignSendBatch(sendId: string) {
             emailMissedIds.push(recipient.id);
           }
         }
+        // Recorded as soon as it's gone (outside the try above: a problem
+        // recording it mustn't count a delivered email as failed).
+        if (emailed) await recordBlastRecipients(send.campaignId, [recipient.id], sendId);
       }
       if (
         sendSms &&
@@ -278,6 +284,9 @@ export async function processCampaignSendBatch(sendId: string) {
           );
           for (const f of result.failed) for (const id of byMobile.get(f.to) ?? []) failedIds.add(id);
         }
+        // Everyone whose text went (a member emailed too is already recorded).
+        const refused = new Set(result.failed.map((f) => f.to));
+        await recordBlastRecipients(send.campaignId, [...byMobile].filter(([mobile]) => !refused.has(mobile)).flatMap(([, ids]) => ids), sendId);
       } catch (err) {
         console.error(`Campaign send ${sendId}: the batch's texts couldn't be sent`, err);
         for (const ids of byMobile.values()) for (const id of ids) failedIds.add(id);

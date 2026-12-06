@@ -80,6 +80,12 @@ patterns as the FastmatchLive codebase.
   (`GET /sends`, every past send of this blast). A send still going shows its
   progress on the Send tab and a progress bar in History, updated every 2
   seconds, including after the admin leaves the blast and comes back.
+  Who each blast reached is recorded as each email or text goes out
+  (`BlastRecipient`, `src/lib/campaigns/blastRecipients.ts`; sends before Dec
+  2026 filled in from their lists by the migration), so the Send tab's
+  "Leave out members this blast has already been sent to" (`leaveOutSent` in
+  the saved filter, applied by `recipientFilter` with the blast's id) sends a
+  re-used blast only to members it hasn't reached yet.
 
   **Batched, not one long loop**: real list sizes run 100-5,000, which risks
   a serverless timeout if sent in one request. `processCampaignSendBatch()`

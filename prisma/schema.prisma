@@ -146,6 +146,7 @@ model Member {
   matchesAsB     Match[]   @relation("MatchAsMemberB")
   eventViews     EventView[]
   blastClicks    BlastClick[]
+  blastsReceived BlastRecipient[]
 
   // Never store raw card data — Stripe customer/payment method references only
   stripeCustomerId String?
@@ -529,6 +530,8 @@ model Campaign {
   sends CampaignSend[]
   // Its links on this site, tracked when clicked (src/lib/blastLinks.ts).
   links BlastLink[]
+  // Who it reached (one row per member), so a later send can leave them out.
+  recipients BlastRecipient[]
 }
 
 // One row per actual send of a Campaign — this is what the "History" tab
@@ -586,6 +589,23 @@ model BlastClick {
 
   @@id([memberId, linkId])
   @@index([linkId])
+}
+
+// Who each blast reached (Dec 2026): one row per blast and member, written as
+// the email or text goes out (src/lib/campaigns/runSend.ts), so a later send
+// can leave out members it has already been sent to (the Send tab's "Leave
+// out members this blast has already been sent to"). Sends before then were
+// filled in from their lists by the migration that made it.
+model BlastRecipient {
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignId  String
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  memberId    String
+  // When it first went to them.
+  firstSentAt DateTime
+
+  @@id([campaignId, memberId])
+  @@index([memberId])
 }
 
 // Event pages a member opened while logged in (Gil, Dec 2026): one row per

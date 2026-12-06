@@ -50,6 +50,12 @@ export interface MemberFilter {
   // "YYYY-MM-DD" (memberFilterParams.ts). Gil's Members filter and blasts.
   joinedFrom?: string;
   joinedTo?: string;
+  // The Send tab's "Leave out members this blast has already been sent to",
+  // saved with the blast's filter. recipientFilter turns it into
+  // notSentBlastId, with the blast's own id.
+  leaveOutSent?: boolean;
+  // Members this blast hasn't reached yet (BlastRecipient): set by recipientFilter.
+  notSentBlastId?: string;
 }
 
 export function buildMemberWhere(filter: MemberFilter): Prisma.MemberWhereInput {
@@ -102,6 +108,8 @@ export function buildMemberWhere(filter: MemberFilter): Prisma.MemberWhereInput 
       none: { status: 'CONFIRMED', ...(eventId ? { eventId } : { event: { startsAt: { gte: new Date() } } }) },
     };
   }
+
+  if (filter.notSentBlastId) where.blastsReceived = { none: { campaignId: filter.notSentBlastId } };
 
   const [joinedFrom, joinedTo] = joinedDays(filter.joinedFrom, filter.joinedTo);
   if (joinedFrom || joinedTo) {

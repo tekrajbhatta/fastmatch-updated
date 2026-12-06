@@ -87,6 +87,8 @@ export const blastFilterSchema = z.object({
   // Kept, or a blast for new members would go to every member.
   joinedFrom: z.preprocess(blank, z.string().refine((v) => joinedDayParam(v) !== undefined).optional()),
   joinedTo: z.preprocess(blank, z.string().refine((v) => joinedDayParam(v) !== undefined).optional()),
+  // The Send tab's "Leave out members this blast has already been sent to".
+  leaveOutSent: z.preprocess(blank, z.boolean().optional()),
 });
 export type BlastFilter = z.infer<typeof blastFilterSchema>;
 

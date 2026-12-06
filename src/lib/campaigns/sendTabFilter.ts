@@ -33,11 +33,16 @@ export interface SendTabBoxes {
   /** Joined from / to: Sydney days, "YYYY-MM-DD", or empty for any. */
   joinedFrom: string;
   joinedTo: string;
+  /**
+   * "Leave out members this blast has already been sent to" (Dec 2026).
+   * Saved with the blast, so it stays ticked for its later sends.
+   */
+  leaveOutSent: boolean;
 }
 
 // The saved-filter keys the Send tab shows. Anything else in the filter (the
 // Members list's search) is kept as it is.
-const SEND_TAB_KEYS = ['ageMin', 'ageMax', 'gender', 'cityId', 'contactMethods', 'includeHeldBack', 'joinedFrom', 'joinedTo'] as const;
+const SEND_TAB_KEYS = ['ageMin', 'ageMax', 'gender', 'cityId', 'contactMethods', 'includeHeldBack', 'joinedFrom', 'joinedTo', 'leaveOutSent'] as const;
 
 const asRecord = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
@@ -57,6 +62,7 @@ export function boxesFromSavedFilter(saved: unknown): SendTabBoxes {
     includeHeldBack: false,
     joinedFrom: joinedDayParam(f.joinedFrom) ?? '',
     joinedTo: joinedDayParam(f.joinedTo) ?? '',
+    leaveOutSent: f.leaveOutSent === true,
   };
 }
 
@@ -81,6 +87,7 @@ export function filterWithBoxes(saved: unknown, boxes: SendTabBoxes): Record<str
   const joinedTo = joinedDayParam(boxes.joinedTo);
   if (joinedFrom) next.joinedFrom = joinedFrom;
   if (joinedTo) next.joinedTo = joinedTo;
+  if (boxes.leaveOutSent) next.leaveOutSent = true;
   return next;
 }
 
