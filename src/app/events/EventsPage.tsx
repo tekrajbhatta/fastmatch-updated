@@ -8,8 +8,9 @@ import LoadFailed from '@/components/site/LoadFailed';
 
 /**
  * `preview` is the same list made on the server for a logged-out visitor
- * (page.tsx), shown until this page has loaded its own: search engines used
- * to read only "Loading events…" here.
+ * (page.tsx), shown until this page has loaded its own, and kept if that
+ * fails: search engines used to read only "Loading events…", or the
+ * connection error, here.
  */
 export default function EventsPage({ preview }: { preview?: ReactNode }) {
   const [events, setEvents] = useState<EventListItem[]>([]);
@@ -40,13 +41,13 @@ export default function EventsPage({ preview }: { preview?: ReactNode }) {
       <PageHero title="Upcoming Events" lead="Find a speed dating event near you." />
 
       <section className="pb-[clamp(56px,6.7vw,96px)] pt-[clamp(24px,3.9vw,56px)]">
-        {loading && preview}
+        {(loading || (loadFailed && !loggedIn)) && preview}
         {loading && !preview && (
           <Container>
             <PageLoader>Loading events…</PageLoader>
           </Container>
         )}
-        {!loading && !loggedIn && loadFailed && (
+        {!loading && !loggedIn && loadFailed && !preview && (
           <Container>
             <Card className="mx-auto max-w-sm"><LoadFailed /></Card>
           </Container>

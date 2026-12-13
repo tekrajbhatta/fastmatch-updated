@@ -46,7 +46,12 @@ const securityHeaders = [
  * Cloudflare "cache everything") must never hand one member's answer to
  * another. Uploaded pictures are left out: they set their own long caching.
  */
-const apiHeaders = [{ key: 'Cache-Control', value: 'private, no-store' }];
+const apiHeaders = [
+  { key: 'Cache-Control', value: 'private, no-store' },
+  // Search engines may read the few answers public pages need
+  // (src/app/robots.ts), but never list one as a result.
+  { key: 'X-Robots-Tag', value: 'noindex' },
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

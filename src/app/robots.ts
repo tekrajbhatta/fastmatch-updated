@@ -3,8 +3,11 @@ import type { MetadataRoute } from 'next';
 /**
  * /robots.txt: search engines may read the public pages, not the admin, the
  * members' own pages, the API or pages reached from emailed links (their
- * addresses carry tokens). Uploaded pictures stay readable: they're the
- * events' and venues' photos on public pages.
+ * addresses carry tokens). What the public pages load for themselves stays
+ * readable (the longest rule wins, so these beat '/api/'): Google runs the
+ * pages' code, and with the events blocked it saw "We couldn't connect"
+ * instead of the list, and reported /events as an error (Dec 2026). The API's
+ * answers are kept out of search results by X-Robots-Tag (next.config.mjs).
  *
  * Built on each request, from APP_URL.
  */
@@ -16,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/api/uploads/'],
+        allow: ['/', '/api/uploads/', '/api/events', '/api/cities', '/api/auth/me'],
         disallow: [
           '/admin',
           '/account',

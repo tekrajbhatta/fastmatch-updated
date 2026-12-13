@@ -97,7 +97,8 @@ export default function EventPage({ eventId, path, preview }: { eventId: string;
 
   useEffect(() => {
     fetch(`/api/events/${eventId}`).then(async (r) => {
-      if (!r.ok) { setNotFound(true); return; }
+      if (r.status === 404) { setNotFound(true); return; }
+      if (!r.ok) throw new Error(`${r.status}`);
       setEvent(await r.json());
     }).catch(() => setLoadFailed(true));
     // Public endpoint — { member: null } when logged out.
@@ -164,6 +165,18 @@ export default function EventPage({ eventId, path, preview }: { eventId: string;
         <BackLink href="/events" label="Back to upcoming events" className="mb-3" />
         <p className="text-base text-ink-600">This event isn&apos;t available.</p>
       </Container>
+    );
+  }
+  // The details made on the server stay; only booking needs the rest.
+  if (!event && loadFailed && preview) {
+    return (
+      <>
+        {preview}
+        <Container className="flex flex-col items-center gap-3 pb-16 text-center">
+          <p className="text-base text-ink-600">Please reload the page to book.</p>
+          <Button type="button" variant="secondary" onClick={() => window.location.reload()}>Reload</Button>
+        </Container>
+      </>
     );
   }
   if (!event && loadFailed) {

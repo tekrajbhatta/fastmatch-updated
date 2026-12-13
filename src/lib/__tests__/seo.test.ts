@@ -62,6 +62,18 @@ describe('an event\'s own wording', () => {
   });
 });
 
+describe('robots.txt', () => {
+  it('lets search engines load what public pages need, and nothing private', async () => {
+    const { default: robots } = await import('@/app/robots');
+    const rule = [robots().rules].flat()[0];
+    // Google's rule: the longest match wins.
+    const longest = (rules: string | string[] | undefined, path: string) => Math.max(-1, ...[rules ?? []].flat().filter((r) => !r.includes('*') && path.startsWith(r)).map((r) => r.length));
+    const readable = (path: string) => longest(rule.allow, path) >= longest(rule.disallow, path);
+    for (const p of ['/', '/events', '/events/speed-dating-35-to-50-sydney-34', '/api/events', '/api/events/e1', '/api/auth/me', '/api/cities', '/api/uploads/a.jpg']) expect(readable(p), p).toBe(true);
+    for (const p of ['/admin', '/admin/seo', '/account', '/api/admin/events', '/api/account/bookings', '/api/auth/login', '/api/matches', '/api/stripe/webhook', '/api/webhooks/x']) expect(readable(p), p).toBe(false);
+  });
+});
+
 describe('structured data for search engines', () => {
   it('gives the event\'s date on its city\'s clock, venue, price and city', () => {
     expect(eventJsonLd(event, { availability: 'open', soldOut: false })).toMatchObject({
