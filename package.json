@@ -22,6 +22,7 @@
     "record-missed-recipients": "tsx src/scripts/recordMissedRecipients.ts",
     "import-email-check": "tsx src/scripts/importEmailCheck.ts",
     "allow-blast-email": "tsx src/scripts/allowBlastEmail.ts",
+    "clear-held-back-delivered": "tsx src/scripts/clearHeldBackDelivered.ts",
     "test": "vitest run"
   },
   "prisma": {
