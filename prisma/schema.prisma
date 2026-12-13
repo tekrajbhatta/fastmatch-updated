@@ -254,6 +254,11 @@ model Event {
   // adding the venue first if it's somewhere new.
   venue         Venue           @relation(fields: [venueId], references: [id])
   venueId       String
+  // What search engines show for its page (Dec 2026, src/lib/seo.ts). Blank:
+  // made from its type, city, ages, venue and date.
+  metaTitle       String?
+  metaDescription String?       @db.VarChar(500)
+  keywords        String?       @db.VarChar(1000)
   startsAt      DateTime
   ageMin        Int
   ageMax        Int
@@ -639,6 +644,17 @@ model Feedback {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// What search engines show for the public pages (Dec 2026, /admin/seo): one
+// row per page, by its key in src/lib/seo.ts. A blank field, or no row, shows
+// that page's built-in wording.
+model PageSeo {
+  pageKey         String   @id
+  metaTitle       String?
+  metaDescription String?  @db.VarChar(500)
+  keywords        String?  @db.VarChar(1000)
+  updatedAt       DateTime @updatedAt
 }
 
 // Attempt counters for rate limiting: failed logins, mobile code guesses,

@@ -10,6 +10,7 @@ import { eventTimeFor } from '@/lib/timezone';
 import { eventLabel } from '@/lib/eventLabel';
 import { checkEventEdit, CHECK_FIELDS, CLOSED_EVENT_DATE_MESSAGE, movesClosedEvent, NO_MATCHES_SWITCH_MESSAGE, switchesNoMatchesTooLate } from '@/lib/eventInput';
 import { adminEvent } from '@/lib/adminEvents';
+import { autoSeoUpdates } from '@/lib/seo';
 import { eventContactEmail } from '@/lib/eventContact';
 
 // GET /api/admin/events/:id — one event for the admin's screens (its page,
@@ -55,11 +56,15 @@ export const PATCH = withErrorHandling(async (req: NextRequest, ctx: { params: P
   if (switchesNoMatchesTooLate(before, checked.data.ratingAudience)) {
     return NextResponse.json({ error: NO_MATCHES_SWITCH_MESSAGE, fieldErrors: { ratingAudience: NO_MATCHES_SWITCH_MESSAGE } }, { status: 400 });
   }
-  const event = await prisma.event.update({
+  let event = await prisma.event.update({
     where: { id: params.id },
     data: checked.data,
     include: { venue: true, theme: true, city: true },
   });
+  // SEO wording made from the event's details follows them: a new date or
+  // venue must not leave the old one showing in Google (src/lib/seo.ts).
+  const seo = autoSeoUpdates(before, event);
+  if (Object.keys(seo).length) event = await prisma.event.update({ where: { id: event.id }, data: seo, include: { venue: true, theme: true, city: true } });
 
   let notified = 0;
   const notifyFailures: { member: string; channel: 'email' | 'sms' }[] = [];

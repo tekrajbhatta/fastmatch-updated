@@ -3,8 +3,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Container, PageHero } from '@/components/site/layout';
 import { linkClass } from '@/components/site/button';
+import { pageMetadata } from '@/lib/seoMetadata';
 
-export const metadata: Metadata = { title: 'Terms & conditions' };
+// What Google and shared links show is edited in /admin/seo.
+export const generateMetadata = (): Promise<Metadata> => pageMetadata('terms');
 
 export default function TermsPage() {
   return (

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Field, Input, Select, Button, Card, BackLink } from '@/components/ui';
 import PhotoUploadField from '@/components/PhotoUploadField';
 import EventFlagFields from '@/components/EventFlagFields';
+import EventSeoFields from '@/components/EventSeoFields';
 import VenueInfoPanel, { venueFillPatch } from '@/components/VenueInfoPanel';
 import { fromDateTimeLocalValue } from '@/lib/datetime';
 import { timeZoneForCity } from '@/lib/timezone';
@@ -32,6 +33,7 @@ export default function NewEventPage() {
     confirmed: false, fastmatchDiscounts: true, groupDiscounts: true,
     ratingAudience: 'OPPOSITE_GENDER' as RatingAudience,
     offering: 'NONE' as EventOffering,
+    metaTitle: '', metaDescription: '', keywords: '',
   });
   const [repeatOn, setRepeatOn] = useState(false);
   const [repeat, setRepeat] = useState({ frequency: 'WEEKLY' as 'DAILY' | 'WEEKLY' | 'MONTHLY', interval: '1', endDate: '' });
@@ -197,6 +199,8 @@ export default function NewEventPage() {
             Visible to the public
           </label>
           <EventFlagFields value={form} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} />
+          <EventSeoFields form={form} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} errors={fieldErrors}
+            names={{ theme: themes.find((t) => t.id === form.themeId)?.name, city: cityName, venue: venues.find((v) => v.id === form.venueId)?.name }} />
 
           <div className="mb-4 rounded-lg bg-cream/40 p-4">
             <label className="mb-2 flex items-center gap-2 text-sm font-bold text-ink">

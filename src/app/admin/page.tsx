@@ -92,6 +92,7 @@ export default async function AdminDashboard() {
           <DashCard href="/admin/affiliates" title="Affiliates" desc="Partners' promotion codes and their commission" />
           <DashCard href="/admin/franchises" title="Franchises" desc="Franchisees' logins, locations and agreement dates" />
           <DashCard href="/admin/event-types" title="Event Types" desc="The event types offered when creating an event" />
+          <DashCard href="/admin/seo" title="SEO" desc="How the public pages show in Google" />
           <DashCard href="/admin/feedback" title="Member Feedback" desc="Everything members have sent from the Feedback page" />
           <DashCard href="/admin/reports" title="Reports" desc="Attendance, revenue, and matches" />
           <DashCard href="/account" title="My Account" desc="Your profile and password" />

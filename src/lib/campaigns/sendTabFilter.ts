@@ -25,9 +25,10 @@ export interface SendTabBoxes {
   contactMethods: ContactMethod[];
   /**
    * "Also send to addresses the email check couldn't confirm" (members held
-   * back after it, Member.emailHeldBack). For one send at a time: it's saved
-   * with the send, but the tab always opens with it unticked, so a test to a
-   * small group can't carry on into the next blast by accident.
+   * back after it, Member.emailHeldBack). Its tick box was taken off the tab
+   * on 13 Dec 2026, as two-thirds of those tried bounced, so this is always
+   * false now and saving drops it from the blast's filter. Sends already made
+   * with it keep it in their own snapshot (runSend.ts).
    */
   includeHeldBack: boolean;
   /** Joined from / to: Sydney days, "YYYY-MM-DD", or empty for any. */

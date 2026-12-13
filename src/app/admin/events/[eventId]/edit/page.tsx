@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Field, Input, Select, Button, Card, Loader, BackLink } from '@/components/ui';
 import PhotoUploadField from '@/components/PhotoUploadField';
 import EventFlagFields from '@/components/EventFlagFields';
+import EventSeoFields from '@/components/EventSeoFields';
 import VenueInfoPanel, { venueFillPatch } from '@/components/VenueInfoPanel';
 import { toDateTimeLocalValue, fromDateTimeLocalValue } from '@/lib/datetime';
 import { checkInWindow } from '@/lib/eventNight';
@@ -80,6 +81,7 @@ export default function EditEventPage() {
           fastmatchDiscounts: e.fastmatchDiscounts ?? true, groupDiscounts: e.groupDiscounts ?? true,
           ratingAudience: e.ratingAudience ?? 'OPPOSITE_GENDER',
           offering: e.offering ?? 'NONE',
+          metaTitle: e.metaTitle ?? '', metaDescription: e.metaDescription ?? '', keywords: e.keywords ?? '',
         });
       }
     });
@@ -243,6 +245,8 @@ export default function EditEventPage() {
             </span>
           </label>
           <EventFlagFields value={form} onChange={(patch) => setForm({ ...form, ...patch })} noMatchesLock={noMatchesLock} audienceError={err('ratingAudience')} />
+          <EventSeoFields form={form} onChange={(patch) => setForm((f: any) => ({ ...f, ...patch }))} errors={fieldErrors}
+            names={{ theme: themes.find((t) => t.id === form.themeId)?.name, city: cityName, venue: venues.find((v) => v.id === form.venueId)?.name }} />
 
           {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
           {notifyFailures.length > 0 && (

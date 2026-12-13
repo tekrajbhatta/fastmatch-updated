@@ -78,6 +78,7 @@ export default function SiteChrome({
         { href: '/admin/affiliates', label: 'Affiliates' },
         { href: '/admin/franchises', label: 'Franchises' },
         { href: '/admin/event-types', label: 'Event Types' },
+        { href: '/admin/seo', label: 'SEO' },
         { href: '/admin/feedback', label: 'Member Feedback' },
         { href: '/admin/reports', label: 'Reports' },
         { href: '/account', label: 'My Account' },

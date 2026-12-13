@@ -453,23 +453,6 @@ function ViewBlastInner() {
             </div>
             <p className="mt-1.5 text-xs text-ink/50">How each member asked to be contacted. Leave all unticked for any.</p>
           </Field>
-          {campaign.sendEmail && (
-            <label className="mb-4 flex items-start gap-2 text-sm text-ink">
-              <input
-                type="checkbox"
-                className="mt-0.5"
-                checked={boxes.includeHeldBack}
-                onChange={(e) => changeBoxes({ includeHeldBack: e.target.checked })}
-              />
-              <span>
-                Also send to addresses the email check couldn&apos;t confirm
-                <span className="mt-0.5 block text-xs text-ink/50">
-                  Held back after the November email check: it couldn&apos;t tell whether they still work (BigPond addresses can&apos;t be checked at all).
-                  Tick it to try a small group; it&apos;s unticked again for the next send.
-                </span>
-              </span>
-            </label>
-          )}
           {/* Once the blast has gone out (or the box is already ticked): who it reached is recorded (BlastRecipient). */}
           {(sends.length > 0 || boxes.leaveOutSent) && (
             <label className="mb-4 flex items-start gap-2 text-sm text-ink">
@@ -507,7 +490,7 @@ function ViewBlastInner() {
               </div>
               {previewHeldBack > 0 && (
                 <p className="mt-1 text-xs text-ink/60">
-                  Not counted: {countOf(previewHeldBack, 'member', 'members')} the email check couldn&apos;t confirm (held back).
+                  Not counted: {countOf(previewHeldBack, 'member', 'members')} held back, as the November email check couldn&apos;t confirm their address.
                 </p>
               )}
               {previewAlreadySent > 0 && (

@@ -1,0 +1,115 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { NextRequest } from 'next/server';
+import { PAGE_KEYS, PAGE_SEO, SEO_FIELDS, SEO_MAX, autoEventSeo, autoSeoUpdates, eventJsonLd, jsonLdText, organizationJsonLd, withFallback } from '@/lib/seo';
+import { checkEventEdit, checkEventFields } from '@/lib/eventInput';
+
+/** SEO wording for the public pages and events (Dec 2026). */
+
+const h = vi.hoisted(() => ({ admin: null as any, rows: new Map<string, any>(), fails: false }));
+vi.mock('@/lib/prisma', () => ({
+  prisma: {
+    pageSeo: {
+      findMany: vi.fn(async () => [...h.rows.values()]),
+      findUnique: vi.fn(async ({ where }: any) => { if (h.fails) throw new Error('database unavailable'); return h.rows.get(where.pageKey) ?? null; }),
+      upsert: vi.fn(async ({ where, create, update }: any) => { const r = { ...(h.rows.get(where.pageKey) ? { ...h.rows.get(where.pageKey), ...update } : create) }; h.rows.set(where.pageKey, r); return r; }),
+    },
+  },
+}));
+vi.mock('@/lib/auth', async (orig) => ({ ...(await orig<typeof import('@/lib/auth')>()), requireAdmin: vi.fn(async () => h.admin) }));
+
+beforeEach(() => { h.admin = { id: 'gil', isAdmin: true }; h.rows.clear(); h.fails = false; vi.stubEnv('APP_URL', 'https://fastmatch.com.au/'); });
+afterEach(() => { vi.unstubAllEnvs(); });
+
+const event = {
+  id: 'e1', name: '35 to 50 years', description: null as string | null, photoUrl: null as string | null, cost: '49', ageMin: 35, ageMax: 50,
+  startsAt: new Date('2027-01-19T08:00:00Z'), theme: { name: 'Speed dating' }, city: { name: 'Sydney' },
+  venue: { name: 'The Nocturne', address: '557 Crown St Surry Hills', imageUrl: '/api/uploads/n.jpg', description: 'A great intimate bar' },
+};
+
+describe('an event\'s own wording', () => {
+  it('is made from its type, ages, city, venue and date in its city', () => {
+    expect(autoEventSeo(event)).toEqual({
+      metaTitle: 'Speed Dating 35 to 50 Years in Sydney | FastMatch',
+      metaDescription: 'Join FastMatch for Speed Dating in Sydney at The Nocturne on Tuesday 19 January 2027. Meet local singles aged 35 to 50 face to face. Book your spot online today.',
+      keywords: 'speed dating Sydney, singles events in Sydney, 35 to 50 speed dating Sydney, Fastmatch Sydney, Fastmatch dating',
+    });
+    expect(autoEventSeo({ ...event, theme: { name: 'Blondes and Redheads speed dating' } }).metaTitle).toBe('Blondes and Redheads Speed Dating 35 to 50 Years in Sydney | FastMatch');
+  });
+
+  it('a blank field is filled in, and the admin\'s own is kept', () => {
+    expect(withFallback({ metaTitle: 'Mine', metaDescription: ' ', keywords: null }, autoEventSeo(event))).toEqual({ ...autoEventSeo(event), metaTitle: 'Mine' });
+  });
+
+  it('once saved, it follows a new date or venue; the admin\'s own wording doesn\'t change', () => {
+    const moved = { ...event, startsAt: new Date('2027-01-26T08:00:00Z'), venue: { ...event.venue, name: 'The Nags Head' } };
+    const updates = autoSeoUpdates(event, { ...moved, ...autoEventSeo(event) });
+    expect(updates).toEqual({ metaDescription: expect.stringContaining('at The Nags Head on Tuesday 26 January 2027') });
+    expect(autoSeoUpdates(event, { ...moved, ...autoEventSeo(event), metaDescription: 'Gil wrote this' })).toEqual({});
+    expect(autoSeoUpdates(event, { ...moved, metaTitle: null, metaDescription: null, keywords: null })).toEqual({});
+    expect(autoSeoUpdates(event, { ...event, ...autoEventSeo(event) })).toEqual({});
+  });
+
+  it('is saved from the event form, blank as nothing, and isn\'t touched by an edit that leaves it out', () => {
+    const form = {
+      themeId: 't', name: 'n', startsAt: '2027-01-19T08:00:00Z', cityId: 'c', venueId: 'v', ageMin: 35, ageMax: 50, cost: 49, maxMen: 12, maxWomen: 12,
+      metaTitle: '  My   title ', metaDescription: '', keywords: 'x'.repeat(SEO_MAX.keywords + 1),
+    };
+    const long = checkEventFields(form);
+    expect(long.ok ? {} : long.fieldErrors).toHaveProperty('keywords');
+    expect(checkEventFields({ ...form, keywords: '' })).toMatchObject({ ok: true, data: { metaTitle: 'My title', metaDescription: null, keywords: null } });
+    const edit = checkEventEdit({ cost: 55 }, event);
+    expect(edit.ok && Object.keys(edit.data)).toEqual(['cost']);
+  });
+});
+
+describe('structured data for search engines', () => {
+  it('gives the event\'s date on its city\'s clock, venue, price and city', () => {
+    expect(eventJsonLd(event, { availability: 'open', soldOut: false })).toMatchObject({
+      '@type': 'Event', name: 'Speed dating, 35 to 50 years, Sydney', startDate: '2027-01-19T19:00:00+11:00', description: 'A great intimate bar',
+      eventStatus: 'https://schema.org/EventScheduled', url: 'https://fastmatch.com.au/events/e1', image: ['https://fastmatch.com.au/api/uploads/n.jpg'],
+      location: { name: 'The Nocturne', address: { streetAddress: '557 Crown St Surry Hills', addressLocality: 'Sydney', addressCountry: 'AU' } },
+      offers: { price: '49.00', priceCurrency: 'AUD', availability: 'https://schema.org/InStock' },
+    });
+    expect(eventJsonLd({ ...event, city: { name: 'Adelaide' } }, { availability: 'open', soldOut: true })).toMatchObject({ startDate: '2027-01-19T18:30:00+10:30', offers: { availability: 'https://schema.org/SoldOut' } });
+  });
+
+  it('a cancelled or finished event has no tickets, and a cancelled one says so', () => {
+    expect(eventJsonLd(event, { availability: 'cancelled', soldOut: false })).toMatchObject({ eventStatus: 'https://schema.org/EventCancelled' });
+    for (const availability of ['cancelled', 'finished'] as const) expect(eventJsonLd(event, { availability, soldOut: false })).not.toHaveProperty('offers');
+  });
+
+  it('text typed by an admin can\'t close the script tag', () => {
+    const text = jsonLdText(eventJsonLd({ ...event, name: '</script><script>alert(1)</script>' }, { availability: 'open', soldOut: false }));
+    expect(text).not.toContain('<');
+    expect(JSON.parse(text).name).toContain('</script>');
+    expect(organizationJsonLd()).toMatchObject({ name: 'FastMatch', url: 'https://fastmatch.com.au/', alternateName: ['Fast Match', 'Fastmatch'] });
+  });
+});
+
+describe('the public pages', () => {
+  it('every built-in wording fits its box', () => {
+    for (const k of PAGE_KEYS) for (const f of SEO_FIELDS) expect(PAGE_SEO[k][f].length, `${k}.${f}`).toBeLessThanOrEqual(SEO_MAX[f]);
+  });
+
+  it('show what\'s saved, then the built-in wording, even if it can\'t be read', async () => {
+    const { pageMetadata } = await import('@/lib/seoMetadata');
+    expect(await pageMetadata('events')).toMatchObject({ title: { absolute: PAGE_SEO.events.metaTitle }, alternates: { canonical: 'https://fastmatch.com.au/events' }, openGraph: { title: PAGE_SEO.events.metaTitle } });
+    h.rows.set('events', { pageKey: 'events', metaTitle: 'Saved', metaDescription: null, keywords: null });
+    expect(await pageMetadata('events')).toMatchObject({ title: { absolute: 'Saved' }, description: PAGE_SEO.events.metaDescription });
+    h.fails = true;
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await pageMetadata('home')).toMatchObject({ title: { absolute: PAGE_SEO.home.metaTitle } });
+    logged.mockRestore();
+  });
+
+  it('are edited by Gil only, one known page at a time', async () => {
+    const { PUT, GET } = await import('@/app/api/admin/seo/route');
+    const put = (body: unknown) => PUT(new NextRequest('https://fastmatch.com.au/api/admin/seo', { method: 'PUT', body: JSON.stringify(body), headers: { origin: 'https://fastmatch.com.au', host: 'fastmatch.com.au' } }));
+    expect(await (await put({ pageKey: 'contact', metaTitle: ' Talk to us ', metaDescription: '', keywords: '' })).json()).toEqual({ metaTitle: 'Talk to us', metaDescription: null, keywords: null });
+    expect((await put({ pageKey: 'nope', metaTitle: 'x' })).status).toBe(400);
+    expect((await put({ pageKey: 'contact', metaTitle: 'x'.repeat(SEO_MAX.metaTitle + 1) })).status).toBe(400);
+    h.admin = null;
+    expect((await put({ pageKey: 'contact', metaTitle: 'x' })).status).toBe(403);
+    expect((await GET(new NextRequest('https://fastmatch.com.au/api/admin/seo'))).status).toBe(403);
+  });
+});

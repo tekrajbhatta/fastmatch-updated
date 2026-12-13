@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { checkInWindow } from './eventNight';
 import { OFFERING_VALUES } from './eventOffering';
+import { seoShape } from './seo';
 
 /**
  * One set of rules for an event's details, used by "New event" and "Edit
@@ -112,6 +113,8 @@ export const eventFieldsSchema = z.object({
   ratingAudience: z.enum(['OPPOSITE_GENDER', 'EVERYONE', 'NO_MATCHES']).default('OPPOSITE_GENDER'),
   // What the price includes (src/lib/eventOffering.ts).
   offering: z.enum(OFFERING_VALUES).default('NONE'),
+  // What search engines show for its page; blank is made from its details (src/lib/seo.ts).
+  ...seoShape,
 });
 
 export const newEventSchema = eventFieldsSchema.extend({

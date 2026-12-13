@@ -3,8 +3,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Container, PageHero } from '@/components/site/layout';
 import { linkClass } from '@/components/site/button';
+import { pageMetadata } from '@/lib/seoMetadata';
 
-export const metadata: Metadata = { title: 'Privacy policy' };
+// What Google and shared links show is edited in /admin/seo.
+export const generateMetadata = (): Promise<Metadata> => pageMetadata('privacy');
 
 /** When this policy last changed, shown at the top (update it with the wording). */
 const LAST_UPDATED = '1 December 2026';

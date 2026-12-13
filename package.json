@@ -23,6 +23,7 @@
     "import-email-check": "tsx src/scripts/importEmailCheck.ts",
     "allow-blast-email": "tsx src/scripts/allowBlastEmail.ts",
     "clear-held-back-delivered": "tsx src/scripts/clearHeldBackDelivered.ts",
+    "seed-seo": "tsx src/scripts/seedSeo.ts",
     "test": "vitest run"
   },
   "prisma": {

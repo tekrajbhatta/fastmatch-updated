@@ -15,6 +15,8 @@ import { withErrorHandling } from '@/lib/withErrorHandling';
 //     deleting "the series" would sweep it up too
 //   - status and the "Event confirmed" tick — a new event starts upcoming
 //     and unconfirmed, whatever state the original had reached
+//   - the SEO wording — it usually names the original's date and venue; left
+//     blank, the copy's is made from its own (src/lib/seo.ts)
 //
 // The copy starts as a DRAFT (Gil's rule): kept off the public site and
 // unbookable until the admin opens it and saves the edit form, so a copy

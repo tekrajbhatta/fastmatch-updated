@@ -3,15 +3,15 @@ import Image from 'next/image';
 import { getCurrentMember } from '@/lib/auth';
 import { Container, DecorDisc, DecorRing } from '@/components/site/layout';
 import { ButtonLink } from '@/components/site/button';
+import JsonLd from '@/components/site/JsonLd';
+import { organizationJsonLd } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seoMetadata';
 
 // The public homepage. `/` previously did `redirect('/events')`, which dropped
 // first-time visitors straight into a booking list with no explanation of what
 // FastMatch is. Photos are the client's own event photography.
-export const metadata: Metadata = {
-  title: "FastMatch - Australia's original speed dating, since 1999",
-  description:
-    'Real conversations. Real people. Real matches. Five minutes face to face could change your life. Speed dating events across Australia since 1999.',
-};
+// What Google and shared links show is edited in /admin/seo.
+export const generateMetadata = (): Promise<Metadata> => pageMetadata('home');
 
 // "What a night actually looks like": a row of tilted polaroids that
 // straighten on hover. Full class strings, so Tailwind can find them.
@@ -30,6 +30,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
       {/* Hero. Header + hero fill the screen exactly (.hero-fill: 100dvh
           minus --header-h); the next section starts just below the fold.
           Phones: the text sits at the bottom and the photo fills whatever

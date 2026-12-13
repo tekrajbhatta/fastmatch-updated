@@ -110,8 +110,10 @@ patterns as the FastmatchLive codebase.
   imported with `npm run import-email-check` (`src/scripts/importEmailCheck.ts`,
   `src/lib/emailCheck.ts`): Invalid → marked bounced; Unknown/Risky → held back
   from email blasts (`Member.emailHeldBack`, shown on the admin member page)
-  until a send ticks "Also send to addresses the email check couldn't confirm"
-  (Send tab, one send at a time) or the member uses a link we emailed them.
+  until they're un-held on their member page, the member uses a link we emailed
+  them, or a blast email is delivered (`npm run clear-held-back-delivered`).
+  The Send tab's tick box to include them was removed on 13 Dec 2026, as
+  two-thirds of those tried bounced.
 
   **Link tracking** (Dec 2026, `src/lib/blastLinks.ts`): as each blast email
   goes out, its links to pages on this site become
@@ -130,6 +132,14 @@ patterns as the FastmatchLive codebase.
   balance banner ("194.250 credits remaining"). Email sending is real
   (Mailgun over SMTP); SMS is a real Cellcast implementation. Both fall back
   to `console.log` when credentials are absent.
+- **SEO** (13 Dec 2026, `src/lib/seo.ts`, `src/lib/seoMetadata.ts`): titles,
+  descriptions and keywords for the five public pages are edited at `/admin/seo`
+  (`PageSeo`), an event's own on its form (`Event.metaTitle` etc.); a blank uses
+  the built-in wording. `npm run seed-seo` (preview; `-- --confirm`) fills only
+  blanks. Wording still the same as the event's automatic text is remade when
+  its details are edited. `/events` and event pages render their details on the
+  server for logged-out visitors, so search engines don't see "Loading events".
+  `htmlLimitedBots` in `next.config.mjs` keeps the tags in `<head>`.
 - **Bounce handling**: `src/app/api/webhooks/email-bounce/route.ts` — instead
   of routing bounces to a separate inbox for a human to read (the old
   system's approach), the email provider posts bounce events here

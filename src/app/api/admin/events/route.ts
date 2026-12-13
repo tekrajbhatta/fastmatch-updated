@@ -72,6 +72,9 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
           groupDiscounts: data.groupDiscounts,
           ratingAudience: data.ratingAudience,
           offering: data.offering,
+          metaTitle: data.metaTitle,
+          metaDescription: data.metaDescription,
+          keywords: data.keywords,
           seriesId: series?.id,
         },
       })

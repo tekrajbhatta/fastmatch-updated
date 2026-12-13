@@ -53,6 +53,10 @@ const nextConfig = {
   reactStrictMode: true,
   // Don't announce what the site is built with.
   poweredByHeader: false,
+  // Titles, descriptions and canonical addresses go in <head>, for everyone.
+  // Next otherwise streams them into the page's body for most visitors,
+  // Googlebot included, and Google only trusts a canonical address in <head>.
+  htmlLimitedBots: /.*/,
   images: {
     // The picture resizer (/_next/image) only ever needs the logo and the
     // home page photos. Without this it would resize any address on the site
