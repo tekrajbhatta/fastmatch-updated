@@ -2,6 +2,7 @@ import type { City, Event, EventTheme, Gender, Venue } from '@prisma/client';
 import { eventAvailability } from './eventAvailability';
 import { noMatches } from './ratingAudience';
 import { offeringLabel } from './eventOffering';
+import { eventPath } from './eventUrl';
 
 type EventWithRefs = Event & { theme: EventTheme; city: City; venue: Venue };
 
@@ -26,6 +27,8 @@ type EventWithRefs = Event & { theme: EventTheme; city: City; venue: Venue };
 export function toPublicEvent(e: EventWithRefs, booked: { men: number; women: number }, viewerGender?: Gender | null) {
   return {
     id: e.id,
+    // Where its page is (src/lib/eventUrl.ts).
+    path: eventPath(e),
     name: e.name,
     description: e.description,
     photoUrl: e.photoUrl,

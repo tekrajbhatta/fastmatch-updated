@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Figtree } from 'next/font/google';
 import { BRAND_TAGLINE } from '@/lib/brand';
 import { getCurrentMember } from '@/lib/auth';
+import { toCurrentEventAddress } from '@/lib/eventAddress';
 import { SITE_TITLE_TEMPLATE } from '@/lib/pageTitles';
 import SiteChrome from '@/components/SiteChrome';
 import { siteHeaderLayout } from '@/components/siteHeaderLayout';
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
 // on who is asking; only a boolean crosses into the client bundle, never the
 // member record.
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await toCurrentEventAddress();
   const member = await getCurrentMember();
 
   return (

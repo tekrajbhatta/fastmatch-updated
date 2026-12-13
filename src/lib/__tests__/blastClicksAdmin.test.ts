@@ -4,7 +4,7 @@ import { buildMemberWhere } from '@/lib/memberFilter';
 import { memberFilterFromParams, memberFilterToParams, describeMemberFilter } from '@/lib/memberFilterParams';
 import { blastFilterSchema } from '@/lib/campaigns/fields';
 import { otherSavedFilterParts } from '@/lib/campaigns/sendTabFilter';
-import { eventIdInLink, linkLabel } from '@/lib/campaigns/clickLabels';
+import { eventInLink, linkLabel } from '@/lib/campaigns/clickLabels';
 
 /**
  * Blast clicks in the admin (Gil, Dec 2026, batch 4): the blast's Clicks tab,
@@ -38,7 +38,7 @@ vi.mock('@/lib/prisma', () => ({
       count: vi.fn(async () => 2),
       groupBy: vi.fn(async () => [{ linkId: 'L1', _count: { _all: 1 }, _sum: { clickCount: 3 } }, { linkId: 'L2', _count: { _all: 1 }, _sum: { clickCount: 2 } }]),
     },
-    event: { findMany: vi.fn(async () => [{ id: 'e1', name: '28-40 years', startsAt: new Date('2026-12-11T08:00:00Z'), city: { name: 'Sydney' } }]) },
+    event: { findMany: vi.fn(async () => [{ id: 'e1', number: 7, name: '28-40 years', startsAt: new Date('2026-12-11T08:00:00Z'), city: { name: 'Sydney' } }]) },
   },
 }));
 vi.mock('@/lib/auth', async (orig) => ({
@@ -96,9 +96,10 @@ describe('the "Clicked a link in" choices', () => {
 
 describe('naming a clicked link', () => {
   it('an event page by the event, the events page and the homepage by name, anything else by where it is', () => {
-    expect(eventIdInLink('https://fastmatch.com.au/events/cm123')).toBe('cm123');
-    expect(eventIdInLink('https://fastmatch.com.au/events/cm123/checkin')).toBeNull();
-    expect(eventIdInLink('https://fastmatch.com.au/events')).toBeNull();
+    expect(eventInLink('https://fastmatch.com.au/events/cm123')).toEqual({ id: 'cm123' });
+    expect(eventInLink('https://fastmatch.com.au/events/speed-dating-35-to-50-sydney-34?code=X')).toEqual({ number: 34 });
+    expect(eventInLink('https://fastmatch.com.au/events/cm123/checkin')).toBeNull();
+    expect(eventInLink('https://fastmatch.com.au/events')).toBeNull();
     expect(linkLabel('https://fastmatch.com.au/events/cm123', { name: '28-40 years', date: '11 Dec 2026' })).toBe('28-40 years, 11 Dec 2026');
     expect(linkLabel('https://fastmatch.com.au/events/')).toBe('Events page');
     expect(linkLabel('https://fastmatch.com.au/')).toBe('Home page');

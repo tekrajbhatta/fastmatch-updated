@@ -3,6 +3,7 @@ import { timeZoneForCity } from './timezone';
 import { wallTimeIn } from './zonedTime';
 import { eventTitle } from './pageTitles';
 import { eventDescription, eventPhoto } from './eventFallbacks';
+import { eventPath, type EventForUrl } from './eventUrl';
 
 /**
  * What search engines and shared links show for the public pages (Dec 2026):
@@ -155,13 +156,13 @@ function startWithOffset(at: Date, timeZone: string): string {
  * be booked.
  */
 export function eventJsonLd(
-  e: SeoEvent & {
-    id: string; name: string; description: string | null; photoUrl: string | null; cost: unknown;
+  e: SeoEvent & EventForUrl & {
+    name: string; description: string | null; photoUrl: string | null; cost: unknown;
     venue: { name: string; address: string | null; imageUrl: string | null; description: string | null };
   },
   state: { availability: 'open' | 'finished' | 'cancelled' | 'not-open'; soldOut: boolean },
 ) {
-  const url = siteUrl(`/events/${e.id}`);
+  const url = siteUrl(eventPath(e));
   const photo = eventPhoto(e);
   return {
     '@context': 'https://schema.org',

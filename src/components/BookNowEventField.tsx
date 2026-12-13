@@ -40,7 +40,7 @@ export default function BookNowEventField({ bookingLink, subject, heading, event
   }, []);
 
   // The event the link already goes to, if it's one of these.
-  const selected = bookNowEventId(bookingLink, events.map((e) => e.id));
+  const selected = bookNowEventId(bookingLink, events);
 
   function pick(id: string) {
     const e = events.find((x) => x.id === id);

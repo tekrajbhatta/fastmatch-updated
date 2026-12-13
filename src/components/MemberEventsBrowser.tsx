@@ -18,7 +18,7 @@ interface City { id: string; name: string }
 type ApiEvent = MemberTableEvent & { venue: { name: string; address: string | null } };
 /** One of the member's bookings still to come (GET /api/account/bookings). */
 interface BookedEvent {
-  id: string; name: string; startsAt: string; ageMin: number; ageMax: number;
+  id: string; path: string; name: string; startsAt: string; ageMin: number; ageMax: number;
   theme: { name: string }; city: { name: string }; venue: { name: string; address: string | null };
   checkedIn: boolean; checkIn: CheckInState; checkInOpensAt: string; noMatches?: boolean;
 }
@@ -106,7 +106,7 @@ export default function MemberEventsBrowser({ showBookedList, splitByAge = false
                 <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-field bg-white px-4 py-3.5 md:px-5">
                   <div className="min-w-0 flex-[1_1_320px]">
                   <Link
-                    href={`/events/${e.id}`}
+                    href={e.path}
                     className="rounded-sm text-base leading-snug text-ink-900 underline decoration-plum-700/30 underline-offset-4 hover:text-plum-700 hover:decoration-plum-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-plum-700"
                   >
                     <strong className="font-bold">{e.venue.name}</strong>

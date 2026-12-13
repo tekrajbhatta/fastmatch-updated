@@ -5,6 +5,8 @@ import { formatEventForViewer } from '@/lib/timezone';
 
 export interface EventListItem {
   id: string;
+  /** Its page (src/lib/eventUrl.ts). */
+  path: string;
   name: string;
   description: string | null;
   photoUrl: string | null;
@@ -35,7 +37,7 @@ export default function EventGrid({ events }: { events: EventListItem[] }) {
         return (
           <EventCard
             key={event.id}
-            href={`/events/${event.id}`}
+            href={event.path}
             tag={event.theme.name}
             title={event.name}
             venue={venueLineWithCity(event.venue, event.city.name)}

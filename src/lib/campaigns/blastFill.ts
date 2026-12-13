@@ -3,6 +3,8 @@ import { priceWithOffering } from '../eventOffering';
 import { eventLabel } from '../eventLabel';
 import { timeZoneForCity } from '../timezone';
 import { formatPrice } from '../price';
+import { eventPath, type EventForUrl } from '../eventUrl';
+import { eventInLink } from './clickLabels';
 
 /**
  * What the blast form's pickers write into a blast. Copies, not references:
@@ -43,8 +45,8 @@ export function venueWouldReplace(v: VenueForBlast, current: { eventDetailsText:
 }
 
 /** An event in the blast form's pickers: what they fill in from it. */
-export interface EventForBlast {
-  id: string; name: string; startsAt: string | Date; cost: string | number;
+export interface EventForBlast extends EventForUrl {
+  name: string; startsAt: string | Date; cost: string | number;
   /** What the price includes (src/lib/eventOffering.ts): "Cost: $49 · inc one drink". */
   offering?: string | null;
   theme: { name: string }; city: { name: string };
@@ -56,7 +58,7 @@ export interface EventForBlast {
  * "Where:" its venue, "Cost: $55". The event's own local time, as members
  * read it, not the admin's device clock.
  */
-export function blastEventDetails(e: Omit<EventForBlast, 'id' | 'name' | 'theme'>): string {
+export function blastEventDetails(e: Pick<EventForBlast, 'startsAt' | 'cost' | 'offering' | 'city' | 'venue'>): string {
   const date = new Date(e.startsAt);
   const timeZone = timeZoneForCity(e.city.name);
   const dateStr = date.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', timeZone });
@@ -78,7 +80,7 @@ export function bookNowFill(
   current: { subject: string; heading: string; eventDetailsText: string },
 ): { bookingLink: string; subject?: string; heading?: string; eventDetailsText?: string } {
   return {
-    bookingLink: `${origin.replace(/\/+$/, '')}/events/${e.id}`,
+    bookingLink: `${origin.replace(/\/+$/, '')}${eventPath(e)}`,
     ...(current.subject.trim() ? {} : { subject: eventLabel(e) }),
     ...(current.heading.trim() ? {} : { heading: e.theme.name }),
     ...(current.eventDetailsText.trim() ? {} : { eventDetailsText: blastEventDetails(e) }),
@@ -86,7 +88,7 @@ export function bookNowFill(
 }
 
 /** The listed event a booking link already goes to, or ''. */
-export function bookNowEventId(bookingLink: string, eventIds: string[]): string {
-  const link = bookingLink.trim().replace(/\/+$/, '');
-  return eventIds.find((id) => link.endsWith(`/events/${id}`)) ?? '';
+export function bookNowEventId(bookingLink: string, events: { id: string; number: number }[]): string {
+  const at = eventInLink(bookingLink.trim());
+  return events.find((e) => e.id === at?.id || e.number === at?.number)?.id ?? '';
 }

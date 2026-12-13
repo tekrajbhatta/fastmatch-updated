@@ -21,7 +21,7 @@ beforeEach(() => { h.admin = { id: 'gil', isAdmin: true }; h.rows.clear(); h.fai
 afterEach(() => { vi.unstubAllEnvs(); });
 
 const event = {
-  id: 'e1', name: '35 to 50 years', description: null as string | null, photoUrl: null as string | null, cost: '49', ageMin: 35, ageMax: 50,
+  id: 'e1', number: 34, draft: false, visibility: 'PUBLIC', name: '35 to 50 years', description: null as string | null, photoUrl: null as string | null, cost: '49', ageMin: 35, ageMax: 50,
   startsAt: new Date('2027-01-19T08:00:00Z'), theme: { name: 'Speed dating' }, city: { name: 'Sydney' },
   venue: { name: 'The Nocturne', address: '557 Crown St Surry Hills', imageUrl: '/api/uploads/n.jpg', description: 'A great intimate bar' },
 };
@@ -66,7 +66,7 @@ describe('structured data for search engines', () => {
   it('gives the event\'s date on its city\'s clock, venue, price and city', () => {
     expect(eventJsonLd(event, { availability: 'open', soldOut: false })).toMatchObject({
       '@type': 'Event', name: 'Speed dating, 35 to 50 years, Sydney', startDate: '2027-01-19T19:00:00+11:00', description: 'A great intimate bar',
-      eventStatus: 'https://schema.org/EventScheduled', url: 'https://fastmatch.com.au/events/e1', image: ['https://fastmatch.com.au/api/uploads/n.jpg'],
+      eventStatus: 'https://schema.org/EventScheduled', url: 'https://fastmatch.com.au/events/speed-dating-35-to-50-sydney-34', image: ['https://fastmatch.com.au/api/uploads/n.jpg'],
       location: { name: 'The Nocturne', address: { streetAddress: '557 Crown St Surry Hills', addressLocality: 'Sydney', addressCountry: 'AU' } },
       offers: { price: '49.00', priceCurrency: 'AUD', availability: 'https://schema.org/InStock' },
     });

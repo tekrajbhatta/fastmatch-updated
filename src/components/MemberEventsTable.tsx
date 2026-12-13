@@ -8,6 +8,8 @@ import { formatPrice } from '@/lib/price';
 
 export interface MemberTableEvent {
   id: string;
+  /** Its page (src/lib/eventUrl.ts). */
+  path: string;
   startsAt: string;
   ageMin: number;
   ageMax: number;
@@ -73,13 +75,13 @@ export default function MemberEventsTable({
             </p>
             <p className="text-[15px] leading-normal text-ink-600">Ages {e.ageMin} to {e.ageMax} · {formatPrice(e.cost)}{e.offering ? ` · ${e.offering}` : ''}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <Link href={`/events/${e.id}`} className={VIEW}>View</Link>
+              <Link href={e.path} className={VIEW}>View</Link>
               {e.bookedByMe ? (
                 <span className={BOOKED_IN}>Booked in</span>
               ) : soldOut ? (
                 <span className={SOLD_OUT}>Sold out</span>
               ) : (
-                <Link href={`/events/${e.id}#book`} className={BOOK}>Book</Link>
+                <Link href={`${e.path}#book`} className={BOOK}>Book</Link>
               )}
             </div>
           </li>
@@ -122,14 +124,14 @@ export default function MemberEventsTable({
                   {formatPrice(e.cost)}
                   {e.offering && <span className="block whitespace-nowrap text-[13px] text-ink-600">{e.offering}</span>}
                 </td>
-                <td className={CELL}><Link href={`/events/${e.id}`} className={VIEW}>View</Link></td>
+                <td className={CELL}><Link href={e.path} className={VIEW}>View</Link></td>
                 <td className={CELL}>
                   {e.bookedByMe ? (
                     <span className={BOOKED_IN}>Booked in</span>
                   ) : soldOut ? (
                     <span className={SOLD_OUT}>Sold out</span>
                   ) : (
-                    <Link href={`/events/${e.id}#book`} className={BOOK}>Book</Link>
+                    <Link href={`${e.path}#book`} className={BOOK}>Book</Link>
                   )}
                 </td>
                 {showProfileMatch && (

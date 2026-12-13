@@ -9,7 +9,7 @@ import { withErrorHandling } from '@/lib/withErrorHandling';
 import { nameProblemSentence } from '@/lib/personName';
 import { isAustralianMobile, sameMobile, AU_MOBILE_MESSAGE } from '@/lib/mobile';
 import { calculateAge } from '@/lib/age';
-import { eventIdInLink, linkLabel } from '@/lib/campaigns/clickLabels';
+import { linkNamer } from '@/lib/campaigns/clickEvents';
 import { timeZoneForCity } from '@/lib/timezone';
 
 // GET /api/admin/members/:id — "click a member to view their details" on
@@ -58,21 +58,11 @@ export const GET = withErrorHandling(async (req: NextRequest, ctx: { params: Pro
   const { passwordHash, mobileVerificationCode, blastClicks, ...safeMember } = member;
 
   // Each clicked link named as on the blast's Clicks tab: an event page by the event.
-  const eventIds = [...new Set(blastClicks.map((c) => eventIdInLink(c.link.url)).filter((e): e is string => !!e))];
-  const events = eventIds.length
-    ? await prisma.event.findMany({ where: { id: { in: eventIds } }, select: { id: true, name: true, startsAt: true, city: { select: { name: true } } } })
-    : [];
-  const eventById = new Map(events.map((e) => [e.id, {
-    name: e.name,
-    date: e.startsAt.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: timeZoneForCity(e.city?.name) }),
-  }]));
-  const clicks = blastClicks.map((c) => {
-    const eventId = eventIdInLink(c.link.url);
-    return {
-      linkId: c.linkId, clickCount: c.clickCount, firstClickedAt: c.firstClickedAt, lastClickedAt: c.lastClickedAt,
-      blast: c.link.campaign, link: linkLabel(c.link.url, eventId ? eventById.get(eventId) : null),
-    };
-  });
+  const nameOf = await linkNamer(blastClicks.map((c) => c.link.url));
+  const clicks = blastClicks.map((c) => ({
+    linkId: c.linkId, clickCount: c.clickCount, firstClickedAt: c.firstClickedAt, lastClickedAt: c.lastClickedAt,
+    blast: c.link.campaign, link: nameOf(c.link.url),
+  }));
 
   return NextResponse.json({ ...safeMember, blastClicks: clicks, matches });
 });

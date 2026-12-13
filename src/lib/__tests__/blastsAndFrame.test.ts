@@ -46,14 +46,14 @@ describe('"Fill from a venue" (item 1)', () => {
 
 describe('"Book Now goes to" an event (item 19)', () => {
   const ev = {
-    id: 'ev1', name: 'Ages 25 to 45 years', theme: { name: 'Cocktail speed dating' }, cost: '55',
+    id: 'ev1', number: 34, draft: false, visibility: 'PUBLIC', ageMin: 25, ageMax: 45, name: 'Ages 25 to 45 years', theme: { name: 'Cocktail speed dating' }, cost: '55',
     startsAt: '2026-11-14T08:30:00.000Z', city: { name: 'Sydney' }, venue: { name: 'Soultrap', address: '1 Crown St, Surry Hills' },
   };
   const blank = { subject: '', heading: ' ', eventDetailsText: '' };
 
   it('links Book Now to the event, and fills an empty subject, heading and event details', () => {
     expect(bookNowFill(ev, 'https://fastmatch.com.au/', blank)).toEqual({
-      bookingLink: 'https://fastmatch.com.au/events/ev1',
+      bookingLink: 'https://fastmatch.com.au/events/cocktail-speed-dating-25-to-45-sydney-34',
       subject: 'Cocktail speed dating, Ages 25 to 45 years',
       heading: 'Cocktail speed dating',
       // As "Create blast for this event" fills them (the user, 6 Oct): the event's own clock.
@@ -64,7 +64,7 @@ describe('"Book Now goes to" an event (item 19)', () => {
 
   it('never overwrites a subject, heading or event details already written', () => {
     expect(bookNowFill(ev, 'https://x.test', { subject: 'Last places!', heading: 'This Saturday', eventDetailsText: 'Our own words' }))
-      .toEqual({ bookingLink: 'https://x.test/events/ev1' });
+      .toEqual({ bookingLink: 'https://x.test/events/cocktail-speed-dating-25-to-45-sydney-34' });
   });
 
   it('doesn\'t repeat a type the name already has', () => {
@@ -73,9 +73,12 @@ describe('"Book Now goes to" an event (item 19)', () => {
   });
 
   it('recognises the event an existing link goes to', () => {
-    expect(bookNowEventId('https://fastmatch.com.au/events/ev2/', ['ev1', 'ev2'])).toBe('ev2');
-    expect(bookNowEventId('https://fastmatch.com.au/events', ['ev1'])).toBe('');
-    expect(bookNowEventId('', ['ev1'])).toBe('');
+    const events = [{ id: 'ev1', number: 1 }, { id: 'ev2', number: 34 }];
+    expect(bookNowEventId('https://fastmatch.com.au/events/ev2/', events)).toBe('ev2');
+    expect(bookNowEventId('https://fastmatch.com.au/events/speed-dating-35-to-50-sydney-34?code=X', events)).toBe('ev2');
+    expect(bookNowEventId('https://fastmatch.com.au/events/speed-dating-35-to-50-sydney-99', events)).toBe('');
+    expect(bookNowEventId('https://fastmatch.com.au/events', events)).toBe('');
+    expect(bookNowEventId('', events)).toBe('');
   });
 });
 

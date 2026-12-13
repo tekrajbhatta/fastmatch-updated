@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import { withErrorHandling } from '@/lib/withErrorHandling';
-import { eventIdInLink, linkLabel } from '@/lib/campaigns/clickLabels';
-import { timeZoneForCity } from '@/lib/timezone';
+import { linkNamer } from '@/lib/campaigns/clickEvents';
 
 /** The "who clicked" list shows this many at most (the latest), and says how many more. */
 const PEOPLE_SHOWN = 500;
@@ -38,18 +37,8 @@ export const GET = withErrorHandling(async (req: NextRequest, ctx: { params: Pro
     : [];
 
   // Links to an event's page are named by the event.
-  const eventIds = [...new Set(links.map((l) => eventIdInLink(l.url)).filter((e): e is string => !!e))];
-  const events = eventIds.length
-    ? await prisma.event.findMany({ where: { id: { in: eventIds } }, select: { id: true, name: true, startsAt: true, city: { select: { name: true } } } })
-    : [];
-  const eventById = new Map(events.map((e) => [e.id, {
-    name: e.name,
-    date: e.startsAt.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: timeZoneForCity(e.city?.name) }),
-  }]));
-  const label = new Map(links.map((l) => {
-    const eventId = eventIdInLink(l.url);
-    return [l.id, { url: l.url, label: linkLabel(l.url, eventId ? eventById.get(eventId) : null) }];
-  }));
+  const nameOf = await linkNamer(links.map((l) => l.url));
+  const label = new Map(links.map((l) => [l.id, { url: l.url, label: nameOf(l.url) }]));
   const counts = new Map(perLink.map((p) => [p.linkId, { members: p._count._all, clicks: p._sum.clickCount ?? 0 }]));
 
   return NextResponse.json({

@@ -4,6 +4,7 @@ import { getSessionMember } from '@/lib/auth';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { checkInState, checkInWindow } from '@/lib/eventNight';
 import { noMatches } from '@/lib/ratingAudience';
+import { eventPath } from '@/lib/eventUrl';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -40,6 +41,7 @@ export const GET = withErrorHandling(async (req: NextRequest) => {
       .filter((b) => checkInState(b.event, now) !== 'closed')
       .map((b) => ({
         id: b.event.id,
+        path: eventPath(b.event),
         name: b.event.name,
         startsAt: b.event.startsAt,
         ageMin: b.event.ageMin,

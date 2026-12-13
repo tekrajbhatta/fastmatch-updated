@@ -20,6 +20,11 @@ const event = {
 };
 
 describe('toPublicEvent', () => {
+  it('gives the page\'s address, not one to guess for a hidden event', () => {
+    expect(toPublicEvent(event, { men: 0, women: 0 }).path).toBe('/events/speed-dating-28-to-40-sydney-364');
+    expect(toPublicEvent({ ...event, visibility: 'NOT_PUBLIC' }, { men: 0, women: 0 }).path).toBe('/events/e1');
+  });
+
   it('keeps the business figures and admin flags private', () => {
     const out = toPublicEvent(event, { men: 3, women: 4 }) as Record<string, unknown>;
     for (const key of ['expenses', 'confirmed', 'maxMen', 'maxWomen', 'menBooked', 'womenBooked', '_count', 'draft', 'visibility', 'status', 'seriesId', 'matchesCalculated', 'number']) {

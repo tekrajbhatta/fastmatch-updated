@@ -140,6 +140,12 @@ patterns as the FastmatchLive codebase.
   its details are edited. `/events` and event pages render their details on the
   server for logged-out visitors, so search engines don't see "Loading events".
   `htmlLimitedBots` in `next.config.mjs` keeps the tags in `<head>`.
+- **Event addresses** (Dec 2026, `src/lib/eventUrl.ts`): a public event is at
+  `/events/speed-dating-35-to-50-sydney-34` (type, ages, city, `Event.number`),
+  made by `eventPath`. Only the number finds it; old ids and old words get a
+  308 to the current address (`src/lib/eventAddress.ts`, asked by the root
+  layout). Draft and hidden events stay on their id, as numbers can be guessed.
+  Admin, the API, check-in and booked pages use the id.
 - **Bounce handling**: `src/app/api/webhooks/email-bounce/route.ts` — instead
   of routing bounces to a separate inbox for a human to read (the old
   system's approach), the email provider posts bounce events here

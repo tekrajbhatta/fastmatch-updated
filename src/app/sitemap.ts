@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 import { publicUpcomingWhere } from '@/lib/eventAvailability';
+import { eventPath } from '@/lib/eventUrl';
 
 /**
  * /sitemap.xml, for search engines: the public pages and every event a
@@ -24,11 +25,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = (process.env.APP_URL ?? '').replace(/\/+$/, '');
   const events = await prisma.event.findMany({
     where: publicUpcomingWhere(),
-    select: { id: true, updatedAt: true },
+    include: { theme: true, city: true },
     orderBy: { startsAt: 'asc' },
   });
   return [
     ...PAGES.map((p) => ({ url: `${site}${p.path}`, changeFrequency: p.changeFrequency, priority: p.priority })),
-    ...events.map((e) => ({ url: `${site}/events/${e.id}`, lastModified: e.updatedAt, changeFrequency: 'weekly' as const, priority: 0.7 })),
+    ...events.map((e) => ({ url: `${site}${eventPath(e)}`, lastModified: e.updatedAt, changeFrequency: 'weekly' as const, priority: 0.7 })),
   ];
 }

@@ -10,6 +10,7 @@ import { Spinner } from '@/components/Spinner';
 import { formatPrice } from '@/lib/price';
 import { eventLabel } from '@/lib/eventLabel';
 import { blastEventDetails } from '@/lib/campaigns/blastFill';
+import { eventPath } from '@/lib/eventUrl';
 import CancelSummary, { type CancelResult } from '@/components/CancelSummary';
 import { countOf } from '@/lib/plural';
 import { resultsState, RESULTS_SENT_MESSAGE, RESULTS_NOT_ALL_EMAILED_MESSAGE } from '@/lib/eventResults';
@@ -18,7 +19,7 @@ import { adMakerHref } from '@/lib/adMaker';
 import { useStaff } from '@/components/StaffContext';
 
 interface EventDetail {
-  id: string; name: string; venue: { name: string; address: string | null; phone: string | null; websiteUrl: string | null }; startsAt: string; cost: string;
+  id: string; number: number; draft: boolean; visibility: string; name: string; venue: { name: string; address: string | null; phone: string | null; websiteUrl: string | null }; startsAt: string; cost: string;
   theme: { name: string }; city: { name: string };
   status: string;
   // NO_MATCHES: no check-in or matches (src/lib/ratingAudience.ts).
@@ -99,7 +100,7 @@ export default function AdminEventDetailPage() {
       heading: event.theme.name,
       // When, where and the price (also what "Book Now goes to" fills in).
       eventDetails: blastEventDetails(event),
-      bookingLink: `${window.location.origin}/events/${event.id}`,
+      bookingLink: `${window.location.origin}${eventPath(event)}`,
       // Only for the blast form's "← Back to event" link.
       fromEvent: event.id,
     });

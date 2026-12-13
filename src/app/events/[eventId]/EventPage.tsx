@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, Container, PageHero, PageLoader, BackLink } from '@/components/site/layout';
 import { Field, FieldError, FormError, FormSuccess, Notice, SelectInput, TextInput } from '@/components/site/form';
@@ -62,10 +62,10 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 /**
  * `preview` is the event's details made on the server for a logged-out
  * visitor (page.tsx), shown until this page has loaded the event: search
- * engines used to read only "Loading event…" here.
+ * engines used to read only "Loading event…" here. `eventId` is the event's
+ * id, whatever the address; `path` is this page's address (src/lib/eventUrl.ts).
  */
-export default function EventPage({ preview }: { preview?: ReactNode }) {
-  const { eventId } = useParams<{ eventId: string }>();
+export default function EventPage({ eventId, path, preview }: { eventId: string; path: string; preview?: ReactNode }) {
   const router = useRouter();
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -253,7 +253,7 @@ export default function EventPage({ preview }: { preview?: ReactNode }) {
     // dead-end "Not authenticated" message with nothing to act on.
     // The discount code typed so far comes back with them.
     if (res.status === 401) {
-      router.push(`/login?next=${encodeURIComponent(eventHref(eventId, discountCode))}`);
+      router.push(`/login?next=${encodeURIComponent(eventHref(path, discountCode))}`);
       return;
     }
     if (!res.ok) {
@@ -282,7 +282,7 @@ export default function EventPage({ preview }: { preview?: ReactNode }) {
   // Anything still to do before this member can book, said up front rather
   // than only when the booking is refused.
   const setupSteps = me ? unfinishedSteps(me) : [];
-  const here = eventHref(eventId, discountCode);
+  const here = eventHref(path, discountCode);
 
   return (
     <>
@@ -523,9 +523,9 @@ export default function EventPage({ preview }: { preview?: ReactNode }) {
 }
 
 /** This event's page, with a discount code typed so far (so it survives logging in or signing up). */
-function eventHref(eventId: string, code: string): string {
+function eventHref(path: string, code: string): string {
   const c = code.trim();
-  return `/events/${eventId}${c ? `?code=${encodeURIComponent(c)}` : ''}`;
+  return `${path}${c ? `?code=${encodeURIComponent(c)}` : ''}`;
 }
 
 const CLOSED_MESSAGE = {
