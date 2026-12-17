@@ -356,8 +356,8 @@ model Booking {
   // A cancelled or refunded booking the member reopened by booking again:
   // what it was, so it's put back if the new payment never arrives.
   reopenedFrom   Json?
-  // When this booking was reported to the Meta Pixel as a Purchase, from the
-  // booked page: once only, however often that page is opened
+  // When this booking was reported to the Meta Pixel from the booked page (a
+  // Purchase, or CompleteRegistration when nothing was paid): once only, however often that page is opened
   // (src/lib/pixelPurchase.ts). Cleared when a cancelled booking is reopened.
   pixelPurchaseAt DateTime?
   createdAt      DateTime      @default(now())

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { pixelAllowedOn, validPixelId } from '@/lib/metaPixel';
+import { bookingPixelEvent, pixelAllowedOn, validPixelId } from '@/lib/metaPixel';
 import { claimPixelPurchase } from '@/lib/pixelPurchase';
 
 /** The Meta Pixel (Dec 2026): where it runs, and the booked page's Purchase, once per booking. */
@@ -49,9 +49,16 @@ describe('the booked page\'s Purchase', () => {
     h.booking.paidAmount = '44.10'; h.friendsPaid = 88.2;
     expect(await claimPixelPurchase('e1', 'm1', NOW)).toEqual({ bookingId: 'b1', value: 132.3 });
   });
-  it('is sent for a free booking, as nothing paid', async () => {
+  it('is claimed once for a free booking too, with nothing paid', async () => {
     h.booking.paidAmount = '0.00';
     expect(await claimPixelPurchase('e1', 'm1', NOW)).toEqual({ bookingId: 'b1', value: 0 });
+    expect(await claimPixelPurchase('e1', 'm1', NOW)).toBeNull();
+  });
+
+  it('is a Purchase only when something was paid; a free booking is CompleteRegistration, with no value', () => {
+    expect(bookingPixelEvent({ bookingId: 'b1', value: 88.2 })).toEqual(['Purchase', { value: 88.2, currency: 'AUD' }, { eventID: 'b1' }]);
+    expect(bookingPixelEvent({ bookingId: 'b1', value: 0.01 })[0]).toBe('Purchase');
+    expect(bookingPixelEvent({ bookingId: 'b2', value: 0 })).toEqual(['CompleteRegistration', {}, { eventID: 'b2' }]);
   });
   it('isn\'t sent for an unpaid booking, one Gil recorded, a friend\'s, or one more than a day old', async () => {
     const cases = [{ status: 'PENDING' }, { status: 'REFUNDED' }, { paymentMethod: 'PAY_AT_DOOR' }, { paymentMethod: 'CASH' }, { paymentMethod: 'FRIEND_BOOKED_IN' },

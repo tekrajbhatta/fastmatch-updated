@@ -151,10 +151,12 @@ patterns as the FastmatchLive codebase.
   restart, not a rebuild; empty = no pixel). PageView on public pages, event
   pages and the booked page only (`pixelAllowedOn`): never admin, members' own
   pages or emailed-link pages. `autoConfig` off; Meta's own SPA PageViews off
-  (`disablePushState`). Purchase from the booked page, claimed once per
-  booking (`src/lib/pixelPurchase.ts`, `Booking.pixelPurchaseAt`): online
-  bookings in their first day, value = member + friends booked in, `eventID` =
-  booking id (for Conversions API dedup later). No names, emails or phones.
+  (`disablePushState`). From the booked page, once per booking
+  (`src/lib/pixelPurchase.ts`, `Booking.pixelPurchaseAt`), online bookings in
+  their first day: Purchase, value = member + friends booked in; a free one
+  (100% code) CompleteRegistration with no value (`bookingPixelEvent`). Both
+  use `eventID` = booking id (for Conversions API dedup later). Bookings Gil
+  records (pay at door, cash, desk card) send nothing. No names, emails or phones.
 - **Bounce handling**: `src/app/api/webhooks/email-bounce/route.ts` — instead
   of routing bounces to a separate inbox for a human to read (the old
   system's approach), the email provider posts bounce events here

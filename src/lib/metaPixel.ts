@@ -1,7 +1,8 @@
 /**
  * The Meta Pixel (Dec 2026, Gil): tells Meta which public pages are visited
- * (PageView) and when a member books (Purchase, from the booked page), so his
- * Facebook and Instagram ads can aim at people likely to book.
+ * (PageView) and when a member books, from the booked page (Purchase, or
+ * CompleteRegistration for a free booking), so his Facebook and Instagram ads
+ * can aim at people likely to book.
  *
  * Only on the pages in PIXEL_PAGES: the public ones and the booking's own.
  * Never on the admin, members' own pages (their details, their matches) or
@@ -78,11 +79,24 @@ export function trackPageView(): void {
 }
 
 /**
+ * What a confirmed booking is sent as (the user, 18 Dec): Purchase with what
+ * was paid, or CompleteRegistration with no value when nothing was (a 100%
+ * discount code). Either way the booking's id is the event id, so the same
+ * booking sent later from the server (Conversions API) counts once.
+ */
+export function bookingPixelEvent(b: { bookingId: string; value: number }):
+  | ['Purchase', { value: number; currency: 'AUD' }, { eventID: string }]
+  | ['CompleteRegistration', Record<string, never>, { eventID: string }] {
+  return b.value > 0
+    ? ['Purchase', { value: b.value, currency: 'AUD' }, { eventID: b.bookingId }]
+    : ['CompleteRegistration', {}, { eventID: b.bookingId }];
+}
+
+/**
  * The booked page, once the booking is confirmed: asks the site whether this
  * booking is still to be reported (src/lib/pixelPurchase.ts: once per booking,
- * whatever device or however often the page is opened), and if so sends
- * Purchase with what was paid, and the booking's id as the event id, so the
- * same purchase sent later from the server (Conversions API) counts once.
+ * whatever device or however often the page is opened), and if so sends it
+ * (bookingPixelEvent).
  */
 export async function reportBookingPurchase(eventId: string): Promise<void> {
   if (!pixelLoaded()) return;
@@ -90,5 +104,5 @@ export async function reportBookingPurchase(eventId: string): Promise<void> {
   const data = res?.ok ? await res.json().catch(() => null) : null;
   const p = data?.purchase;
   if (!p || typeof p.bookingId !== 'string' || typeof p.value !== 'number') return;
-  window.fbq!('track', 'Purchase', { value: p.value, currency: 'AUD' }, { eventID: p.bookingId });
+  window.fbq!('track', ...bookingPixelEvent(p));
 }

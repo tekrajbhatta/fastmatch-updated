@@ -4,8 +4,8 @@ import { prisma } from './prisma';
 const REPORT_WITHIN_MS = 24 * 60 * 60 * 1000;
 
 /**
- * The Purchase the booked page sends to the Meta Pixel (src/lib/metaPixel.ts),
- * claimed once per booking: the first time this is asked, it's marked sent
+ * The booking the booked page reports to the Meta Pixel (src/lib/metaPixel.ts):
+ * a Purchase, or CompleteRegistration when nothing was paid. Claimed once per booking: the first time this is asked, it's marked sent
  * (Booking.pixelPurchaseAt), so a refresh, another visit or another device
  * never sends it again. Null when there's nothing to send.
  *
@@ -16,7 +16,7 @@ const REPORT_WITHIN_MS = 24 * 60 * 60 * 1000;
  *
  * `value` is what was kept of the payment: the member's own place and their
  * friends' who were booked in. A friend who couldn't be added was refunded,
- * so isn't counted.
+ * so isn't counted. 0 for a free booking (a 100% discount code).
  */
 export async function claimPixelPurchase(eventId: string, memberId: string, now = new Date()): Promise<{ bookingId: string; value: number } | null> {
   const b = await prisma.booking.findUnique({

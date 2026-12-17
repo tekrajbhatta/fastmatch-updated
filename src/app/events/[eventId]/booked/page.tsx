@@ -75,7 +75,7 @@ export default function BookedPage() {
     return () => { stopped = true; if (timer) clearTimeout(timer); };
   }, [eventId, router, round]);
 
-  // Confirmed: the Meta Pixel's Purchase, sent once per booking (src/lib/metaPixel.ts).
+  // Confirmed: the Meta Pixel's Purchase (CompleteRegistration if free), sent once per booking (src/lib/metaPixel.ts).
   const purchaseReported = useRef(false);
   useEffect(() => {
     if (state !== 'confirmed' || purchaseReported.current) return;
