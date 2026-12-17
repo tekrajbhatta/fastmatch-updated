@@ -5,6 +5,8 @@ import { getCurrentMember } from '@/lib/auth';
 import { toCurrentEventAddress } from '@/lib/eventAddress';
 import { SITE_TITLE_TEMPLATE } from '@/lib/pageTitles';
 import SiteChrome from '@/components/SiteChrome';
+import MetaPixel from '@/components/MetaPixel';
+import { validPixelId } from '@/lib/metaPixel';
 import { siteHeaderLayout } from '@/components/siteHeaderLayout';
 import './globals.css';
 
@@ -32,6 +34,10 @@ export const metadata: Metadata = {
 // rendered per request. That is the necessary cost of a header that depends
 // on who is asking; only a boolean crosses into the client bundle, never the
 // member record.
+// Read when each page is asked for, so the server's .env sets it (a restart,
+// no rebuild): a name in a variable is never built into the code.
+const readEnv = (name: string) => process.env[name];
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await toCurrentEventAddress();
   const member = await getCurrentMember();
@@ -69,6 +75,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteChrome isLoggedIn={member !== null} isAdmin={member?.isAdmin ?? false} isFranchisee={member?.isFranchisee ?? false}>
           {children}
         </SiteChrome>
+        {/* The Meta Pixel, on the pages that allow it (src/lib/metaPixel.ts); nothing without an id. */}
+        <MetaPixel pixelId={validPixelId(readEnv('NEXT_PUBLIC_META_PIXEL_ID'))} />
       </body>
     </html>
   );

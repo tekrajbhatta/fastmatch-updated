@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/seoMetadata';
 export const generateMetadata = (): Promise<Metadata> => pageMetadata('privacy');
 
 /** When this policy last changed, shown at the top (update it with the wording). */
-const LAST_UPDATED = '1 December 2026';
+const LAST_UPDATED = '17 December 2026';
 
 export default function PrivacyPage() {
   return (
@@ -32,7 +32,8 @@ export default function PrivacyPage() {
             <li><b>When you use the website:</b> a cookie that keeps you logged in (for up to 30 days), and the internet (IP) address of your device, which our server records in its logs and uses for a short time to stop repeated attempts, such as many wrong passwords. On the night of an event, choices you haven&apos;t sent yet are kept on your own phone until you send them.</li>
             <li><b>How you use our website and emails:</b> when you last logged in and last changed your details, which event pages you open while you&apos;re logged in, and which links you click in our event news and offers emails, and when.</li>
           </Ul>
-          <P>Card payments are made on the secure payment page of Stripe, our payment provider: Fast Match never sees or stores your card number. We don&apos;t ask for your address, occupation, income or bank details, and our website doesn&apos;t set any advertising or tracking cookies of its own.</P>
+          <P>Card payments are made on the secure payment page of Stripe, our payment provider: Fast Match never sees or stores your card number. We don&apos;t ask for your address, occupation, income or bank details.</P>
+          <P>Our website uses the Meta Pixel, from Meta (Facebook and Instagram), for advertising: with a cookie, it tells Meta which of our public pages you visit and when you book an event, with what you paid, so we can see how our ads work and show them to people likely to be interested. We don&apos;t send Meta your name, email address or mobile number. You can choose which ads Meta shows you in your Facebook or Instagram ad settings.</P>
 
           <H2>How we use it</H2>
           <Ul>
@@ -49,7 +50,7 @@ export default function PrivacyPage() {
             <li><b>Your matches.</b> When you and another member choose each other (a Date or Friend match), you each receive the other&apos;s name, email address and mobile number, by email and on My Match History. People you don&apos;t match with never see your contact details.</li>
             <li><b>People at your event.</b> On the night, the other people checked in who can choose you see your name and your number for the night.</li>
             <li><b>Fast Match.</b> Our staff can see your details, bookings, choices and matches, to run our events and answer your questions.</li>
-            <li><b>Our service providers,</b> who handle information for us to run the website: Stripe (card payments), Mailgun (our emails), DeBounce (checking that email addresses still work), Cellcast (our text messages), YouTube (the video on our home page, which YouTube provides under its own privacy policy), Cloudflare (our website&apos;s network, which also counts visits to the website without using cookies) and our website hosting provider. Some of them may store or process information outside Australia.</li>
+            <li><b>Our service providers,</b> who handle information for us to run the website: Stripe (card payments), Mailgun (our emails), DeBounce (checking that email addresses still work), Cellcast (our text messages), YouTube (the video on our home page, which YouTube provides under its own privacy policy), Cloudflare (our website&apos;s network, which also counts visits to the website without using cookies), Meta (advertising, see above) and our website hosting provider. Some of them may store or process information outside Australia.</li>
           </Ul>
           <P>We don&apos;t sell your information. We may also disclose it where the law requires or allows us to.</P>
 

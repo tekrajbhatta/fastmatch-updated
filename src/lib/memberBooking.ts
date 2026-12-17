@@ -238,7 +238,7 @@ export async function createMemberBooking(
         // A new booking in all but its badge number.
         createdAt: opts.holdSince ?? new Date(), // so it holds places for its new payment page
         stripePaymentIntentId: null, paymentMethod: null, bookedById: null,
-        checkedIn: false, checkedInAt: null, reminderSent: false, confirmedAt: null,
+        checkedIn: false, checkedInAt: null, reminderSent: false, confirmedAt: null, pixelPurchaseAt: null,
         reopenedFrom: was as unknown as Prisma.InputJsonValue,
       },
     });

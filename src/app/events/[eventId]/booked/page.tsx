@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Container, DecorRing, BackLink, PageLoader } from '@/components/site/layout';
 import { Button, ButtonLink } from '@/components/site/button';
+import { reportBookingPurchase } from '@/lib/metaPixel';
 
 /**
  * Where Stripe sends a member after paying (and where a free booking lands).
@@ -73,6 +74,14 @@ export default function BookedPage() {
     check();
     return () => { stopped = true; if (timer) clearTimeout(timer); };
   }, [eventId, router, round]);
+
+  // Confirmed: the Meta Pixel's Purchase, sent once per booking (src/lib/metaPixel.ts).
+  const purchaseReported = useRef(false);
+  useEffect(() => {
+    if (state !== 'confirmed' || purchaseReported.current) return;
+    purchaseReported.current = true;
+    reportBookingPurchase(eventId).catch(() => {});
+  }, [state, eventId]);
 
   if (state === 'loading') return <Container><PageLoader>Checking your booking…</PageLoader></Container>;
 

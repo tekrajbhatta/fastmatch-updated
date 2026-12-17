@@ -146,6 +146,15 @@ patterns as the FastmatchLive codebase.
   308 to the current address (`src/lib/eventAddress.ts`, asked by the root
   layout). Draft and hidden events stay on their id, as numbers can be guessed.
   Admin, the API, check-in and booked pages use the id.
+- **Meta Pixel** (Dec 2026, `src/lib/metaPixel.ts`, `src/components/MetaPixel.tsx`):
+  id from `NEXT_PUBLIC_META_PIXEL_ID`, read by the root layout per request (a
+  restart, not a rebuild; empty = no pixel). PageView on public pages, event
+  pages and the booked page only (`pixelAllowedOn`): never admin, members' own
+  pages or emailed-link pages. `autoConfig` off; Meta's own SPA PageViews off
+  (`disablePushState`). Purchase from the booked page, claimed once per
+  booking (`src/lib/pixelPurchase.ts`, `Booking.pixelPurchaseAt`): online
+  bookings in their first day, value = member + friends booked in, `eventID` =
+  booking id (for Conversions API dedup later). No names, emails or phones.
 - **Bounce handling**: `src/app/api/webhooks/email-bounce/route.ts` — instead
   of routing bounces to a separate inbox for a human to read (the old
   system's approach), the email provider posts bounce events here

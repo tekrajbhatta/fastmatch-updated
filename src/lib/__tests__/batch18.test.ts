@@ -52,7 +52,7 @@ describe('the Privacy Policy', () => {
     expect(page).not.toContain('APP_URL');
     // Updated 28 Nov for DeBounce (checking email addresses) among the service providers,
     // and 1 Dec for member activity and blast link tracking (approved by Gil).
-    expect(page).toContain("const LAST_UPDATED = '1 December 2026';");
+    expect(page).toContain("const LAST_UPDATED = '17 December 2026';");
     expect(page).toContain('which links you click in our event news and offers emails');
     expect(page).toContain('To see which events and offers interest our members');
     expect(page).toContain('Cloudflare (our website&apos;s network');
