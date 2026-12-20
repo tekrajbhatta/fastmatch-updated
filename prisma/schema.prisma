@@ -147,6 +147,7 @@ model Member {
   eventViews     EventView[]
   blastClicks    BlastClick[]
   blastsReceived BlastRecipient[]
+  socialAds      SocialAd[]
 
   // Never store raw card data — Stripe customer/payment method references only
   stripeCustomerId String?
@@ -288,6 +289,7 @@ model Event {
   ratingAudience     RatingAudience @default(OPPOSITE_GENDER)
   // What the price includes ("inc one drink"…), src/lib/eventOffering.ts.
   offering           EventOffering  @default(NONE)
+  socialAds     SocialAd[]
   series        EventSeries?    @relation(fields: [seriesId], references: [id])
   seriesId      String?
 
@@ -686,4 +688,24 @@ model PendingSignup {
 
   @@index([email])
   @@index([expiresAt])
+}
+
+// A saved ad from the Ad Maker (Gil, 20 Dec 2026; src/lib/socialAd.ts): its
+// words, formatting, photo and colours, to open again or copy for another
+// event. Not owned by its event: general ads have none, and an ad stays when
+// its event is deleted. A franchisee sees only the ads they made; Gil all.
+model SocialAd {
+  id          String   @id @default(cuid())
+  name        String // for the Social Ads page only, never on the picture
+  design      Json
+  // The small picture on the Social Ads page (JPEG), made when it's saved.
+  picture     Bytes?   @db.MediumBlob
+  event       Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  eventId     String?
+  createdBy   Member?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([updatedAt])
 }

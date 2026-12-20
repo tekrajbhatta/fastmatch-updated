@@ -5,7 +5,6 @@ vi.mock('../prisma', () => ({ prisma: {} }));
 import { franchiseLockedReason, agreementDates, agreementsOverlap, franchiseInputSchema } from '@/lib/franchise';
 import { canSeeCity, ownsCities, reportDates, scopeReportFilters, inAgreement, type Staff } from '@/lib/staff';
 import { discountAppliesTo } from '@/lib/discountScope';
-import { adMakerHref, adWhen } from '@/lib/adMaker';
 import { eventChangeSms, bookingConfirmationEmail, eventChangeEmail } from '@/lib/emails/eventEmails';
 import { friendWelcomeEmail } from '@/lib/emails/friendEmail';
 import { contactLink } from '@/lib/contactEmail';
@@ -156,34 +155,6 @@ describe('a franchise login is never booked', () => {
   it('not even as a friend on someone’s booking', () => {
     const account = { gender: 'FEMALE', dateOfBirth: new Date('1990-01-01'), isFranchisee: true };
     expect(friendCantComeReason(account, null, { gender: 'FEMALE' }, { ageMin: 18, ageMax: 99 })).toMatch(/franchisee’s login/);
-  });
-});
-
-describe('the Ad Maker, filled in from an event', () => {
-  const event = {
-    startsAt: '2026-11-18T08:30:00.000Z', ageMin: 35, ageMax: 49, maxMen: 12, maxWomen: 12, ratingAudience: 'OPPOSITE_GENDER',
-    theme: { name: 'Professionals speed dating' }, venue: { name: 'Soultrap Bar' }, city: { name: 'Sydney' },
-  };
-
-  it("writes the date as the Ad Maker's own example does, on the event city's clock", () => {
-    expect(adWhen(event.startsAt, 'Sydney')).toBe('Wed 18 Nov, 7:30pm');
-    expect(adWhen(event.startsAt, 'Perth')).toBe('Wed 18 Nov, 4:30pm');
-  });
-
-  it('sends every line, so nothing carries over from the last ad made', () => {
-    const href = adMakerHref(event);
-    expect(href.startsWith('/admin/ad-maker?')).toBe(true);
-    const q = new URLSearchParams(href.split('?')[1]);
-    expect(q.get('head')).toBe('Professionals speed dating');
-    expect(q.get('venue')).toBe('Ages 35–49 · Soultrap Bar\nWed 18 Nov, 7:30pm');
-    expect(q.get('sub')).toBe('Meet up to 12 singles, 5 minutes each.');
-    expect(q.get('code')).toBe('');
-    expect(q.get('book')).toBe('Book now at fastmatch.com.au');
-    expect(q.get('img')).toBe('3');
-  });
-
-  it('says nothing about dates for an event with no matches (a day at the races)', () => {
-    expect(new URLSearchParams(adMakerHref({ ...event, ratingAudience: 'NO_MATCHES' }).split('?')[1]).get('sub')).toBe('');
   });
 });
 

@@ -75,6 +75,7 @@ export default async function AdminDashboard() {
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Same order as their menu (src/components/SiteChrome.tsx). */}
           <DashCard href="/admin/events" title="Events" desc="Create and manage your events, and their bookings" />
+          <DashCard href="/admin/social-ads" title="Social Ads" desc="Pictures for Facebook, Instagram, Eventbrite and Meetup" />
           <DashCard href="/admin/members" title="Members" desc="Search the members in your locations" />
           <DashCard href="/admin/venues" title="Venues" desc="The venues in your locations" />
           <DashCard href="/admin/discounts" title="Discount codes" desc="Promo codes for your locations’ events" />
@@ -83,8 +84,9 @@ export default async function AdminDashboard() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {/* Same order as the admin menu. */}
+          {/* Same order as the admin menu (Social Ads isn't in it: the menu is full). */}
           <DashCard href="/admin/events" title="Events" desc="Create and manage events" />
+          <DashCard href="/admin/social-ads" title="Social Ads" desc="Pictures for Facebook, Instagram, Eventbrite and Meetup" />
           <DashCard href="/admin/blasts" title="Blasts" desc="Newsletters and SMS campaigns" />
           <DashCard href="/admin/members" title="Members" desc="Search, add, and export members" />
           <DashCard href="/admin/venues" title="Venues" desc="The venue directory used by events and blasts" />

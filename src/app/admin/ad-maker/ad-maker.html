@@ -64,16 +64,16 @@ canvas{display:block;max-width:100%;height:auto;border-radius:4px;box-shadow:0 8
 .btn:disabled{opacity:.55;cursor:default}
 .note{color:var(--muted);font-size:.82rem;margin:12px 0 0}
 #status{font-size:.85rem;font-weight:700;min-height:1.2em}
-/* Rich text (Dec 2026): "Venue, date and ages", "Subheading" and "Offer label"
-   are small editors like the blast's Heading and Free text. The text box shows
+/* Rich text (Dec 2026): every line is a small editor, like the blast's
+   Heading and Free text. The text box shows
    the ad's own background and colours, so white words can be seen. */
 .rte{position:relative;border:1.5px solid var(--line);border-radius:8px;background:var(--field)}
 .rte:focus-within{outline:2px solid var(--focus);outline-offset:1px}
-.rte .bar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 6px;border-bottom:1px solid var(--line);user-select:none}
-.rte .bar button{border:0;background:none;color:var(--fg);border-radius:6px;min-width:30px;height:30px;padding:0 8px;font-size:.8rem;line-height:1}
+.rte .bar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:1px;padding:4px;border-bottom:1px solid var(--line);user-select:none}
+.rte .bar button{border:0;background:none;color:var(--fg);border-radius:6px;min-width:28px;height:30px;padding:0 6px;font-size:.78rem;line-height:1;white-space:nowrap}
 .rte .bar button:hover,.rte .bar button[aria-expanded="true"]{background:var(--cream)}
 .rte .bar button[aria-pressed="true"]{background:var(--cream);color:var(--plum);box-shadow:inset 0 0 0 1px var(--plum)}
-.rte .bar .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.rte .bar .sep{width:1px;height:18px;background:var(--line);margin:0 2px}
 /* Weight 500: Chrome counts 600 and up as bold already, so "Bold" would take it off. */
 .rte .ed{min-height:58px;max-height:260px;overflow-y:auto;padding:9px 11px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;font-weight:500;line-height:1.4;outline:none;border-radius:0 0 6px 6px}
 .rte .menu{position:absolute;left:4px;top:100%;z-index:5;width:250px;max-width:calc(100vw - 48px);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;box-shadow:0 8px 24px rgba(30,12,60,.18);display:flex;flex-wrap:wrap;gap:6px}
@@ -82,17 +82,49 @@ canvas{display:block;max-width:100%;height:auto;border-radius:4px;box-shadow:0 8
 .rte .menu .txt{border:0;background:none;color:var(--plum);font-weight:800;font-size:.78rem;text-decoration:underline;padding:4px 2px}
 .rte .menu .size{border:1px solid var(--line);background:var(--field);color:var(--fg);border-radius:6px;padding:5px 8px;font-size:.8rem;font-weight:700}
 .rte .menu .size:hover{border-color:var(--plum)}
+.rte .ed.one{min-height:40px}
+/* Saving (Dec 2026): always in reach while the form scrolls. */
+.savebar{position:sticky;top:0;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:20px;box-shadow:0 4px 16px rgba(30,12,60,.08);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.savebar #adName{flex:1 1 130px;width:auto;min-width:0}
+.for{margin:0;font-size:.95rem;font-weight:700}
+.forname{margin-top:8px}
+.savebar .btn{padding:10px 20px}
+.savebar .btn.line{background:none;color:var(--plum);border:1.5px solid var(--plum);padding:8.5px 16px;text-decoration:none}
+#saved{font-size:.85rem;font-weight:700;padding:0 6px}
+@media (max-width:860px){#saved{flex:1 0 100%}}
+/* The preview stays in view beside the form. */
+@media (min-width:861px){.cols>div:last-child{position:sticky;top:76px}}
+#saved.bad{color:var(--coral)}
+.notice{background:var(--cream);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:.9rem}
+.notice[hidden],.savebar [hidden]{display:none}
+.notice span{flex:1 1 260px}
+.notice button{border:1.5px solid var(--plum);background:var(--panel);color:var(--plum);border-radius:8px;padding:7px 14px;font-weight:800;font-size:.85rem}
+.back{display:inline-block;margin-bottom:12px;color:var(--plum);font-weight:800;font-size:.9rem;text-decoration:none}
+.back:hover{text-decoration:underline}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .back,:root:not([data-theme="light"]) .savebar .btn.line,:root:not([data-theme="light"]) .notice button{color:var(--green);border-color:var(--green)}}
 </style>
 </head>
 <body>
 
 <div class="wrap">
+<a class="back" id="back" href="/admin/social-ads">&larr; Back to Social Ads</a>
 <header>
   <h1>fast<span class="m">match</span> ad maker</h1>
   <p>Change the words and photo, then download the right size for each platform.</p>
 </header>
 
-<div class="cols">
+<p class="for" id="forEvent"></p>
+<label for="adName" class="forname">Ad name <small>(for your list only, not on the picture)</small></label>
+<div class="savebar">
+  <input type="text" id="adName" maxlength="120" placeholder="Name this ad">
+  <button class="btn" id="saveBtn" type="button" disabled>Save</button>
+  <a class="btn line" id="dupBtn" href="#" hidden>Duplicate</a>
+  <span id="saved" role="status">Loading&hellip;</span>
+</div>
+<div class="notice" id="changed" hidden><span>This event&rsquo;s details have changed since the ad was saved.</span><button type="button" id="changedBtn">Update the ad</button></div>
+<div class="notice" id="restored" hidden><span>Your unsaved changes from last time are back. Press Save to keep them.</span><button type="button" id="restoredBtn">Discard them</button></div>
+
+<div class="cols" id="cols" inert>
   <div>
     <div class="card">
       <h2>Template</h2>
@@ -106,22 +138,22 @@ canvas{display:block;max-width:100%;height:auto;border-radius:4px;box-shadow:0 8
 
     <div class="card">
       <h2>Words</h2>
-      <label for="badge">Badge <small>(green pill at the top, leave empty to hide)</small></label>
-      <input type="text" id="badge">
-      <label for="head">Headline</label>
-      <input type="text" id="head">
+      <label id="badge-label">Badge <small>(the pill at the top, leave empty to hide)</small></label>
+      <div class="rte" data-field="badge"></div>
+      <label id="head-label">Headline</label>
+      <div class="rte" data-field="head"></div>
       <label id="venue-label">Venue, date and ages <small>(shown prominently each week)</small></label>
       <div class="rte" data-field="venue"></div>
       <label id="sub-label">Subheading</label>
       <div class="rte" data-field="sub"></div>
       <label id="offerLabel-label">Offer label <small>(same size as the subheading)</small></label>
       <div class="rte" data-field="offerLabel"></div>
-      <label for="offerText">Offer line</label>
-      <input type="text" id="offerText">
-      <label for="code">Discount code <small>(leave empty for none)</small></label>
-      <input type="text" id="code">
-      <label for="book">Booking line <small>(the orange button, links go in your caption)</small></label>
-      <input type="text" id="book">
+      <label id="offerText-label">Offer line</label>
+      <div class="rte" data-field="offerText"></div>
+      <label id="code-label">Discount code <small>(leave empty for none)</small></label>
+      <div class="rte" data-field="code"></div>
+      <label id="book-label">Booking line <small>(the button, links go in your caption)</small></label>
+      <div class="rte" data-field="book"></div>
     </div>
 
     <div class="card">
@@ -170,48 +202,170 @@ var PRESETS=[
 var C={plum:'#3D1E6D',plumDark:'#2E1558',green:'#A4CE39',coral:'#E1382E'};
 var FONT="Manrope, Inter, 'Helvetica Neue', Arial, sans-serif";
 
-var state={badge:BADGE,head:'',sub:'',venue:'',offerLabel:'',offerText:'',code:'',book:BOOK,img:0,focus:50,custom:null,fmt:0,preset:0,tpl:'brand'};
-var FIELDS=['badge','head','sub','venue','offerLabel','offerText','code','book'];
+/* The lines' words, and the look: what "Save" keeps (with auto: the event's own words, src/lib/socialAd.ts). */
+var state={badge:BADGE,head:'',sub:'',venue:'',offerLabel:'',offerText:'',code:'',book:BOOK,img:0,focus:50,photo:null,boxes:{badge:null,code:null,book:null},fmt:0,preset:-1,tpl:'brand'};
+var FIELDS=['badge','head','venue','sub','offerLabel','offerText','code','book'];
+/* Lines drawn in a box of their own (the pill, the code, the button): one line, and the box has a colour. */
+var BOXED=['badge','code','book'];
 var $=function(id){return document.getElementById(id)};
 var cv=$('cv'),ctx=cv.getContext('2d');
 var photoEls=[],logo=new Image(),imgCache=[];
 var downloads=null;
 
-function loadSaved(){try{var s=JSON.parse(localStorage.getItem('fm-admaker-v1')||'null');return s&&typeof s==='object'?s:null}catch(e){return null}}
-function save(){try{localStorage.setItem('fm-admaker-v1',JSON.stringify({s:state}))}catch(e){}}
+/* ---------- saving (Dec 2026) ----------
+   An ad is kept on the site (Social Ads) when Save is pressed. Until then
+   each change is also kept in this browser, so a refresh or a closed tab
+   doesn't lose it: it's put back when the same ad is opened again. */
+var ad={id:null,eventId:null,updatedAt:null,auto:null,eventWords:null};
+var startedAs=null; /* what the site gave: for "Discard them" */
+var edits=0,savedEdits=0,saving=false;
+var from=(function(){var f=new URLSearchParams(location.search).get('from')||'';return /^[a-z0-9]{10,40}$/i.test(f)?f:''})();
+function design(){
+  var d={tpl:state.tpl,img:state.img,photo:state.photo,focus:state.focus,boxes:state.boxes,auto:ad.auto};
+  FIELDS.forEach(function(k){d[k]=state[k]||''});
+  return d;
+}
+function useDesign(d){
+  FIELDS.forEach(function(k){state[k]=typeof d[k]==='string'?d[k]:''});
+  state.tpl=THEMES[d.tpl]?d.tpl:'brand';state.img=IMGS[d.img]?d.img:0;state.photo=d.photo||null;
+  state.focus=typeof d.focus==='number'?d.focus:50;state.preset=-1;
+  var bx=d.boxes||{};state.boxes={badge:bx.badge||null,code:bx.code||null,book:bx.book||null};
+  if(d.auto)ad.auto=d.auto;
+}
+function keepKey(){return 'fm-ad-unsaved:'+(ad.id||'new:'+(ad.eventId||''))}
+/* What the kept changes were made to: put back only onto the same thing. */
+function keepBase(){return ad.id?ad.updatedAt:JSON.stringify(ad.eventWords)}
+function forget(){try{localStorage.removeItem(keepKey())}catch(e){}}
+function dirty(){return edits!==savedEdits}
+function tell(t,bad){$('saved').textContent=t;$('saved').className=bad?'bad':''}
+/* After every change. */
+function save(){
+  edits++;tell('Not saved yet');
+  try{localStorage.setItem(keepKey(),JSON.stringify({base:keepBase(),name:$('adName').value,d:design()}))}catch(e){}
+}
+function api(url,method,body){
+  return fetch(url,{method:method||'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined})
+    .catch(function(){throw new Error('Could not reach the site. Check your connection and try again.')})
+    .then(function(res){
+      return res.json().catch(function(){return {}}).then(function(d){
+        if(res.ok)return d;
+        if(res.status===401||res.status===403)throw new Error('You have been logged out. Log in again in another tab, then come back here: your changes are still here.');
+        throw new Error(typeof d.error==='string'?d.error:'Something went wrong. Please try again.');
+      });
+    });
+}
+/* The small picture for the Social Ads page. */
+function smallPicture(){
+  return new Promise(function(res){
+    currentPhoto(function(p){
+      try{
+        var f=FORMATS[0],big=document.createElement('canvas');big.width=f.w;big.height=f.h;
+        render(big.getContext('2d'),f.w,f.h,f.kind,p);
+        var c=document.createElement('canvas');c.width=560;c.height=280;
+        var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(big,0,0,560,280);
+        res(c.toDataURL('image/jpeg',0.82));
+      }catch(e){res(undefined)}
+    });
+  });
+}
+function saveAd(){
+  if(saving)return;
+  saving=true;$('saveBtn').disabled=true;tell('Saving…');
+  var at=edits,key=keepKey();
+  smallPicture().then(function(pic){
+    var body={name:$('adName').value.trim()||plainText(state.head).slice(0,120),design:design(),picture:pic};
+    if(ad.id)return api('/api/admin/social-ads/'+ad.id,'PATCH',body);
+    body.eventId=ad.eventId;return api('/api/admin/social-ads','POST',body);
+  }).then(function(d){
+    var isNew=!ad.id;
+    ad.id=d.id;ad.updatedAt=d.updatedAt;savedEdits=at;
+    if(!$('adName').value.trim())$('adName').value=d.name;
+    try{localStorage.removeItem(key)}catch(e){}
+    startedAs={name:$('adName').value,design:JSON.parse(JSON.stringify(design()))};
+    $('restored').hidden=true;
+    if(isNew)history.replaceState(null,'','/admin/ad-maker?ad='+ad.id+(from?'&from='+from:''));
+    showAd();
+    if(dirty()){edits--;save()}else tell('Saved');
+  }).catch(function(e){tell(e.message,true)})
+    .then(function(){saving=false;$('saveBtn').disabled=false});
+}
+function showAd(){
+  $('dupBtn').hidden=!ad.id;
+  if(ad.id)$('dupBtn').href='/admin/social-ads?copy='+ad.id+(from?'&event='+from:'');
+  $('back').href='/admin/social-ads'+(from?'?event='+from:'');
+}
+function openAd(){
+  var q=new URLSearchParams(location.search),id=q.get('ad'),ev=q.get('event');
+  api(id?'/api/admin/social-ads/'+encodeURIComponent(id):'/api/admin/social-ads/start'+(ev?'?event='+encodeURIComponent(ev):'')).then(function(d){
+    ad.id=d.id;ad.updatedAt=d.updatedAt||null;ad.eventId=d.event?d.event.id:null;ad.auto=d.auto;ad.eventWords=d.event?d.auto:null;
+    $('adName').value=d.name||'';
+    $('forEvent').textContent=d.event?'For '+d.event.text:'A general ad, not for one event';
+    if(d.design)useDesign(d.design);else applyPreset(1,true);
+    startedAs={name:$('adName').value,design:JSON.parse(JSON.stringify(design()))};
+    tell(ad.id?'Saved':'Not saved yet');
+    var kept=null;try{kept=JSON.parse(localStorage.getItem(keepKey())||'null')}catch(e){}
+    if(kept&&kept.d&&kept.base===keepBase()){
+      useDesign(kept.d);$('adName').value=kept.name||'';edits++;tell('Not saved yet');$('restored').hidden=false;
+    }else if(d.update){
+      $('changed').hidden=false;
+      $('changedBtn').onclick=function(){
+        ['head','venue','sub'].forEach(function(k){
+          /* A line changed here since opening keeps its words, except the date line. */
+          if(k==='venue'||state[k]===startedAs.design[k])state[k]=d.update[k];
+        });
+        ad.auto=d.update.auto;ad.eventWords=d.update.auto;$('changed').hidden=true;syncForm();draw();save();
+      };
+    }
+    showAd();syncForm();draw();
+    $('cols').inert=false;$('saveBtn').disabled=false;
+    /* A copy just made has no picture on the Social Ads page yet. */
+    if(ad.id&&!d.hasPicture&&!dirty())fontsReady.then(smallPicture).then(function(pic){
+      if(!pic||dirty()||saving)return;
+      return api('/api/admin/social-ads/'+ad.id,'PATCH',{picture:pic}).then(function(x){if(!dirty())ad.updatedAt=x.updatedAt;});
+    }).catch(function(){});
+  }).catch(function(e){tell(e.message,true)});
+}
+$('saveBtn').onclick=saveAd;
+$('adName').addEventListener('input',function(){save()});
+$('restoredBtn').onclick=function(){
+  forget();$('adName').value=startedAs.name;useDesign(startedAs.design);savedEdits=edits;
+  $('restored').hidden=true;syncForm();draw();tell(ad.id?'Saved':'Not saved yet');
+};
+window.addEventListener('beforeunload',function(e){if(dirty()){e.preventDefault();e.returnValue=''}});
 
-function applyPreset(i){
+function applyPreset(i,quiet){
   var p=PRESETS[i];
   FIELDS.forEach(function(k){if(k in p)state[k]=p[k]});
-  state.badge=BADGE;state.book=BOOK;state.img=p.img;state.custom=null;state.focus=50;state.preset=i;
+  /* "Event night" on an event's ad: that event's words, not the example's. */
+  if(i===0&&ad.eventWords)['head','venue','sub'].forEach(function(k){state[k]=ad.eventWords[k]});
+  state.badge=BADGE;state.book=BOOK;state.img=p.img;state.photo=null;state.focus=50;state.preset=i;
+  state.boxes={badge:null,code:null,book:null};
+  if(quiet)return;
   syncForm();draw();save();
 }
 function syncForm(){
-  FIELDS.forEach(function(k){
-    if(RICH_FIELDS.indexOf(k)>=0)$(k).innerHTML=linesHtml(toLines(state[k]));
-    else $(k).value=state[k]||'';
-  });
+  FIELDS.forEach(function(k){$(k).innerHTML=linesHtml(toLines(state[k]))});
   editorLook();
   $('focus').value=state.focus;
   Array.prototype.forEach.call($('tpls').children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-tpl')===state.tpl))});
   Array.prototype.forEach.call($('presets').children,function(b,i){b.setAttribute('aria-pressed',String(i===state.preset))});
-  photoEls.forEach(function(b,i){b.setAttribute('aria-pressed',String(!state.custom&&i===state.img))});
+  photoEls.forEach(function(b,i){b.setAttribute('aria-pressed',String(!state.photo&&i===state.img))});
   Array.prototype.forEach.call($('tabs').children,function(b,i){b.setAttribute('aria-selected',String(i===state.fmt))});
 }
 
 /* ---------- rich text (Dec 2026) ----------
-   "Venue, date and ages", "Subheading" and "Offer label" can be bold, italic,
-   underlined, coloured, highlighted and sized, like a blast's Heading and Free
-   text (no links: a picture can't have one). Their value is either plain text
-   (the starting points, "Make an ad" on an event, an ad saved before this) or
+   Every line can be bold, italic, underlined, coloured and sized, and
+   highlighted (a boxed line's box coloured instead), like a blast's Heading
+   and Free text (no links: a picture can't have one). Their value is either plain text
+   (the starting points and an event's own words) or
    RICH followed by HTML. Whatever the HTML, only its words and those styles are
    read (domLines) and only that is ever put back on the page (linesHtml), so
    nothing else in a link or a saved ad can get into the page. */
 var RICH='<!--rich-->';
-var RICH_FIELDS=['venue','sub','offerLabel'];
 var EDITOR_PX=16; /* the editors' normal text size: "Size" is relative to it */
 var SIZE_PCTS=[70,85,100,115,130,150,175,200];
 var TEXT_COLOURS=[['White','#ffffff'],['Green','#a4ce39'],['Red','#e1382e'],['Yellow','#ffd43b'],['Orange','#ff922b'],['Pink','#f783ac'],['Light blue','#74c0fc'],['Lilac','#d0bfff'],['Black','#1f1a24'],['Plum','#3d1e6d']];
+var BOX_COLOURS=[['Green','#a4ce39'],['Red','#e1382e'],['Plum','#3d1e6d'],['White','#ffffff'],['Black','#1f1a24'],['Yellow','#ffd43b'],['Orange','#ff922b'],['Pink','#f783ac'],['Light blue','#74c0fc'],['Lilac','#d0bfff']];
 var HIGHLIGHTS=[['Yellow','#fff200'],['Light green','#c8f59a'],['Pink','#ffc2e2'],['Light blue','#bde0fe'],['Orange','#ffd8a8'],['Grey','#e5e5e5'],['White','#ffffff'],['Plum','#3d1e6d']];
 function isColour(v){return /^#[0-9a-f]{3,8}$/i.test(v)||/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i.test(v)}
 function isClear(v){return v==='transparent'||/^rgba\(.*,\s*0\s*\)$/i.test(v)}
@@ -275,6 +429,7 @@ function toLines(v){
   if(Object.keys(linesCache).length>60)linesCache={};
   return (linesCache[v]=lines);
 }
+function plainText(v){return toLines(v).map(function(l){return l.map(function(r){return r.t}).join('')}).join(' ').replace(/\s+/g,' ').trim()}
 function hasWords(lines){return lines.some(function(l){return l.some(function(r){return r.t.trim()})})}
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 /* Lines back to HTML, for an editor and for saving: one div a line. */
@@ -296,19 +451,6 @@ function linesHtml(lines){
 function editorValue(ed){var lines=domLines(ed);return hasWords(lines)?RICH+linesHtml(lines):''}
 
 /* ---------- drawing ---------- */
-function wrap(c,text,maxW){
-  var out=[];
-  String(text||'').split('\n').forEach(function(par){
-    var words=par.split(/\s+/).filter(Boolean),line='';
-    if(!words.length){return}
-    words.forEach(function(w){
-      var t=line?line+' '+w:w;
-      if(c.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t;
-    });
-    if(line)out.push(line);
-  });
-  return out;
-}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function cover(c,img,x,y,w,h,fx){
   var ir=img.naturalWidth/img.naturalHeight,r=w/h,sw,sh,sx,sy;
@@ -326,16 +468,54 @@ function theme(){return THEMES[state.tpl]||THEMES.brand}
    subheading, offer label, offer line, code, booking line. draw=false only measures. */
 function column(c,x,y,maxW,s,draw,T){
   var cy=y;
-  function font(wt,px,fam){c.font=wt+' '+Math.round(px*s)+'px '+(fam||FONT)}
   function gap(px){cy+=px*s}
-  function block(text,wt,px,color,lhm,after,fam,caps,ls,stroke){
-    if(!String(text||'').trim())return;
-    font(wt,px,fam);c.letterSpacing=ls?Math.round(ls*s)+'px':'0px';
-    var lh=px*s*lhm;
-    wrap(c,caps?String(text).toUpperCase():text,maxW).forEach(function(l){
-      cy+=lh;if(draw){c.fillStyle=color;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(l,x,cy-lh*0.22);if(stroke){c.strokeStyle=color;c.lineWidth=stroke*s;c.lineJoin='round';c.strokeText(l,x,cy-lh*0.22)}}
-    });
-    c.letterSpacing='0px';gap(after);
+  function runFont(r,wt,px,fam,ls){
+    /* Bold: Manrope's heaviest weight, or, for words that are already that
+       heavy (and Space Mono), a thicker outline. */
+    c.font=(r.i?'italic ':'')+(r.b&&fam===FONT&&wt<800?800:wt)+' '+Math.round(px*(r.sz||1)*s)+'px '+fam;
+    c.letterSpacing=ls?Math.round(ls*(r.sz||1)*s)+'px':'0px';
+  }
+  /* One run of words at p.x, on the line at by. */
+  function runDraw(p,by,wt,px,fam,ls,color,stroke){
+    var col=p.r.col||color,size=px*(p.r.sz||1)*s;
+    runFont(p.r,wt,px,fam,ls);c.textAlign='left';c.textBaseline='alphabetic';
+    if(p.t!==' '){
+      c.fillStyle=col;c.fillText(p.t,p.x,by);
+      var extra=p.r.b&&!(fam===FONT&&wt<800)?size*0.045:0,sw=(stroke?stroke*s:0)+extra;
+      if(sw){c.strokeStyle=col;c.lineWidth=sw;c.lineJoin='round';c.strokeText(p.t,p.x,by)}
+    }
+    if(p.r.u){c.fillStyle=col;c.fillRect(p.x,by+size*0.1,p.w,Math.max(1,size*0.06))}
+  }
+  /* A line in a box of its own (the badge, the code, the booking button):
+     measured here, drawn by boxDraw. The box grows with its biggest words, and
+     shrinks to fit when they're too wide for the ad. o: {px, h, pad, base, ls,
+     caps, prefix}. Null when the line is empty. */
+  function box(value,o){
+    var runs=[];
+    toLines(value).forEach(function(l,i){if(i&&runs.length&&l.length)runs.push({t:' ',sz:1});runs=runs.concat(l.map(function(q){return {t:q.t,b:q.b,i:q.i,u:q.u,col:q.col,sz:q.sz}}))});
+    while(runs.length&&!runs[0].t.trim())runs.shift();
+    while(runs.length&&!runs[runs.length-1].t.trim())runs.pop();
+    if(!runs.length)return null;
+    runs[0].t=runs[0].t.replace(/^\s+/,'');runs[runs.length-1].t=runs[runs.length-1].t.replace(/\s+$/,'');
+    if(o.prefix)runs[0].t=o.prefix+runs[0].t;
+    function measure(fit){
+      var w=0,big=0,px=o.px*fit;
+      var pieces=runs.map(function(q){
+        var p={t:o.caps?q.t.toUpperCase():q.t,r:q};
+        runFont(q,800,px,FONT,o.ls*fit);p.w=c.measureText(p.t).width;p.dx=w;w+=p.w;big=Math.max(big,q.sz||1);return p;
+      });
+      c.letterSpacing='0px';
+      var k=big*fit;
+      return {pieces:pieces,w:w+2*o.pad*s*k,h:o.h*s*k,pad:o.pad*s*k,base:o.base*s*k,px:px,ls:o.ls*fit};
+    }
+    var b=measure(1);
+    for(var n=0;b.w>maxW&&n<4;n++)b=measure(b.px/o.px*maxW/b.w*0.995);
+    return b;
+  }
+  function boxDraw(b,bx,by,bg,fg,round){
+    c.fillStyle=bg;rr(c,bx,by,b.w,b.h,round?b.h/2:10*s);c.fill();
+    b.pieces.forEach(function(p){p.x=bx+b.pad+p.dx;runDraw(p,by+b.h/2+b.base,800,b.px,FONT,b.ls,fg,0)});
+    c.letterSpacing='0px';
   }
   /* A rich field: each line wrapped by words across its styles; a line's
      height follows its biggest words. Blank lines add nothing, as before. */
@@ -343,12 +523,7 @@ function column(c,x,y,maxW,s,draw,T){
     var lines=toLines(value);
     if(!hasWords(lines))return;
     fam=fam||FONT;
-    function setFont(r){
-      /* Bold: Manrope's heaviest weight, or, for words that are already that
-         heavy (and Space Mono), a thicker outline. */
-      c.font=(r.i?'italic ':'')+(r.b&&fam===FONT&&wt<800?800:wt)+' '+Math.round(px*r.sz*s)+'px '+fam;
-      c.letterSpacing=ls?Math.round(ls*r.sz*s)+'px':'0px';
-    }
+    function setFont(r){runFont(r,wt,px,fam,ls)}
     lines.forEach(function(line){
       if(!line.some(function(r){return r.t.trim()}))return;
       var items=[];
@@ -390,46 +565,30 @@ function column(c,x,y,maxW,s,draw,T){
           c.fillStyle=bg;c.fillRect(pieces[a].x-padL,by-hi*0.86,pieces[b2].x+pieces[b2].w-pieces[a].x+padL+padR,hi*1.12);
           a=b2;
         }
-        pieces.forEach(function(p){
-          var col=p.r.col||color,size=px*p.r.sz*s;
-          setFont(p.r);c.textAlign='left';c.textBaseline='alphabetic';
-          if(p.t!==' '){
-            c.fillStyle=col;c.fillText(p.t,p.x,by);
-            var extra=p.r.b&&!(fam===FONT&&wt<800)?size*0.045:0,sw=(stroke?stroke*s:0)+extra;
-            if(sw){c.strokeStyle=col;c.lineWidth=sw;c.lineJoin='round';c.strokeText(p.t,p.x,by)}
-          }
-          if(p.r.u){c.fillStyle=col;c.fillRect(p.x,by+size*0.1,p.w,Math.max(1,size*0.06))}
-        });
+        pieces.forEach(function(p){runDraw(p,by,wt,px,fam,ls,color,stroke)});
       });
     });
     c.letterSpacing='0px';gap(after);
   }
   c.textBaseline='alphabetic';
-  if(state.badge.trim()){
-    font(800,24);c.letterSpacing=Math.round(1.5*s)+'px';
-    var txt=state.badge.toUpperCase(),tw=c.measureText(txt).width,ph=54*s,pw=Math.min(tw+56*s,maxW);
-    if(draw){c.fillStyle=T.badgeBg;rr(c,x,cy,pw,ph,ph/2);c.fill();c.fillStyle=T.badgeFg;c.textAlign='left';c.fillText(txt,x+28*s,cy+ph/2+8*s)}
-    c.letterSpacing='0px';cy+=ph;gap(34);
-  }
-  block(state.head,800,98,T.head,1.05,22,null,false,-1);
+  var badge=box(state.badge,{px:24,h:54,pad:28,base:8,ls:1.5,caps:true});
+  if(badge){if(draw)boxDraw(badge,x,cy,state.boxes.badge||T.badgeBg,T.badgeFg,true);cy+=badge.h;gap(34)}
+  rich(state.head,800,98,T.head,1.05,22,null,false,-1);
   rich(state.venue,800,42,T.venue,1.3,24);
   rich(state.sub,600,38,T.sub,1.38,26);
   rich(state.offerLabel,700,38,T.label,1.3,50,T.labelFont,T.labelCaps,1.5,T.labelStroke);
-  block(state.offerText,800,48,T.offer,1.2,30);
-  var rowH=64*s,cx=x,rowY=cy,hasRow=false;
-  if(state.code.trim()){
-    font(800,32);c.letterSpacing=Math.round(1*s)+'px';
-    var ct='CODE: '+state.code.trim().toUpperCase(),cw=c.measureText(ct).width+60*s;
-    if(draw){c.fillStyle=T.codeBg;rr(c,cx,rowY,cw,rowH,10*s);c.fill();c.fillStyle=T.codeFg;c.textAlign='left';c.fillText(ct,cx+30*s,rowY+rowH/2+11*s)}
-    c.letterSpacing='0px';cx+=cw+20*s;hasRow=true;
+  rich(state.offerText,800,48,T.offer,1.2,30);
+  /* The code and the booking button: side by side while they fit. */
+  var code=box(state.code,{px:32,h:64,pad:30,base:11,ls:1,caps:true,prefix:'CODE: '}),book=box(state.book,{px:32,h:64,pad:30,base:11,ls:0});
+  var both=code&&book&&code.w+20*s+book.w<=maxW,rowH=both?Math.max(code.h,book.h):0;
+  if(code){
+    if(draw)boxDraw(code,x,both?cy+(rowH-code.h)/2:cy,state.boxes.code||T.codeBg,T.codeFg);
+    if(!both){cy+=code.h;if(book)gap(16)}
   }
-  if(state.book.trim()){
-    font(800,32);var bt=state.book.trim(),bw=c.measureText(bt).width+60*s;
-    if(cx>x&&cx+bw>x+maxW){cx=x;rowY+=rowH+16*s}
-    if(draw){c.fillStyle=T.bookBg;rr(c,cx,rowY,bw,rowH,10*s);c.fill();c.fillStyle=T.bookFg;c.textAlign='left';c.fillText(bt,cx+30*s,rowY+rowH/2+11*s)}
-    hasRow=true;
+  if(book){
+    if(draw)boxDraw(book,both?x+code.w+20*s:x,both?cy+(rowH-book.h)/2:cy,state.boxes.book||T.bookBg,T.bookFg);
+    cy+=both?rowH:book.h;
   }
-  if(hasRow)cy=rowY+rowH;
   return cy-y;
 }
 function footer(c,x,y,W,h,s,T){
@@ -452,10 +611,11 @@ function footer(c,x,y,W,h,s,T){
   c.textAlign='left';c.textBaseline='alphabetic';
 }
 function currentPhoto(cb){
-  var src=state.custom||IMGS[state.img];
+  var src=state.photo?'/api/uploads/'+state.photo:IMGS[state.img];
   var im=imgCache[src];
   if(im&&im.complete&&im.naturalWidth)return cb(im);
-  im=new Image();imgCache[src]=im;im.onload=function(){cb(im)};im.src=src;
+  im=new Image();imgCache[src]=im;im.onload=function(){cb(im)};
+  im.onerror=function(){delete imgCache[src];if(state.photo&&src.indexOf(state.photo)>=0){state.photo=null;syncForm();say('The uploaded photo could not be loaded. Please upload it again.');currentPhoto(cb)}};im.src=src;
 }
 function render(c,W,H,kind,photo){
   var T=theme();
@@ -487,7 +647,7 @@ function draw(){
 }
 
 /* ---------- export ---------- */
-function slug(){return (state.head||'ad').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'ad'}
+function slug(){return (plainText(state.head)||'ad').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'ad'}
 function blobFor(f){
   return new Promise(function(res,rej){
     currentPhoto(function(p){
@@ -517,11 +677,15 @@ function dlAll(){
 /* The text box in the ad's own colours: the template's background, and the
    line's own colour and lettering. */
 function editorLook(){
-  var T=theme(),own={venue:T.venue,sub:T.sub,offerLabel:T.label};
-  RICH_FIELDS.forEach(function(k){
+  var T=theme(),look={
+    badge:[state.boxes.badge||T.badgeBg,T.badgeFg],head:[T.bg,T.head],venue:[T.bg,T.venue],sub:[T.bg,T.sub],offerLabel:[T.bg,T.label],
+    offerText:[T.bg,T.offer],code:[state.boxes.code||T.codeBg,T.codeFg],book:[state.boxes.book||T.bookBg,T.bookFg]};
+  FIELDS.forEach(function(k){
     var ed=$(k);if(!ed)return;
-    ed.style.background=T.bg;ed.style.color=own[k];
-    if(k==='offerLabel'){ed.style.fontFamily=T.labelFont||FONT;ed.style.textTransform=T.labelCaps?'uppercase':'none';ed.style.letterSpacing='.04em'}
+    ed.style.background=look[k][0];ed.style.color=look[k][1];
+    var caps=k==='badge'||k==='code'||(k==='offerLabel'&&T.labelCaps);
+    ed.style.textTransform=caps?'uppercase':'none';ed.style.letterSpacing=caps?'.04em':'normal';
+    if(k==='offerLabel')ed.style.fontFamily=T.labelFont||FONT;
   });
 }
 var lastRange=null; /* the selection last seen in an editor: what a button acts on */
@@ -589,7 +753,14 @@ function buildEditors(){
       });
     }
     var colourMenu=menu('colour',function(m){swatches(m,TEXT_COLOURS,function(c){command(k,'foreColor',c)})});
-    var highlightMenu=menu('highlight',function(m){
+    var boxed=BOXED.indexOf(k)>=0;
+    function boxColour(c){state.boxes[k]=c;closeMenus();editorLook();draw();save()}
+    var boxMenu=boxed&&menu('box',function(m){
+      swatches(m,BOX_COLOURS,boxColour);
+      var own=document.createElement('button');own.type='button';own.className='txt';own.textContent='Template colour';own.setAttribute('role','menuitem');
+      own.addEventListener('click',function(){boxColour(null)});m.appendChild(own);
+    });
+    var highlightMenu=!boxed&&menu('highlight',function(m){
       swatches(m,HIGHLIGHTS,function(c){command(k,'hiliteColor',c)});
       var none=document.createElement('button');none.type='button';none.className='txt';none.textContent='No highlight';none.setAttribute('role','menuitem');
       none.addEventListener('click',function(){command(k,'hiliteColor','transparent')});m.appendChild(none);
@@ -609,21 +780,23 @@ function buildEditors(){
     btn('<u>U</u>','Underline',function(){command(k,'underline')},{'data-cmd':'underline','aria-pressed':'false'});
     sep();
     var cb=btn('<b style="border-bottom:3px solid #e1382e;line-height:1">A</b> Colour','Text colour',function(){toggle(colourMenu,cb)},{'aria-expanded':'false','data-menu':'colour'});
-    var hb=btn('<b style="background:#fff200;color:#2b2630;padding:0 2px;line-height:1.2">A</b> Highlight','Highlight',function(){toggle(highlightMenu,hb)},{'aria-expanded':'false','data-menu':'highlight'});
+    if(boxed)var bb=btn('<b style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#a4ce39;border:1px solid rgba(0,0,0,.3);vertical-align:-2px"></b> Box colour','Colour of the box behind the words',function(){toggle(boxMenu,bb)},{'aria-expanded':'false','data-menu':'box'});
+    else var hb=btn('<b style="background:#fff200;color:#2b2630;padding:0 2px;line-height:1.2">A</b> Highlight','Highlight',function(){toggle(highlightMenu,hb)},{'aria-expanded':'false','data-menu':'highlight'});
     var sb=btn('Size \u25be','Text size',function(){toggle(sizeMenu,sb)},{'aria-expanded':'false','data-menu':'size'});
-    sep();
-    btn('Clear formatting','Clear the formatting of the selected words',function(){command(k,'removeFormat')});
+    btn('Clear','Clear the formatting of the selected words',function(){command(k,'removeFormat')});
     box.insertBefore(bar,box.firstChild);
 
-    var ed=document.createElement('div');ed.className='ed';ed.id=k;ed.contentEditable='true';
-    ed.setAttribute('role','textbox');ed.setAttribute('aria-multiline','true');ed.setAttribute('aria-labelledby',k+'-label');
+    var ed=document.createElement('div');ed.className=boxed||k==='head'||k==='offerText'?'ed one':'ed';ed.id=k;ed.contentEditable='true';
+    ed.setAttribute('role','textbox');ed.setAttribute('aria-multiline',String(!boxed));ed.setAttribute('aria-labelledby',k+'-label');
     ed.spellcheck=true;
     ed.addEventListener('focus',function(){try{document.execCommand('defaultParagraphSeparator',false,'div')}catch(e){}});
     ed.addEventListener('input',function(){edited(k)});
+    if(boxed)ed.addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault()});
     /* Pasted words come in plain: format them here. */
     ed.addEventListener('paste',function(e){
       e.preventDefault();
       var t=(e.clipboardData||window.clipboardData).getData('text/plain');
+      if(boxed)t=t.replace(/\s+/g,' ');
       document.execCommand('insertText',false,t);
     });
     ed.addEventListener('pointerdown',function(){closeMenus()});
@@ -633,7 +806,7 @@ function buildEditors(){
   document.addEventListener('selectionchange',function(){
     var sel=window.getSelection();if(!sel||!sel.rangeCount)return;
     var r=sel.getRangeAt(0);
-    RICH_FIELDS.forEach(function(k){
+    FIELDS.forEach(function(k){
       var ed=$(k);
       if(ed&&ed.contains(r.startContainer)&&ed.contains(r.endContainer)){lastRange={k:k,r:r.cloneRange()};pressedIn(k)}
     });
@@ -654,52 +827,43 @@ PRESETS.forEach(function(p,i){
 IMGS.forEach(function(src,i){
   var b=document.createElement('button');b.className='ph';b.type='button';b.setAttribute('aria-label','Photo '+(i+1));
   var im=document.createElement('img');im.src=src;im.alt='';b.appendChild(im);
-  b.onclick=function(){state.img=i;state.custom=null;syncForm();draw();save()};
+  b.onclick=function(){state.img=i;state.photo=null;syncForm();draw();save()};
   $('photos').appendChild(b);photoEls.push(b);
 });
 (function(){
-  var l=document.createElement('label');l.className='up';l.style.margin='0';l.style.cursor='pointer';l.textContent='Upload your own';
+  var l=document.createElement('label');l.className='up';l.style.margin='0';l.style.cursor='pointer';l.appendChild(document.createTextNode('Upload your own'));
   var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';inp.id='upload';
   inp.onchange=function(){
-    var f=inp.files&&inp.files[0];if(!f)return;
-    var r=new FileReader();r.onload=function(){state.custom=r.result;syncForm();draw()};r.readAsDataURL(f);
+    var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+    /* Kept on the site, so the saved ad has it wherever it's opened. */
+    var form=new FormData();form.append('file',f);l.firstChild.textContent='Uploading…';say('');
+    fetch('/api/admin/uploads?for=ad',{method:'POST',body:form}).then(function(res){return res.json().catch(function(){return {}}).then(function(d){
+      if(!res.ok||!d.name)throw new Error(d.error||'The photo could not be uploaded. Please try again.');
+      state.photo=d.name;syncForm();draw();save();
+    })}).catch(function(e){say(e instanceof TypeError?'The photo could not be uploaded. Check your connection.':e.message)})
+      .then(function(){l.firstChild.textContent='Upload your own'});
   };
   l.appendChild(inp);$('photos').appendChild(l);
 })();
 FORMATS.forEach(function(f,i){
   var b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');
   b.innerHTML='<b></b><span></span>';b.firstChild.textContent=f.name;b.lastChild.textContent=f.dim;
-  b.onclick=function(){state.fmt=i;syncForm();draw();save()};$('tabs').appendChild(b);
+  b.onclick=function(){state.fmt=i;Array.prototype.forEach.call($('tabs').children,function(t,n){t.setAttribute('aria-selected',String(n===i))});draw()};$('tabs').appendChild(b);
 });
 buildEditors();
-FIELDS.forEach(function(k){
-  if(RICH_FIELDS.indexOf(k)>=0)return; /* the editors' own listeners (buildEditors) */
-  $(k).addEventListener('input',function(){state[k]=this.value;draw();save()});
-});
 $('focus').addEventListener('input',function(){state.focus=+this.value;draw();save()});
 $('dlOne').onclick=dlOne;$('dlAll').onclick=dlAll;
 
 /* ---------- start ---------- */
-var saved=loadSaved();
-if(saved&&saved.s){Object.keys(state).forEach(function(k){if(k in saved.s&&k!=='custom')state[k]=saved.s[k]});}
-else{applyPreset(0)}
-state.fmt=Math.min(Math.max(+state.fmt||0,0),FORMATS.length-1);
-(function(){
-  var qp;try{qp=new URLSearchParams(location.search)}catch(e){return}
-  FIELDS.forEach(function(f){if(qp.has(f))state[f]=qp.get(f)});
-  if(qp.has('img')){var n=parseInt(qp.get('img'),10);if(n>=1&&n<=IMGS.length){state.img=n-1;state.custom=null}}
-  if(qp.has('template')&&THEMES[qp.get('template')])state.tpl=qp.get('template');
-  if(qp.has('size')){var si=FORMATS.map(function(f){return f.id}).indexOf(qp.get('size'));if(si>=0)state.fmt=si}
-})();
-
 syncForm();
 logo.onload=function(){draw()};logo.src=LOGO_SRC;
-draw();
+var fontsReady=Promise.resolve();
 if(document.fonts&&document.fonts.load){
-  Promise.all(['500','600','700','800'].map(function(w){return document.fonts.load(w+' 40px Manrope')}).concat([document.fonts.load('400 40px "Space Mono"'),document.fonts.load('700 40px "Space Mono"')]))
+  fontsReady=Promise.all(['500','600','700','800'].map(function(w){return document.fonts.load(w+' 40px Manrope')}).concat([document.fonts.load('400 40px "Space Mono"'),document.fonts.load('700 40px "Space Mono"')]))
     .then(function(){draw()}).catch(function(){});
   document.fonts.ready.then(function(){draw()});
 }
+openAd();
 function browserSave(o){
   var u=URL.createObjectURL(o.data instanceof Blob?o.data:new Blob([o.data]));
   var a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();

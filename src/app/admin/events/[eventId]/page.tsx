@@ -15,7 +15,6 @@ import CancelSummary, { type CancelResult } from '@/components/CancelSummary';
 import { countOf } from '@/lib/plural';
 import { resultsState, RESULTS_SENT_MESSAGE, RESULTS_NOT_ALL_EMAILED_MESSAGE } from '@/lib/eventResults';
 import { NO_MATCHES_ADMIN_NOTE } from '@/lib/ratingAudience';
-import { adMakerHref } from '@/lib/adMaker';
 import { useStaff } from '@/components/StaffContext';
 
 interface EventDetail {
@@ -26,7 +25,6 @@ interface EventDetail {
   ratingAudience: string;
   // What the price includes, for "Create blast" ("Cost: $49 · inc one drink").
   offering?: string;
-  // For "Make an ad" (src/lib/adMaker.ts).
   ageMin: number; ageMax: number; maxMen: number; maxWomen: number;
   // Every booking, any status (from /api/admin/events).
   _count: { bookings: number };
@@ -220,10 +218,10 @@ export default function AdminEventDetailPage() {
           <p className="mt-0.5 text-sm text-ink/50">Auto-fills subject, details, and booking link, so there&apos;s nothing to retype</p>
         </Card>
       )}
-      {/* Gil's Ad Maker, filled in from this event (src/lib/adMaker.ts). */}
+      {/* This event's ads, and the others to use for it (src/app/admin/social-ads/page.tsx). */}
       <Card className="mb-3">
-        <a href={adMakerHref(event)} target="_blank" rel="noopener" className="block font-bold text-ink hover:text-plum">Make an ad for this event</a>
-        <p className="mt-0.5 text-sm text-ink/50">Social media pictures for Eventbrite, Facebook, Meetup and Instagram, with the event&apos;s type, ages, venue and date already in. Opens in a new tab</p>
+        <Link href={`/admin/social-ads?event=${event.id}`} className="block font-bold text-ink hover:text-plum">Social Ads</Link>
+        <p className="mt-0.5 text-sm text-ink/50">Make a picture for Eventbrite, Facebook, Meetup or Instagram with this event&apos;s details filled in, or reuse an ad you&apos;ve saved</p>
       </Card>
       {/* A cancelled event can't be booked into: everyone on it has been told. */}
       {event.status !== 'CANCELLED' && (

@@ -9,7 +9,6 @@ import { useIsPhone } from '@/lib/useMediaQuery';
 import { resultsState, RESULTS_LABEL } from '@/lib/eventResults';
 import { formatPrice } from '@/lib/price';
 import { offeringLabel, priceWithOffering } from '@/lib/eventOffering';
-import { adMakerHref } from '@/lib/adMaker';
 
 interface AdminEvent {
   id: string;
@@ -116,6 +115,7 @@ export default function AdminEventsPage() {
           <p className="text-sm text-ink/60">Numbers assign automatically, starting at #1.</p>
         </div>
         <div className="flex gap-2">
+          <Link href="/admin/social-ads"><Button variant="ghost" className="whitespace-nowrap">Social Ads</Button></Link>
           <Link href="/admin/events/new"><Button className="whitespace-nowrap">+ New event</Button></Link>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function AdminEventsPage() {
       {madeEvent && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-green/15 p-3 text-sm text-ink">
           <span><b>Event #{madeEvent.number} is saved.</b> Make an ad for it to post on social media?</span>
-          <a href={adMakerHref(madeEvent)} target="_blank" rel="noopener" className="inline-flex min-h-[40px] items-center rounded-lg bg-coral px-4 font-bold text-white hover:bg-coral/90">Make an ad</a>
+          <a href={`/admin/social-ads?event=${madeEvent.id}`} className="inline-flex min-h-[40px] items-center rounded-lg bg-coral px-4 font-bold text-white hover:bg-coral/90">Make an ad</a>
         </div>
       )}
 

@@ -157,6 +157,13 @@ patterns as the FastmatchLive codebase.
   (100% code) CompleteRegistration with no value (`bookingPixelEvent`). Both
   use `eventID` = booking id (for Conversions API dedup later). Bookings Gil
   records (pay at door, cash, desk card) send nothing. No names, emails or phones.
+- **Social Ads** (20 Dec 2026, `/admin/social-ads`, `src/lib/socialAd.ts`):
+  ads from Gil's Ad Maker (`/admin/ad-maker`, `?event=` new, `?ad=` saved) are
+  kept in `SocialAd` (a JSON design, plus a small picture for the list). Using
+  one for another event always makes a copy: ages, venue and date change, the
+  headline and "Meet up to…" only while they're still the event's own words
+  (`designForEvent`). Unsaved changes are also kept in the browser until Save.
+  A franchisee sees only their own ads.
 - **Bounce handling**: `src/app/api/webhooks/email-bounce/route.ts` — instead
   of routing bounces to a separate inbox for a human to read (the old
   system's approach), the email provider posts bounce events here

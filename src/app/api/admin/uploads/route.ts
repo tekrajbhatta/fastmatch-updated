@@ -11,6 +11,8 @@ import { hasTransparency, MAX_INPUT_PIXELS } from '@/lib/imageFormat';
 // Blast emails render at 520px wide; 1040 gives a sharp image on retina
 // screens without shipping a 4MB phone photo to every recipient's inbox.
 const MAX_WIDTH = 1040;
+// An ad's photo (?for=ad) fills up to 1080px each way of a picture, cropped.
+const AD_MAX_WIDTH = 2000;
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // what we accept BEFORE optimising
 // The whole request, read before any of it is: the image plus the form's own
 // wrapping. Checked first, so an oversized upload is turned away before the
@@ -62,7 +64,7 @@ export const POST = withErrorHandling(async (req: NextRequest) => {
     const transparent = await hasTransparency(input);
     const resized = sharp(input, { limitInputPixels: MAX_INPUT_PIXELS })
       .rotate() // honour EXIF orientation before the orientation tag is stripped
-      .resize({ width: MAX_WIDTH, withoutEnlargement: true });
+      .resize({ width: req.nextUrl.searchParams.get('for') === 'ad' ? AD_MAX_WIDTH : MAX_WIDTH, withoutEnlargement: true });
     output = transparent
       ? await resized.png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer()
       : await resized.jpeg({ quality: 82, progressive: true }).toBuffer();

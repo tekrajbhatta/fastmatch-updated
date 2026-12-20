@@ -6,18 +6,16 @@ import { requireStaff } from '@/lib/staff';
 
 /**
  * GET /admin/ad-maker — Gil's Ad Maker (Nov), for staff: Gil and franchisees
- * (his note: "These should be available to franchisees also"). "Make an ad"
- * on an event opens it filled in (src/lib/adMaker.ts).
+ * (his note: "These should be available to franchisees also"). ?event=<id>
+ * starts a new ad for that event, ?ad=<id> opens a saved one, neither starts
+ * a general ad. Saved ads are listed on /admin/social-ads (src/lib/socialAd.ts).
  *
- * ad-maker.html beside this file is Gil's page as he sent it
- * (fastmatch-ad-maker-standalone.html), with one change of ours (Dec 2026):
- * "Venue, date and ages", "Subheading" and "Offer label" are rich text
- * editors (bold, italic, underline, colour, highlight, size), drawn by its
- * column() as styled runs. A newer version from Gil needs that change made
- * again (the block marked "rich text (Dec 2026)" and the three editors). It
- * draws the images in the browser and sends nothing anywhere; it loads its
- * zip tool from cdnjs and its fonts from Google Fonts. Not in public/,
- * where anyone could open it: its starting points carry Gil's discount codes.
+ * ad-maker.html beside this file is the page Gil sent (Nov), changed by us in
+ * Dec 2026: every line is a rich text editor, drawn as styled runs, and ads
+ * are saved on the site. A newer version from Gil needs those made again. It
+ * draws the pictures in the browser; it loads its zip tool from cdnjs and its
+ * fonts from Google Fonts. Not in public/, where anyone could open it: its
+ * starting points carry Gil's discount codes.
  *
  * A route rather than a page, so it's served whole, without the site's
  * header around it. Middleware sends a logged-out visitor to log in first.
