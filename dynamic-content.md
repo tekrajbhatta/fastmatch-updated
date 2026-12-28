@@ -55,6 +55,15 @@ It uses the event card's fields above, and these:
 | `/events/…` | The large photo | `Event.photoUrl`, or `Venue.imageUrl` when empty (Events) | Gil's new photos | Fine as they are. Without a photo the page has none; a photo that fails to load leaves a plum panel. | 16:10 on phones, a little taller on computers. Best at 1600 × 1000, with nothing important at the edges. |
 | `/events/…` | Venue logo, beside its name and address | `Venue.logoUrl` (Venues) | The Nags Head has one, The Nocturne doesn't (a small icon shows) | Fine as they are | Square is best, 200 × 200 or more |
 
+## Contact, Sign Up
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/contact` | Google title | `PageSeo.metaTitle`, key `contact` (SEO) | Contact FastMatch \| Speed Dating & Singles Events Australia | Contact FastMatch \| Sydney Speed Dating Enquiries (PDF 191). Emptying the box does the same: the code now has this wording. | |
+| `/contact` | Google description | `PageSeo.metaDescription`, key `contact` (SEO) | Have a question about our Sydney speed dating events, bookings, or franchises across Australia? Get in touch with the FastMatch team. | Questions about a speed dating event in Sydney, your booking or your matches? Send the FastMatch team a message and we'll get back to you by email. (PDF 192). Emptying the box does the same. | |
+| `/contact` | Keywords | `PageSeo.keywords`, key `contact` (SEO) | Four phrases | Empty. The page then has no keywords tag. | |
+| `/register` | The list of cities | `City.name` | 18 cities, from Adelaide to Wollongong | Fine as they are | |
+
 ## Typed in the code, to keep in step
 
 These name facts that otherwise come from admin. Change them in the code when the facts change.
@@ -63,4 +72,5 @@ These name facts that otherwise come from admin. Change them in the code when th
 - Homepage (`src/app/page.tsx`), "How much does it cost?" in Common questions: "Most events are $49, including GST".
 - Upcoming Events (`src/app/events/VisitorEvents.tsx`), "Which event should I choose?": The Nocturne in Surry Hills and The Nag's Head in Glebe.
 - An event's page (`src/components/site/EventDetails.tsx`), "What to expect": five minutes each, arriving 10 minutes early, and the refund rules, which must agree with the Terms.
+- Contact (`src/app/contact/page.tsx`), the questions: the refund rules, which must agree with the Terms, and bringing friends ($10 off each, up to five women and five men).
 - Homepage (`src/app/page.tsx`), "Couples who met at FastMatch": three real letters from the old site. Keep the words exactly as they are.

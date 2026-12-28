@@ -1,10 +1,10 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState, type InputHTMLAttributes } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
-import { Field, TextInput, FormError, FormSuccess } from '@/components/site/form';
+import { Field, PasswordInput, FormError, FormSuccess } from '@/components/site/form';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
 import { NETWORK_ERROR } from '@/lib/networkError';
 
@@ -136,29 +136,6 @@ function CompleteSignupInner() {
         )}
       </FormCard>
     </SplitLayout>
-  );
-}
-
-/**
- * A password box with a Show / Hide button inside its right-hand end, so the
- * password can be checked before it's sent (it was chosen some time ago, maybe
- * on another device).
- */
-function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
-  const [shown, setShown] = useState(false);
-  return (
-    <div className="relative">
-      <TextInput {...props} type={shown ? 'text' : 'password'} className="pr-20" />
-      <button
-        type="button"
-        onClick={() => setShown((v) => !v)}
-        aria-pressed={shown}
-        aria-label={shown ? 'Hide password' : 'Show password'}
-        className={`${linkClass} absolute right-4 top-1/2 -translate-y-1/2 text-[15px]`}
-      >
-        {shown ? 'Hide' : 'Show'}
-      </button>
-    </div>
   );
 }
 

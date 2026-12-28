@@ -81,10 +81,11 @@ export function PageHero({
 /**
  * Two columns, as on Log in / Contact us / Sign up: the page title at the
  * left, the form's white panel at the right. They stack (title first) once
- * there isn't room for both, around 1000px.
+ * there isn't room for both, under about 1080px. Beside a form, `photo` fills the
+ * room left under the title; it isn't shown (or loaded) once they stack.
  */
 export function SplitLayout({
-  title, lead, intro, children, stickyIntro = false, back,
+  title, lead, intro, children, stickyIntro = false, back, eyebrow, photo, largeTitle = false, glow = true,
 }: {
   /** "← Back to …" above the title. */
   back?: BackTo;
@@ -94,21 +95,36 @@ export function SplitLayout({
   intro?: ReactNode;
   /** The form side. */
   children: ReactNode;
-  /** Keep the title in view beside a long form (Sign up). */
+  /** Keep the title in view beside a long form. */
   stickyIntro?: boolean;
+  /** The small words above the title. */
+  eyebrow?: ReactNode;
+  /** `children` lie over its lower edge. `focus` is an object-position class. */
+  photo?: { src: string; alt: string; focus?: string; children?: ReactNode };
+  /** The title in the larger size (Contact). */
+  largeTitle?: boolean;
+  /** The soft light in the top corner. */
+  glow?: boolean;
 }) {
   return (
-    <div className="flex-1 bg-mist bg-glow-form">
+    <div className={`flex-1 bg-mist ${glow ? 'bg-glow-form' : ''}`}>
       <Container className="flex flex-wrap gap-x-[clamp(32px,5vw,72px)] gap-y-8 py-[clamp(36px,5vw,72px)]">
-        <div className="min-w-0 flex-[1_1_440px]">
-          <div className={`flex flex-col gap-3.5 ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
+        <div className="flex min-w-0 flex-[1_1_440px] flex-col">
+          <div className={`flex flex-col gap-5 ${photo ? 'flex-1' : ''} ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
             {back && <BackLink {...back} />}
-            <h1 className="text-h1 text-balance text-ink">{title}</h1>
+            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+            <h1 className={`${largeTitle ? 'text-h1-lg' : 'text-h1'} text-balance text-ink`}>{title}</h1>
             {lead && <p className="max-w-[28em] text-intro text-ink-soft">{lead}</p>}
             {intro}
+            {photo && (
+              <div className="relative mt-2 hidden min-h-[300px] flex-auto overflow-hidden rounded-panel bg-plum min-[1090px]:block">
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1440px) 595px, 42vw" className={`object-cover ${photo.focus ?? ''}`} />
+                {photo.children}
+              </div>
+            )}
           </div>
         </div>
-        <div className="min-w-0 flex-[1_1_460px]">{children}</div>
+        <div className="flex min-w-0 flex-[1_1_460px] flex-col">{children}</div>
       </Container>
     </div>
   );
@@ -120,6 +136,29 @@ export function FormCard({ children, className = '' }: { children: ReactNode; cl
     <div className={`flex w-full flex-col gap-[22px] rounded-panel border border-line bg-white p-[clamp(24px,3vw,40px)] shadow-card ${className}`}>
       {children}
     </div>
+  );
+}
+
+/** What a form's panel is called, and a word about filling it in. */
+export function FormTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1.5">
+      <h2 className="text-panel text-ink">{children}</h2>
+      {note && <p className="text-base leading-[1.3] text-ink-soft">{note}</p>}
+    </div>
+  );
+}
+
+/** In a form's place once it's sent: the heart, what was done, and what comes next. */
+export function SentCard({ title, id, children }: { title: ReactNode; id?: string; children?: ReactNode }) {
+  return (
+    <FormCard className="flex-1 justify-center">
+      <div id={id} role="status" className="flex flex-col items-start gap-4 text-[17px] leading-[1.55] text-ink-soft">
+        <Image src="/brand/fastmatch-heart.svg" alt="" width={46} height={54} />
+        <h2 className="text-panel text-balance text-ink">{title}</h2>
+        {children}
+      </div>
+    </FormCard>
   );
 }
 

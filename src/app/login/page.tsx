@@ -3,9 +3,10 @@
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { SplitLayout, FormCard } from '@/components/site/layout';
-import { Field, TextInput, FormError } from '@/components/site/form';
-import { Button, linkClass } from '@/components/site/button';
+import { Icon } from '@/components/Icon';
+import { SplitLayout, FormCard, FormTitle } from '@/components/site/layout';
+import { Field, TextInput, PasswordInput, FormError, Notice } from '@/components/site/form';
+import { Button, ButtonLink, linkClass } from '@/components/site/button';
 import { safeNext } from '@/lib/safeNext';
 import { finishSetupHref, isAdminPath } from '@/lib/accountSetup';
 import { NETWORK_ERROR } from '@/lib/networkError';
@@ -56,14 +57,25 @@ function LoginInner() {
   }
 
   return (
-    <SplitLayout title="Welcome back" lead="Log in to book events, update your profile, or check your matches.">
+    <SplitLayout
+      eyebrow="Members"
+      title="Welcome back"
+      lead="Log in to book events, update your profile, or check your matches."
+      photo={{
+        src: '/photos/hero-speed-dating-row.jpg',
+        alt: 'A man and a woman smiling at each other across a candlelit bar table, with more pairs talking in a row behind them',
+        focus: 'object-[50%_30%]',
+        children: <MatchesCard />,
+      }}
+    >
       <FormCard>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <FormTitle>Log in</FormTitle>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">
           <Field label="Email">
-            <TextInput type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
+            <TextInput type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
-          <Field label="Password">
-            <TextInput type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+          <Field label="Password" aside={<Link href="/forgot-password" className={`${linkClass} -my-3 inline-block py-3`}>Forgot password?</Link>}>
+            <PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
 
           {error && (
@@ -73,33 +85,44 @@ function LoginInner() {
                   account a friend set up has no password yet, and trying to
                   log in to one emails it a link to set one. */}
               {wrongDetails && (
-                <span className="mt-1 block font-normal text-ink-600">
+                <span className="mt-1 block font-normal leading-normal text-ink-soft">
                   Booked in by a friend? Check your email for a link to set your password.
                 </span>
               )}
             </FormError>
           )}
 
-          <Button type="submit" disabled={loading} loading={loading} block className="mt-1">
-            {loading ? 'Logging in…' : 'Log in'}
+          <Button type="submit" disabled={loading} loading={loading} block>
+            {loading ? 'Logging in…' : <>Log in<Icon name="arrow-right" size={20} strokeWidth={2.2} /></>}
           </Button>
         </form>
 
-        <div className="flex flex-col items-center gap-2.5 text-center text-[15px]">
-          <Link href="/forgot-password" className={linkClass}>Forgot password?</Link>
-          {/* Old site passwords weren't carried over: members imported from it
-              set a new one through "Forgot password?" (Gil, 9 Nov). */}
-          <p className="text-ink-600">
-            Members of our old site: use <Link href="/forgot-password" className={linkClass}>Forgot password</Link> the first time
-          </p>
-          <p className="text-ink-600">
-            New to FastMatch?{' '}
-            {/* Signing up from here comes back to the same page (an event they were booking, say). */}
-            <Link href={nextParam ? `/register?next=${encodeURIComponent(nextParam)}` : '/register'} className={linkClass}>Register free</Link>
-          </p>
+        {/* Old site passwords weren't carried over: members imported from it
+            set a new one through "Forgot password?" (Gil, 9 Nov). */}
+        <Notice>
+          <p><strong className="text-ink">Members of our old site:</strong> use <Link href="/forgot-password" className={linkClass}>Forgot password</Link> the first time</p>
+        </Notice>
+
+        <div className="flex flex-wrap items-center justify-between gap-3.5 border-t border-line pt-[22px]">
+          <p className="text-[17px] font-bold leading-[1.3] text-ink">New to FastMatch?</p>
+          {/* Signing up from here comes back to the same page (an event they were booking, say). */}
+          <ButtonLink href={nextParam ? `/register?next=${encodeURIComponent(nextParam)}` : '/register'} variant="secondary" size="card">Sign up for free</ButtonLink>
         </div>
       </FormCard>
     </SplitLayout>
+  );
+}
+
+/** Over the photo's lower edge: what logging in is good for. */
+function MatchesCard() {
+  return (
+    <div className="absolute bottom-4 left-4 flex w-[min(430px,calc(100%-32px))] items-center gap-3.5 rounded-photo bg-white py-3.5 pl-3.5 pr-[18px] shadow-float">
+      <span aria-hidden="true" className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name="heart" size={24} strokeWidth={2} /></span>
+      <div className="flex flex-col gap-[3px]">
+        <p className="text-title text-ink">Matches after midnight</p>
+        <p className="text-base leading-[1.4] text-ink-soft">If it&apos;s mutual, you both get each other&apos;s contact details.</p>
+      </div>
+    </div>
   );
 }
 

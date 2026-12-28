@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 4 are done, and Gil's answers of 28 December are in. Next is batch 5.
+**Now:** batches 1 to 5 are done, and Gil's answers of 28 December are in. Next is batch 6.
 
 ## Batches
 
@@ -15,7 +15,7 @@ Visitors
 - [x] **2. Homepage** `/`. PDF 1 to 56, except those listed under "Left out".
 - [x] **3. Upcoming Events** `/events` for visitors. PDF 57 to 73, except the three links of 62: they wait for batch 7b.
 - [x] **4. Event Details** `/events/[event]`. PDF 76 to 104, except the link of 89 (waits for batch 7b) and 100, 101.
-- [ ] **5. Contact, Log In, Sign Up** `/contact`, `/login`, `/register`. PDF 191 to 212.
+- [x] **5. Contact, Log In, Sign Up** `/contact`, `/login`, `/register`. PDF 191 to 212, except 200 and 201.
 - [ ] **6. Password, email and unsubscribe pages** `/forgot-password`, `/reset-password`, `/set-password`, `/verify-email`, `/complete-signup`, `/unsubscribe`, `/optout`, and `/verify-mobile` (members).
 - [ ] **7. Terms, Privacy, page not found, error page.** `/terms`, `/privacy`, `not-found.tsx`, and a new `error.tsx`.
 - [ ] **7b. New pages** (allowed by the user on 28 December). `/how-speed-dating-works` (PDF 123 to 156), `/speed-dating-over-40s-sydney` (167 to 183), `/about` (184 to 190, from the old site's own pages: see "Gil's answers"). Then the links to them (26, 34, 35, 53, 62, 89, 214, 218) and `src/app/sitemap.ts`. **On hold:** `/valentines-day-speed-dating-sydney` (157 to 166) and its bar (220). On 28 December the live site had no Valentine's events left: ask the user before building it.
@@ -94,6 +94,9 @@ What the code does about refunds, for the wording:
 - The bar at the bottom shows only to someone who can book. A visitor's button there goes on to log in, like the big one. A member's goes to the price panel, so they see the total first.
 - "More events near your age": up to three others that can still be booked. A visitor gets the ones whose ages overlap this event's, a member the ones for their own age. "Can't make the 9th?" shows only to someone who could have booked it.
 
+- Contact (batch 5): the kit's "Email" and "Replies" box is left out. The email address is in the lead, and we promise no reply time. The "Quick answers" open the matching question further down.
+- Log in and Sign up (batch 5): the button to join is "Sign up for free" everywhere, as in the kit. The kit's "Every member confirms…" isn't used, because old members haven't all done it. The note over the sign-up form says "All fields are required, except the offers box", so nobody ticks marketing because they think they must. The words beside the two tick boxes are unchanged: they record what a member agreed to. "Male" is still chosen at first, as before.
+
 Wording for events (PDF 66, 76, 77, 80, 81):
 
 - Title: `[Type] [city], Ages [45–60], [Tue 23 Feb] | FastMatch`. Drop "| FastMatch" when it passes 60 characters.
@@ -111,7 +114,7 @@ Small code changes the design needs. Each is reported in its batch.
 - 2: the homepage loads upcoming events, and `/events` reads its first view with the same function, `src/lib/upcomingEvents.ts`: the rules of `GET /api/events`, read only (done).
 - 3: the filters work in the browser, on the list the page already loads (done). A guard for pages that load late, on the whole site (done).
 - 4: "More events near your age", from the list the site already has (read only), and whether the two maximums are equal. The new Google wording and its tests. The admin event form shows that wording in grey, so it's given the venue's address, the cost and the offering (done).
-- 5: Show and Hide on password boxes. `PasswordInput` is already in `complete-signup/page.tsx`.
+- 5: Show and Hide on the password boxes of Log in and Sign up. "Send another message" on Contact, which empties the form. Links from the quick answers to the questions. After sending, the thanks scrolls into view on a phone. `autoComplete` hints, so browsers fill in the right details (done).
 - 7: an error page.
 - 10: the next booking on My Account, from the existing `/api/account/bookings`.
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
@@ -212,6 +215,17 @@ From batch 4:
 
 A link from one event's page to another must be an ordinary link (`freshPage` on `EventCard`). With Next's own link, about half the clicks did nothing: React 19.2 can miss that the next page of the same kind is ready, until something else on the page changes. Keep it in mind for any new link between two pages of the same kind.
 
+From batch 5:
+
+| Piece | Where |
+|---|---|
+| Two columns with small words above the title, a photo beside the form, a larger title, no soft light | `eyebrow`, `photo`, `largeTitle`, `glow` on `SplitLayout` in `src/components/site/layout.tsx` |
+| A form panel's title, with a note | `FormTitle`, same file |
+| What takes a form's place once it's sent | `SentCard`, same file |
+| Password box with Show and Hide | `PasswordInput` in `src/components/site/form.tsx` |
+| A link at the right of a field's label | `aside` on `Field`, same file |
+| A question that a link can lead to | `id` on the items of `Questions.tsx` |
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -224,6 +238,7 @@ A link from one event's page to another must be an ordinary link (`freshPage` on
 
 ### Seen on the way, to fix in their batch
 
+- 6: the password pages weren't drawn. Give them Log in's look with the pieces from batch 5. They still have `text-[15px] text-ink-600`.
 - 8: at 768 px the events table scrolls sideways and hides the Book buttons.
 - 12: "Check-in QR" wraps onto two lines on the dashboard cards.
 - 13: the events list has its own page numbers. Use `Pagination.tsx`.
@@ -246,6 +261,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 5, 28 December 2026.** Contact, Log In and Sign Up, in every state, and the fix for events' old addresses (its own commit, before the batch). All 879 tests pass. The Meta Pixel says the same as before. No change in the locked places.
 
 **Batch 4, 28 December 2026.** An event's page, for visitors and members, in every state, with "What to expect", "More events near your age" and the bar at the bottom. The new Google wording for events whose SEO boxes are empty. All 879 tests pass (6 new). No change in the locked places.
 

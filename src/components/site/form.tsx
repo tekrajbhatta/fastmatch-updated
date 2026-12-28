@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  cloneElement, useId,
+  cloneElement, useId, useState,
   type InputHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react';
 import { CONTROL, SELECT } from '@/components/controlClass';
@@ -17,11 +17,14 @@ import { Icon } from '@/components/Icon';
 /**
  * Label + one control + optional hint and error. The control is given its
  * id, aria-describedby and aria-invalid here, so callers just pass it in.
+ * `aside` is a link at the right of the label ("Forgot password?"). It comes
+ * after the box for the Tab key, so the way from Email to Password stays short.
  */
 export function Field({
-  label, hint, error, children, className = '',
+  label, aside, hint, error, children, className = '',
 }: {
   label: ReactNode;
+  aside?: ReactNode;
   hint?: ReactNode;
   error?: ReactNode | null;
   children: ReactElement;
@@ -35,13 +38,14 @@ export function Field({
   const describedBy = [childProps['aria-describedby'], hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
+    <div className={`relative flex min-w-0 flex-col gap-2 ${className}`}>
       <label htmlFor={controlId} className="text-base font-bold leading-[1.2] text-ink">{label}</label>
       {cloneElement(children as ReactElement<Record<string, unknown>>, {
         id: controlId,
         'aria-describedby': describedBy,
         ...(error ? { 'aria-invalid': true } : {}),
       })}
+      {aside && <div className="absolute right-0 top-0 text-base leading-[1.2]">{aside}</div>}
       {hint && <p id={hintId} className="text-base leading-snug text-ink-soft">{hint}</p>}
       {error && <FieldError id={errorId}>{error}</FieldError>}
     </div>
@@ -50,6 +54,24 @@ export function Field({
 
 export function TextInput({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${CONTROL} h-[52px] px-4 ${className}`} />;
+}
+
+/** A password box with Show / Hide inside its right-hand end, to check what was typed. */
+export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'className'>) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <TextInput {...props} type={shown ? 'text' : 'password'} autoCapitalize="none" spellCheck={false} className="pr-[84px]" />
+      <button
+        type="button"
+        onClick={() => setShown((v) => !v)}
+        aria-label={shown ? 'Hide password' : 'Show password'}
+        className="absolute right-1.5 top-1 h-11 min-w-[64px] rounded-[10px] px-2.5 text-base font-bold leading-none text-violet transition-colors hover:bg-lilac focus-ring"
+      >
+        {shown ? 'Hide' : 'Show'}
+      </button>
+    </div>
+  );
 }
 
 /** A search box, with a magnifying glass in it. */

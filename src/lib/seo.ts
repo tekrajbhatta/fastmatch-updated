@@ -50,9 +50,9 @@ export const PAGE_SEO = {
   },
   contact: {
     label: 'Contact', path: '/contact',
-    metaTitle: 'Contact FastMatch | Speed Dating & Singles Events Australia',
-    metaDescription: 'Have a question about our Sydney speed dating events, bookings, or franchises across Australia? Get in touch with the FastMatch team.',
-    keywords: 'contact Fastmatch, Fastmatch Sydney, Fastmatch Australia, speed dating enquiries',
+    metaTitle: 'Contact FastMatch | Sydney Speed Dating Enquiries',
+    metaDescription: "Questions about a speed dating event in Sydney, your booking or your matches? Send the FastMatch team a message and we'll get back to you by email.",
+    keywords: '',
   },
   privacy: {
     label: 'Privacy Policy', path: '/privacy',
