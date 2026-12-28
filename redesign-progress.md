@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 and 2 are done. Next is batch 3.
+**Now:** batches 1 to 3 are done. Next is batch 4.
 
 ## Batches
 
@@ -13,7 +13,7 @@ The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, o
 
 Visitors
 - [x] **2. Homepage** `/`. PDF 1 to 56, except those listed under "Left out".
-- [ ] **3. Upcoming Events** `/events` for visitors. PDF 57 to 75. The cards are done (batch 2).
+- [x] **3. Upcoming Events** `/events` for visitors. PDF 57 to 73, except the three links of 62: they wait for batch 7b.
 - [ ] **4. Event Details** `/events/[event]`. PDF 76 to 104.
 - [ ] **5. Contact, Log In, Sign Up** `/contact`, `/login`, `/register`. PDF 191 to 212.
 - [ ] **6. Password, email and unsubscribe pages** `/forgot-password`, `/reset-password`, `/set-password`, `/verify-email`, `/complete-signup`, `/unsubscribe`, `/optout`, and `/verify-mobile` (members).
@@ -21,7 +21,7 @@ Visitors
 - [ ] **7b. New pages** (allowed by the user on 28 December). `/how-speed-dating-works` (PDF 123 to 156), `/valentines-day-speed-dating-sydney` (157 to 166), `/speed-dating-over-40s-sydney` (167 to 183). Then the links to them (26, 34, 35, 53, 62, 89, 214, 218) and `src/app/sitemap.ts`. The PDF wants the Valentine's page live by mid-January.
 
 Members
-- [ ] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 57 to 75, 231.
+- [ ] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 74, 75, 231.
 - [ ] **9. Feedback, Tell A Friend** `/feedback`, `/tell-a-friend`. PDF 231.
 - [ ] **10. My Account** `/account`, `/account/edit-profile`, `/account/change-password`, `/account/finish`, `/account/unsubscribe`.
 - [ ] **11. Booking and the night** the booking part of the event page, `/events/[event]/booked`, `/events/[event]/checkin` (check-in, rating, results). Needs a Stripe test key (answer 8).
@@ -45,7 +45,11 @@ Admin (Gil, and franchisees where marked F)
 5. New pages are fine. Never create an event.
 6. Leave out anything that waits for Gil, and list it after the batch.
 7. New pages such as "How speed dating works" are fine, new events never. Whether they go on the Meta Pixel's list (`PIXEL_PAGES` in `src/lib/metaPixel.ts`) is ours to decide in batch 7b: read that file first.
-8. For batch 11 a Stripe test key: tell the user when the batch starts, or look in the local `.env` (they think it's there). On 28 December `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in it were empty, so they need to be asked. Never print a key, and use it only in the scratch copy.
+8. For batch 11 the user adds Stripe test keys to the local `.env` and says so. If they aren't there when the batch starts, ask. Never print a key, and use it only in the scratch copy.
+9. The explainer video stays out for now. The user will say if it should come back.
+10. The homepage shows the design's two guest quotes with their stand-in words for now. The user will change them.
+11. Our own wording on the homepage is fine: the three step titles, "Built on trust" and the two number tiles.
+12. Going back before a page has loaded: fix it the best way. Done in batch 3 with `StalePageGuard.tsx`, see "Shared pieces".
 
 ## Decisions
 
@@ -58,6 +62,9 @@ Admin (Gil, and franchisees where marked F)
 - The homepage's "next event" is the first that isn't sold out, and that the member hasn't booked and could book.
 - Lists of events show "Booked in" or "Sold out" in place of the price, with "View event" as the button.
 - The heading over the homepage's events names Sydney only while every listed event is there.
+- The filters on Upcoming Events offer only the months, types and cities that are in the list, and one with a single choice doesn't show. So there's no City filter while every event is in Sydney.
+- What a visitor chose there is kept with the page's place in the browser's history, not in the address: the Meta Pixel sends the address, and it would hold the age they typed. A link such as `/events?city=Sydney` still works.
+- The small line over that page's heading is "Book a seat". The kit's "Speed dating · Sydney" would say the heading twice.
 - Where a list is empty, use `NothingHere` in `layout.tsx`.
 - Contact has the kit's four questions, with the PDF's answers 147, 151, 140 and 138.
 - The Ad Maker's "Start from" texts use PDF 226 to 229.
@@ -80,7 +87,7 @@ Small code changes the design needs. Each is reported in its batch.
 
 - 1: the header shows the member's initials (done). `/#how-it-works` scrolls to its section (done).
 - 2: the homepage loads upcoming events, and `/events` reads its first view with the same function, `src/lib/upcomingEvents.ts`: the rules of `GET /api/events`, read only (done).
-- 3: the filters work in the browser. The list has price and offering already.
+- 3: the filters work in the browser, on the list the page already loads (done). A guard for pages that load late, on the whole site (done).
 - 4: "More events near your age", the new Google wording and its tests.
 - 5: Show and Hide on password boxes. `PasswordInput` is already in `complete-signup/page.tsx`.
 - 7: an error page.
@@ -100,25 +107,27 @@ Also left out:
 - PDF 100 and 101: these messages are inside the booking logic.
 - Group sizes such as "up to 12 people" (6, 84, 126, 141, 164). The site keeps maximums private, and one event has 15 places. The homepage leaves the number out. Do the same in batches 4 and 7b.
 - PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video (answer 2). 32, 33 and 36: the age buttons do that job.
-- Links from the homepage to the new pages (26, 34, 35, 53): batch 7b adds them.
-- The guest quotes in the design.
+- Links from the homepage and Upcoming Events to the new pages (26, 34, 35, 53, 62): the pages don't exist yet. Batch 7b makes them and adds the links. Nothing is needed from anyone.
 - PDF 220, the Valentine's bar: only with the page in batch 7b, and to come down after 17 February.
 - SEO jobs that aren't wording: a "Free" label, a sharing photo, the old site's links, a review link, hiding Forgot password from Google.
 
 ## Questions
 
 For the user
-- 11: a Stripe test key (see answer 8).
+- An older problem with events' old addresses ("Seen on the way", at the end of that list): shall we fix it in batch 4? The fix is ready and tested. It touches how old addresses are sent on, which is on the "don't touch" list.
+- 11: Stripe test keys (see answer 8).
 
-For Gil: none new. The 13 in the content PDF are still open.
+For Gil: none new. The 13 in the content PDF are still open. Needed first: 7 and 5 (homepage: the event photos, the couples' letters), then 11 (Contact, batch 5), 13 (Terms and Privacy, batch 7) and 6 (the About page). 10 is about an email, so not this job. The rest only add detail later.
 
-## To do in admin before going live
+## To do before going live
 
-The full list, with the new wording, is `dynamic-content.md`. The ones that show most:
+**In the code:** real guests' words, with their OK, in the homepage's two quote cards (`QUOTES` in `src/app/page.tsx`), or take the cards out. They say "Guest quote to come…" now.
+
+**In admin:** the full list, with the new wording, is `dynamic-content.md`. The ones that show most:
 
 - Wide photos without words for the events. The Valentine's card is square, and its words sit under the date.
 - Addresses with a comma before the suburb (PDF 115, 118). Until then every card says "Sydney".
-- The homepage's three SEO boxes: empty them, and the new wording shows.
+- The three SEO boxes of the homepage and of Upcoming Events: empty them, and the new wording shows.
 - Empty SEO boxes on events 37, 40, 41, 42, 46 and 47, for the same reason (batch 4).
 - Offerings on six events, if they include a drink. Only 40 and 52 have it.
 
@@ -156,6 +165,16 @@ From batch 2:
 | Space above and below a section | `py-section` |
 | The slanted letters (Instrument Serif) | loaded in `src/app/page.tsx` only. The kit has them in two homepage headings and on ads, nowhere else. |
 
+From batch 3:
+
+| Piece | Where |
+|---|---|
+| Keeps a page the visitor has already left from showing up later | `src/components/StalePageGuard.tsx`, with its rule in `src/lib/pageAddress.ts`. Next 15 puts a late page on screen without looking at the address. If the site ever gets a folder such as `@slot` or `[...x]`, the rule's test fails: look at it again then. Next 16 makes this check itself, so delete both files after moving to it. |
+| The filters' rules | `src/lib/eventFilters.ts`, with tests |
+| An event with what the filters look at | `listedEvent()` in `src/components/site/EventGrid.tsx` |
+| Search box with a magnifying glass | `SearchInput` in `src/components/site/form.tsx` |
+| "There are no events listed right now." | `src/components/site/NoEvents.tsx` |
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -174,7 +193,14 @@ From batch 2:
 - 13 and 16: at 768 px the events, members and venues tables scroll sideways.
 - 15 and 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
 - Admin pages still have small grey text and capitals in places. The kit's smallest text is 16 px.
-- Not ours: going back while the next page is still loading can show that page under the old address, from the homepage at least. It's Next's router, and the live site does it too. A newer Next may fix it.
+- 4: the page of an event that's gone ("This event isn't available.") has no main heading.
+- 11: the check-in page where members choose has no main heading.
+- 16: on a member's page, long dates wrap oddly under "Events viewed".
+- Not ours, on the live site too: someone who logs in on the way to an event's **old** address gets an empty page, and the browser asks the server for it again and again. It takes an old saved link such as `/login?next=/events/<the event's id>`, or an event whose ages, type or city was edited while someone had its page open and then pressed Book. The rest works: old addresses opened directly, booking, check-in, and logging in on the way to a current address. The cause: `permanentRedirect` is thrown in a page that has already begun to load. A tested fix waits in `fastmatch-redesign/test-tools/old-address-fix.patch`: inside the site the page shows "Loading…" and opens the current address with a full page load, while direct visits keep their permanent redirect. Not applied: addresses and login are on the "don't touch" list, so the user decides. If they say yes, it belongs in batch 4: `git apply ../fastmatch-redesign/test-tools/old-address-fix.patch`, then `node late.cjs http://localhost:3102 moves` in both engines (it counts the extra page load as "BAD": change that check too).
+
+### Later, as its own job
+
+- Next 16. It drops the need for `StalePageGuard.tsx`. It's a big update with its own changes, so not during the redesign.
 
 ## Running the tests
 
@@ -183,6 +209,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 3, 28 December 2026.** Upcoming Events for visitors, with search, age, month and type filters. The two guest-quote cards on the homepage. A guard for pages that load late, on the whole site. A fix to batch 2's bar at the bottom of the homepage, which took two lines at 360 to 389 px and at 1024 px when the date had two digits. The admin pages that batch 2 hadn't pictured are the same as before. All 873 tests pass (13 new). No change in the locked places.
 
 **Batch 2, 28 December 2026.** The homepage, with today's four photos, the kit's other photos, and events from the database. `/events` for visitors has the new cards already. The homepage's built-in SEO wording is new, but the saved one in admin still shows. All 860 tests pass (11 new). No change in the locked places.
 

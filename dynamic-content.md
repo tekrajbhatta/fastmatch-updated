@@ -13,6 +13,15 @@ Text, pictures and SEO values the new design shows but doesn't own: they come fr
 | `/` | Keywords | `PageSeo.keywords`, key `home` (SEO) | Ten phrases, some naming Melbourne, Brisbane, Adelaide and Perth | Empty (PDF 3). The page then has no keywords tag. | |
 | `/` | Lime bar at the top | Made from the next events whose type isn't "Speed dating", four dates at most | Valentines Day Speed Dating in Sydney · 9, 10, 16 & 17 February | Nothing to type. With the event types below it reads "Valentine's Day Speed Dating in Sydney · 9 & 10 February". It disappears after the last date. | |
 
+## Upcoming Events
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/events` | Google title | `PageSeo.metaTitle`, key `events` (SEO) | Upcoming Speed Dating & Singles Events in Sydney \| FastMatch | Fine as it is (PDF 57) | |
+| `/events` | Google description | `PageSeo.metaDescription`, key `events` (SEO) | Browse upcoming FastMatch speed dating and singles events in Sydney and across Australia. Find your age group, book online, and meet singles face to face. | See every upcoming FastMatch speed dating and singles event in Sydney, with the date, age group, venue and price. Find your age group and book online. (PDF 58). Emptying the box does the same: the code now has this wording. | |
+| `/events` | Keywords | `PageSeo.keywords`, key `events` (SEO) | Six phrases, the last naming Melbourne, Brisbane, Adelaide and Perth | Empty (PDF 59). The page then has no keywords tag. | |
+| `/events` | The filter buttons for month and event type | Made from the events listed: `Event.startsAt`, `EventTheme.name` | February, March. Speed dating, Valentines Day Speed Dating. | Nothing to type. The types follow the names in the next table. A City filter appears once there are events in two cities, and the heading then stops naming Sydney. | |
+
 ## Event cards: homepage, Upcoming Events
 
 The next-event ticket and the bar at the bottom of the homepage use the same fields.
@@ -37,7 +46,10 @@ The suburb is what follows the last comma of the address. The two addresses have
 
 ## Typed in the code, to keep in step
 
-Two places on the homepage (`src/app/page.tsx`) name facts that otherwise come from admin. Change them there when the facts change.
+These name facts that otherwise come from admin. Change them in the code when the facts change.
 
-- "Where we meet in Sydney": the two venues, with the correct name and address already.
-- "How much does it cost?" in Common questions: "Most events are $49, including GST".
+- Homepage (`src/app/page.tsx`), "Where we meet in Sydney": the two venues, with the correct name and address already.
+- Homepage (`src/app/page.tsx`), "How much does it cost?" in Common questions: "Most events are $49, including GST".
+- Upcoming Events (`src/app/events/VisitorEvents.tsx`), "Which event should I choose?": The Nocturne in Surry Hills and The Nag's Head in Glebe.
+
+**Before going live:** the two guest quotes on the homepage (`QUOTES` in `src/app/page.tsx`) are the design's stand-in words, "Guest quote to come…". Put real guests' words there, with their OK, or take the two cards out.

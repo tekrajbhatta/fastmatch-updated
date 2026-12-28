@@ -89,6 +89,6 @@ describe('age groups', () => {
 
   it('are written in words, and short', () => {
     expect(agesText({ ageMin: 45, ageMax: 60 })).toBe('Ages 45 to 60');
-    expect(agesShort({ ageMin: 45, ageMax: 60 })).toBe('Ages 45–60');
+    expect(agesShort({ ageMin: 45, ageMax: 60 })).toBe('45–60');
   });
 });

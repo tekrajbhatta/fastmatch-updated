@@ -1,8 +1,11 @@
 import EventCard, { type EventCardProps } from '@/components/site/EventCard';
 import { eventDescription, eventPhoto } from '@/lib/eventFallbacks';
 import { agesText, eventDateParts, ownName, suburbOf } from '@/lib/eventDisplay';
+import type { FilterableEvent } from '@/lib/eventFilters';
 import { formatPrice } from '@/lib/price';
+import { timeZoneForCity } from '@/lib/timezone';
 import { namesCity } from '@/lib/venue';
+import { dateIn } from '@/lib/zonedTime';
 
 /** An event as GET /api/events and upcomingEvents() give it. */
 export interface EventListItem {
@@ -56,14 +59,33 @@ export function eventCard(e: EventListItem): EventCardProps {
   };
 }
 
+/** An event in a list that can be filtered: its card, and what the filters look at. */
+export interface ListedEvent extends FilterableEvent { id: string; card: EventCardProps }
+
+export function listedEvent(e: EventListItem): ListedEvent {
+  const card = eventCard(e);
+  const timeZone = timeZoneForCity(e.city.name);
+  const day = new Date(e.startsAt).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone });
+  return {
+    id: e.id,
+    city: e.city.name,
+    type: e.theme.name,
+    month: dateIn(e.startsAt, timeZone).slice(0, 7),
+    ageMin: e.ageMin,
+    ageMax: e.ageMax,
+    words: [card.type, e.name, card.ages, day, card.venue, card.address, card.suburb, card.city, card.price, card.offering, card.description].filter(Boolean).join(' '),
+    card,
+  };
+}
+
 /** Event cards side by side: three on a desktop, two on a tablet, one on a phone. The same width however many there are. */
 export const EVENT_CARDS = 'grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6';
 
-/** The Upcoming Events cards, as a logged-out visitor sees them. Drawn by the page in the browser, and on the server for its first view. */
-export default function EventGrid({ events }: { events: EventListItem[] }) {
+/** The cards on Upcoming Events, as a visitor sees them. */
+export default function EventGrid({ events }: { events: ListedEvent[] }) {
   return (
     <div className={EVENT_CARDS}>
-      {events.map((e) => <EventCard key={e.id} event={eventCard(e)} />)}
+      {events.map((e, i) => <EventCard key={e.id} event={e.card} eager={i < 3} />)}
     </div>
   );
 }

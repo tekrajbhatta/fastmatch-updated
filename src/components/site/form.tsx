@@ -52,6 +52,16 @@ export function TextInput({ className = '', ...props }: InputHTMLAttributes<HTML
   return <input {...props} className={`${CONTROL} h-[52px] px-4 ${className}`} />;
 }
 
+/** A search box, with a magnifying glass in it. */
+export function SearchInput({ className = '', ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  return (
+    <div className={`relative ${className}`}>
+      <Icon name="search" size={20} strokeWidth={1.75} className="pointer-events-none absolute left-[15px] top-1/2 -translate-y-1/2 text-ink-soft" />
+      <input type="search" {...props} className={`${CONTROL} h-[52px] text-ellipsis pl-[46px] pr-4`} />
+    </div>
+  );
+}
+
 export function SelectInput({ className = '', children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={`${CONTROL} ${SELECT} h-[52px] ${className}`}>{children}</select>;
 }

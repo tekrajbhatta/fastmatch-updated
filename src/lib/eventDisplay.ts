@@ -26,8 +26,8 @@ export function eventDateParts(startsAt: string | Date, cityName: string) {
 
 /** "Ages 45 to 60" */
 export const agesText = (e: Ages) => `Ages ${e.ageMin} to ${e.ageMax}`;
-/** "Ages 45–60", where there's little room. */
-export const agesShort = (e: Ages) => `Ages ${e.ageMin}–${e.ageMax}`;
+/** "45–60", where there's little room. */
+export const agesShort = (e: Ages) => `${e.ageMin}–${e.ageMax}`;
 
 /**
  * A venue's suburb: what follows the last comma of its address ("162 St

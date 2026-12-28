@@ -42,10 +42,12 @@ export interface EventCardProps {
  * it, so a tap anywhere opens the event. The bottom row is pushed down, so
  * cards in a row line up.
  */
-export default function EventCard({ event: e, heading: Heading = 'h2' }: {
+export default function EventCard({ event: e, heading: Heading = 'h2', eager = false }: {
   event: EventCardProps;
   /** The level its title has on the page. */
   heading?: 'h2' | 'h3';
+  /** One of the first things on its page: its photo loads at once. */
+  eager?: boolean;
 }) {
   // The picture's address that failed to load, if any: remembered by address
   // so a card given a different picture later tries again.
@@ -71,7 +73,7 @@ export default function EventCard({ event: e, heading: Heading = 'h2' }: {
             ref={img}
             src={e.photo!.src}
             alt={e.photo!.alt}
-            loading="lazy"
+            loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             onError={() => setFailedSrc(e.photo!.src)}
             className="absolute inset-0 h-full w-full object-cover"
@@ -120,7 +122,7 @@ export default function EventCard({ event: e, heading: Heading = 'h2' }: {
             variant={e.status ? 'secondary' : 'primary'}
             className="!px-[clamp(13px,calc(25vw-70px),20px)] after:absolute after:inset-0"
           >
-            {e.status ? <>View event{which}</> : <>Book a seat{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} /></>}
+            {e.status ? <>View event{which}</> : <>Book a seat{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-[339px]:hidden" /></>}
           </ButtonLink>
         </div>
       </div>

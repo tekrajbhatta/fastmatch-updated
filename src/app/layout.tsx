@@ -6,6 +6,7 @@ import { toCurrentEventAddress } from '@/lib/eventAddress';
 import { SITE_TITLE_TEMPLATE } from '@/lib/pageTitles';
 import SiteChrome from '@/components/SiteChrome';
 import MetaPixel from '@/components/MetaPixel';
+import StalePageGuard from '@/components/StalePageGuard';
 import { validPixelId } from '@/lib/metaPixel';
 import { initialsOf, siteHeaderLayout } from '@/components/siteHeaderLayout';
 import './globals.css';
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {children}
         </SiteChrome>
+        <StalePageGuard />
         {/* The Meta Pixel, on the pages that allow it (src/lib/metaPixel.ts); nothing without an id. */}
         <MetaPixel pixelId={validPixelId(readEnv('NEXT_PUBLIC_META_PIXEL_ID'))} />
       </body>

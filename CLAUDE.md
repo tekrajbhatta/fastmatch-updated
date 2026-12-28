@@ -31,7 +31,7 @@ Use this codebase's own components and conventions. Ask before adding a package.
 
 ### Never publish
 
-- Sample data from the design, including the guest quotes on the homepage.
+- Sample data from the design. One exception, asked for by the user on 28 Dec 2026: the homepage's two guest quotes show the design's stand-in words. Real guests' words, with their OK, must replace them before the site goes live. Never make up a quote.
 - Anything in the PDFs marked GIL FIRST or waiting for an answer. Leave it out and list it.
 - Claims the PDFs say to avoid ("original", "pioneers", "since 1999"), even where the design has them.
 

@@ -42,8 +42,8 @@ export const PAGE_SEO = {
   events: {
     label: 'Upcoming Events', path: '/events',
     metaTitle: 'Upcoming Speed Dating & Singles Events in Sydney | FastMatch',
-    metaDescription: 'Browse upcoming FastMatch speed dating and singles events in Sydney and across Australia. Find your age group, book online, and meet singles face to face.',
-    keywords: 'upcoming speed dating Sydney, singles events in Sydney, Fastmatch events, Sydney speed dating near me, singles nights Sydney, singles events Melbourne, Brisbane, Adelaide, Perth',
+    metaDescription: 'See every upcoming FastMatch speed dating and singles event in Sydney, with the date, age group, venue and price. Find your age group and book online.',
+    keywords: '', // None: Google ignores them.
   },
   contact: {
     label: 'Contact', path: '/contact',

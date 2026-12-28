@@ -14,8 +14,9 @@ import { ButtonLink, linkClass } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
 import { eventCard } from '@/components/site/EventGrid';
 import JsonLd from '@/components/site/JsonLd';
-import { Container, Eyebrow, NothingHere } from '@/components/site/layout';
+import { Container, Eyebrow } from '@/components/site/layout';
 import LoadFailed from '@/components/site/LoadFailed';
+import NoEvents from '@/components/site/NoEvents';
 import Questions from '@/components/site/Questions';
 import ScrollToHash from '@/components/site/ScrollToHash';
 import ZoneNote from '@/components/site/ZoneNote';
@@ -25,9 +26,11 @@ import ZoneNote from '@/components/site/ZoneNote';
 // /admin/seo.
 export const generateMetadata = (): Promise<Metadata> => pageMetadata('home');
 
-// The slanted letters in two headings. Loaded here, as no other page uses it.
+// The slanted letters in two headings, and the guests' words further down
+// (their font can wait). Loaded here, as no other page uses them.
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'italic', display: 'swap' });
 const slanted = `${serif.className} tracking-[-0.01em]`;
+const quoteSerif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'normal', display: 'swap', preload: false });
 
 type UpcomingEvent = Awaited<ReturnType<typeof upcomingEvents>>[number];
 
@@ -60,6 +63,13 @@ const FACTS = [
   { figure: '5 min', caption: 'Every date, face to face' },
   { figure: 'Midnight', caption: 'When your matches are worked out' },
   { figure: 'Mutual', caption: "Contact details only when it's mutual" },
+];
+
+// TODO before this goes live: the design's stand-in words, until there are
+// real ones. Only a guest's own words, with their OK, belong here.
+const QUOTES = [
+  { about: "Who you'll meet…", quote: 'Guest quote to come: one or two lines about the people they met on the night.', who: 'First name, suburb · Age group' },
+  { about: 'After the dates…', quote: 'Guest quote to come: one or two lines about what happened after the dates.', who: 'First name, suburb · Age group' },
 ];
 
 const GALLERY = [
@@ -134,12 +144,7 @@ export default async function HomePage() {
           {events === null ? (
             <div className="mx-auto w-full max-w-sm"><LoadFailed /></div>
           ) : events.length === 0 ? (
-            <NothingHere
-              title="There are no events listed right now."
-              action={!isLoggedIn && <ButtonLink href="/register" size="section">Sign up for free</ButtonLink>}
-            >
-              {isLoggedIn ? 'Check back soon.' : "Sign up free and tick the box for event news, and we'll tell you when new dates are added."}
-            </NothingHere>
+            <NoEvents isLoggedIn={isLoggedIn} />
           ) : (
             <>
               <HomeEvents events={events.map((e) => ({ id: e.id, ageMin: e.ageMin, ageMax: e.ageMax, card: eventCard(e) }))} />
@@ -210,6 +215,15 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+          <div className="flex flex-wrap gap-5">
+            {QUOTES.map(({ about, quote, who }) => (
+              <figure key={about} className="flex min-w-0 flex-[1_1_420px] flex-col gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card max-md:basis-full">
+                <p className="self-start rounded-full bg-lilac px-3.5 py-2 font-bold leading-[1.2] text-plum">{about}</p>
+                <blockquote className={`${quoteSerif.className} text-[clamp(26px,2.3vw,32px)] leading-[1.22] tracking-[-0.01em] text-ink`}>“{quote}”</blockquote>
+                <figcaption className="font-semibold leading-[1.4] text-ink-soft">{who}</figcaption>
+              </figure>
+            ))}
+          </div>
         </Container>
       </section>
 
@@ -420,12 +434,12 @@ function NextEventBar({ event }: { event: UpcomingEvent }) {
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 font-medium leading-[1.35] text-ink-soft">
           <span className="whitespace-nowrap rounded-full bg-lime px-[clamp(10px,calc(10vw-26px),13px)] py-2 font-extrabold leading-none text-plum">
             {weekday} {day} {month}
-            <span className="max-[359px]:hidden md:hidden"> · {agesShort(event)}</span>
+            <span className="max-[359px]:hidden md:hidden"> · <span className="max-[411px]:hidden">Ages </span>{agesShort(event)}</span>
             <span className="max-md:hidden"> · {time}<ZoneNote startsAt={startsAt} city={city} /></span>
           </span>
           <span className="max-md:hidden">
             <strong className="font-bold text-ink">Next event: {ages.toLowerCase()}</strong>
-            <span className="max-lg:hidden"> · {where}</span>
+            <span className="max-[1099px]:hidden"> · {where}</span>
           </span>
         </div>
         <div className="flex flex-wrap gap-2.5">
