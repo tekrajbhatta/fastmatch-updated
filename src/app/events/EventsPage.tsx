@@ -41,7 +41,7 @@ export default function EventsPage({ preview }: { preview?: ReactNode }) {
       <PageHero title="Upcoming Events" lead="Find a speed dating event near you." />
 
       <section className="pb-[clamp(56px,6.7vw,96px)] pt-[clamp(24px,3.9vw,56px)]">
-        {(loading || (loadFailed && !loggedIn)) && preview}
+        {(loading || (loadFailed && !loggedIn)) && preview && <Container>{preview}</Container>}
         {loading && !preview && (
           <Container>
             <PageLoader>Loading events…</PageLoader>
@@ -62,7 +62,7 @@ export default function EventsPage({ preview }: { preview?: ReactNode }) {
             the old site's layout: the events they're booked into, then what's
             on in their city in two tables, booked events first: events suitable
             for their age, then the others (Gil, item 16). */}
-        {!loading && !loggedIn && events.length > 0 && <EventGrid events={events} />}
+        {!loading && !loggedIn && events.length > 0 && <Container><EventGrid events={events} /></Container>}
         {!loading && loggedIn && (
           <Container>
             <MemberEventsBrowser showBookedList splitByAge />

@@ -35,9 +35,9 @@ type PageWording = { label: string; path: string } & { [K in keyof SeoFields]: s
 export const PAGE_SEO = {
   home: {
     label: 'Homepage', path: '/',
-    metaTitle: "FastMatch | Speed Dating Sydney & Australia's Original Singles Events",
-    metaDescription: "Meet real people face to face with FastMatch, Australia's original speed dating pioneer since 1999. Book fun Sydney speed dating & singles events today.",
-    keywords: 'Fastmatch, Fastmatch dating, Fastmatch Australia, speed dating Sydney, singles events Sydney, speed dating Australia, speed dating Melbourne, speed dating Brisbane, speed dating Adelaide, speed dating Perth',
+    metaTitle: 'Speed Dating Sydney | Singles Events by Age | FastMatch',
+    metaDescription: 'Speed dating in Sydney for singles, grouped by age. Meet face to face at a real venue, not on an app. Established 1999. See dates and book online.',
+    keywords: '', // None: Google ignores them.
   },
   events: {
     label: 'Upcoming Events', path: '/events',
@@ -133,7 +133,7 @@ export function organizationJsonLd() {
     name: 'FastMatch',
     alternateName: ['Fast Match', 'Fastmatch'],
     url: siteUrl('/'),
-    logo: siteUrl('/logo.png'),
+    logo: siteUrl('/brand/fastmatch-logo.png'),
     description: PAGE_SEO.home.metaDescription,
     slogan: 'Connecting People Face to Face',
     foundingDate: '1999',

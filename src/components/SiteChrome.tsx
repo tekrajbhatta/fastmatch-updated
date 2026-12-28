@@ -267,8 +267,11 @@ export default function SiteChrome({
       {/* flex-1 makes the content area absorb any leftover viewport height, so
           the footer below it sits at the bottom of the screen rather than
           immediately under short content. The admin's pages sit on the pale
-          mist background, in admin/layout.tsx's own container. */}
-      <main className={`flex flex-1 flex-col ${isAdminRoute ? 'bg-mist print:bg-white' : ''}`}>{children}</main>
+          mist background, in admin/layout.tsx's own container.
+          On the homepage it has no box of its own (contents): its sections
+          sit in the body's column, so its lime bar can go above the header
+          (TopBar in app/page.tsx). */}
+      <main className={pathname === '/' ? 'contents' : `flex flex-1 flex-col ${isAdminRoute ? 'bg-mist print:bg-white' : ''}`}>{children}</main>
 
       <SiteFooter isLoggedIn={isLoggedIn} isStaff={isStaff} container={container} />
     </>
@@ -318,7 +321,7 @@ function SiteFooter({
   // One row for staff, as on the rest of their pages.
   if (isStaff) {
     return (
-      <footer className="bg-plum print:hidden">
+      <footer className="mt-auto bg-plum print:hidden">
         <div className={`mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-[22px] ${container}`}>
           <p className="text-base text-on-plum-faint">{smallPrint}</p>
           {nav}
@@ -327,7 +330,7 @@ function SiteFooter({
     );
   }
   return (
-    <footer className="bg-plum print:hidden">
+    <footer className="mt-auto bg-plum print:hidden">
       <div className={`mx-auto flex flex-col gap-7 pb-10 pt-14 ${container}`}>
         <div className="flex flex-wrap items-center justify-between gap-5">
           <Link href="/" aria-label="FastMatch: home page" className="inline-flex min-h-[44px] items-center rounded-md focus-ring-on-dark">

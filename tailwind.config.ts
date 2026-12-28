@@ -9,6 +9,8 @@ const chevron = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" 
 const config: Config = {
   content: ['./src/app/**/*.{ts,tsx}', './src/components/**/*.{ts,tsx}'],
   theme: {
+    // Tailwind's own, and `desk`: from there the homepage's words and photo sit side by side.
+    screens: { sm: '640px', md: '768px', lg: '1024px', desk: '1200px', xl: '1280px', '2xl': '1536px' },
     extend: {
       colors: {
         ...C,
@@ -48,6 +50,8 @@ const config: Config = {
         title: ['18px', { lineHeight: '1.3', letterSpacing: '-0.006em', fontWeight: '800' }],
         intro: ['18.5px', { lineHeight: '1.55' }],
       },
+      // Above and below a section of the homepage or a visitors' page.
+      spacing: { section: 'clamp(56px, 6vw, 104px)' },
       borderRadius: {
         field: '14px',
         tile: '16px', // date tiles, notices
@@ -67,6 +71,9 @@ const config: Config = {
       // Soft light in a page's top corner, over the colour set with it.
       backgroundImage: {
         chevron: `url("data:image/svg+xml,${encodeURIComponent(chevron)}")`,
+        'glow-hero':
+          'radial-gradient(52% 72% at 92% 6%, rgba(217, 194, 255, 0.55) 0%, rgba(217, 194, 255, 0) 72%), radial-gradient(38% 52% at 0% 100%, rgba(194, 235, 75, 0.22) 0%, rgba(194, 235, 75, 0) 72%)', // over white: the homepage's top
+        'glow-step': 'radial-gradient(90% 74% at 100% 0%, #EFE6FA 0%, rgba(239, 230, 250, 0) 100%)', // over white: a step's card
         glow: 'radial-gradient(48% 90% at 94% 0%, rgba(217, 194, 255, 0.55) 0%, rgba(217, 194, 255, 0) 72%)', // over white: a page's heading
         'glow-form': 'radial-gradient(46% 62% at 98% 0%, rgba(217, 194, 255, 0.55) 0%, rgba(217, 194, 255, 0) 72%)', // over mist: a page with a form panel
         'glow-plum': 'radial-gradient(60% 150% at 100% 0%, rgba(125, 58, 193, 0.6) 0%, rgba(62, 10, 99, 0) 72%)', // over plum: the booked-in ticket

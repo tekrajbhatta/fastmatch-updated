@@ -1,88 +1,129 @@
 'use client';
 
-import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from '@/components/Icon';
+import { ButtonLink } from '@/components/site/button';
+import ZoneNote from '@/components/site/ZoneNote';
+
+export interface EventCardProps {
+  href: string;
+  /** "Speed dating" */
+  type: string;
+  /** The event's own name, when it says more than its ages. */
+  name: string | null;
+  /** "Ages 45 to 60" */
+  ages: string;
+  /** "Tue 9 Feb" */
+  date: string;
+  /** "7 pm", on the event city's clock. */
+  time: string;
+  startsAt: string;
+  city: string;
+  venue: string;
+  /** "162 St Johns Rd, Glebe, Sydney" */
+  address: string | null;
+  suburb: string;
+  /** Without one (or if it fails to load) the card shows a plain plum panel of the same size. */
+  photo: { src: string; alt: string } | null;
+  /** Cut off after two lines. Left out when empty. */
+  description: string | null;
+  /** "$49" */
+  price: string;
+  /** What the price includes ("inc one drink"), or null. */
+  offering: string | null;
+  /** The member is booked in, or there's no place left (for them). */
+  status: 'booked' | 'sold-out' | null;
+}
 
 /**
- * One event in the Upcoming Events grid. The whole card is one link: a
- * picture with the event type on it, then the name, venue and the opening
- * of the description, and the date + ages row pinned to the bottom so cards
- * in a row line up. Title and venue wrap freely (a long web address breaks
- * rather than running off the card); the trailing "(Sydney time)" never
- * breaks mid-phrase.
+ * One event, on the homepage and Upcoming Events: its photo with the date
+ * and suburb on it, its type and ages, venue, the opening of its description
+ * and its price. "Book a seat" is the card's one link, stretched over all of
+ * it, so a tap anywhere opens the event. The bottom row is pushed down, so
+ * cards in a row line up.
  */
-export default function EventCard({
-  href, tag, title, venue, photo, description, date, zone, ages, badge,
-}: {
-  href: string;
-  tag: ReactNode;
-  title: ReactNode;
-  venue: ReactNode;
-  /** The picture at the top. Without one (or if it fails to load) the card
-      shows a plain purple panel of the same size. */
-  photo?: { src: string; alt: string } | null;
-  /** Shown under the venue, cut off after three lines. Left out when empty. */
-  description?: string | null;
-  /** e.g. "Thu, 1 Oct, 7:30 pm" */
-  date: ReactNode;
-  /** e.g. "(Sydney time)" — kept on one line with the date's end. */
-  zone?: ReactNode;
-  ages: ReactNode;
-  /** Optional marker beside the tag, e.g. "Booked". */
-  badge?: ReactNode;
+export default function EventCard({ event: e, heading: Heading = 'h2' }: {
+  event: EventCardProps;
+  /** The level its title has on the page. */
+  heading?: 'h2' | 'h3';
 }) {
   // The picture's address that failed to load, if any: remembered by address
   // so a card given a different picture later tries again.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const showPhoto = !!photo && photo.src !== failedSrc;
+  const showPhoto = !!e.photo && e.photo.src !== failedSrc;
+  // One that failed before this script was running told nobody: ask for it
+  // again, so onError hears about it.
+  const img = useRef<HTMLImageElement>(null);
+  const src = e.photo?.src;
+  useEffect(() => {
+    if (src && img.current?.complete && !img.current.naturalWidth) img.current.src = src;
+  }, [src]);
+  // For screen readers and search engines, which event the link is for.
+  const which = <span className="sr-only">: {e.type}, {e.ages.toLowerCase()}, {e.date}, {e.venue}</span>;
 
   return (
-    <Link
-      href={href}
-      className="flex flex-col rounded-[26px] border border-line bg-white p-2.5 text-ink-900 transition duration-200 hover:-translate-y-1 hover:border-[#CDBEE0] hover:shadow-[0_22px_40px_-24px_rgb(45_24_72_/_.5)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-plum-700"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[18px_18px_18px_4px] bg-plum-900">
-        {showPhoto ? (
+    <article className="hover-card relative flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card">
+      {/* The photo's own width sizes what's on it (cqi), so both badges fit on the narrowest card. */}
+      <div className="relative aspect-[16/10] bg-plum bg-glow-plum [container-type:inline-size]">
+        {showPhoto && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={photo.src}
-            alt={photo.alt}
+            ref={img}
+            src={e.photo!.src}
+            alt={e.photo!.alt}
             loading="lazy"
             decoding="async"
-            onError={() => setFailedSrc(photo.src)}
+            onError={() => setFailedSrc(e.photo!.src)}
             className="absolute inset-0 h-full w-full object-cover"
           />
-        ) : (
-          // No picture: the brand's rings on plum, as in the page's heading.
-          <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-            <div className="absolute bottom-[-38%] right-[-14%] aspect-square w-[62%] rounded-full border-2 border-match-400 opacity-70" />
-            <div className="absolute bottom-[-30%] right-[30%] aspect-square w-[46%] rounded-full bg-plum-200/10" />
-          </div>
         )}
-        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <span className="min-w-0 rounded-[999px_999px_999px_4px] bg-white px-3 py-1.5 text-[13px] font-extrabold leading-[1.3] text-plum-700 shadow-[0_6px_14px_-8px_rgb(31_18_51_/_.6)]">
-            {tag}
+        <div className="absolute inset-x-[clamp(8px,calc(25cqi-65.5px),14px)] bottom-[clamp(8px,calc(25cqi-65.5px),14px)] flex flex-wrap-reverse items-center justify-between gap-1.5 text-[clamp(14px,5.05cqi,16px)] leading-none">
+          <span className="whitespace-nowrap rounded-full bg-lime px-[13px] py-2 font-extrabold text-plum">
+            {e.date} · {e.time}<ZoneNote startsAt={e.startsAt} city={e.city} />
           </span>
-          {badge}
+          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-night/[.86] px-3 py-2 font-bold text-white">
+            {/* The pin gives way first, on a card under 340px. */}
+            <Icon name="pin" size={16} strokeWidth={2.2} className="mr-[clamp(0px,calc((100cqi-340px)*999),7px)] w-[clamp(0px,calc((100cqi-340px)*999),16px)]" />
+            {e.suburb}
+          </span>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-[clamp(12px,1.1vw,16px)] pb-3.5 pt-[18px]">
-        <h2 className="font-display text-[clamp(24px,2vw,28px)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink-900 break-words">{title}</h2>
-        <p className="mt-1.5 text-[15px] font-semibold leading-[1.45] text-plum-700 text-pretty break-words">{venue}</p>
-        {description ? (
-          <p className="mt-3 line-clamp-3 text-base leading-[1.55] text-ink-600 text-pretty break-words">{description}</p>
-        ) : null}
-        <div className="mt-auto pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-dashed border-[#DCD0C2] pt-3.5">
-            <p className="text-[15px] font-bold leading-[1.4] text-ink-900">
-              {date}
-              {zone ? <> <span className="whitespace-nowrap">{zone}</span></> : null}
+      <div className="flex flex-1 flex-col gap-2.5 px-[22px] pb-[22px] pt-5 text-ink-soft">
+        <div className="break-words">
+          <p className="font-bold leading-[1.35] text-violet">{e.type}</p>
+          <Heading className="mt-0.5 text-card text-ink">{e.ages}</Heading>
+          {e.name && <p className="mt-1 font-bold leading-[1.35] text-ink">{e.name}</p>}
+        </div>
+        {/* text-wrap: Safari's "pretty" lines would put a short address on two. */}
+        <p className="flex items-start gap-2 text-wrap break-words leading-[1.45]">
+          <Icon name="pin" size={18} strokeWidth={1.9} className="mt-0.5 text-violet" />
+          <span className="min-w-0">{e.venue}{e.address && <>,<br />{e.address}</>}</span>
+        </p>
+        {e.description && <p className="line-clamp-2 break-words leading-[1.55]">{e.description}</p>}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2.5">
+          {e.status === 'booked' ? (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-lime px-3 py-[7px] font-bold leading-[1.3] text-plum">
+              <Icon name="check" size={16} strokeWidth={2.6} />Booked in
+            </span>
+          ) : e.status === 'sold-out' ? (
+            <span className="whitespace-nowrap rounded-full bg-ink/[.08] px-3 py-[7px] font-bold leading-[1.3]">Sold out</span>
+          ) : (
+            <p className="flex flex-col gap-px">
+              <span className="text-card text-ink">{e.price}</span>
+              {e.offering && <span className="text-sm font-semibold leading-[1.3]">{e.offering}</span>}
             </p>
-            <span className="flex-none rounded-full bg-plum-100 px-2.5 py-1 text-[13px] font-bold leading-[1.3] text-plum-700">{ages}</span>
-          </div>
+          )}
+          <ButtonLink
+            href={e.href}
+            size="card"
+            variant={e.status ? 'secondary' : 'primary'}
+            className="!px-[clamp(13px,calc(25vw-70px),20px)] after:absolute after:inset-0"
+          >
+            {e.status ? <>View event{which}</> : <>Book a seat{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} /></>}
+          </ButtonLink>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

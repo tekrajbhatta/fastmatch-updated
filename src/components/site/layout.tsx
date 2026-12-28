@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
@@ -33,15 +34,10 @@ export function Container({ children, className = '' }: { children: ReactNode; c
   return <div className={`mx-auto w-full max-w-[1440px] px-[clamp(20px,5.5vw,80px)] ${className}`}>{children}</div>;
 }
 
-/** Decorative outline circle for the old plum panels (gone once the homepage,
-    booking and check-in pages are rebuilt: batches 2 and 11). */
+/** Decorative outline circle for the old plum panels (gone once the booking
+    and check-in pages are rebuilt: batch 11). */
 export function DecorRing({ className = '' }: { className?: string }) {
   return <div aria-hidden="true" className={`pointer-events-none absolute aspect-square rounded-full border-2 border-match-400 ${className}`} />;
-}
-
-/** Decorative soft disc for the old plum panels (batch 2). */
-export function DecorDisc({ className = '' }: { className?: string }) {
-  return <div aria-hidden="true" className={`pointer-events-none absolute aspect-square rounded-full bg-plum-200/10 ${className}`} />;
 }
 
 /** The small violet words in capitals above a heading. */
@@ -142,6 +138,18 @@ export function MessagePage({ children }: { children: ReactNode }) {
 /** A plain content card. */
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-card border border-line bg-white p-[clamp(20px,1.8vw,26px)] shadow-card ${className}`}>{children}</div>;
+}
+
+/** In place of a list with nothing in it: what that means, and what to do next. */
+export function NothingHere({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-card border-[1.5px] border-dashed border-field bg-white px-6 py-14 text-center">
+      <Image src="/brand/fastmatch-heart.svg" alt="" width={53} height={62} />
+      <p className="text-balance text-[30px] font-extrabold leading-[1.1] tracking-[-0.012em] text-ink">{title}</p>
+      {children && <p className="max-w-[34em] text-balance text-base leading-normal text-ink-soft">{children}</p>}
+      {action}
+    </div>
+  );
 }
 
 /** "Loading…" and similar one-liners while data arrives, inside a card or list. */

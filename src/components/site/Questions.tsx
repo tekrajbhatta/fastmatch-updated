@@ -1,0 +1,26 @@
+import type { ReactNode } from 'react';
+
+/**
+ * Questions with their answers folded away, one open at a time. The
+ * browser's own <details>: it works before any script has loaded, and search
+ * engines read every answer. (A browser from before 2024 lets more than one
+ * stay open.) `name` ties a page's set together.
+ */
+export default function Questions({ name, items }: { name: string; items: { question: string; answer: ReactNode }[] }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      {items.map(({ question, answer }) => (
+        <details key={question} name={name} className="group rounded-photo border border-line bg-white px-[22px]">
+          <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 rounded-md py-3.5 text-ink transition-colors hover:text-violet focus-ring [&::-webkit-details-marker]:hidden">
+            <h3 className="text-[19px] font-extrabold leading-[1.3] tracking-[-0.006em]">{question}</h3>
+            <span aria-hidden="true" className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-lilac text-[20px] font-extrabold leading-none text-plum">
+              <span className="group-open:hidden">+</span>
+              <span className="hidden group-open:block">−</span>
+            </span>
+          </summary>
+          <p className="pb-[22px] pr-[52px] text-base leading-[1.65] text-ink-soft">{answer}</p>
+        </details>
+      ))}
+    </div>
+  );
+}

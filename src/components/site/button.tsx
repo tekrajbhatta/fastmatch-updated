@@ -45,6 +45,11 @@ const SIZES: Record<ButtonSize, string> = {
   // In a table row.
   sm: 'min-h-[44px] px-[18px] text-base',
 };
+// An outline button is a little narrower than the main one it sits beside.
+const OUTLINE_SIZES: Partial<Record<ButtonSize, string>> = {
+  hero: 'min-h-[58px] px-6 text-[16.5px]',
+  section: 'min-h-[52px] px-6 text-[16.5px]',
+};
 
 export function buttonClass({ variant = 'primary', size = 'form', block = false, onDark = false, wrap = false }: ButtonStyle = {}) {
   return [
@@ -53,7 +58,7 @@ export function buttonClass({ variant = 'primary', size = 'form', block = false,
     onDark ? 'focus-ring-on-dark off:border-white/70 off:text-white' : 'focus-ring off:border-field off:text-ink-soft',
     wrap ? 'py-2.5 leading-tight' : 'whitespace-nowrap leading-none',
     onDark && variant === 'primary' ? PRIMARY_ON_DARK : VARIANTS[variant],
-    SIZES[size],
+    (variant !== 'primary' && OUTLINE_SIZES[size]) || SIZES[size],
     block ? 'w-full' : '',
   ].join(' ');
 }
