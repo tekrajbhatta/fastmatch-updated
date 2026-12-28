@@ -17,7 +17,7 @@ import { useCityChoices } from '@/components/StaffContext';
 
 interface City { id: string; name: string; }
 interface Theme { id: string; name: string; }
-interface Venue { id: string; name: string; logoUrl: string | null; imageUrl: string | null; description: string | null; city: { id: string; name: string }; }
+interface Venue { id: string; name: string; address: string | null; logoUrl: string | null; imageUrl: string | null; description: string | null; city: { id: string; name: string }; }
 
 export default function EditEventPage() {
   const { eventId } = useParams<{ eventId: string }>();
@@ -246,7 +246,7 @@ export default function EditEventPage() {
           </label>
           <EventFlagFields value={form} onChange={(patch) => setForm({ ...form, ...patch })} noMatchesLock={noMatchesLock} audienceError={err('ratingAudience')} />
           <EventSeoFields form={form} onChange={(patch) => setForm((f: any) => ({ ...f, ...patch }))} errors={fieldErrors}
-            names={{ theme: themes.find((t) => t.id === form.themeId)?.name, city: cityName, venue: venues.find((v) => v.id === form.venueId)?.name }} />
+            names={{ theme: themes.find((t) => t.id === form.themeId)?.name, city: cityName, venue: venues.find((v) => v.id === form.venueId) }} />
 
           {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
           {notifyFailures.length > 0 && (

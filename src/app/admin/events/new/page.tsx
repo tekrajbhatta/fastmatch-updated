@@ -17,7 +17,7 @@ import { useStaff, onlyMine } from '@/components/StaffContext';
 
 interface City { id: string; name: string; }
 interface Theme { id: string; name: string; }
-interface Venue { id: string; name: string; logoUrl: string | null; imageUrl: string | null; description: string | null; city: { id: string; name: string }; }
+interface Venue { id: string; name: string; address: string | null; logoUrl: string | null; imageUrl: string | null; description: string | null; city: { id: string; name: string }; }
 
 export default function NewEventPage() {
   const router = useRouter();
@@ -200,7 +200,7 @@ export default function NewEventPage() {
           </label>
           <EventFlagFields value={form} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} />
           <EventSeoFields form={form} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} errors={fieldErrors}
-            names={{ theme: themes.find((t) => t.id === form.themeId)?.name, city: cityName, venue: venues.find((v) => v.id === form.venueId)?.name }} />
+            names={{ theme: themes.find((t) => t.id === form.themeId)?.name, city: cityName, venue: venues.find((v) => v.id === form.venueId) }} />
 
           <div className="mb-4 rounded-lg bg-cream/40 p-4">
             <label className="mb-2 flex items-center gap-2 text-sm font-bold text-ink">

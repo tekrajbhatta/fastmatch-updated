@@ -21,7 +21,7 @@ beforeEach(() => { h.admin = { id: 'gil', isAdmin: true }; h.rows.clear(); h.fai
 afterEach(() => { vi.unstubAllEnvs(); });
 
 const event = {
-  id: 'e1', number: 34, draft: false, visibility: 'PUBLIC', name: '35 to 50 years', description: null as string | null, photoUrl: null as string | null, cost: '49', ageMin: 35, ageMax: 50,
+  id: 'e1', number: 34, draft: false, visibility: 'PUBLIC', name: '35 to 50 years', description: null as string | null, photoUrl: null as string | null, cost: '49', offering: 'ONE_DRINK', ageMin: 35, ageMax: 50,
   startsAt: new Date('2027-01-19T08:00:00Z'), theme: { name: 'Speed dating' }, city: { name: 'Sydney' },
   venue: { name: 'The Nocturne', address: '557 Crown St Surry Hills', imageUrl: '/api/uploads/n.jpg', description: 'A great intimate bar' },
 };
@@ -29,11 +29,18 @@ const event = {
 describe('an event\'s own wording', () => {
   it('is made from its type, ages, city, venue and date in its city', () => {
     expect(autoEventSeo(event)).toEqual({
-      metaTitle: 'Speed Dating 35 to 50 Years in Sydney | FastMatch',
-      metaDescription: 'Join FastMatch for Speed Dating in Sydney at The Nocturne on Tuesday 19 January 2027. Meet local singles aged 35 to 50 face to face. Book your spot online today.',
-      keywords: 'speed dating Sydney, singles events in Sydney, 35 to 50 speed dating Sydney, Fastmatch Sydney, Fastmatch dating',
+      metaTitle: 'Speed Dating Sydney, Ages 35–50, Tue 19 Jan | FastMatch',
+      metaDescription: 'Speed Dating in Sydney for singles aged 35 to 50. Tuesday 19 January 2027, 7pm, The Nocturne, Sydney. $49 inc one drink. Book online.',
+      keywords: '',
     });
-    expect(autoEventSeo({ ...event, theme: { name: 'Blondes and Redheads speed dating' } }).metaTitle).toBe('Blondes and Redheads Speed Dating 35 to 50 Years in Sydney | FastMatch');
+    // Too long for Google with the name on the end.
+    expect(autoEventSeo({ ...event, theme: { name: 'Blondes and Redheads speed dating' } }).metaTitle).toBe('Blondes and Redheads Speed Dating Sydney, Ages 35–50, Tue 19 Jan');
+  });
+
+  it('names the suburb, and what the price includes', () => {
+    const at = (offering: string, cost: string) => autoEventSeo({ ...event, offering, cost, startsAt: new Date('2027-01-19T08:30:00Z'), venue: { name: 'The Nocturne', address: '557 Crown St, Surry Hills' } }).metaDescription;
+    expect(at('NONE', '49.5')).toContain('7:30pm, The Nocturne, Surry Hills. $49.50. Book online.');
+    expect(at('PRIZES', '49')).toContain('$49, prizes and giveaways. Book online.');
   });
 
   it('a blank field is filled in, and the admin\'s own is kept', () => {
@@ -43,10 +50,23 @@ describe('an event\'s own wording', () => {
   it('once saved, it follows a new date or venue; the admin\'s own wording doesn\'t change', () => {
     const moved = { ...event, startsAt: new Date('2027-01-26T08:00:00Z'), venue: { ...event.venue, name: 'The Nags Head' } };
     const updates = autoSeoUpdates(event, { ...moved, ...autoEventSeo(event) });
-    expect(updates).toEqual({ metaDescription: expect.stringContaining('at The Nags Head on Tuesday 26 January 2027') });
-    expect(autoSeoUpdates(event, { ...moved, ...autoEventSeo(event), metaDescription: 'Gil wrote this' })).toEqual({});
+    expect(updates).toEqual({ metaTitle: expect.stringContaining('Tue 26 Jan'), metaDescription: expect.stringContaining('Tuesday 26 January 2027, 7pm, The Nags Head') });
+    expect(autoSeoUpdates(event, { ...moved, ...autoEventSeo(event), metaDescription: 'Gil wrote this' })).toEqual({ metaTitle: autoEventSeo(moved).metaTitle });
     expect(autoSeoUpdates(event, { ...moved, metaTitle: null, metaDescription: null, keywords: null })).toEqual({});
     expect(autoSeoUpdates(event, { ...event, ...autoEventSeo(event) })).toEqual({});
+  });
+
+  it('wording saved before the redesign still follows an edit, and is left alone by one that wouldn\'t have changed it', () => {
+    const saved = {
+      metaTitle: 'Speed Dating 35 to 50 Years in Sydney | FastMatch',
+      metaDescription: 'Join FastMatch for Speed Dating in Sydney at The Nocturne on Tuesday 19 January 2027. Meet local singles aged 35 to 50 face to face. Book your spot online today.',
+      keywords: 'speed dating Sydney, singles events in Sydney, 35 to 50 speed dating Sydney, Fastmatch Sydney, Fastmatch dating',
+    };
+    const moved = { ...event, startsAt: new Date('2027-01-26T08:00:00Z') };
+    expect(autoSeoUpdates(event, { ...moved, ...saved })).toEqual({ metaDescription: autoEventSeo(moved).metaDescription });
+    const older = { ...event, ageMin: 40 };
+    expect(autoSeoUpdates(event, { ...older, ...saved })).toEqual({ ...autoEventSeo(older), keywords: null });
+    expect(autoSeoUpdates(event, { ...event, cost: '55', ...saved })).toEqual({});
   });
 
   it('is saved from the event form, blank as nothing, and isn\'t touched by an edit that leaves it out', () => {

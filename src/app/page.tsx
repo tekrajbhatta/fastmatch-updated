@@ -12,9 +12,9 @@ import HomeEvents from '@/components/home/HomeEvents';
 import { Icon, type IconName } from '@/components/Icon';
 import { ButtonLink, linkClass } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
-import { eventCard } from '@/components/site/EventGrid';
+import { AllEventsLink, eventCard } from '@/components/site/EventGrid';
 import JsonLd from '@/components/site/JsonLd';
-import { Container, Eyebrow } from '@/components/site/layout';
+import { BottomBar, Container, Eyebrow } from '@/components/site/layout';
 import LoadFailed from '@/components/site/LoadFailed';
 import NoEvents from '@/components/site/NoEvents';
 import Questions from '@/components/site/Questions';
@@ -438,34 +438,24 @@ function NextEventBar({ event }: { event: UpcomingEvent }) {
   const { weekday, day, month, time, startsAt, city, where } = nextEvent(event);
   const ages = agesText(event);
   return (
-    <div data-bottom-bar className="sticky bottom-0 z-[5] border-t border-line bg-white shadow-[0_-10px_30px_rgba(62,10,99,0.12)] print:hidden">
-      <Container className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2.5 py-3 max-md:px-4 md:gap-x-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 font-medium leading-[1.35] text-ink-soft">
-          <span className="whitespace-nowrap rounded-full bg-lime px-[clamp(10px,calc(10vw-26px),13px)] py-2 font-extrabold leading-none text-plum">
-            {weekday} {day} {month}
-            <span className="max-[359px]:hidden md:hidden"> · <span className="max-[411px]:hidden">Ages </span>{agesShort(event)}</span>
-            <span className="max-md:hidden"> · {time}<ZoneNote startsAt={startsAt} city={city} /></span>
-          </span>
-          <span className="max-md:hidden">
-            <strong className="font-bold text-ink">Next event: {ages.toLowerCase()}</strong>
-            <span className="max-[1099px]:hidden"> · {where}</span>
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <ButtonLink href="/events" variant="secondary" size="card" className="max-lg:hidden">See all events</ButtonLink>
-          <ButtonLink href={event.path} size="card" className="!px-[clamp(15px,calc(23vw-67.8px),22px)]">
-            Book a seat<span className="sr-only">: {event.theme.name}, {ages.toLowerCase()}, {weekday} {day} {month}</span><Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-md:hidden" />
-          </ButtonLink>
-        </div>
-      </Container>
-    </div>
-  );
-}
-
-function AllEventsLink({ className }: { className: string }) {
-  return (
-    <Link href="/events" className={`${linkClass} inline-flex min-h-[44px] items-center gap-2 leading-[1.3] ${className}`}>
-      See all events<Icon name="arrow-right" size={18} strokeWidth={2.2} />
-    </Link>
+    <BottomBar>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 font-medium leading-[1.35] text-ink-soft">
+        <span className="whitespace-nowrap rounded-full bg-lime px-[clamp(10px,calc(10vw-26px),13px)] py-2 font-extrabold leading-none text-plum">
+          {weekday} {day} {month}
+          <span className="max-[359px]:hidden md:hidden"> · <span className="max-[411px]:hidden">Ages </span>{agesShort(event)}</span>
+          <span className="max-md:hidden"> · {time}<ZoneNote startsAt={startsAt} city={city} /></span>
+        </span>
+        <span className="max-md:hidden">
+          <strong className="font-bold text-ink">Next event: {ages.toLowerCase()}</strong>
+          <span className="max-[1099px]:hidden"> · {where}</span>
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        <ButtonLink href="/events" variant="secondary" size="card" className="max-lg:hidden">See all events</ButtonLink>
+        <ButtonLink href={event.path} size="card" className="!px-[clamp(15px,calc(23vw-67.8px),22px)]">
+          Book a seat<span className="sr-only">: {event.theme.name}, {ages.toLowerCase()}, {weekday} {day} {month}</span><Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-md:hidden" />
+        </ButtonLink>
+      </div>
+    </BottomBar>
   );
 }

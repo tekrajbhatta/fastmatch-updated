@@ -179,3 +179,16 @@ export function PageLoader({ children = 'Loading…', className = '' }: { childr
 export function SectionTitle({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <h2 className={`text-h2 text-balance text-ink ${className}`}>{children}</h2>;
 }
+
+/**
+ * The white bar at the bottom of the screen all the way down a page, and
+ * above the footer at its end: what it's for at the left, "Book a seat" at
+ * the right. data-bottom-bar keeps it off whatever is jumped to (globals.css).
+ */
+export function BottomBar({ children }: { children: ReactNode }) {
+  return (
+    <div data-bottom-bar className="sticky bottom-0 z-[5] border-t border-line bg-white shadow-[0_-10px_30px_rgba(62,10,99,0.12)] print:hidden">
+      <Container className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2.5 py-3 max-md:px-4 md:gap-x-4">{children}</Container>
+    </div>
+  );
+}

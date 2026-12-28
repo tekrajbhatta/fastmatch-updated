@@ -24,6 +24,13 @@ export function eventDateParts(startsAt: string | Date, cityName: string) {
   };
 }
 
+/** "9th", "21st": the day of the month, on the event city's clock. */
+export function dayOrdinal(startsAt: string | Date, cityName: string): string {
+  const day = Number(eventDateParts(startsAt, cityName).day);
+  const ending = day % 100 >= 11 && day % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][day % 10] ?? 'th';
+  return `${day}${ending}`;
+}
+
 /** "Ages 45 to 60" */
 export const agesText = (e: Ages) => `Ages ${e.ageMin} to ${e.ageMax}`;
 /** "45–60", where there's little room. */
@@ -92,4 +99,20 @@ export function nextThemedDates(events: { startsAt: string | Date; theme: { name
   if (!first) return null;
   const same = events.filter((e) => e.theme.name === first.theme.name && e.city.name === first.city.name).slice(0, 4);
   return { title: `${first.theme.name.trim()} in ${first.city.name}`, dates: datesInWords(same.map((e) => e.startsAt), first.city.name) };
+}
+
+/**
+ * "More events near your age", on an event's page: three others that can be
+ * booked, the most alike in ages first. For a visitor, those that share some
+ * ages with this one; for a member, those they're the right age for.
+ */
+export function eventsNearAge<T extends Ages & { id: string; startsAt: string | Date; soldOut: boolean; fullForYou: boolean; bookedByMe: boolean }>(
+  events: T[], event: Ages & { id: string }, memberAge: number | null,
+): T[] {
+  const apart = (e: Ages) => Math.abs(e.ageMin - event.ageMin) + Math.abs(e.ageMax - event.ageMax);
+  return events
+    .filter((e) => e.id !== event.id && !e.soldOut && !e.fullForYou && !e.bookedByMe)
+    .filter((e) => (memberAge === null ? Math.min(e.ageMax, event.ageMax) > Math.max(e.ageMin, event.ageMin) : e.ageMin <= memberAge && memberAge <= e.ageMax))
+    .sort((a, b) => apart(a) - apart(b) || new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+    .slice(0, 3);
 }

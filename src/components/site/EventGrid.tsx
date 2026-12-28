@@ -1,3 +1,6 @@
+import Link from 'next/link';
+import { Icon } from '@/components/Icon';
+import { linkClass } from '@/components/site/button';
 import EventCard, { type EventCardProps } from '@/components/site/EventCard';
 import { eventDescription, eventPhoto } from '@/lib/eventFallbacks';
 import { agesText, eventDateParts, ownName, suburbOf } from '@/lib/eventDisplay';
@@ -87,5 +90,14 @@ export default function EventGrid({ events }: { events: ListedEvent[] }) {
     <div className={EVENT_CARDS}>
       {events.map((e, i) => <EventCard key={e.id} event={e.card} eager={i < 3} />)}
     </div>
+  );
+}
+
+/** "See all events →", beside a few of them. */
+export function AllEventsLink({ className }: { className: string }) {
+  return (
+    <Link href="/events" className={`${linkClass} inline-flex min-h-[44px] items-center gap-2 leading-[1.3] ${className}`}>
+      See all events<Icon name="arrow-right" size={18} strokeWidth={2.2} />
+    </Link>
   );
 }

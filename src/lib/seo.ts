@@ -4,6 +4,9 @@ import { wallTimeIn } from './zonedTime';
 import { eventTitle } from './pageTitles';
 import { eventDescription, eventPhoto } from './eventFallbacks';
 import { eventPath, type EventForUrl } from './eventUrl';
+import { agesShort, eventDateParts, suburbOf } from './eventDisplay';
+import { offeringLabel } from './eventOffering';
+import { formatPrice } from './price';
 
 /**
  * What search engines and shared links show for the public pages (Dec 2026):
@@ -77,8 +80,8 @@ export function withFallback(saved: Partial<SeoFields> | null | undefined, fallb
 }
 
 export interface SeoEvent {
-  theme: { name: string }; city: { name: string }; venue: { name: string };
-  ageMin: number; ageMax: number; startsAt: Date | string;
+  theme: { name: string }; city: { name: string }; venue: { name: string; address?: string | null };
+  ageMin: number; ageMax: number; startsAt: Date | string; cost: unknown; offering?: string | null;
 }
 
 /** "Blondes and Redheads speed dating" → "Blondes and Redheads Speed Dating". */
@@ -86,22 +89,43 @@ function titleCase(s: string): string {
   return s.trim().split(/\s+/).map((w, i) => (i > 0 && /^(a|an|and|at|for|in|of|on|or|the|to|with)$/i.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 }
 
+/** "Tuesday 23 February 2027", in the event's city. No commas, whichever way this Node writes it: autoSeoUpdates compares it. */
+const fullDate = (e: SeoEvent) => new Date(e.startsAt)
+  .toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: timeZoneForCity(e.city.name.trim()) })
+  .replace(/,/g, '');
+
+/** Google cuts a longer title off. */
+const TITLE_FITS = 60;
+
 /**
- * An event's wording when the admin hasn't written any: "Speed Dating 35 to
- * 50 Years in Sydney | FastMatch". From its type and ages rather than its
- * name, which is usually just the ages typed several ways.
+ * An event's wording when the admin hasn't written any: "Speed Dating
+ * Sydney, Ages 45–60, Tue 23 Feb | FastMatch". From its type, ages and date
+ * rather than its name, which is usually just the ages typed several ways.
+ * No keywords: Google ignores them.
  */
 export function autoEventSeo(e: SeoEvent): { [K in keyof SeoFields]: string } {
   const type = titleCase(e.theme.name);
   const city = e.city.name.trim();
+  const { weekday, day, month, time } = eventDateParts(e.startsAt, city);
+  const title = `${type} ${city}, Ages ${agesShort(e)}, ${weekday} ${day} ${month}`;
+  const named = `${title} | FastMatch`;
+  const extras = offeringLabel(e.offering);
+  const price = `${formatPrice(Number(e.cost))}${extras ? `${extras.startsWith('inc ') ? ' ' : ', '}${extras}` : ''}`;
+  return {
+    metaTitle: named.length <= TITLE_FITS ? named : title,
+    metaDescription: `${type} in ${city} for singles aged ${e.ageMin} to ${e.ageMax}. ${fullDate(e)}, ${time.replace(' ', '')}, ${e.venue.name.trim()}, ${suburbOf(e.venue.address, city)}. ${price}. Book online.`,
+    keywords: '',
+  };
+}
+
+/** The wording autoEventSeo made until the redesign: many events have it saved, and autoSeoUpdates has to know it. */
+function earlierEventSeo(e: SeoEvent): { [K in keyof SeoFields]: string } {
+  const type = titleCase(e.theme.name);
+  const city = e.city.name.trim();
   const ages = `${e.ageMin} to ${e.ageMax}`;
-  // No commas, whichever way this Node writes it: autoSeoUpdates compares it.
-  const date = new Date(e.startsAt)
-    .toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: timeZoneForCity(city) })
-    .replace(/,/g, '');
   return {
     metaTitle: `${type} ${ages} Years in ${city} | FastMatch`,
-    metaDescription: `Join FastMatch for ${type} in ${city} at ${e.venue.name.trim()} on ${date}. Meet local singles aged ${ages} face to face. Book your spot online today.`,
+    metaDescription: `Join FastMatch for ${type} in ${city} at ${e.venue.name.trim()} on ${fullDate(e)}. Meet local singles aged ${ages} face to face. Book your spot online today.`,
     keywords: `speed dating ${city}, singles events in ${city}, ${ages} speed dating ${city}, Fastmatch ${city}, Fastmatch dating`,
   };
 }
@@ -113,10 +137,14 @@ export function autoEventSeo(e: SeoEvent): { [K in keyof SeoFields]: string } {
  * wording is left alone.
  */
 export function autoSeoUpdates(before: SeoEvent, after: SeoEvent & SeoFields): Partial<SeoFields> {
-  const was = autoEventSeo(before);
   const now = autoEventSeo(after);
   const updates: Partial<SeoFields> = {};
-  for (const f of SEO_FIELDS) if (after[f] === was[f] && now[f] !== was[f]) updates[f] = now[f];
+  // The wording made today, or the one made before the redesign: that one
+  // only follows an edit that would have changed it.
+  for (const make of [autoEventSeo, earlierEventSeo]) {
+    const was = make(before);
+    for (const f of SEO_FIELDS) if (after[f] === was[f] && make(after)[f] !== was[f]) updates[f] = now[f] || null;
+  }
   return updates;
 }
 

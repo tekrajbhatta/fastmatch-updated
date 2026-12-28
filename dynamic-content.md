@@ -42,6 +42,19 @@ The next-event ticket and the bar at the bottom of the homepage use the same fie
 
 The suburb is what follows the last comma of the address. The two addresses have no comma, so the photos say "Sydney" until they're corrected.
 
+## An event's page
+
+It uses the event card's fields above, and these:
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/events/…` | Google title | `Event.metaTitle` (Events, "SEO") | Filled in on 13 December with the older wording, such as "Speed Dating 45 to 60 Years in Sydney \| FastMatch". Some no longer match the event. | Empty the box, and the code's wording shows and always follows the event: "Speed Dating Sydney, Ages 45–60, Tue 2 Feb \| FastMatch" (PDF 76) | |
+| `/events/…` | Google description | `Event.metaDescription` (Events, "SEO") | The older wording. Two have the wrong weekday: event 41 says "Tuesday 27th January" (a Wednesday), event 37 "Wednesday 2nd February" (a Tuesday). | Empty the box (PDF 77). The new wording has the date, time, venue and price. | |
+| `/events/…` | Keywords | `Event.keywords` (Events, "SEO") | Filled in on 13 December | Empty. The page then has no keywords tag. | |
+| `/events/…` | Description, in full | `Event.description`, or `Venue.description` when empty (Events) | As on the cards. The first paragraph is shown larger, and an empty line starts a new one. | See the cards. Leave out group sizes. | |
+| `/events/…` | The large photo | `Event.photoUrl`, or `Venue.imageUrl` when empty (Events) | Gil's new photos | Fine as they are. Without a photo the page has none; a photo that fails to load leaves a plum panel. | 16:10 on phones, a little taller on computers. Best at 1600 × 1000, with nothing important at the edges. |
+| `/events/…` | Venue logo, beside its name and address | `Venue.logoUrl` (Venues) | The Nags Head has one, The Nocturne doesn't (a small icon shows) | Fine as they are | Square is best, 200 × 200 or more |
+
 ## Typed in the code, to keep in step
 
 These name facts that otherwise come from admin. Change them in the code when the facts change.
@@ -49,4 +62,5 @@ These name facts that otherwise come from admin. Change them in the code when th
 - Homepage (`src/app/page.tsx`), "Where we meet in Sydney": the two venues, with the correct name and address already.
 - Homepage (`src/app/page.tsx`), "How much does it cost?" in Common questions: "Most events are $49, including GST".
 - Upcoming Events (`src/app/events/VisitorEvents.tsx`), "Which event should I choose?": The Nocturne in Surry Hills and The Nag's Head in Glebe.
+- An event's page (`src/components/site/EventDetails.tsx`), "What to expect": five minutes each, arriving 10 minutes early, and the refund rules, which must agree with the Terms.
 - Homepage (`src/app/page.tsx`), "Couples who met at FastMatch": three real letters from the old site. Keep the words exactly as they are.

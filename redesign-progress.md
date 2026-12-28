@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 3 are done, and Gil's answers of 28 December are in. Next is batch 4.
+**Now:** batches 1 to 4 are done, and Gil's answers of 28 December are in. Next is batch 5.
 
 ## Batches
 
@@ -14,7 +14,7 @@ The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, o
 Visitors
 - [x] **2. Homepage** `/`. PDF 1 to 56, except those listed under "Left out".
 - [x] **3. Upcoming Events** `/events` for visitors. PDF 57 to 73, except the three links of 62: they wait for batch 7b.
-- [ ] **4. Event Details** `/events/[event]`. PDF 76 to 104.
+- [x] **4. Event Details** `/events/[event]`. PDF 76 to 104, except the link of 89 (waits for batch 7b) and 100, 101.
 - [ ] **5. Contact, Log In, Sign Up** `/contact`, `/login`, `/register`. PDF 191 to 212.
 - [ ] **6. Password, email and unsubscribe pages** `/forgot-password`, `/reset-password`, `/set-password`, `/verify-email`, `/complete-signup`, `/unsubscribe`, `/optout`, and `/verify-mobile` (members).
 - [ ] **7. Terms, Privacy, page not found, error page.** `/terms`, `/privacy`, `not-found.tsx`, and a new `error.tsx`.
@@ -58,7 +58,7 @@ Admin (Gil, and franchisees where marked F)
 - **Contact** (batch 5): leave out venues and franchises (200, 201) for good. Gil finds venues in person and will send a blast about franchises. He answers as soon as he sees an email at gil@fastmatch.com.au: promise no reply time.
 - **Refunds** (88, 147, 148): the user asked what the code does first. It's below, and the PDF's wording agrees with it, so use it as written (the user agreed on 28 December). A cancelled event is refunded. When an event moves, people are told the new date: don't promise a refund, and don't write "no refunds" for it either.
 - **Terms and Privacy** (batch 7, item 232): "Fast Match" becomes "FastMatch", and "please advise the cameraman" becomes "please tell the photographer".
-- **About page** (batch 7b): take the text from the old site's pages. `old-site-content/what-we-can-use.md`, beside this project, says what they support. "Hundreds of events" and "more than 200 in Sydney" are backed by the old booking records. No guesses. Gil's photo is `gil-photo/Gil.jpg`, beside this project: 344 × 386, so show it at about 170 px wide, no bigger than 200, unless a larger one arrives. Copy it into `public/photos`. Don't mention the name Fast Date.
+- **About page** (batch 7b): take the text from the old site's pages. `old-site-content/what-we-can-use.md`, beside this project, says what they support. "Hundreds of events" and "more than 200 in Sydney" are backed by the old booking records. No guesses. Gil's photo is `gil-photo/Gil.jpg`, beside this project: 344 × 386, so show it at about 170 px wide, no bigger than 200, unless a larger one arrives. Copy it into `public/photos`. The user will send a better one later (28 December): use this one until then. Don't mention the name Fast Date.
 - **New content pages** are fine, new events never.
 - **The old-address problem** ("Seen on the way"): remind the user later.
 
@@ -89,6 +89,11 @@ What the code does about refunds, for the wording:
 - My Match History loses "Other events": the kit leaves it out, and PDF 231 does too. (On 6 October the user had chosen to keep it. They were asked again on 28 December and didn't object.)
 - The menu says "How it works", as the kit writes it. It goes to the homepage section until batch 7b makes the page.
 
+- An event's page (batch 4): its button is "Book a seat" everywhere, as in the kit. Its heading is one `h1` in two sizes. The panel has no "Group size", and the text gives no number of people: maximums are private. "The same number of places for women and men" shows only when the two maximums are equal.
+- "What to expect" doesn't show for an event without matches, or one that can't be booked any more (unless you're booked in).
+- The bar at the bottom shows only to someone who can book. A visitor's button there goes on to log in, like the big one. A member's goes to the price panel, so they see the total first.
+- "More events near your age": up to three others that can still be booked. A visitor gets the ones whose ages overlap this event's, a member the ones for their own age. "Can't make the 9th?" shows only to someone who could have booked it.
+
 Wording for events (PDF 66, 76, 77, 80, 81):
 
 - Title: `[Type] [city], Ages [45–60], [Tue 23 Feb] | FastMatch`. Drop "| FastMatch" when it passes 60 characters.
@@ -96,7 +101,7 @@ Wording for events (PDF 66, 76, 77, 80, 81):
 - Heading: `[Type] in [city], Ages [29] to [45]`, and under it `[Wednesday 3 March, 7:00 pm] · [venue, address, city]`.
 - Cards: `Ages [45] to [60]`.
 - The suburb is what follows the last comma of the venue's address, or the city when there's no comma.
-- `autoEventSeo` in `src/lib/seo.ts` is also used by `EventSeoFields.tsx` and `src/scripts/seedSeo.ts` (locked: check it still compiles and behaves). Its tests are in `src/lib/seo.test.ts`.
+- `autoEventSeo` in `src/lib/seo.ts` is also used by `EventSeoFields.tsx` and `src/scripts/seedSeo.ts` (locked: check it still compiles and behaves). Its tests are in `src/lib/__tests__/seo.test.ts`. `earlierEventSeo` keeps the wording from before batch 4, so a box that was filled with it still follows edits to the event.
 
 ## More than looks
 
@@ -105,7 +110,7 @@ Small code changes the design needs. Each is reported in its batch.
 - 1: the header shows the member's initials (done). `/#how-it-works` scrolls to its section (done).
 - 2: the homepage loads upcoming events, and `/events` reads its first view with the same function, `src/lib/upcomingEvents.ts`: the rules of `GET /api/events`, read only (done).
 - 3: the filters work in the browser, on the list the page already loads (done). A guard for pages that load late, on the whole site (done).
-- 4: "More events near your age", the new Google wording and its tests.
+- 4: "More events near your age", from the list the site already has (read only), and whether the two maximums are equal. The new Google wording and its tests. The admin event form shows that wording in grey, so it's given the venue's address, the cost and the offering (done).
 - 5: Show and Hide on password boxes. `PasswordInput` is already in `complete-signup/page.tsx`.
 - 7: an error page.
 - 10: the next booking on My Account, from the existing `/api/account/bookings`.
@@ -197,6 +202,17 @@ From batch 3:
 | Search box with a magnifying glass | `SearchInput` in `src/components/site/form.tsx` |
 | "There are no events listed right now." | `src/components/site/NoEvents.tsx` |
 
+From batch 4:
+
+| Piece | Where |
+|---|---|
+| An event's page: its layout | `src/components/site/EventDetails.tsx`. `EventPreview.tsx` draws it on the server for visitors, `EventPage.tsx` with the booking in it. Change both together, or the page jumps while it loads. |
+| A bar at the bottom of the screen | `BottomBar` in `src/components/site/layout.tsx` (the homepage uses it too) |
+| Other events for the same ages | `MoreEvents.tsx`, `eventsNearAge()` in `src/lib/eventDisplay.ts` |
+| "See all events" | `AllEventsLink` in `src/components/site/EventGrid.tsx` |
+
+A link from one event's page to another must be an ordinary link (`freshPage` on `EventCard`). With Next's own link, about half the clicks did nothing: React 19.2 can miss that the next page of the same kind is ready, until something else on the page changes. Keep it in mind for any new link between two pages of the same kind.
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -205,7 +221,7 @@ From batch 3:
 
 ### Colours still typed in the code
 
-`admin/events/page.tsx`, `admin/reports/page.tsx`, `checkin-qr/page.tsx`, `matches/page.tsx`, `EventPage.tsx`, `EventPreview.tsx`, `MemberEventsTable.tsx`. The colours in `RichTextEditor.tsx` belong to the emails: leave them.
+`admin/events/page.tsx`, `admin/reports/page.tsx`, `checkin-qr/page.tsx`, `matches/page.tsx`, `MemberEventsTable.tsx`. The colours in `RichTextEditor.tsx` belong to the emails: leave them.
 
 ### Seen on the way, to fix in their batch
 
@@ -215,10 +231,10 @@ From batch 3:
 - 13 and 16: at 768 px the events, members and venues tables scroll sideways.
 - 15 and 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
 - Admin pages still have small grey text and capitals in places. The kit's smallest text is 16 px.
-- 4: the page of an event that's gone ("This event isn't available.") has no main heading.
+- 11: on an event's page, a booking error stays on screen after the member has corrected the discount code, until they press the button again. As on the old site.
 - 11: the check-in page where members choose has no main heading.
 - 16: on a member's page, long dates wrap oddly under "Events viewed".
-- Not ours, on the live site too: someone who logs in on the way to an event's **old** address gets an empty page, and the browser asks the server for it again and again. It takes an old saved link such as `/login?next=/events/<the event's id>`, or an event whose ages, type or city was edited while someone had its page open and then pressed Book. The rest works: old addresses opened directly, booking, check-in, and logging in on the way to a current address. The cause: `permanentRedirect` is thrown in a page that has already begun to load. A tested fix waits in `fastmatch-redesign/test-tools/old-address-fix.patch`: inside the site the page shows "Loading…" and opens the current address with a full page load, while direct visits keep their permanent redirect. Not applied: addresses and login are on the "don't touch" list, so the user decides. If they say yes, it belongs in batch 4: `git apply ../fastmatch-redesign/test-tools/old-address-fix.patch`, then `node late.cjs http://localhost:3102 moves` in both engines (it counts the extra page load as "BAD": change that check too).
+- Not ours, on the live site too: someone who logs in on the way to an event's **old** address gets an empty page, and the browser asks the server for it again and again. It takes an old saved link such as `/login?next=/events/<the event's id>`, or an event whose ages, type or city was edited while someone had its page open and then pressed Book. The rest works: old addresses opened directly, booking, check-in, and logging in on the way to a current address. The cause: `permanentRedirect` is thrown in a page that has already begun to load. A tested fix waits in `fastmatch-redesign/test-tools/old-address-fix.patch`: inside the site the page shows "Loading…" and opens the current address with a full page load, while direct visits keep their permanent redirect. Not applied: addresses and login are on the "don't touch" list, so the user decides. If they say yes: `git apply ../fastmatch-redesign/test-tools/old-address-fix.patch`, then `node late.cjs http://localhost:3102 moves` in both engines (it counts the extra page load as "BAD": change that check too).
 
 ### Later, as its own job
 
@@ -231,6 +247,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 4, 28 December 2026.** An event's page, for visitors and members, in every state, with "What to expect", "More events near your age" and the bar at the bottom. The new Google wording for events whose SEO boxes are empty. All 879 tests pass (6 new). No change in the locked places.
 
 **Gil's answers, 28 December 2026.** The couples' letters on the homepage, in place of the stand-in quotes. The old site's pages saved beside this project. The live site's current events tried in the new design: they fit, and his new photos are wide and have no words on them. All 873 tests pass. No change in the locked places.
 

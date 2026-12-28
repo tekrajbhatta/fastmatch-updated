@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AGE_GROUPS, agesShort, agesText, datesInWords, eventDateParts, inAgeGroup, nextThemedDates, ownName, suburbOf } from '@/lib/eventDisplay';
+import { AGE_GROUPS, agesShort, agesText, datesInWords, dayOrdinal, eventDateParts, eventsNearAge, inAgeGroup, nextThemedDates, ownName, suburbOf } from '@/lib/eventDisplay';
 
 /** How the redesigned pages write an event (Dec 2026). */
 
@@ -90,5 +90,35 @@ describe('age groups', () => {
   it('are written in words, and short', () => {
     expect(agesText({ ageMin: 45, ageMax: 60 })).toBe('Ages 45 to 60');
     expect(agesShort({ ageMin: 45, ageMax: 60 })).toBe('45–60');
+  });
+});
+
+describe('more events near your age', () => {
+  const e = (id: string, ageMin: number, ageMax: number, day: number, more = {}) =>
+    ({ id, ageMin, ageMax, startsAt: `2027-03-${String(day).padStart(2, '0')}T08:00:00Z`, soldOut: false, fullForYou: false, bookedByMe: false, ...more });
+  const here = e('here', 45, 60, 9);
+  const all = [here, e('a', 20, 35, 1), e('b', 50, 65, 2), e('c', 45, 60, 20), e('d', 40, 55, 4), e('e', 30, 47, 5), e('f', 60, 75, 6)];
+  const ids = (list: { id: string }[]) => list.map((x) => x.id).join('');
+
+  it('a visitor sees the three most alike, soonest first when equal, and none that only touch', () => {
+    expect(ids(eventsNearAge(all, here, null))).toBe('cbd');
+    expect(ids(eventsNearAge([here, all[1], all[6]], here, null))).toBe('');
+  });
+
+  it('a member sees the ones for their own age', () => {
+    expect(ids(eventsNearAge(all, here, 33))).toBe('ea');
+    expect(ids(eventsNearAge(all, here, 47))).toBe('cde');
+  });
+
+  it('only ones they can still book', () => {
+    const taken = [here, e('b', 50, 65, 2, { soldOut: true }), e('c', 45, 60, 20, { bookedByMe: true }), e('d', 40, 55, 4, { fullForYou: true }), e('g', 48, 58, 7)];
+    expect(ids(eventsNearAge(taken, here, null))).toBe('g');
+  });
+
+  it('the day in words', () => {
+    const day = (d: string) => dayOrdinal(`2027-03-${d}T08:00:00Z`, 'Sydney');
+    expect(['01', '02', '03', '04', '11', '12', '13', '21', '22', '23', '31'].map(day)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '31st']);
+    // 10 pm UTC on the 8th is already the 9th in Sydney.
+    expect(dayOrdinal('2027-03-08T22:00:00Z', 'Sydney')).toBe('9th');
   });
 });

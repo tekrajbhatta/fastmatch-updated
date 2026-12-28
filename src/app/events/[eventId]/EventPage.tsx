@@ -3,12 +3,14 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Card, Container, PageHero, PageLoader, BackLink } from '@/components/site/layout';
+import { BottomBar, Card, Container, MessagePage, PageLoader } from '@/components/site/layout';
 import { Field, FieldError, FormError, FormSuccess, Notice, SelectInput, TextInput } from '@/components/site/form';
-import { Button, linkClass } from '@/components/site/button';
-import { venueLineWithCity } from '@/lib/venue';
-import { eventDescription, eventPhoto } from '@/lib/eventFallbacks';
-import { formatEventForViewer } from '@/lib/timezone';
+import { Button, ButtonLink, linkClass } from '@/components/site/button';
+import EventDetails, { VisitorNotes } from '@/components/site/EventDetails';
+import LoadFailed from '@/components/site/LoadFailed';
+import ZoneNote from '@/components/site/ZoneNote';
+import { Icon } from '@/components/Icon';
+import { agesText, eventDateParts, suburbOf } from '@/lib/eventDisplay';
 import { priceBooking, GROUP_DISCOUNT_PER_FRIEND, MAX_FRIENDS_PER_GENDER, type CouponType } from '@/lib/bookingPrice';
 import { validateFriends, type FriendFieldError, type FriendGender } from '@/lib/friendBooking';
 import { unfinishedSteps, type SetupStep } from '@/lib/accountSetup';
@@ -64,8 +66,11 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
  * visitor (page.tsx), shown until this page has loaded the event: search
  * engines used to read only "Loading event…" here. `eventId` is the event's
  * id, whatever the address; `path` is this page's address (src/lib/eventUrl.ts).
+ * `evenPlaces` and `more` ("More events near your age") come from the server too.
  */
-export default function EventPage({ eventId, path, preview }: { eventId: string; path: string; preview?: ReactNode }) {
+export default function EventPage({ eventId, path, preview, evenPlaces = false, more }: {
+  eventId: string; path: string; preview?: ReactNode; evenPlaces?: boolean; more?: ReactNode;
+}) {
   const router = useRouter();
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -131,6 +136,12 @@ export default function EventPage({ eventId, path, preview }: { eventId: string;
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
+  // A booking refused after pressing the bar's button: the reason is in the panel.
+  const fromBar = useRef(false);
+  useEffect(() => {
+    if (error && fromBar.current) { fromBar.current = false; showPanel(); }
+  }, [error]);
+
   useEffect(() => {
     if (!event || scrolledToBook.current || window.location.hash !== '#book') return;
     scrolledToBook.current = true;
@@ -161,10 +172,10 @@ export default function EventPage({ eventId, path, preview }: { eventId: string;
 
   if (notFound) {
     return (
-      <Container className="py-16">
-        <BackLink href="/events" label="Back to upcoming events" className="mb-3" />
-        <p className="text-base text-ink-600">This event isn&apos;t available.</p>
-      </Container>
+      <MessagePage>
+        <h1 className="text-panel text-balance text-ink">This event isn&apos;t available.</h1>
+        <ButtonLink href="/events" block>Back to upcoming events</ButtonLink>
+      </MessagePage>
     );
   }
   // The details made on the server stay; only booking needs the rest.
@@ -172,25 +183,25 @@ export default function EventPage({ eventId, path, preview }: { eventId: string;
     return (
       <>
         {preview}
-        <Container className="flex flex-col items-center gap-3 pb-16 text-center">
-          <p className="text-base text-ink-600">Please reload the page to book.</p>
-          <Button type="button" variant="secondary" onClick={() => window.location.reload()}>Reload</Button>
-        </Container>
+        {more}
+        <BottomBar>
+          <p role="alert" className="font-bold text-ink">Please reload the page to book.</p>
+          <Button type="button" variant="secondary" size="card" onClick={() => window.location.reload()}>Reload</Button>
+        </BottomBar>
       </>
     );
   }
   if (!event && loadFailed) {
     return (
-      <Container className="py-16">
-        <BackLink href="/events" label="Back to upcoming events" className="mb-3" />
-        <FormError>{NETWORK_ERROR}</FormError>
-      </Container>
+      <MessagePage>
+        <h1 className="sr-only">Event</h1>
+        <LoadFailed />
+        <Link href="/events" className={`${linkClass} self-center text-base`}>Back to upcoming events</Link>
+      </MessagePage>
     );
   }
-  if (!event) return preview ?? <Container><PageLoader>Loading event…</PageLoader></Container>;
+  if (!event) return preview ? <>{preview}{more}</> : <Container><PageLoader>Loading event…</PageLoader></Container>;
 
-  // The event's own local time, with "(Perth time)" if the viewer's differs.
-  const when = formatEventForViewer(event.startsAt, event.city.name);
   // Switches the button to "Sold out": the whole night is full, or every
   // place for this member's gender is. How many have booked is never sent to
   // the page — Gil doesn't want members to see how full a night is.
@@ -248,7 +259,7 @@ export default function EventPage({ eventId, path, preview }: { eventId: string;
     setError(null);
     setErrorSteps([]);
     setSubmitted(true);
-    if (clientErrors.length > 0) { setError('Please check your friends’ details below.'); return; }
+    if (clientErrors.length > 0) { setError('Please check your friends’ details.'); return; }
     if (couponError) { setError(couponError); return; }
     setBooking(true);
     const res = await fetch(`/api/events/${eventId}/book`, {
@@ -285,252 +296,231 @@ export default function EventPage({ eventId, path, preview }: { eventId: string;
     }
   }
 
-  // The main column holds the photo and blurb, plus — for a member who can
-  // book — the details check and the friends form. With none of those the
-  // booking card centres itself.
-  // The event's own photo and description, or its venue's when it has none.
-  const photo = eventPhoto(event);
-  const description = eventDescription(event);
-  const hasMain = !!photo || !!description || (!!me && canBook);
   // Anything still to do before this member can book, said up front rather
   // than only when the booking is refused.
   const setupSteps = me ? unfinishedSteps(me) : [];
   const here = eventHref(path, discountCode);
+  // Logged out: known at once when the server made the preview.
+  const visitor = me === null || (me === undefined && !!preview);
+  const confirming = !!me && canBook;
+  // Booked: on the night, the way in to check-in, rather than "This event has
+  // finished" as soon as it starts.
+  const bookedIn = event.alreadyBooked && event.availability !== 'cancelled' && nightState !== 'closed';
 
   return (
     <>
-      <PageHero
-        back={{ href: '/events', label: 'Back to upcoming events' }}
-        eyebrow={event.theme.name}
-        title={event.name}
-        lead={venueLineWithCity(event.venue, event.city.name)}
-        aside={
-          // The venue's logo beside its name.
-          event.venue.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={event.venue.logoUrl} alt={event.venue.name} className="h-16 w-16 shrink-0 rounded-2xl bg-white object-contain p-2 md:h-24 md:w-24" />
-          ) : undefined
-        }
-      />
-
-      <section className="pb-[clamp(56px,6.7vw,96px)] pt-[clamp(20px,3.9vw,56px)]">
-        <Container className="flex flex-wrap items-start justify-center gap-[clamp(24px,4.4vw,64px)]">
-          {hasMain && (
-            <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-[clamp(20px,2.2vw,32px)]">
-              {me && canBook && setupSteps.length > 0 && (
-                <Notice className="flex flex-col gap-2">
-                  <p className="font-bold">Before you can book</p>
-                  <SetupSteps steps={setupSteps} next={here} />
-                </Notice>
-              )}
-
-              {/* The event's own photo, uploaded on the event form, or its venue's
-                  picture when it has none. Nothing renders if neither has one, so
-                  the page still reads correctly. */}
-              {photo && (
-                <div className="aspect-[16/7] overflow-hidden rounded-bubble bg-[#E9E0EF]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo} alt={event.name} className="block h-full w-full object-cover" />
+      <EventDetails
+        event={event}
+        sticky={confirming}
+        whatToExpect={!event.noMatches && (event.availability === 'open' || bookedIn)}
+        evenPlaces={evenPlaces}
+        notice={confirming && setupSteps.length > 0 && (
+          <Notice className="flex flex-col gap-2">
+            <p className="font-bold text-ink">Before you can book</p>
+            <SetupSteps steps={setupSteps} next={here} />
+          </Notice>
+        )}
+        panel={(
+          <>
+            {/* "FastMatch Discounts" on the event decides whether codes apply. */}
+            {event.fastmatchDiscounts && canBook && (
+              <div className="flex flex-col gap-2">
+                <label htmlFor="discount-code" className="text-base font-bold leading-[1.2] text-ink">Discount code <span className="font-medium text-ink-soft">(optional)</span></label>
+                <TextInput
+                  id="discount-code"
+                  value={discountCode}
+                  onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
+                  autoComplete="off"
+                  aria-describedby="discount-status"
+                  aria-invalid={couponError || coupon?.alreadyUsed ? true : undefined}
+                />
+                {/* Room for one line, so the button below doesn't move. */}
+                <div id="discount-status" aria-live="polite" className={visitor ? 'min-h-[25px]' : ''}>
+                  {checkingCode && <p className="text-ink-soft">Checking…</p>}
+                  {couponError && <FieldError>{couponError}</FieldError>}
+                  {coupon && !coupon.alreadyUsed && <p className="font-bold text-violet">✓ Code applied</p>}
+                  {coupon?.alreadyUsed && <FieldError>You&apos;ve already used this code</FieldError>}
+                  {/* Codes are checked against the member's own history, so not before logging in. */}
+                  {visitor && <p className="leading-[1.4] text-ink-soft">Codes are checked when you log in.</p>}
                 </div>
-              )}
-
-              {/* Directly under the photo, where Gil asked for it — the blurb sells
-                  the night, so it belongs above the price and the button rather than
-                  below them. The venue's description when the event has none of its
-                  own. whitespace-pre-line keeps the admin's line breaks: the field
-                  is a textarea and people write in paragraphs. */}
-              {description && (
-                <div className="max-w-[660px] whitespace-pre-line text-[clamp(17px,1.3vw,19px)] leading-[1.65] text-[#3E3548] text-pretty">
-                  {description}
-                </div>
-              )}
-
-              {me && canBook && (
-                <Card>
-                  <h2 className={CARD_TITLE}>Please confirm your details</h2>
-                  <p className="mt-1 text-[15px] text-ink-600">This is who we&apos;re booking in.</p>
-                  <dl className="mt-3 divide-y divide-line">
-                    <Row label="Name" value={me.name} />
-                    <Row label="Email" value={me.email} />
-                    <Row label="Mobile" value={me.mobile} />
-                    <Row label="Date of birth" value={new Date(me.dateOfBirth).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })} />
-                    <Row label="Gender" value={me.gender === 'MALE' ? 'Male' : 'Female'} />
-                  </dl>
-                  <p className="mt-4 text-sm text-ink-600">
-                    Something wrong? <Link href="/account/edit-profile" className={linkClass}>Update your details</Link> before booking.
-                  </p>
-                </Card>
-              )}
-
-              {showFriends && (
-                <Card>
-                  <h2 className={CARD_TITLE}>Would you like to bring any friends?</h2>
-                  <p className="mt-1 text-[15px] leading-relaxed text-ink-600">
-                    Every friend you bring gives <strong className="text-ink-900">you</strong> a ${GROUP_DISCOUNT_PER_FRIEND} discount. You pay for your friends as part of this booking.
-                  </p>
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    <Field label="Male friends">
-                      <SelectInput value={males.length} onChange={(e) => setCount('MALE', Number(e.target.value))}>
-                        {Array.from({ length: MAX_FRIENDS_PER_GENDER + 1 }, (_, n) => <option key={n} value={n}>{n}</option>)}
-                      </SelectInput>
-                    </Field>
-                    <Field label="Female friends">
-                      <SelectInput value={females.length} onChange={(e) => setCount('FEMALE', Number(e.target.value))}>
-                        {Array.from({ length: MAX_FRIENDS_PER_GENDER + 1 }, (_, n) => <option key={n} value={n}>{n}</option>)}
-                      </SelectInput>
-                    </Field>
-                  </div>
-
-                  {([['MALE', males], ['FEMALE', females]] as const).map(([g, list]) =>
-                    list.map((f, i) => (
-                      <div key={`${g}-${i}`} className="mt-4 rounded-[20px] border border-line bg-cream-50 p-4 sm:p-5">
-                        <h3 className="mb-4 text-base font-extrabold text-ink-900">{g === 'MALE' ? 'Male' : 'Female'} friend {i + 1}</h3>
-                        {/* autoComplete off: otherwise the browser offers the MEMBER's
-                            own saved name, email and mobile for their friend. */}
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label="Full name" error={fieldError(g, i, 'name')}>
-                            <TextInput autoComplete="off" value={f.name} onChange={(e) => editFriend(g, i, { name: e.target.value })} onBlur={() => touch(g, i, 'name')} />
-                          </Field>
-                          <Field label="Mobile" error={fieldError(g, i, 'mobile')}>
-                            <TextInput type="tel" autoComplete="off" placeholder="e.g. 0412345678" value={f.mobile} onChange={(e) => editFriend(g, i, { mobile: e.target.value })} onBlur={() => touch(g, i, 'mobile')} />
-                          </Field>
-                          <Field label="Email" error={fieldError(g, i, 'email')}>
-                            <TextInput type="email" autoComplete="off" value={f.email} onChange={(e) => editFriend(g, i, { email: e.target.value })} onBlur={() => touch(g, i, 'email')} />
-                          </Field>
-                          {/* Their age is worked out from this and checked against the
-                              event's age range as soon as a date is picked. */}
-                          <Field label="Date of birth" error={fieldError(g, i, 'dateOfBirth')}>
-                            <TextInput type="date" max={todayIso()} autoComplete="off" value={f.dateOfBirth}
-                              onChange={(e) => { editFriend(g, i, { dateOfBirth: e.target.value }); touch(g, i, 'dateOfBirth'); }} />
-                          </Field>
-                        </div>
-                      </div>
-                    )),
-                  )}
-                </Card>
-              )}
-            </div>
-          )}
-
-          {/* "Book" in the members' events table lands here (/events/:id#book). */}
-          <aside id="book" className="sticky top-[calc(var(--header-h)+24px)] min-w-0 flex-[0_1_420px] scroll-mt-6">
-            <div className="flex flex-col gap-5 rounded-[28px] border border-line bg-white p-[clamp(20px,2vw,28px)] shadow-[0_24px_48px_-28px_rgba(45,24,72,0.4)]">
-              <dl className="flex flex-col">
-                <div className="border-b border-line pb-4">
-                  <dt className="text-sm font-semibold text-ink-600">Date &amp; time</dt>
-                  <dd className="mt-1 text-lg font-bold leading-[1.4] text-ink-900">
-                    {when.longDate}, {when.time}
-                    {when.note && <> <span className="whitespace-nowrap">({when.note})</span></>}
-                  </dd>
-                </div>
-                <div className="pt-4">
-                  <dt className="text-sm font-semibold text-ink-600">Ages</dt>
-                  <dd className="mt-1 text-lg font-bold leading-[1.4] text-ink-900">{event.ageMin}–{event.ageMax}</dd>
-                </div>
-              </dl>
-
-              <div className="flex flex-wrap items-end gap-x-5 gap-y-4 rounded-[20px] bg-plum-50 p-5">
-                <div className="flex-[1_1_110px]">
-                  <p className="text-sm font-semibold text-ink-600">Ticket price</p>
-                  <p className="mt-1 font-display text-[44px] font-extrabold leading-none tracking-[-0.02em] text-plum-700">{formatPrice(event.cost)}</p>
-                  {/* What the price includes ("inc one drink"), if anything. */}
-                  {event.offering && <p className="mt-2 text-[15px] font-semibold text-ink-900">{event.offering}</p>}
-                </div>
-                {/* "FastMatch Discounts" on the event decides whether codes apply. */}
-                {event.fastmatchDiscounts && canBook && (
-                  <div className="flex flex-[1_1_170px] flex-col gap-2">
-                    <label htmlFor="discount-code" className="text-sm font-semibold text-ink-600">Discount code</label>
-                    <TextInput
-                      id="discount-code"
-                      value={discountCode}
-                      onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
-                      placeholder="Optional"
-                      aria-describedby="discount-status"
-                      aria-invalid={couponError || coupon?.alreadyUsed ? true : undefined}
-                      className="!h-12 !px-3.5"
-                    />
-                    <div id="discount-status" aria-live="polite">
-                      {checkingCode && <p className="text-sm text-ink-600">Checking…</p>}
-                      {couponError && <FieldError>{couponError}</FieldError>}
-                      {coupon && !coupon.alreadyUsed && <p className="text-sm font-bold text-plum-700">✓ Code applied</p>}
-                      {coupon?.alreadyUsed && <FieldError>You&apos;ve already used this code</FieldError>}
-                      {/* Codes are checked against the member's own history, so not before logging in. */}
-                      {me === null && <p className="text-sm text-ink-600">Codes are checked when you log in.</p>}
-                    </div>
-                  </div>
-                )}
               </div>
+            )}
 
-              {quote && canBook && (
-                <div>
-                  <h2 className="mb-2 text-base font-extrabold text-ink-900">Booking details</h2>
-                  <div className="text-[15px]">
-                    {quote.lines.map((l, i) => (
-                      <div key={i} className="flex justify-between gap-4 py-1">
-                        <span className={l.amount == null ? 'font-semibold text-coral-700' : 'text-ink-600'}>{l.label}</span>
-                        {l.amount != null && <span className={l.amount < 0 ? 'font-semibold text-plum-700' : 'text-ink-900'}>{formatPrice(l.amount)}</span>}
-                      </div>
-                    ))}
-                    <div className="mt-2 flex justify-between border-t-2 border-ink-900 pt-2 font-extrabold text-ink-900">
-                      <span>Total</span><span>{formatPrice(quote.total)}</span>
-                    </div>
-                    <div className="flex justify-between py-1 text-sm text-ink-600">
-                      <span>GST inc.</span><span>{formatPrice(quote.gstIncluded)}</span>
-                    </div>
+            {quote && canBook && (
+              <div>
+                <h2 className="mb-2 text-title text-ink">Booking details</h2>
+                {quote.lines.map((l, i) => (
+                  <div key={i} className="flex justify-between gap-4 py-1">
+                    <span className={`min-w-0 break-words ${l.amount == null ? 'font-semibold text-violet' : 'text-ink-soft'}`}>{l.label}</span>
+                    {l.amount != null && <span className={l.amount < 0 ? 'font-semibold text-violet' : 'text-ink'}>{formatPrice(l.amount)}</span>}
                   </div>
+                ))}
+                <div className="mt-2 flex justify-between border-t-2 border-ink pt-2 font-extrabold text-ink">
+                  <span>Total</span><span>{formatPrice(quote.total)}</span>
                 </div>
-              )}
-
-              {error && (
-                <FormError>
-                  {error}
-                  {errorSteps.length > 0 && <div className="mt-2"><SetupSteps steps={errorSteps} next={here} /></div>}
-                </FormError>
-              )}
-
-              {/* Booked: on the night, the way in to check-in, rather than
-                  "This event has finished" as soon as it starts. */}
-              {event.alreadyBooked && event.availability !== 'cancelled' && nightState !== 'closed' ? (
-                <div className="flex flex-col gap-3">
-                  <FormSuccess>You&apos;re booked in for this event.</FormSuccess>
-                  <CheckInAction eventId={event.id} cityName={event.city.name} state={nightState} opensAt={checkInWindow(event).opens}
-                    checkedIn={event.checkedIn} noMatches={event.noMatches} block />
+                <div className="flex justify-between pt-1 text-ink-soft">
+                  <span>GST inc.</span><span>{formatPrice(quote.gstIncluded)}</span>
                 </div>
-              ) : closed ? (
-                <p role="status" className="rounded-[20px] bg-plum-50 px-5 py-4 text-center text-[17px] font-bold text-ink-900">
-                  {CLOSED_MESSAGE[event.availability as Exclude<EventDetail['availability'], 'open'>]}
+              </div>
+            )}
+
+            {error && (
+              <FormError>
+                {error}
+                {errorSteps.length > 0 && <div className="mt-2"><SetupSteps steps={errorSteps} next={here} /></div>}
+              </FormError>
+            )}
+
+            {bookedIn ? (
+              <div className="flex flex-col gap-3">
+                <FormSuccess>You&apos;re booked in for this event.</FormSuccess>
+                <CheckInAction eventId={event.id} cityName={event.city.name} state={nightState} opensAt={checkInWindow(event).opens}
+                  checkedIn={event.checkedIn} noMatches={event.noMatches} block />
+              </div>
+            ) : closed ? (
+              <p role="status" className="rounded-tile bg-lilac px-5 py-4 text-center text-[17px] font-bold leading-normal text-ink">
+                {CLOSED_MESSAGE[event.availability as Exclude<EventDetail['availability'], 'open'>]}
+                {event.availability === 'finished' && <> See our <Link href="/events" className={linkClass}>upcoming events</Link>.</>}
+              </p>
+            ) : event.alreadyBooked ? (
+              <FormSuccess>You&apos;re already booked in for this event.</FormSuccess>
+            ) : outsideAge ? (
+              // The Book buttons in the events tables lead here (the user,
+              // 7 Oct): said kindly, with the way to the events that suit.
+              <div role="status" className="flex flex-col gap-1.5 rounded-tile bg-lilac px-5 py-4 text-center text-ink-soft">
+                <p className="text-[19px] font-extrabold text-ink">Not your age group</p>
+                <p className="leading-normal">This event is for ages {event.ageMin} to {event.ageMax}. Here are the events for your age group.</p>
+                <Link href="/events" className={`${linkClass} mt-1 leading-normal`}>See events for your age group</Link>
+              </div>
+            ) : (
+              <Button onClick={handleBook} disabled={booking || soldOut || checkingCode} loading={booking} block wrap>
+                {soldOut
+                  ? 'Sold out'
+                  : booking
+                    ? 'Booking…'
+                    : !quote
+                      ? <>Book a seat<Icon name="arrow-right" strokeWidth={2.2} /></>
+                      : quote.total > 0
+                        ? `Continue to payment (${formatPrice(quote.total)})`
+                        : 'Confirm booking'}
+              </Button>
+            )}
+
+            {visitor && canBook && <VisitorNotes event={event} />}
+          </>
+        )}
+      >
+        {confirming && (
+          <>
+            <Card>
+              <h2 className={CARD_TITLE}>Please confirm your details</h2>
+              <p className="mt-1 text-ink-soft">This is who we&apos;re booking in.</p>
+              <dl className="mt-3 divide-y divide-line">
+                <Row label="Name" value={me.name} />
+                <Row label="Email" value={me.email} />
+                <Row label="Mobile" value={me.mobile} />
+                <Row label="Date of birth" value={new Date(me.dateOfBirth).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })} />
+                <Row label="Gender" value={me.gender === 'MALE' ? 'Male' : 'Female'} />
+              </dl>
+              <p className="mt-3 leading-[1.55] text-ink-soft">
+                Something wrong? <Link href="/account/edit-profile" className={linkClass}>Update your details</Link> before booking.
+              </p>
+            </Card>
+
+            {showFriends && (
+              <section aria-labelledby="friends-title" className="rounded-card bg-lilac p-[clamp(20px,1.8vw,26px)]">
+                <h2 id="friends-title" className={CARD_TITLE}>Would you like to bring any friends?</h2>
+                <p className="mt-1 leading-[1.55] text-ink-soft">
+                  Every friend you bring gives <strong className="text-ink">you</strong> a ${GROUP_DISCOUNT_PER_FRIEND} discount. You pay for your friends as part of this booking. Each friend must be in this event&apos;s age range.
                 </p>
-              ) : event.alreadyBooked ? (
-                <FormSuccess>You&apos;re already booked in for this event.</FormSuccess>
-              ) : outsideAge ? (
-                // The Book buttons in the events tables lead here (the user,
-                // 7 Oct): said kindly, with the way to the events that suit.
-                <div role="status" className="flex flex-col gap-1.5 rounded-[20px] bg-plum-50 px-5 py-4 text-center">
-                  <p className="text-[19px] font-extrabold text-ink-900">Not your age group</p>
-                  <p className="text-[15px] text-ink-600">
-                    This event is for ages {event.ageMin}–{event.ageMax}. Have a look at the events for your age group, there&apos;s sure to be one that suits you.
-                  </p>
-                  <Link href="/events" className={`${linkClass} mt-1`}>See events for your age group</Link>
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  <Field label="Male friends">
+                    <SelectInput value={males.length} onChange={(e) => setCount('MALE', Number(e.target.value))}>
+                      {Array.from({ length: MAX_FRIENDS_PER_GENDER + 1 }, (_, n) => <option key={n} value={n}>{n}</option>)}
+                    </SelectInput>
+                  </Field>
+                  <Field label="Female friends">
+                    <SelectInput value={females.length} onChange={(e) => setCount('FEMALE', Number(e.target.value))}>
+                      {Array.from({ length: MAX_FRIENDS_PER_GENDER + 1 }, (_, n) => <option key={n} value={n}>{n}</option>)}
+                    </SelectInput>
+                  </Field>
                 </div>
-              ) : (
-                <Button onClick={handleBook} disabled={booking || soldOut || checkingCode} loading={booking} block size="hero">
-                  {soldOut
-                    ? 'Sold out'
-                    : booking
-                      ? 'Booking…'
-                      : !quote
-                        ? 'Book this event'
-                        : quote.total > 0
-                          ? `Continue to payment (${formatPrice(quote.total)})`
-                          : 'Confirm booking'}
-                </Button>
-              )}
-            </div>
-          </aside>
-        </Container>
-      </section>
+
+                {([['MALE', males], ['FEMALE', females]] as const).map(([g, list]) =>
+                  list.map((f, i) => (
+                    <div key={`${g}-${i}`} className="mt-4 rounded-admin border border-line bg-white p-4 sm:p-5">
+                      <h3 className="mb-4 text-title text-ink">{g === 'MALE' ? 'Male' : 'Female'} friend {i + 1}</h3>
+                      {/* autoComplete off: otherwise the browser offers the MEMBER's
+                          own saved name, email and mobile for their friend. */}
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Full name" error={fieldError(g, i, 'name')}>
+                          <TextInput autoComplete="off" value={f.name} onChange={(e) => editFriend(g, i, { name: e.target.value })} onBlur={() => touch(g, i, 'name')} />
+                        </Field>
+                        <Field label="Mobile" error={fieldError(g, i, 'mobile')}>
+                          <TextInput type="tel" autoComplete="off" placeholder="e.g. 0412345678" value={f.mobile} onChange={(e) => editFriend(g, i, { mobile: e.target.value })} onBlur={() => touch(g, i, 'mobile')} />
+                        </Field>
+                        <Field label="Email" error={fieldError(g, i, 'email')}>
+                          <TextInput type="email" autoComplete="off" value={f.email} onChange={(e) => editFriend(g, i, { email: e.target.value })} onBlur={() => touch(g, i, 'email')} />
+                        </Field>
+                        {/* Their age is worked out from this and checked against the
+                            event's age range as soon as a date is picked. */}
+                        <Field label="Date of birth" error={fieldError(g, i, 'dateOfBirth')}>
+                          <TextInput type="date" max={todayIso()} autoComplete="off" value={f.dateOfBirth}
+                            onChange={(e) => { editFriend(g, i, { dateOfBirth: e.target.value }); touch(g, i, 'dateOfBirth'); }} />
+                        </Field>
+                      </div>
+                    </div>
+                  )),
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </EventDetails>
+      {more}
+      {canBook && (
+        <EventBar event={event}>
+          {/* A visitor goes on to log in, as with the button in the panel. A
+              member goes to the panel, to see the details and the total first. */}
+          <Button type="button" size="card" onClick={visitor ? () => { fromBar.current = true; handleBook(); } : showPanel} disabled={visitor && booking} loading={visitor && booking} className="!px-[clamp(15px,calc(23vw-67.8px),22px)]">
+            {visitor && booking ? 'Booking…' : <>Book a seat<Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-md:hidden" /></>}
+          </Button>
+        </EventBar>
+      )}
     </>
   );
+}
+
+/** The bar at the bottom of the screen: this event in a few words, and its button. */
+function EventBar({ event, children }: { event: EventDetail; children: ReactNode }) {
+  const { weekday, day, month, time } = eventDateParts(event.startsAt, event.city.name);
+  return (
+    <BottomBar>
+      <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 font-medium leading-[1.35] text-ink-soft">
+        <span className="whitespace-nowrap rounded-full bg-lime px-[13px] py-2 font-extrabold leading-none text-plum">
+          {weekday} {day} {month} · <span className="md:hidden">{formatPrice(event.cost)}</span>
+          <span className="max-md:hidden">{time}<ZoneNote startsAt={event.startsAt} city={event.city.name} /></span>
+        </span>
+        <span className="max-md:hidden">
+          <strong className="font-bold text-ink">{agesText(event)}</strong>
+          <span className="max-lg:hidden"> · {event.venue.name}, {suburbOf(event.venue.address, event.city.name)}</span>
+        </span>
+      </p>
+      <div className="flex items-center gap-[18px]">
+        <p className="flex items-baseline gap-2 max-md:hidden">
+          <span className="text-card text-ink">{formatPrice(event.cost)}</span>
+          {event.offering && <span className="text-sm font-semibold leading-[1.3] text-ink-soft">{event.offering}</span>}
+        </p>
+        {children}
+      </div>
+    </BottomBar>
+  );
+}
+
+function showPanel() {
+  const panel = document.getElementById('book');
+  panel?.scrollIntoView({ block: 'start' });
+  panel?.focus({ preventScroll: true });
 }
 
 /** This event's page, with a discount code typed so far (so it survives logging in or signing up). */
@@ -545,13 +535,13 @@ const CLOSED_MESSAGE = {
   'not-open': 'This event isn’t open for booking.',
 } as const;
 
-const CARD_TITLE = 'font-display text-[clamp(22px,1.8vw,26px)] font-extrabold leading-tight tracking-[-0.02em] text-ink-900';
+const CARD_TITLE = 'text-step text-balance text-ink';
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4 py-2.5 text-[15px]">
-      <dt className="text-ink-600">{label}</dt>
-      <dd className="min-w-0 break-words text-right font-bold text-ink-900">{value}</dd>
+    <div className="flex justify-between gap-4 py-2.5 leading-[1.45]">
+      <dt className="flex-none text-ink-soft">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-bold text-ink">{value}</dd>
     </div>
   );
 }

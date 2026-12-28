@@ -23,7 +23,7 @@ export default function CheckInAction({ eventId, cityName, state, opensAt, check
   if (state === 'not-yet') {
     const opens = formatEventForViewer(opensAt, cityName);
     return (
-      <p className="max-w-[300px] text-sm leading-snug text-ink-600">
+      <p className="max-w-[300px] text-base leading-snug text-ink-soft">
         Check-in opens at {opens.time} on {opens.shortDate}{opens.note ? ` (${opens.note})` : ''}, an hour before the start.
       </p>
     );
