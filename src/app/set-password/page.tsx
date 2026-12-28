@@ -3,9 +3,11 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
-import { Field, TextInput, SelectInput, Checkbox, FormError, FormSuccess } from '@/components/site/form';
-import { Button, linkClass } from '@/components/site/button';
+import { Icon } from '@/components/Icon';
+import { DonePage, SplitLayout, FormCard, FormTitle, LoadingNote, SentCard } from '@/components/site/layout';
+import { Field, TextInput, PasswordInput, SelectInput, Checkbox, FormError } from '@/components/site/form';
+import { Button, ButtonLink, linkClass } from '@/components/site/button';
+import { JOIN_PHOTO } from '@/components/site/photos';
 import { latestAdultDateOfBirth } from '@/lib/age';
 import { safeNext } from '@/lib/safeNext';
 import { NETWORK_ERROR } from '@/lib/networkError';
@@ -85,8 +87,17 @@ function SetPasswordInner() {
   // Someone turning 18 today (in Sydney, as the server checks it) can pick their birthday.
   const maxDob = latestAdultDateOfBirth();
 
+  if (linkError) {
+    return (
+      <DonePage problem title="This link didn't work" text={linkError}>
+        <ButtonLink href="/forgot-password" block>Get a new link</ButtonLink>
+      </DonePage>
+    );
+  }
+
   return (
     <SplitLayout
+      eyebrow="Finish signing up"
       title="Welcome to FastMatch"
       lead={
         <>
@@ -95,72 +106,75 @@ function SetPasswordInner() {
           night and see your matches.
         </>
       }
-      stickyIntro
+      photo={JOIN_PHOTO}
     >
-      <FormCard>
-        {linkError ? (
-          <FormError>
-            {linkError} <Link href="/forgot-password" className={linkClass}>Get a new link</Link>
-          </FormError>
-        ) : !prefill ? (
-          <LoadingNote>Loading…</LoadingNote>
-        ) : status === 'done' ? (
-          <FormSuccess>All set, you&apos;re logged in. One last step: confirming your mobile…</FormSuccess>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">
-            <Field label="Email"><TextInput value={prefill.email} disabled /></Field>
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap gap-x-3.5 gap-y-[22px]">
-                <Field label="Password" className="flex-[1_1_150px]">
-                  <TextInput type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => set({ password: e.target.value })} aria-describedby="password-hint" />
+      {status === 'done' ? (
+        <SentCard title="All set, you're logged in.">
+          <p>One last step: confirming your mobile…</p>
+        </SentCard>
+      ) : (
+        <FormCard>
+          {!prefill ? (
+            <LoadingNote>Loading…</LoadingNote>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">
+              {/* Said here, so nobody ticks the offers box because they think they must. */}
+              <FormTitle note="All fields are required, except the offers box">Your log-in details</FormTitle>
+              <Field label="Email"><TextInput value={prefill.email} disabled /></Field>
+              <div className="flex flex-col gap-2">
+                {/* Side by side while both fit, stacked on a phone. */}
+                <div className="flex flex-wrap gap-x-4 gap-y-[22px]">
+                  <Field label="Password" className="flex-[1_1_200px]">
+                    <PasswordInput required minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => set({ password: e.target.value })} aria-describedby="password-hint" />
+                  </Field>
+                  <Field label="Confirm password" className="flex-[1_1_200px]">
+                    <PasswordInput required minLength={8} autoComplete="new-password" value={form.confirm} onChange={(e) => set({ confirm: e.target.value })} aria-describedby="password-hint" />
+                  </Field>
+                </div>
+                <p id="password-hint" className="text-base leading-snug text-ink-soft">At least 8 characters.</p>
+              </div>
+
+              <div className="border-t border-line pt-[22px]"><FormTitle>Your details</FormTitle></div>
+              <Field label="Full name"><TextInput required autoComplete="name" value={form.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+              <div className="flex flex-wrap gap-x-4 gap-y-[22px]">
+                <Field label="Mobile" className="flex-[1_1_200px]"><TextInput type="tel" required autoComplete="tel" value={form.mobile} onChange={(e) => set({ mobile: e.target.value })} /></Field>
+                <Field label="Date of birth" className="flex-[1_1_200px]"><TextInput type="date" required max={maxDob} autoComplete="bday" value={form.dateOfBirth} onChange={(e) => set({ dateOfBirth: e.target.value })} /></Field>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-[22px]">
+                <Field label="City" className="flex-[1_1_200px]">
+                  <SelectInput required value={form.cityId} onChange={(e) => set({ cityId: e.target.value })}>
+                    {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </SelectInput>
                 </Field>
-                <Field label="Confirm password" className="flex-[1_1_150px]">
-                  <TextInput type="password" required minLength={8} autoComplete="new-password" value={form.confirm} onChange={(e) => set({ confirm: e.target.value })} aria-describedby="password-hint" />
+                <Field label="Gender" className="flex-[1_1_200px]">
+                  {prefill.canChangeGender ? (
+                    <SelectInput value={form.gender} onChange={(e) => set({ gender: e.target.value as 'MALE' | 'FEMALE' })}>
+                      <option value="MALE">Male</option><option value="FEMALE">Female</option>
+                    </SelectInput>
+                  ) : (
+                    <TextInput value={form.gender === 'MALE' ? 'Male' : 'Female'} disabled />
+                  )}
                 </Field>
               </div>
-              <p id="password-hint" className="text-sm leading-snug text-ink-600">At least 8 characters.</p>
-            </div>
 
-            <h2 className="mt-1 border-t border-line pt-6 font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink-900">Your details</h2>
-            <Field label="Full name"><TextInput required value={form.name} onChange={(e) => set({ name: e.target.value })} /></Field>
-            <div className="flex flex-wrap gap-x-3.5 gap-y-[22px]">
-              <Field label="Mobile" className="flex-[1_1_150px]"><TextInput type="tel" required value={form.mobile} onChange={(e) => set({ mobile: e.target.value })} /></Field>
-              <Field label="Date of birth" className="flex-[1_1_150px]"><TextInput type="date" required max={maxDob} value={form.dateOfBirth} onChange={(e) => set({ dateOfBirth: e.target.value })} /></Field>
-            </div>
-            <div className="flex flex-wrap gap-x-3.5 gap-y-[22px]">
-              <Field label="City" className="flex-[1_1_150px]">
-                <SelectInput required value={form.cityId} onChange={(e) => set({ cityId: e.target.value })}>
-                  {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </SelectInput>
-              </Field>
-              <Field label="Gender" className="flex-[1_1_150px]">
-                {prefill.canChangeGender ? (
-                  <SelectInput value={form.gender} onChange={(e) => set({ gender: e.target.value as 'MALE' | 'FEMALE' })}>
-                    <option value="MALE">Male</option><option value="FEMALE">Female</option>
-                  </SelectInput>
-                ) : (
-                  <TextInput value={form.gender === 'MALE' ? 'Male' : 'Female'} disabled />
-                )}
-              </Field>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <Checkbox checked={form.marketingOptIn} onChange={(e) => set({ marketingOptIn: e.target.checked })}>
-                Email and text me about upcoming FastMatch events and offers. You can unsubscribe any time.
-              </Checkbox>
-              {/* Same agreement as the registration form. */}
-              <Checkbox checked={form.agreedTerms} onChange={(e) => set({ agreedTerms: e.target.checked })}>
-                I&apos;m 18+ and I agree to the <Link href="/terms" className={linkClass}>Terms &amp; Conditions</Link> and{' '}
-                <Link href="/privacy" className={linkClass}>Privacy Policy</Link>
-              </Checkbox>
-            </div>
-            {error && <FormError>{error}</FormError>}
-            <Button type="submit" disabled={status === 'saving' || !form.agreedTerms} loading={status === 'saving'} block>
-              {status === 'saving' ? 'Saving…' : 'Save and continue'}
-            </Button>
-          </form>
-        )}
-      </FormCard>
+              <div className="flex flex-col gap-3 pt-1">
+                <Checkbox checked={form.marketingOptIn} onChange={(e) => set({ marketingOptIn: e.target.checked })}>
+                  Email and text me about upcoming FastMatch events and offers. You can unsubscribe any time.
+                </Checkbox>
+                {/* Same agreement as the registration form. */}
+                <Checkbox checked={form.agreedTerms} onChange={(e) => set({ agreedTerms: e.target.checked })}>
+                  I&apos;m 18+ and I agree to the <Link href="/terms" className={linkClass}>Terms &amp; Conditions</Link> and{' '}
+                  <Link href="/privacy" className={linkClass}>Privacy Policy</Link>
+                </Checkbox>
+              </div>
+              {error && <FormError>{error}</FormError>}
+              <Button type="submit" disabled={status === 'saving' || !form.agreedTerms} loading={status === 'saving'} block>
+                {status === 'saving' ? 'Saving…' : <>Save and continue<Icon name="arrow-right" size={20} strokeWidth={2.2} /></>}
+              </Button>
+            </form>
+          )}
+        </FormCard>
+      )}
     </SplitLayout>
   );
 }

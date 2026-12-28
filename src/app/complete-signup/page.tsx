@@ -3,9 +3,11 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
-import { Field, PasswordInput, FormError, FormSuccess } from '@/components/site/form';
+import { Icon } from '@/components/Icon';
+import { DonePage, SplitLayout, FormCard, LoadingNote, MessagePage } from '@/components/site/layout';
+import { Field, PasswordInput } from '@/components/site/form';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
+import { JOIN_PHOTO_LOW } from '@/components/site/photos';
 import { NETWORK_ERROR } from '@/lib/networkError';
 
 // Landing page for the link in the "confirm your email to finish joining"
@@ -94,46 +96,60 @@ function CompleteSignupInner() {
     }
   }
 
+  if (state === 'working') {
+    return (
+      <MessagePage>
+        <h1 className="text-panel text-balance text-ink">Welcome to FastMatch</h1>
+        <LoadingNote className="justify-center">Setting up your account…</LoadingNote>
+      </MessagePage>
+    );
+  }
+
+  if (state === 'done') {
+    return (
+      <DonePage
+        title="Welcome to FastMatch"
+        text={(
+          <>
+            <strong className="text-ink">Your email is confirmed and your account is ready.</strong>{' '}
+            {smsSent
+              ? 'Last step: enter the 6-digit code we’ve just texted to your mobile. Then you can book events.'
+              : 'Last step: confirm your mobile. We couldn’t text your code just now, so check your number and tap “Resend code” on the next page.'}
+          </>
+        )}
+      >
+        <ButtonLink href={verifyMobileLink(smsSent, next)} block>Enter SMS code</ButtonLink>
+      </DonePage>
+    );
+  }
+
+  if (state === 'error') {
+    return (
+      <DonePage problem title="We couldn't finish signing you up" text={error}>
+        {alreadyMember ? (
+          <ButtonLink href="/login" block>Log in</ButtonLink>
+        ) : (
+          <>
+            <ButtonLink href="/register" block>Sign up for free</ButtonLink>
+            <Link href="/login" className={`${linkClass} self-center text-base`}>Already a member? Log in</Link>
+          </>
+        )}
+      </DonePage>
+    );
+  }
+
   return (
-    <SplitLayout title="Welcome to FastMatch">
+    <SplitLayout eyebrow="Finish signing up" title="Welcome to FastMatch" lead={askText} photo={JOIN_PHOTO_LOW}>
       <FormCard>
-        {state === 'working' && <LoadingNote>Setting up your account…</LoadingNote>}
-        {state === 'password' && (
-          <form onSubmit={handlePassword} className="flex flex-col gap-5">
-            <p className="text-[15px] leading-normal text-ink-600">{askText}</p>
-            <Field label="Password" error={passwordError}>
-              <PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </Field>
-            <Button type="submit" disabled={checking || !password} loading={checking} block className="mt-1">
-              {checking ? 'Checking…' : 'Finish joining'}
-            </Button>
-            <Link href="/register" className={`${linkClass} self-center text-center text-[15px]`}>Forgotten it? Sign up again with the same email</Link>
-          </form>
-        )}
-        {state === 'done' && (
-          <>
-            <FormSuccess>Your email is confirmed and your account is ready.</FormSuccess>
-            <p className="text-[15px] leading-normal text-ink-600">
-              {smsSent
-                ? 'Last step: enter the 6-digit code we’ve just texted to your mobile. Then you can book events.'
-                : 'Last step: confirm your mobile. We couldn’t text your code just now, so check your number and tap “Resend code” on the next page.'}
-            </p>
-            <ButtonLink href={verifyMobileLink(smsSent, next)} block>Enter SMS code</ButtonLink>
-          </>
-        )}
-        {state === 'error' && (
-          <>
-            <FormError>{error}</FormError>
-            {alreadyMember ? (
-              <ButtonLink href="/login" block>Log in</ButtonLink>
-            ) : (
-              <>
-                <ButtonLink href="/register" block>Sign up</ButtonLink>
-                <Link href="/login" className={`${linkClass} self-center text-[15px]`}>Already a member? Log in</Link>
-              </>
-            )}
-          </>
-        )}
+        <form onSubmit={handlePassword} className="flex flex-col gap-[22px]">
+          <Field label="Password" error={passwordError}>
+            <PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </Field>
+          <Button type="submit" disabled={checking || !password} loading={checking} block>
+            {checking ? 'Checking…' : <>Finish joining<Icon name="arrow-right" size={20} strokeWidth={2.2} /></>}
+          </Button>
+          <Link href="/register" className={`${linkClass} self-center text-center text-base`}>Forgotten it? Sign up again with the same email</Link>
+        </form>
       </FormCard>
     </SplitLayout>
   );

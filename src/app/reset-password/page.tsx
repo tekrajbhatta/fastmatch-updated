@@ -2,10 +2,12 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
-import { Field, TextInput, FormError, FormSuccess } from '@/components/site/form';
+import { Icon } from '@/components/Icon';
+import { DonePage, SplitLayout, FormCard, LoadingNote, SentCard } from '@/components/site/layout';
+import { Field, PasswordInput, FormError } from '@/components/site/form';
 import { Button, ButtonLink } from '@/components/site/button';
 import LoadFailed from '@/components/site/LoadFailed';
+import { LOGIN_PHOTO } from '@/components/site/photos';
 import { NETWORK_ERROR } from '@/lib/networkError';
 
 function ResetPasswordInner() {
@@ -59,35 +61,44 @@ function ResetPasswordInner() {
     setTimeout(() => router.push('/login'), 1500);
   }
 
+  // An account still to be set up is on its way to the welcome form: no need for a new link.
+  const goingToSetUp = status === 'bad-link' && linkProblem.startsWith('Your account still needs setting up');
+
+  if (status === 'bad-link' && !goingToSetUp) {
+    return (
+      <DonePage problem title="This link didn't work" text={linkProblem}>
+        <ButtonLink href="/forgot-password" block>Get a new link</ButtonLink>
+      </DonePage>
+    );
+  }
+
   return (
-    <SplitLayout title="Set a new password" back={{ href: '/login', label: 'Back to log in' }}>
-      <FormCard>
-        {status === 'checking' ? (
-          <LoadingNote>Checking your link…</LoadingNote>
-        ) : status === 'unreachable' ? (
-          <LoadFailed />
-        ) : status === 'bad-link' ? (
-          <>
-            <FormError>{linkProblem}</FormError>
-            {/* Not for an account still to be set up: that one is on its way to the welcome form. */}
-            {!linkProblem.startsWith('Your account still needs setting up') && (
-              <ButtonLink href="/forgot-password" block>Get a new link</ButtonLink>
-            )}
-          </>
-        ) : status === 'done' ? (
-          <FormSuccess>Password set. Redirecting to login…</FormSuccess>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <Field label="New password">
-              <TextInput type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-            </Field>
-            {error && <FormError>{error}</FormError>}
-            <Button type="submit" disabled={status === 'saving'} loading={status === 'saving'} block className="mt-1">
-              {status === 'saving' ? 'Saving…' : 'Save new password'}
-            </Button>
-          </form>
-        )}
-      </FormCard>
+    <SplitLayout title="Set a new password" back={{ href: '/login', label: 'Back to log in' }} photo={LOGIN_PHOTO}>
+      {status === 'done' ? (
+        <SentCard title="Password set.">
+          <p>Redirecting to login…</p>
+        </SentCard>
+      ) : (
+        <FormCard>
+          {goingToSetUp ? (
+            <LoadingNote>{linkProblem}</LoadingNote>
+          ) : status === 'checking' ? (
+            <LoadingNote>Checking your link…</LoadingNote>
+          ) : status === 'unreachable' ? (
+            <LoadFailed />
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">
+              <Field label="New password" hint="At least 8 characters.">
+                <PasswordInput required minLength={8} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              </Field>
+              {error && <FormError>{error}</FormError>}
+              <Button type="submit" disabled={status === 'saving'} loading={status === 'saving'} block>
+                {status === 'saving' ? 'Saving…' : <>Save new password<Icon name="arrow-right" size={20} strokeWidth={2.2} /></>}
+              </Button>
+            </form>
+          )}
+        </FormCard>
+      )}
     </SplitLayout>
   );
 }

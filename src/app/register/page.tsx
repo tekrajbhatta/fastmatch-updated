@@ -6,11 +6,11 @@ import { Icon } from '@/components/Icon';
 import { SplitLayout, FormCard, FormTitle, SentCard } from '@/components/site/layout';
 import { Field, TextInput, PasswordInput, SelectInput, Checkbox, RadioCards, FormError } from '@/components/site/form';
 import { Button, linkClass } from '@/components/site/button';
+import { JOIN_PHOTO } from '@/components/site/photos';
 import { NETWORK_ERROR } from '@/lib/networkError';
 
 interface City { id: string; name: string; }
 
-const PHOTO = { src: '/photos/gallery-friends-laughing.jpg', alt: 'A woman and a man laughing over drinks and a candle', focus: 'object-[50%_22%]' };
 const REASONS = ['No subscription', 'No photos to upload and no profile to write', "Contact details are shared only when it's mutual"];
 
 export default function RegisterPage() {
@@ -64,7 +64,7 @@ export default function RegisterPage() {
 
   if (sentTo) {
     return (
-      <SplitLayout title="Check your email" lead="One more step to finish creating your profile." photo={PHOTO}>
+      <SplitLayout title="Check your email" lead="One more step to finish creating your profile." photo={JOIN_PHOTO}>
         <SentCard title={<>We&apos;ve sent an email to <span className="mt-2 block text-title [overflow-wrap:anywhere]">{sentTo}.</span></>}>
           <p>
             Click the link in it to confirm your email address and finish signing up. Then we&apos;ll text a
@@ -96,7 +96,7 @@ export default function RegisterPage() {
           ))}
         </ul>
       )}
-      photo={PHOTO}
+      photo={JOIN_PHOTO}
     >
       <FormCard>
         {/* Said here, so nobody ticks the offers box because they think they must. */}

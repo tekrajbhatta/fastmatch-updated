@@ -174,6 +174,25 @@ export function MessagePage({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * MessagePage with the heart, for the end of something: an email confirmed, a
+ * mobile confirmed, a link that didn't work. `title` and `text` say what
+ * happened (read out at once when it's a `problem`), and `children` is the one
+ * button, with a smaller link under it at most.
+ */
+export function DonePage({ title, text, problem = false, children }: { title: ReactNode; text?: ReactNode; problem?: boolean; children?: ReactNode }) {
+  return (
+    <MessagePage>
+      <div role={problem ? 'alert' : 'status'} className="flex flex-col items-center gap-4">
+        <Image src="/brand/fastmatch-heart.svg" alt="" width={46} height={54} />
+        <h1 className="text-panel text-balance text-ink [overflow-wrap:anywhere]">{title}</h1>
+        {text && <p className="text-balance text-[17px] leading-[1.55] text-ink-soft">{text}</p>}
+      </div>
+      {children}
+    </MessagePage>
+  );
+}
+
 /** A plain content card. */
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-card border border-line bg-white p-[clamp(20px,1.8vw,26px)] shadow-card ${className}`}>{children}</div>;

@@ -2,8 +2,8 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
-import UnsubscribeChoice, { type UnsubscribeMode } from '@/components/site/UnsubscribeChoice';
+import { DonePage, SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
+import UnsubscribeChoice, { unsubscribeOutcome, type UnsubscribeMode, type UnsubscribeResult } from '@/components/site/UnsubscribeChoice';
 
 // Where the Unsubscribe link in blast emails lands (`/unsubscribe?token=...`),
 // and the opt-out link in blast texts (`/optout`, the same page). No log-in
@@ -18,6 +18,8 @@ function UnsubscribeInner() {
   const token = useSearchParams().get('token');
   const [mode, setMode] = useState<UnsubscribeMode | null>(token ? { kind: 'token', token } : null);
 
+  const [result, setResult] = useState<UnsubscribeResult | null>(null);
+
   useEffect(() => {
     if (token) { setMode({ kind: 'token', token }); return; }
     fetch('/api/auth/me')
@@ -26,9 +28,11 @@ function UnsubscribeInner() {
       .catch(() => setMode({ kind: 'mobile' }));
   }, [token]);
 
+  if (mode && result) return <DonePage {...unsubscribeOutcome(mode, result)} />;
+
   return (
-    <SplitLayout title="Unsubscribe">
-      <FormCard>{mode ? <UnsubscribeChoice mode={mode} /> : <LoadingNote>One moment…</LoadingNote>}</FormCard>
+    <SplitLayout eyebrow="Event news and offers" title="Unsubscribe">
+      <FormCard>{mode ? <UnsubscribeChoice mode={mode} onDone={setResult} /> : <LoadingNote>One moment…</LoadingNote>}</FormCard>
     </SplitLayout>
   );
 }

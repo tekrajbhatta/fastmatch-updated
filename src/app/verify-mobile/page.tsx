@@ -3,8 +3,10 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
+import { Icon } from '@/components/Icon';
+import { DonePage, SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
 import { Field, TextInput, FormError, FormSuccess } from '@/components/site/form';
+import { JOIN_PHOTO_LOW } from '@/components/site/photos';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
 import { Spinner } from '@/components/Spinner';
 import { safeNext } from '@/lib/safeNext';
@@ -87,7 +89,7 @@ function VerifyMobileInner() {
 
   if (!loaded) {
     return (
-      <SplitLayout title="Verify your mobile">
+      <SplitLayout title="Verify your mobile" photo={JOIN_PHOTO_LOW}>
         <FormCard>{loadFailed ? <LoadFailed /> : <LoadingNote>Loading…</LoadingNote>}</FormCard>
       </SplitLayout>
     );
@@ -95,12 +97,9 @@ function VerifyMobileInner() {
 
   if (!me) {
     return (
-      <SplitLayout title="Verify your mobile">
-        <FormCard>
-          <p className="text-[15px] leading-normal text-ink-600">Log in first, then verify your mobile from here.</p>
-          <ButtonLink href="/login" block>Log in</ButtonLink>
-        </FormCard>
-      </SplitLayout>
+      <DonePage title="Verify your mobile" text="Log in first, then verify your mobile from here.">
+        <ButtonLink href="/login" block>Log in</ButtonLink>
+      </DonePage>
     );
   }
 
@@ -108,17 +107,28 @@ function VerifyMobileInner() {
   // after signing up, there may be no code waiting: offer to text one rather
   // than claim one was sent.
   const codeWaiting = codeSent || (!!me.mobileVerificationExpires && new Date(me.mobileVerificationExpires) > new Date());
-  const askFirst = !me.mobileVerified && !smsFailed && !codeWaiting;
+  const askFirst = !smsFailed && !codeWaiting;
 
   // No mobile on the account yet (members imported from the old site):
   // there's nothing to text a code to until one is added.
   if (!me.mobile.trim()) {
     return (
-      <SplitLayout title="Add your mobile" lead="Your account doesn't have a mobile number yet. Add one in your profile, and we'll text you a code to confirm it.">
-        <FormCard>
-          <ButtonLink href="/account/edit-profile" block>Add your mobile number</ButtonLink>
-        </FormCard>
-      </SplitLayout>
+      <DonePage title="Add your mobile" text="Your account doesn't have a mobile number yet. Add one in your profile, and we'll text you a code to confirm it.">
+        <ButtonLink href="/account/edit-profile" block>Add your mobile number</ButtonLink>
+      </DonePage>
+    );
+  }
+
+  if (me.mobileVerified) {
+    return (
+      <DonePage
+        title="Your mobile is verified."
+        text={me.emailVerified
+          ? 'You’re all set. You can book events now.'
+          : 'Now click the confirmation link in your welcome email and you’re all set.'}
+      >
+        <Button block onClick={goOn}>{nextParam ? 'Continue' : 'Browse events'}</Button>
+      </DonePage>
     );
   }
 
@@ -130,7 +140,7 @@ function VerifyMobileInner() {
           <>
             We&apos;ll text a 6-digit code to <span className="font-bold text-ink">{me.mobile}</span>.
           </>
-        ) : smsFailed && !me.mobileVerified ? (
+        ) : smsFailed ? (
           <>
             Your account is created, but we couldn&apos;t text the code to{' '}
             <span className="font-bold text-ink">{me.mobile}</span> just now. Check the number is
@@ -142,30 +152,21 @@ function VerifyMobileInner() {
           </>
         )
       }
+      photo={JOIN_PHOTO_LOW}
     >
       <FormCard>
-        {me.mobileVerified ? (
-          <>
-            <FormSuccess>Your mobile is verified.</FormSuccess>
-            <p className="text-[15px] leading-normal text-ink-600">
-              {me.emailVerified
-                ? 'You’re all set. You can book events now.'
-                : 'Now click the confirmation link in your welcome email and you’re all set.'}
-            </p>
-            <Button block onClick={goOn}>{nextParam ? 'Continue' : 'Browse events'}</Button>
-          </>
-        ) : askFirst ? (
+        {askFirst ? (
           <>
             {error && <FormError>{error}</FormError>}
             <Button block onClick={handleResend} disabled={resending} loading={resending}>
-              {resending ? 'Sending…' : 'Text me a code'}
+              {resending ? 'Sending…' : <>Text me a code<Icon name="arrow-right" size={20} strokeWidth={2.2} /></>}
             </Button>
-            <p className="text-center text-sm text-ink-600">
+            <p className="text-center text-base text-ink-soft">
               Wrong number? <Link href="/account/edit-profile" className={linkClass}>Update your details</Link> first.
             </p>
           </>
         ) : (
-          <form onSubmit={handleVerify} className="flex flex-col gap-5">
+          <form onSubmit={handleVerify} className="flex flex-col gap-[22px]">
             <Field label="6-digit code">
               {/* ! because the kit's h-[52px] / text-base would otherwise win:
                   same-utility classes don't override by source order. The
@@ -174,6 +175,7 @@ function VerifyMobileInner() {
               <TextInput
                 required
                 inputMode="numeric"
+                autoComplete="one-time-code"
                 pattern="[0-9]{6}"
                 maxLength={6}
                 value={code}
@@ -186,10 +188,10 @@ function VerifyMobileInner() {
             {error && <FormError>{error}</FormError>}
             {notice && <FormSuccess>{notice}</FormSuccess>}
 
-            <Button type="submit" disabled={busy || code.length !== 6} loading={busy} block className="mt-1">
-              {busy ? 'Checking…' : 'Verify mobile'}
+            <Button type="submit" disabled={busy || code.length !== 6} loading={busy} block>
+              {busy ? 'Checking…' : <>Verify mobile<Icon name="arrow-right" size={20} strokeWidth={2.2} /></>}
             </Button>
-            <button type="button" onClick={handleResend} disabled={resending} aria-busy={resending || undefined} className={`${linkClass} inline-flex items-center gap-2 self-center text-[15px] disabled:opacity-60`}>
+            <button type="button" onClick={handleResend} disabled={resending} aria-busy={resending || undefined} className={`${linkClass} inline-flex items-center gap-2 self-center text-base disabled:opacity-60`}>
               {resending && <Spinner className="h-4 w-4" />}
               Resend code
             </button>

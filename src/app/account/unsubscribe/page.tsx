@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FormCard, SplitLayout, LoadingNote } from '@/components/site/layout';
+import { FormCard, SentCard, SplitLayout, LoadingNote } from '@/components/site/layout';
 import { Button } from '@/components/site/button';
 import { FormError, FormSuccess } from '@/components/site/form';
-import UnsubscribeChoice from '@/components/site/UnsubscribeChoice';
+import UnsubscribeChoice, { unsubscribeOutcome, type UnsubscribeResult } from '@/components/site/UnsubscribeChoice';
 
 /**
  * "Event news and offers" on My account: unsubscribe (Gil's question first,
@@ -18,6 +18,8 @@ export default function EventNewsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [joined, setJoined] = useState(false);
+  const [result, setResult] = useState<UnsubscribeResult | null>(null);
+  const outcome = result && unsubscribeOutcome({ kind: 'account' }, result);
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -37,13 +39,13 @@ export default function EventNewsPage() {
 
   return (
     <SplitLayout title="Event news and offers" back={{ href: '/account', label: 'Back to my account' }}>
-      <FormCard>
+      {outcome ? <SentCard title={outcome.title}><p>{outcome.text}</p></SentCard> : <FormCard>
         {failed ? (
           <FormError>Your session has expired. Please log in again.</FormError>
         ) : subscribed === null ? (
           <LoadingNote>One moment…</LoadingNote>
         ) : subscribed ? (
-          <UnsubscribeChoice mode={{ kind: 'account' }} />
+          <UnsubscribeChoice mode={{ kind: 'account' }} onDone={setResult} />
         ) : joined ? (
           <FormSuccess>You&apos;re subscribed. You&apos;ll hear about our upcoming events and offers by email and text.</FormSuccess>
         ) : (
@@ -56,7 +58,7 @@ export default function EventNewsPage() {
             <Button onClick={subscribe} disabled={busy} loading={busy} block>{busy ? 'Subscribing…' : 'Subscribe'}</Button>
           </>
         )}
-      </FormCard>
+      </FormCard>}
     </SplitLayout>
   );
 }

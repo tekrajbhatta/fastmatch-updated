@@ -3,8 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
-import { FormError, FormSuccess } from '@/components/site/form';
+import { DonePage, LoadingNote, MessagePage } from '@/components/site/layout';
 import { ButtonLink, linkClass } from '@/components/site/button';
 import ResendConfirmation from '@/components/ResendConfirmation';
 
@@ -44,42 +43,44 @@ function VerifyEmailInner() {
       .catch(() => setState('error'));
   }, [token]);
 
+  if (state === 'verifying') {
+    return (
+      <MessagePage>
+        <h1 className="text-panel text-balance text-ink">Email verification</h1>
+        <LoadingNote className="justify-center">Verifying your email…</LoadingNote>
+      </MessagePage>
+    );
+  }
+
+  if (state === 'error') {
+    return (
+      <DonePage problem title="We couldn't confirm your email" text={error}>
+        {canResend
+          ? <ResendConfirmation />
+          : <ButtonLink href="/login?next=%2Faccount" block wrap>Log in to get a new link</ButtonLink>}
+      </DonePage>
+    );
+  }
+
+  if (changedTo) {
+    return (
+      <DonePage
+        title={<>Your email address is now <span className="mt-1 block text-title">{changedTo}</span></>}
+        text="It's confirmed, and it's the address to log in with from now on."
+      >
+        <ButtonLink href="/account" block>My account</ButtonLink>
+      </DonePage>
+    );
+  }
+
   return (
-    <SplitLayout title="Email verification">
-      <FormCard>
-        {state === 'verifying' && <LoadingNote>Verifying your email…</LoadingNote>}
-        {state === 'done' && changedTo && (
-          <>
-            <FormSuccess>Your email address is now {changedTo}.</FormSuccess>
-            <p className="text-[15px] leading-normal text-ink-600">
-              It&apos;s confirmed, and it&apos;s the address to log in with from now on.
-            </p>
-            <ButtonLink href="/account" block>My account</ButtonLink>
-          </>
-        )}
-        {state === 'done' && !changedTo && (
-          <>
-            <FormSuccess>Your email is verified.</FormSuccess>
-            <p className="text-[15px] leading-normal text-ink-600">
-              If you haven't already, enter the 6-digit code we texted you. Both steps are
-              needed before you can book an event.
-            </p>
-            <ButtonLink href="/verify-mobile" block>Enter SMS code</ButtonLink>
-            <Link href="/events" className={`${linkClass} self-center text-[15px]`}>Browse events</Link>
-          </>
-        )}
-        {state === 'error' && (
-          <>
-            <FormError>{error}</FormError>
-            {canResend ? (
-              <ResendConfirmation />
-            ) : (
-              <Link href="/login?next=%2Faccount" className={`${linkClass} self-center text-[15px]`}>Log in to get a new link</Link>
-            )}
-          </>
-        )}
-      </FormCard>
-    </SplitLayout>
+    <DonePage
+      title="Your email is verified."
+      text="If you haven't already, enter the 6-digit code we texted you. Both steps are needed before you can book an event."
+    >
+      <ButtonLink href="/verify-mobile" block>Enter SMS code</ButtonLink>
+      <Link href="/events" className={`${linkClass} self-center text-base`}>Browse events</Link>
+    </DonePage>
   );
 }
 
