@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 3 are done. Next is batch 4.
+**Now:** batches 1 to 3 are done, and Gil's answers of 28 December are in. Next is batch 4.
 
 ## Batches
 
@@ -18,7 +18,7 @@ Visitors
 - [ ] **5. Contact, Log In, Sign Up** `/contact`, `/login`, `/register`. PDF 191 to 212.
 - [ ] **6. Password, email and unsubscribe pages** `/forgot-password`, `/reset-password`, `/set-password`, `/verify-email`, `/complete-signup`, `/unsubscribe`, `/optout`, and `/verify-mobile` (members).
 - [ ] **7. Terms, Privacy, page not found, error page.** `/terms`, `/privacy`, `not-found.tsx`, and a new `error.tsx`.
-- [ ] **7b. New pages** (allowed by the user on 28 December). `/how-speed-dating-works` (PDF 123 to 156), `/valentines-day-speed-dating-sydney` (157 to 166), `/speed-dating-over-40s-sydney` (167 to 183). Then the links to them (26, 34, 35, 53, 62, 89, 214, 218) and `src/app/sitemap.ts`. The PDF wants the Valentine's page live by mid-January.
+- [ ] **7b. New pages** (allowed by the user on 28 December). `/how-speed-dating-works` (PDF 123 to 156), `/speed-dating-over-40s-sydney` (167 to 183), `/about` (184 to 190, from the old site's own pages: see "Gil's answers"). Then the links to them (26, 34, 35, 53, 62, 89, 214, 218) and `src/app/sitemap.ts`. **On hold:** `/valentines-day-speed-dating-sydney` (157 to 166) and its bar (220). On 28 December the live site had no Valentine's events left: ask the user before building it.
 
 Members
 - [ ] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 74, 75, 231.
@@ -47,9 +47,26 @@ Admin (Gil, and franchisees where marked F)
 7. New pages such as "How speed dating works" are fine, new events never. Whether they go on the Meta Pixel's list (`PIXEL_PAGES` in `src/lib/metaPixel.ts`) is ours to decide in batch 7b: read that file first.
 8. For batch 11 the user adds Stripe test keys to the local `.env` and says so. If they aren't there when the batch starts, ask. Never print a key, and use it only in the scratch copy.
 9. The explainer video stays out for now. The user will say if it should come back.
-10. The homepage shows the design's two guest quotes with their stand-in words for now. The user will change them.
+10. The homepage's guest quotes: replaced on 28 December with the real couples' letters.
 11. Our own wording on the homepage is fine: the three step titles, "Built on trust" and the two number tiles.
 12. Going back before a page has loaded: fix it the best way. Done in batch 3 with `StalePageGuard.tsx`, see "Shared pieces".
+
+## Gil's answers (28 December 2026, through the user)
+
+- **Photos** under "What a night actually looks like": Gil is collecting real pictures. The user changes them by hand at the end. The caption (PDF 42) waits for them.
+- **Couples' letters** (46 to 50): real, and we may use them. Done.
+- **Contact** (batch 5): leave out venues and franchises (200, 201) for good. Gil finds venues in person and will send a blast about franchises. He answers as soon as he sees an email at gil@fastmatch.com.au: promise no reply time.
+- **Refunds** (88, 147, 148): the user asked what the code does first. It's below, and the PDF's wording agrees with it, so use it. A cancelled event is refunded. When an event moves, people are told the new date: don't promise a refund, and don't write "no refunds" for it either.
+- **Terms and Privacy** (batch 7, item 232): "Fast Match" becomes "FastMatch", and "please advise the cameraman" becomes "please tell the photographer".
+- **About page** (batch 7b): take the text from the old site's pages. `old-site-content/what-we-can-use.md`, beside this project, says what they support. "Hundreds of events" and "more than 200 in Sydney" are backed by the old booking records. No guesses.
+- **New content pages** are fine, new events never.
+- **The old-address problem** ("Seen on the way"): remind the user later.
+
+What the code does about refunds, for the wording:
+
+- By itself, in full, to the card: an admin cancels the event (friends in the same payment too), the event fills up while someone is paying, or a friend on the booking couldn't be added. Everyone booked gets an email and an SMS when an event is cancelled. Cash and card at the desk are only listed, and Gil refunds them himself.
+- By hand, by Gil, in Stripe: one person cancelling. Members have no cancel button, they email. "Cancelled – refunded" on the bookings page only records it. The $5 fee, the 7 days and the 48 hours for a transfer are in the Terms, not in the code.
+- An event that moves (new date, time or venue): everyone booked gets an email and an SMS with the old and new details, and the email says to write to Gil if it doesn't suit them. No refund by itself.
 
 ## Decisions
 
@@ -98,8 +115,9 @@ Small code changes the design needs. Each is reported in its batch.
 
 The questions are on the last page of the content PDF.
 
-- PDF 42 (caption under the event photos), 46 to 50 (couples' stories), 184, 185, 187 and 189 (so the whole About page), 200 and 201 (venues and franchises on Contact), 232 (Terms and Privacy wording).
-- PDF 88 and 147 (the short refund rules) can go in, but Gil should read them once.
+- PDF 42 (caption under the event photos), until the new photos are in.
+- A photo of Gil for the About page (189).
+- The Valentine's page and its bar (157 to 166, 220).
 
 Also left out:
 
@@ -108,28 +126,32 @@ Also left out:
 - Group sizes such as "up to 12 people" (6, 84, 126, 141, 164). The site keeps maximums private, and one event has 15 places. The homepage leaves the number out. Do the same in batches 4 and 7b.
 - PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video (answer 2). 32, 33 and 36: the age buttons do that job.
 - Links from the homepage and Upcoming Events to the new pages (26, 34, 35, 53, 62): the pages don't exist yet. Batch 7b makes them and adds the links. Nothing is needed from anyone.
-- PDF 220, the Valentine's bar: only with the page in batch 7b, and to come down after 17 February.
+- PDF 200 and 201, venues and franchises on Contact (Gil's answer).
 - SEO jobs that aren't wording: a "Free" label, a sharing photo, the old site's links, a review link, hiding Forgot password from Google.
 
 ## Questions
 
 For the user
-- An older problem with events' old addresses ("Seen on the way", at the end of that list): shall we fix it in batch 4? The fix is ready and tested. It touches how old addresses are sent on, which is on the "don't touch" list.
+- **Remind them** (they asked, 28 December): the older problem with events' old addresses ("Seen on the way", at the end of that list). Bring it up after batch 4, and again before going live. The fix is ready and tested. It touches how old addresses are sent on, which is on the "don't touch" list.
 - 11: Stripe test keys (see answer 8).
 
-For Gil: none new. The 13 in the content PDF are still open. Needed first: 7 and 5 (homepage: the event photos, the couples' letters), then 11 (Contact, batch 5), 13 (Terms and Privacy, batch 7) and 6 (the About page). 10 is about an email, so not this job. The rest only add detail later.
+For Gil
+- Will there be any Valentine's events in 2027? On 28 December the live site had none left. No events, no Valentine's page (batch 7b).
+- Did FastMatch start in 1999 under the name Fast Date, as two old pages say? (About page. Without an answer the name stays out.)
+- The FREE events show "$49", as the code FMFEBFREE makes them free. Is that what he wants people to see?
+- Still open in the content PDF: 1 (finish time, coming late), 2 (hosts), 3 (same number of places every time), 4 (the venues), 8, 9. They only add detail. 5, 6, 7, 11 and 13 are answered. 10 is about an email, not this job.
 
 ## To do before going live
 
-**In the code:** real guests' words, with their OK, in the homepage's two quote cards (`QUOTES` in `src/app/page.tsx`), or take the cards out. They say "Guest quote to come…" now.
+**A fresh copy of the live database and its uploads**, just before the content scripts and the last check. Gil keeps editing events on the live site, and they show in the new design by themselves. Never put the local database on the live site.
+
+**In the code:** the new event photos on the homepage (`NIGHT_PHOTOS` in `src/app/page.tsx`), from the user.
 
 **In admin:** the full list, with the new wording, is `dynamic-content.md`. The ones that show most:
 
-- Wide photos without words for the events. The Valentine's card is square, and its words sit under the date.
 - Addresses with a comma before the suburb (PDF 115, 118). Until then every card says "Sydney".
 - The three SEO boxes of the homepage and of Upcoming Events: empty them, and the new wording shows.
-- Empty SEO boxes on events 37, 40, 41, 42, 46 and 47, for the same reason (batch 4).
-- Offerings on six events, if they include a drink. Only 40 and 52 have it.
+- Empty SEO boxes on every coming event, for the same reason (batch 4). On 28 December two of them had the wrong weekday: event 41 says "Tuesday 27th January" (it's a Wednesday), event 37 says "Wednesday 2nd February" (it's a Tuesday).
 
 ## Shared pieces, from batch 1
 
@@ -209,6 +231,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Gil's answers, 28 December 2026.** The couples' letters on the homepage, in place of the stand-in quotes. The old site's pages saved beside this project. The live site's current events tried in the new design: they fit, and his new photos are wide and have no words on them. All 873 tests pass. No change in the locked places.
 
 **Batch 3, 28 December 2026.** Upcoming Events for visitors, with search, age, month and type filters. The two guest-quote cards on the homepage. A guard for pages that load late, on the whole site. A fix to batch 2's bar at the bottom of the homepage, which took two lines at 360 to 389 px and at 1024 px when the date had two digits. The admin pages that batch 2 hadn't pictured are the same as before. All 873 tests pass (13 new). No change in the locked places.
 

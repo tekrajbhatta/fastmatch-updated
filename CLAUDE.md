@@ -15,6 +15,7 @@ Paths are from the folder above this one.
 - Design kit: `fastmatch-redesign/final-design/fastmatch-handoff`. Read `docs/design-system.md` and `docs/page-map.md` before each batch, and `docs/ad-maker.md` before the Ad Maker. `pages/` has the code of every screen, `screens/` the pictures, `assets/` the logo, favicon, photos, icons and fonts.
 - Website text: `content-audit/fastmatch-updated-content.pdf`. Its items are numbered.
 - SEO: `seo-audit/FastMatch SEO Plan for Gil.pdf`.
+- The old website's pages, and what they do and don't prove: `old-site-content/what-we-can-use.md`. Read it before the About page. Nothing on the site may be a guess.
 
 If they disagree: the kit decides looks and button names. The content PDF decides static text, headings and Google wording (it wins over the SEO PDF). The app's own data decides facts such as events, prices, names and numbers.
 
@@ -31,7 +32,7 @@ Use this codebase's own components and conventions. Ask before adding a package.
 
 ### Never publish
 
-- Sample data from the design. One exception, asked for by the user on 28 Dec 2026: the homepage's two guest quotes show the design's stand-in words. Real guests' words, with their OK, must replace them before the site goes live. Never make up a quote.
+- Sample data from the design. Never make up a quote. The three couples' letters on the homepage are real, from the old site, and Gil said yes to them (28 Dec 2026): leave their words exactly as they are.
 - Anything in the PDFs marked GIL FIRST or waiting for an answer. Leave it out and list it.
 - Claims the PDFs say to avoid ("original", "pioneers", "since 1999"), even where the design has them.
 

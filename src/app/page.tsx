@@ -26,7 +26,7 @@ import ZoneNote from '@/components/site/ZoneNote';
 // /admin/seo.
 export const generateMetadata = (): Promise<Metadata> => pageMetadata('home');
 
-// The slanted letters in two headings, and the guests' words further down
+// The slanted letters in two headings, and the couples' letters further down
 // (their font can wait). Loaded here, as no other page uses them.
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'italic', display: 'swap' });
 const slanted = `${serif.className} tracking-[-0.01em]`;
@@ -65,11 +65,13 @@ const FACTS = [
   { figure: 'Mutual', caption: "Contact details only when it's mutual" },
 ];
 
-// TODO before this goes live: the design's stand-in words, until there are
-// real ones. Only a guest's own words, with their OK, belong here.
-const QUOTES = [
-  { about: "Who you'll meet…", quote: 'Guest quote to come: one or two lines about the people they met on the night.', who: 'First name, suburb · Age group' },
-  { about: 'After the dates…', quote: 'Guest quote to come: one or two lines about what happened after the dates.', who: 'First name, suburb · Age group' },
+// Letters from the old site's Testimonials page: real couples, and Gil said
+// yes to using them (28 December 2026). Copied exactly: leave the words
+// alone, and mark anything left out with "...".
+const LETTERS = [
+  { quote: "I met Gary that night and I am thrilled to say that we're getting married next Sunday!", name: 'Emma', from: 'Sydney' },
+  { quote: '...last year I met the love of my life at one of your events and we are now happily married.', name: 'Melissa', from: 'Sydney' },
+  { quote: 'I nearly pulled out on the day of the event as I was very nervous...', name: 'Carmen', from: 'Adelaide, who met her husband Tim that night' },
 ];
 
 const GALLERY = [
@@ -215,15 +217,22 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap gap-5">
-            {QUOTES.map(({ about, quote, who }) => (
-              <figure key={about} className="flex min-w-0 flex-[1_1_420px] flex-col gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card max-md:basis-full">
-                <p className="self-start rounded-full bg-lilac px-3.5 py-2 font-bold leading-[1.2] text-plum">{about}</p>
+        </Container>
+      </section>
+
+      <section aria-labelledby="letters-title" className="pb-section">
+        <Container className="flex flex-col gap-7">
+          <h2 id="letters-title" className="text-balance text-h2-home text-ink">Couples who met at FastMatch</h2>
+          <div className="grid gap-5 desk:grid-cols-3">
+            {LETTERS.map(({ quote, name, from }) => (
+              <figure key={name} className="flex min-w-0 flex-col gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card">
+                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lilac text-plum"><Icon name="heart" size={24} /></span>
                 <blockquote className={`${quoteSerif.className} text-[clamp(26px,2.3vw,32px)] leading-[1.22] tracking-[-0.01em] text-ink`}>“{quote}”</blockquote>
-                <figcaption className="font-semibold leading-[1.4] text-ink-soft">{who}</figcaption>
+                <figcaption className="mt-auto font-semibold leading-[1.4] text-ink-soft"><span className="font-bold text-ink">{name}</span>, {from}</figcaption>
               </figure>
             ))}
           </div>
+          <p className="leading-[1.55] text-ink-soft">From letters sent to us after FastMatch&apos;s earlier events.</p>
         </Container>
       </section>
 
