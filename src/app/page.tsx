@@ -15,6 +15,7 @@ import { ArrowLink, ButtonLink, linkClass } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
 import { AllEventsLink, eventCard } from '@/components/site/EventGrid';
 import JsonLd from '@/components/site/JsonLd';
+import KeepPlace from '@/components/site/KeepPlace';
 import { BottomBar, Container, Eyebrow } from '@/components/site/layout';
 import LoadFailed from '@/components/site/LoadFailed';
 import NoEvents from '@/components/site/NoEvents';
@@ -117,6 +118,7 @@ export default async function HomePage() {
     <>
       <JsonLd data={organizationJsonLd()} />
       <ScrollToHash />
+      <KeepPlace />
       <TopBar events={events ?? []} />
       <Hero next={next} />
 
@@ -412,7 +414,7 @@ function NextEventTicket({ event }: { event: UpcomingEvent }) {
         <p className="text-lg font-extrabold leading-[1.2] tracking-[-0.006em] text-ink">{agesText(event)}</p>
         <p className="leading-[1.3] text-ink-soft">{where}&nbsp;· <strong className="font-bold text-ink">{formatPrice(Number(event.cost))}</strong></p>
       </div>
-      <ButtonLink href={event.path} size="sm" className="!min-h-[46px] max-md:flex-[1_1_100%]">
+      <ButtonLink href={event.path} fullLoad size="sm" className="!min-h-[46px] max-md:flex-[1_1_100%]">
         Book a seat<span className="sr-only">: {event.theme.name}, {agesText(event).toLowerCase()}</span><Icon name="arrow-right" size={18} strokeWidth={2.2} className="md:hidden" />
       </ButtonLink>
     </div>
@@ -438,7 +440,7 @@ function NextEventBar({ event }: { event: UpcomingEvent }) {
       </div>
       <div className="flex flex-wrap gap-2.5">
         <ButtonLink href="/events" variant="secondary" size="card" className="max-lg:hidden">See all events</ButtonLink>
-        <ButtonLink href={event.path} size="card" className="!px-[clamp(15px,calc(23vw-67.8px),22px)]">
+        <ButtonLink href={event.path} fullLoad size="card" className="!px-[clamp(15px,calc(23vw-67.8px),22px)]">
           Book a seat<span className="sr-only">: {event.theme.name}, {ages.toLowerCase()}, {weekday} {day} {month}</span><Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-md:hidden" />
         </ButtonLink>
       </div>

@@ -132,6 +132,7 @@ Small code changes the design needs. Each is reported in its batch.
 - 7: the error page, and what catches a broken page (`PageErrorBoundary.tsx`, `global-error.tsx`). "Try again" on the email link, the welcome link and finishing sign-up, when there was no connection (done).
 - After 7: forms keep what was typed before the page had started. Until then a blank email could be sent, or "Male" for someone who chose Female. An old fault, corrected with the user's yes (done).
 - 7b: Over 40s & 50s reads the upcoming events with the homepage's function (read only), and picks them with `forOver40sInSydney` (done).
+- After 7b: event cards load their page afresh, and `KeepPlace.tsx` keeps the place in the list (done).
 - 10: the next booking on My Account, from the existing `/api/account/bookings`.
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
@@ -155,7 +156,6 @@ Also left out:
 ## Questions
 
 For the user
-- Under heavy load about 2 clicks in 100 on an event's card do nothing (measured 29 December: 7 of 240 on the old site, 5 of 360 with batch 7, 9 of 360 after it). It's the same React 19.2 fault as between two events' pages, and the same cure would do: ordinary links on every event card (`freshPage`). Shall we? (Asked after batch 7b.)
 - 11: Stripe test keys (see answer 8).
 
 Later (the user, 28 December: first the design, the content and SEO)
@@ -235,7 +235,7 @@ From batch 4:
 | Other events for the same ages | `MoreEvents.tsx`, `eventsNearAge()` in `src/lib/eventDisplay.ts` |
 | "See all events" | `AllEventsLink` in `src/components/site/EventGrid.tsx` |
 
-A link from one event's page to another must be an ordinary link (`freshPage` on `EventCard`). With Next's own link, about half the clicks did nothing: React 19.2 can miss that the next page of the same kind is ready, until something else on the page changes. Keep it in mind for any new link between two pages of the same kind.
+Every link to an event's page is an ordinary link, which loads the page afresh: `fullLoad` on `ButtonLink` (`button.tsx`). With Next's own link about 2 clicks in 100 did nothing on a busy computer (the old site too), and between two events' pages about half: React 19.2 can miss that the next page is ready, until something else on the page changes. After the change: 0 of 480. Do the same for any new link to an event. A page with such links needs `<KeepPlace />` (`src/components/site/KeepPlace.tsx`) in the part that loads last, or Back loses the place in the list. Check: `node back.cjs`.
 
 From batch 5:
 
@@ -318,6 +318,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Event cards, 29 December 2026** (their own commit, before batch 8, with the user's yes). Ordinary links on every event card, the homepage's ticket and its bottom bar, and Back to the same place in the list. Checked in both browser engines. One run of `events-use.cjs D` stopped without a reason we could find; it didn't happen again in eight runs.
 
 **Batch 7b, 29 December 2026.** How speed dating works, Over 40s & 50s and About, with their links in the menu, the footer, the homepage, Upcoming Events and every event's page. Compared with the content PDF by script, word for word. All 884 tests pass (5 new). The Meta Pixel now counts the three new pages, and says the same as before on the others. No change in the locked places.
 

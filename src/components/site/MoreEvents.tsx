@@ -1,5 +1,6 @@
 import EventCard from '@/components/site/EventCard';
 import { AllEventsLink, EVENT_CARDS, eventCard, type EventListItem } from '@/components/site/EventGrid';
+import KeepPlace from '@/components/site/KeepPlace';
 import { Container, Eyebrow } from '@/components/site/layout';
 
 /** At the end of an event's page: a few others for the same ages (eventsNearAge, src/lib/eventDisplay.ts). */
@@ -10,6 +11,7 @@ export default function MoreEvents({ events, cantMake }: {
 }) {
   return (
     <section aria-labelledby="more-events-title" className="bg-white py-[clamp(48px,5.5vw,84px)]">
+      <KeepPlace />
       <Container className="flex flex-col gap-7">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5">
           <div className="flex min-w-0 flex-col gap-2.5">
@@ -19,7 +21,7 @@ export default function MoreEvents({ events, cantMake }: {
           <AllEventsLink className="" />
         </div>
         <div className={EVENT_CARDS}>
-          {events.map((e) => <EventCard key={e.id} event={eventCard(e)} heading="h3" freshPage />)}
+          {events.map((e) => <EventCard key={e.id} event={eventCard(e)} heading="h3" />)}
         </div>
       </Container>
     </section>

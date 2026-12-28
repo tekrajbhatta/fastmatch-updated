@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
-import { ButtonLink, buttonClass } from '@/components/site/button';
+import { ButtonLink } from '@/components/site/button';
 import ZoneNote from '@/components/site/ZoneNote';
 
 export interface EventCardProps {
@@ -42,19 +42,12 @@ export interface EventCardProps {
  * it, so a tap anywhere opens the event. The bottom row is pushed down, so
  * cards in a row line up.
  */
-export default function EventCard({ event: e, heading: Heading = 'h2', eager = false, freshPage = false }: {
+export default function EventCard({ event: e, heading: Heading = 'h2', eager = false }: {
   event: EventCardProps;
   /** The level its title has on the page. */
   heading?: 'h2' | 'h3';
   /** One of the first things on its page: its photo loads at once. */
   eager?: boolean;
-  /**
-   * An ordinary link, which loads the event's page afresh. For a card on
-   * another event's page: from one page to another of the same kind, React can
-   * miss that the next one is ready, and the click then does nothing until
-   * something else on the page changes (React 19.2, seen 28 Dec 2026).
-   */
-  freshPage?: boolean;
 }) {
   // The picture's address that failed to load, if any: remembered by address
   // so a card given a different picture later tries again.
@@ -69,10 +62,6 @@ export default function EventCard({ event: e, heading: Heading = 'h2', eager = f
   }, [src]);
   // For screen readers and search engines, which event the link is for.
   const which = <span className="sr-only">: {e.type}, {e.ages.toLowerCase()}, {e.date}, {e.venue}</span>;
-
-  const linkText = e.status ? <>View event{which}</> : <>Book a seat{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-[339px]:hidden" /></>;
-  const link = { href: e.href, className: '!px-[clamp(13px,calc(25vw-70px),20px)] after:absolute after:inset-0' };
-  const look = { size: 'card', variant: e.status ? 'secondary' : 'primary' } as const;
 
   return (
     <article className="hover-card relative flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card">
@@ -127,9 +116,15 @@ export default function EventCard({ event: e, heading: Heading = 'h2', eager = f
               {e.offering && <span className="text-sm font-semibold leading-[1.3]">{e.offering}</span>}
             </p>
           )}
-          {freshPage
-            ? <a {...link} className={`${buttonClass(look)} ${link.className}`}>{linkText}</a>
-            : <ButtonLink {...link} {...look}>{linkText}</ButtonLink>}
+          <ButtonLink
+            href={e.href}
+            fullLoad
+            size="card"
+            variant={e.status ? 'secondary' : 'primary'}
+            className="!px-[clamp(13px,calc(25vw-70px),20px)] after:absolute after:inset-0"
+          >
+            {e.status ? <>View event{which}</> : <>Book a seat{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-[339px]:hidden" /></>}
+          </ButtonLink>
         </div>
       </div>
     </article>

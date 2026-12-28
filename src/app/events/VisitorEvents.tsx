@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { ArrowLink, Button, chipClass, linkClass } from '@/components/site/button';
 import EventGrid, { type ListedEvent } from '@/components/site/EventGrid';
 import { Field, SearchInput, SelectInput, TextInput } from '@/components/site/form';
+import KeepPlace from '@/components/site/KeepPlace';
 import { Container, Eyebrow, NothingHere } from '@/components/site/layout';
 import NoEvents from '@/components/site/NoEvents';
 import { filterChoices, filterEvents, filtersOn, NO_FILTERS, usableFilters, type EventFilters } from '@/lib/eventFilters';
@@ -60,6 +61,7 @@ export default function VisitorEvents({ events, city = '', visit }: {
 
   return (
     <>
+      <KeepPlace />
       <section aria-labelledby="events-title" className="bg-white bg-glow">
         <Container className="flex flex-col gap-3.5 pb-6 pt-7 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-12 md:gap-y-6 md:py-[clamp(48px,5vw,80px)]">
           <div className="flex min-w-0 flex-col gap-3 md:flex-[1_1_560px] md:gap-4">

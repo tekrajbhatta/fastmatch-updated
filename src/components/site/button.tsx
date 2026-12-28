@@ -79,11 +79,19 @@ export function Button({
   );
 }
 
-/** A link that looks like a button. */
+/**
+ * A link that looks like a button.
+ *
+ * `fullLoad` makes it the browser's own link, which loads the page afresh. For
+ * every link to an event's page: with Next's, about 2 clicks in 100 did
+ * nothing on a busy computer (React 19.2 can miss that the next page is
+ * ready), and from one event's page to another about half (Dec 2026).
+ */
 export function ButtonLink({
-  variant, size, block, onDark, wrap, className = '', ...props
-}: ComponentProps<typeof Link> & ButtonStyle) {
-  return <Link {...props} className={`${buttonClass({ variant, size, block, onDark, wrap })} ${className}`} />;
+  variant, size, block, onDark, wrap, fullLoad = false, className = '', ...props
+}: ComponentProps<typeof Link> & ButtonStyle & { fullLoad?: boolean }) {
+  const look = `${buttonClass({ variant, size, block, onDark, wrap })} ${className}`;
+  return fullLoad ? <a {...(props as ComponentProps<'a'>)} className={look} /> : <Link {...props} className={look} />;
 }
 
 /** One of a set of choices that stays pressed (an age group, a month, an

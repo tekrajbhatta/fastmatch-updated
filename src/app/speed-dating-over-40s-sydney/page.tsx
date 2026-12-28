@@ -5,6 +5,7 @@ import { ANSWERS } from '@/components/site/answers';
 import { ArrowLink } from '@/components/site/button';
 import EventCard from '@/components/site/EventCard';
 import { AllEventsLink, EVENT_CARDS, eventCard } from '@/components/site/EventGrid';
+import KeepPlace from '@/components/site/KeepPlace';
 import { Container, PageHero, SectionTitle } from '@/components/site/layout';
 import LoadFailed from '@/components/site/LoadFailed';
 import NoEvents from '@/components/site/NoEvents';
@@ -47,6 +48,7 @@ export default async function Over40sPage() {
 
   return (
     <>
+      <KeepPlace />
       <PageHero
         eyebrow="Over 40s and 50s"
         title="Speed dating for over 40s and 50s in Sydney"
