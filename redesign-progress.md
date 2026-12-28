@@ -56,9 +56,9 @@ Admin (Gil, and franchisees where marked F)
 - **Photos** under "What a night actually looks like": Gil is collecting real pictures. The user changes them by hand at the end. The caption (PDF 42) waits for them.
 - **Couples' letters** (46 to 50): real, and we may use them. Done.
 - **Contact** (batch 5): leave out venues and franchises (200, 201) for good. Gil finds venues in person and will send a blast about franchises. He answers as soon as he sees an email at gil@fastmatch.com.au: promise no reply time.
-- **Refunds** (88, 147, 148): the user asked what the code does first. It's below, and the PDF's wording agrees with it, so use it. A cancelled event is refunded. When an event moves, people are told the new date: don't promise a refund, and don't write "no refunds" for it either.
+- **Refunds** (88, 147, 148): the user asked what the code does first. It's below, and the PDF's wording agrees with it, so use it as written (the user agreed on 28 December). A cancelled event is refunded. When an event moves, people are told the new date: don't promise a refund, and don't write "no refunds" for it either.
 - **Terms and Privacy** (batch 7, item 232): "Fast Match" becomes "FastMatch", and "please advise the cameraman" becomes "please tell the photographer".
-- **About page** (batch 7b): take the text from the old site's pages. `old-site-content/what-we-can-use.md`, beside this project, says what they support. "Hundreds of events" and "more than 200 in Sydney" are backed by the old booking records. No guesses.
+- **About page** (batch 7b): take the text from the old site's pages. `old-site-content/what-we-can-use.md`, beside this project, says what they support. "Hundreds of events" and "more than 200 in Sydney" are backed by the old booking records. No guesses. Gil's photo is `gil-photo/Gil.jpg`, beside this project: 344 × 386, so show it at about 170 px wide, no bigger than 200, unless a larger one arrives. Copy it into `public/photos`. Don't mention the name Fast Date.
 - **New content pages** are fine, new events never.
 - **The old-address problem** ("Seen on the way"): remind the user later.
 
@@ -116,7 +116,6 @@ Small code changes the design needs. Each is reported in its batch.
 The questions are on the last page of the content PDF.
 
 - PDF 42 (caption under the event photos), until the new photos are in.
-- A photo of Gil for the About page (189).
 - The Valentine's page and its bar (157 to 166, 220).
 
 Also left out:
@@ -135,15 +134,16 @@ For the user
 - **Remind them** (they asked, 28 December): the older problem with events' old addresses ("Seen on the way", at the end of that list). Bring it up after batch 4, and again before going live. The fix is ready and tested. It touches how old addresses are sent on, which is on the "don't touch" list.
 - 11: Stripe test keys (see answer 8).
 
+Later (the user, 28 December: first the design, the content and SEO)
+- Valentine's events in 2027? The user will come back to it. Until then no Valentine's page (batch 7b).
+- The FREE events show "$49", as the code FMFEBFREE makes them free. The user will ask Gil if that's what he wants people to see.
+
 For Gil
-- Will there be any Valentine's events in 2027? On 28 December the live site had none left. No events, no Valentine's page (batch 7b).
-- Did FastMatch start in 1999 under the name Fast Date, as two old pages say? (About page. Without an answer the name stays out.)
-- The FREE events show "$49", as the code FMFEBFREE makes them free. Is that what he wants people to see?
 - Still open in the content PDF: 1 (finish time, coming late), 2 (hosts), 3 (same number of places every time), 4 (the venues), 8, 9. They only add detail. 5, 6, 7, 11 and 13 are answered. 10 is about an email, not this job.
 
 ## To do before going live
 
-**A fresh copy of the live database and its uploads**, just before the content scripts and the last check. Gil keeps editing events on the live site, and they show in the new design by themselves. Never put the local database on the live site.
+**Remind the user: a fresh copy of the live database and its uploads.** They agreed to send it at the end, just before the content scripts and the last check. Gil keeps editing events on the live site, and they show in the new design by themselves. Never put the local database on the live site.
 
 **In the code:** the new event photos on the homepage (`NIGHT_PHOTOS` in `src/app/page.tsx`), from the user.
 
