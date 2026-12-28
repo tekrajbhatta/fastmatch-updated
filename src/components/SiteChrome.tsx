@@ -119,7 +119,7 @@ export default function SiteChrome({
         ]
       : [
           { href: '/events', label: 'Upcoming Events' },
-          { href: '/#how-it-works', label: 'How it works' },
+          { href: '/how-speed-dating-works', label: 'How it works' },
           { href: '/contact', label: 'Contact' },
           { href: '/login', label: 'Log In' },
         ];
@@ -305,6 +305,10 @@ function SiteFooter({
         { href: '/tell-a-friend', label: 'Tell A Friend' },
         MY_ACCOUNT,
       ] : []),
+      // From every page, so search engines find them too.
+      { href: '/how-speed-dating-works', label: 'How Speed Dating Works' },
+      { href: '/speed-dating-over-40s-sydney', label: 'Over 40s & 50s' },
+      { href: '/about', label: 'About' },
     ]),
     { href: '/contact', label: 'Contact' },
     { href: '/terms', label: 'Terms & Conditions' },

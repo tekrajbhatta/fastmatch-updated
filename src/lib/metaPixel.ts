@@ -32,7 +32,9 @@ declare global {
 export const validPixelId = (id: string | null | undefined): string | null => (id && /^\d{5,20}$/.test(id.trim()) ? id.trim() : null);
 
 /** The public pages, and an event's page and its booking confirmation (not its check-in). */
-const PIXEL_PAGES = ['/', '/events', '/contact', '/privacy', '/terms', '/login', '/register'];
+const PIXEL_PAGES = [
+  '/', '/events', '/how-speed-dating-works', '/speed-dating-over-40s-sydney', '/about', '/contact', '/privacy', '/terms', '/login', '/register',
+];
 export function pixelAllowedOn(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '') || '/';
   return PIXEL_PAGES.includes(path) || /^\/events\/[^/]+(\/booked)?$/.test(path);

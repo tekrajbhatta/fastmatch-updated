@@ -55,6 +55,14 @@ It uses the event card's fields above, and these:
 | `/events/…` | The large photo | `Event.photoUrl`, or `Venue.imageUrl` when empty (Events) | Gil's new photos | Fine as they are. Without a photo the page has none; a photo that fails to load leaves a plum panel. | 16:10 on phones, a little taller on computers. Best at 1600 × 1000, with nothing important at the edges. |
 | `/events/…` | Venue logo, beside its name and address | `Venue.logoUrl` (Venues) | The Nags Head has one, The Nocturne doesn't (a small icon shows) | Fine as they are | Square is best, 200 × 200 or more |
 
+## Over 40s & 50s
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/speed-dating-over-40s-sydney` | The event cards | Every listed event in Sydney whose oldest age (`Event.ageMax`) is 50 or more. The cards show the same fields as on Upcoming Events. | On 29 December four of the live site's seven events: 41, 37, 42 and 40 | Nothing to type. With none, the page says so and offers to sign up. | As on Upcoming Events |
+
+How speed dating works and About show nothing from the database.
+
 ## Contact, Sign Up
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
@@ -78,8 +86,10 @@ It uses the event card's fields above, and these:
 These name facts that otherwise come from admin. Change them in the code when the facts change.
 
 - Homepage (`src/app/page.tsx`), "Where we meet in Sydney": the two venues, with the correct name and address already.
-- Homepage (`src/app/page.tsx`), "How much does it cost?" in Common questions: "Most events are $49, including GST".
+- The shared answers (`src/components/site/answers.tsx`: How speed dating works, the homepage, Contact, Over 40s & 50s): "Most events are $49, including GST", the refund rules, which must agree with the Terms, and bringing friends ($10 off each, up to five women and five men).
 - Upcoming Events (`src/app/events/VisitorEvents.tsx`), "Which event should I choose?": The Nocturne in Surry Hills and The Nag's Head in Glebe.
 - An event's page (`src/components/site/EventDetails.tsx`), "What to expect": five minutes each, arriving 10 minutes early, and the refund rules, which must agree with the Terms.
-- Contact (`src/app/contact/page.tsx`), the questions: the refund rules, which must agree with the Terms, and bringing friends ($10 off each, up to five women and five men).
+- How speed dating works (`src/app/how-speed-dating-works/page.tsx`): the reminder a day or two before, check-in from an hour before, choices until midnight, matches kept for 6 months.
+- About (`src/app/about/page.tsx`): the story, how the events are run, and Gil's name, photo (`public/photos/gil-avenaim.jpg`, 344 × 386: a larger one can be shown larger) and words.
+- The Google wording of these two pages and of Over 40s & 50s: at the top of each page's file.
 - Homepage (`src/app/page.tsx`), "Couples who met at FastMatch": three real letters from the old site. Keep the words exactly as they are.

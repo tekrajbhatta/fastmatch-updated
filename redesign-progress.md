@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 7 are done, and Gil's answers of 28 December are in. Next is batch 7b.
+**Now:** batches 1 to 7b are done, and Gil's answers of 28 December are in. Next is batch 8, the first of the members' pages.
 
 ## Batches
 
@@ -13,12 +13,12 @@ The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, o
 
 Visitors
 - [x] **2. Homepage** `/`. PDF 1 to 56, except those listed under "Left out".
-- [x] **3. Upcoming Events** `/events` for visitors. PDF 57 to 73, except the three links of 62: they wait for batch 7b.
-- [x] **4. Event Details** `/events/[event]`. PDF 76 to 104, except the link of 89 (waits for batch 7b) and 100, 101.
+- [x] **3. Upcoming Events** `/events` for visitors. PDF 57 to 73, except the Valentine's link of 62 (on hold).
+- [x] **4. Event Details** `/events/[event]`. PDF 76 to 104, except 100 and 101.
 - [x] **5. Contact, Log In, Sign Up** `/contact`, `/login`, `/register`. PDF 191 to 212, except 200 and 201.
 - [x] **6. Password, email and unsubscribe pages** `/forgot-password`, `/reset-password`, `/set-password`, `/verify-email`, `/complete-signup`, `/unsubscribe`, `/optout`, and `/verify-mobile` (members).
 - [x] **7. Terms, Privacy, page not found, error page.** `/terms`, `/privacy`, `not-found.tsx`, `PageErrorBoundary.tsx` and `global-error.tsx`. PDF 232. Also the messages without a connection on `/forgot-password`, `/verify-email`, `/set-password` and `/complete-signup`.
-- [ ] **7b. New pages** (allowed by the user on 28 December). `/how-speed-dating-works` (PDF 123 to 156), `/speed-dating-over-40s-sydney` (167 to 183), `/about` (184 to 190, from the old site's own pages: see "Gil's answers"). Then the links to them (26, 34, 35, 53, 62, 89, 214, 218) and `src/app/sitemap.ts`. **On hold:** `/valentines-day-speed-dating-sydney` (157 to 166) and its bar (220). On 28 December the live site had no Valentine's events left: ask the user before building it.
+- [x] **7b. New pages** `/how-speed-dating-works` (PDF 123 to 156, except 141), `/speed-dating-over-40s-sydney` (167 to 183), `/about` (184 to 190), the links to them (26, 34, 53, 62, 89, 214, 218), `src/app/sitemap.ts` and the Meta Pixel's list. **On hold:** `/valentines-day-speed-dating-sydney` (157 to 166), its links (35, 62, 218) and its bar (220): ask the user before building it.
 
 Members
 - [ ] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 74, 75, 231.
@@ -87,7 +87,7 @@ What the code does about refunds, for the wording:
 - The Ad Maker's "Start from" texts use PDF 226 to 229.
 - Admin lists stay as cards on phones.
 - My Match History loses "Other events": the kit leaves it out, and PDF 231 does too. (On 6 October the user had chosen to keep it. They were asked again on 28 December and didn't object.)
-- The menu says "How it works", as the kit writes it. It goes to the homepage section until batch 7b makes the page.
+- The menu says "How it works", as the kit writes it. It opens `/how-speed-dating-works` since batch 7b. The button of the same name at the top of the homepage still goes to the three steps further down, as in the kit.
 
 - An event's page (batch 4): its button is "Book a seat" everywhere, as in the kit. Its heading is one `h1` in two sizes. The panel has no "Group size", and the text gives no number of people: maximums are private. "The same number of places for women and men" shows only when the two maximums are equal.
 - "What to expect" doesn't show for an event without matches, or one that can't be booked any more (unless you're booked in).
@@ -104,6 +104,10 @@ What the code does about refunds, for the wording:
 - Page not found: the big "404" is gone, as the kit's one-message pages have the heart, a title, a line and one button. Its button says "See all events", the kit's name for that link.
 - No connection (batch 7): never blame the link. An answer that isn't the site's own (the error page a restarting server gives) counts as no connection too.
 
+- New pages (batch 7b): they weren't drawn, so they use drawn parts: the homepage's step cards, icon list and question boxes, and the kit's photos. The button after the steps says "See all events", the kit's name for that link. About has no stock photos, as they'd look like pictures of our own events.
+- About: Gil's quote is word for word from his signed page on the old site, without its claims about numbers. "..." marks what's left out. He's called "Founder of FastMatch" (his page says "CEO and Founder").
+- Over 40s & 50s lists every upcoming Sydney event that takes someone of 50 (PDF 171).
+- The new pages' Google wording is in their own files, not on the SEO page in admin: the PDF has it "in the code".
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -127,6 +131,7 @@ Small code changes the design needs. Each is reported in its batch.
 - 6: Show and Hide on every password box, and `autoComplete` hints (the texted code too). What the page says after unsubscribing is drawn by the page, not by `UnsubscribeChoice` (done).
 - 7: the error page, and what catches a broken page (`PageErrorBoundary.tsx`, `global-error.tsx`). "Try again" on the email link, the welcome link and finishing sign-up, when there was no connection (done).
 - After 7: forms keep what was typed before the page had started. Until then a blank email could be sent, or "Male" for someone who chose Female. An old fault, corrected with the user's yes (done).
+- 7b: Over 40s & 50s reads the upcoming events with the homepage's function (read only), and picks them with `forOver40sInSydney` (done).
 - 10: the next booking on My Account, from the existing `/api/account/bookings`.
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
@@ -143,7 +148,7 @@ Also left out:
 - PDF 100 and 101: these messages are inside the booking logic.
 - Group sizes such as "up to 12 people" (6, 84, 126, 141, 164). The site keeps maximums private, and one event has 15 places. The homepage leaves the number out. Do the same in batches 4 and 7b.
 - PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video (answer 2). 32, 33 and 36: the age buttons do that job.
-- Links from the homepage and Upcoming Events to the new pages (26, 34, 35, 53, 62): the pages don't exist yet. Batch 7b makes them and adds the links. Nothing is needed from anyone.
+- PDF 141, "How many people will I meet?": without a number there's no answer to give, so the question is left out.
 - PDF 200 and 201, venues and franchises on Contact (Gil's answer).
 - SEO jobs that aren't wording: a "Free" label, a sharing photo, the old site's links, a review link, hiding Forgot password from Google.
 
@@ -161,6 +166,8 @@ For Gil
 - Still open in the content PDF: 1 (finish time, coming late), 2 (hosts), 3 (same number of places every time), 4 (the venues), 8, 9. They only add detail. 5, 6, 7, 11 and 13 are answered. 10 is about an email, not this job.
 
 ## To do before going live
+
+**Gil reads the About page** (`/about`): the story, his quote, his full name, "Founder of FastMatch" and his photo. The PDF asks for his yes to every sentence.
 
 **Remind the user: a fresh copy of the live database and its uploads.** They agreed to send it at the end, just before the content scripts and the last check. Gil keeps editing events on the live site, and they show in the new design by themselves. Never put the local database on the live site.
 
@@ -264,6 +271,19 @@ After batch 7:
 |---|---|
 | Keeps what's typed, ticked or chosen before a slow page has started | `src/components/site/useKeepTyped.ts`, used by `Field`, `Checkbox` and `RadioCards`. A form box outside those three needs it too. The admin's own fields (`ui.tsx`) don't have it. |
 
+From batch 7b:
+
+| Piece | Where |
+|---|---|
+| Common questions and answers, in the same words on every page | `ANSWERS` in `src/components/site/answers.tsx` |
+| Points with an icon in a lime circle | `src/components/site/Points.tsx` |
+| A link on its own line, with an arrow | `ArrowLink` in `src/components/site/button.tsx` |
+| A page's title with a photo beside it | `photo` on `PageHero` in `src/components/site/layout.tsx` |
+| Questions under smaller headings | `heading` on `Questions.tsx` |
+| "No events", in other words | `title` on `NoEvents.tsx` |
+
+`src/lib/__tests__/publicPages.test.ts` fails when a typed fact stops matching the code or the Terms ($10 off, five friends, 6 months, the refund rules).
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -298,6 +318,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 7b, 29 December 2026.** How speed dating works, Over 40s & 50s and About, with their links in the menu, the footer, the homepage, Upcoming Events and every event's page. Compared with the content PDF by script, word for word. All 884 tests pass (5 new). The Meta Pixel now counts the three new pages, and says the same as before on the others. No change in the locked places.
 
 **Two fixes, 29 December 2026** (their own commit, after batch 7). YouTube out of the Privacy Policy, and forms that keep early typing. Checked on eight forms in both browser engines with `node early-typing.cjs`; the old site sends blanks there.
 

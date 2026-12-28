@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ComponentProps } from 'react';
+import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
 
 // Buttons for the whole site. Admin's own <Button> (components/ui.tsx) is
@@ -111,3 +112,12 @@ export function wordButtonClass(danger = false) {
 /** Inline text link. */
 export const linkClass =
   'rounded-sm font-bold text-violet underline decoration-2 underline-offset-4 transition-colors hover:text-violet-hover focus-ring';
+
+/** A link on a line of its own, with an arrow: "See all events →". */
+export function ArrowLink({ className = '', children, ...props }: ComponentProps<typeof Link>) {
+  return (
+    <Link {...props} className={`${linkClass} inline-flex min-h-[44px] items-center gap-2 leading-[1.3] ${className}`}>
+      {children}<Icon name="arrow-right" size={18} strokeWidth={2.2} />
+    </Link>
+  );
+}

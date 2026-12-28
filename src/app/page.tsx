@@ -10,13 +10,15 @@ import { pageMetadata } from '@/lib/seoMetadata';
 import { upcomingEvents } from '@/lib/upcomingEvents';
 import HomeEvents from '@/components/home/HomeEvents';
 import { Icon, type IconName } from '@/components/Icon';
-import { ButtonLink, linkClass } from '@/components/site/button';
+import { ANSWERS } from '@/components/site/answers';
+import { ArrowLink, ButtonLink, linkClass } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
 import { AllEventsLink, eventCard } from '@/components/site/EventGrid';
 import JsonLd from '@/components/site/JsonLd';
 import { BottomBar, Container, Eyebrow } from '@/components/site/layout';
 import LoadFailed from '@/components/site/LoadFailed';
 import NoEvents from '@/components/site/NoEvents';
+import Points from '@/components/site/Points';
 import Questions from '@/components/site/Questions';
 import ScrollToHash from '@/components/site/ScrollToHash';
 import ZoneNote from '@/components/site/ZoneNote';
@@ -93,22 +95,7 @@ const VENUES: { icon: IconName; name: string; body: string }[] = [
   { icon: 'pub-beer', name: "The Nag's Head, Glebe", body: 'A classic pub at 162 St Johns Road, with a gastropub menu and a good range of cocktails, beers and wines.' },
 ];
 
-const QUESTIONS = [
-  { question: 'Can I come on my own?', answer: "Yes. You don't need to bring anyone, and you won't have to work the room: each round seats you with the next person." },
-  { question: 'What should I wear?', answer: "It's entirely up to you. Smart casual is always a safe bet." },
-  {
-    question: 'Will there be the same number of women and men?',
-    answer: "Every event has the same number of places for women and men. Now and then someone can't make it on the day, so the numbers can be slightly different.",
-  },
-  {
-    question: 'Who can see my choices?',
-    answer: "Other guests can't. Someone only finds out that you chose Date or Friend if they chose you too. Our own staff can see choices, so they can run the event and help you if something goes wrong.",
-  },
-  {
-    question: 'How much does it cost?',
-    answer: "Most events are $49, including GST, and the price is on every event's page. It's free to join FastMatch, and there's no subscription.",
-  },
-];
+const QUESTIONS = [ANSWERS.alone, ANSWERS.wear, ANSWERS.evenNumbers, ANSWERS.choices, ANSWERS.cost];
 
 export default async function HomePage() {
   // getCurrentMember() is cache()'d, so asking again here costs nothing on
@@ -150,13 +137,16 @@ export default async function HomePage() {
           ) : (
             <>
               <HomeEvents events={events.map((e) => ({ id: e.id, ageMin: e.ageMin, ageMax: e.ageMax, card: eventCard(e) }))} />
-              <AllEventsLink className="self-start md:hidden" />
+              <div className="flex flex-wrap gap-x-7">
+                <AllEventsLink className="md:hidden" />
+                <ArrowLink href="/speed-dating-over-40s-sydney">Over 40s and 50s</ArrowLink>
+              </div>
             </>
           )}
         </Container>
       </section>
 
-      {/* The id is where the visitors' menu goes (SiteChrome). */}
+      {/* The id is where the "How it works" button at the top goes. */}
       <section id="how-it-works" aria-labelledby="how-title" className="bg-mist py-section">
         <Container className="flex flex-col items-center gap-9">
           <div className="flex flex-col items-center gap-3 text-center">
@@ -186,6 +176,9 @@ export default async function HomePage() {
               <span className="text-center font-semibold leading-[1.3] text-ink-soft">Free to join · pay only when you book</span>
             </div>
           )}
+          <p className="text-center text-[17px] leading-[1.6] text-ink-soft">
+            New to speed dating? <Link href="/how-speed-dating-works" className={linkClass}>See what to expect</Link>
+          </p>
         </Container>
       </section>
 
@@ -254,17 +247,7 @@ export default async function HomePage() {
           <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-5 max-md:basis-full">
             <Eyebrow>Why FastMatch</Eyebrow>
             <h2 id="why-title" className="text-balance text-h2-home text-ink">Built on trust</h2>
-            <ul className="flex flex-col">
-              {REASONS.map(({ icon, title, body }) => (
-                <li key={title} className="flex items-start gap-4 border-t border-line py-4">
-                  <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name={icon} size={26} /></span>
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <h3 className="text-[19px] font-extrabold leading-[1.25] tracking-[-0.006em] text-ink">{title}</h3>
-                    <p className="leading-[1.55] text-ink-soft">{body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <Points items={REASONS} />
             <ButtonLink href="/events" size="section" className="self-start">See all events<Icon name="arrow-right" strokeWidth={2.2} /></ButtonLink>
           </div>
         </Container>
@@ -299,7 +282,10 @@ export default async function HomePage() {
               Can&apos;t see yours? <Link href="/contact" className={linkClass}>Send us a message</Link> and we&apos;ll get back to you.
             </p>
           </div>
-          <div className="min-w-0 flex-[2_1_560px] max-md:basis-full"><Questions name="home-questions" items={QUESTIONS} /></div>
+          <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-4 max-md:basis-full">
+            <Questions name="home-questions" items={QUESTIONS} />
+            <ArrowLink href="/how-speed-dating-works" className="self-start">See all questions and answers</ArrowLink>
+          </div>
         </Container>
       </section>
 

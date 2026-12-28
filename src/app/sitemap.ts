@@ -16,6 +16,9 @@ export const dynamic = 'force-dynamic';
 const PAGES: { path: string; changeFrequency: 'daily' | 'monthly' | 'yearly'; priority: number }[] = [
   { path: '/', changeFrequency: 'monthly', priority: 1 },
   { path: '/events', changeFrequency: 'daily', priority: 0.9 },
+  { path: '/speed-dating-over-40s-sydney', changeFrequency: 'daily', priority: 0.8 },
+  { path: '/how-speed-dating-works', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/about', changeFrequency: 'yearly', priority: 0.5 },
   { path: '/contact', changeFrequency: 'yearly', priority: 0.3 },
   { path: '/privacy', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/terms', changeFrequency: 'yearly', priority: 0.2 },

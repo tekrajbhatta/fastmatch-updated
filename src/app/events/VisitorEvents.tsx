@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Icon } from '@/components/Icon';
-import { Button, chipClass, linkClass } from '@/components/site/button';
+import { ArrowLink, Button, chipClass, linkClass } from '@/components/site/button';
 import EventGrid, { type ListedEvent } from '@/components/site/EventGrid';
 import { Field, SearchInput, SelectInput, TextInput } from '@/components/site/form';
 import { Container, Eyebrow, NothingHere } from '@/components/site/layout';
@@ -49,6 +50,13 @@ export default function VisitorEvents({ events, city = '', visit }: {
   const count = `${on ? `${shown.length} of ` : ''}${events.length} event${events.length === 1 ? '' : 's'}`;
   // They all are today. Once one isn't, the heading leaves the city out.
   const allInSydney = events.every((e) => e.city === 'Sydney');
+  // With the advice under the list, or straight after it when there's nothing to choose between.
+  const moreToRead = (
+    <p className="flex flex-wrap items-center gap-x-7 text-[17px] leading-[1.6] text-ink-soft">
+      <span>New to speed dating? <Link href="/how-speed-dating-works" className={linkClass}>See what to expect</Link></span>
+      <ArrowLink href="/speed-dating-over-40s-sydney" className="text-base">Over 40s and 50s</ArrowLink>
+    </p>
+  );
 
   return (
     <>
@@ -154,6 +162,7 @@ export default function VisitorEvents({ events, city = '', visit }: {
               <EventGrid events={shown} />
             )}
           </section>
+          {events.length <= 1 && moreToRead}
         </Container>
       </div>
 
@@ -161,10 +170,13 @@ export default function VisitorEvents({ events, city = '', visit }: {
         <section aria-labelledby="choose-title" className="py-section">
           <Container className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-5">
             <h2 id="choose-title" className="min-w-0 flex-[1_1_300px] text-balance text-h2 text-ink">Which event should I choose?</h2>
-            <p className="min-w-0 flex-[2_1_560px] text-[17px] leading-[1.65] text-ink-soft max-md:basis-full">
-              You can book any event that includes your age. If more than one does, choose the group you&apos;d feel most at home in, or the venue that&apos;s easier to get to. The
-              Nocturne is in Surry Hills and The Nag&apos;s Head is in Glebe, both close to the city.
-            </p>
+            <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-4 max-md:basis-full">
+              <p className="text-[17px] leading-[1.65] text-ink-soft">
+                You can book any event that includes your age. If more than one does, choose the group you&apos;d feel most at home in, or the venue that&apos;s easier to get to. The
+                Nocturne is in Surry Hills and The Nag&apos;s Head is in Glebe, both close to the city.
+              </p>
+              {moreToRead}
+            </div>
           </Container>
         </section>
       )}

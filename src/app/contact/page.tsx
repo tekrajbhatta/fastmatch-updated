@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Container, Eyebrow, FormCard, FormTitle, SentCard, SplitLayout } from '@/components/site/layout';
+import { ANSWERS } from '@/components/site/answers';
 import { Field, TextInput, TextArea, FormError } from '@/components/site/form';
 import { Button, linkClass } from '@/components/site/button';
 import Questions from '@/components/site/Questions';
@@ -11,24 +11,11 @@ import Questions from '@/components/site/Questions';
 const EMAIL = <a href="mailto:gil@fastmatch.com.au" className={linkClass}>gil@fastmatch.com.au</a>;
 const EMPTY = { name: '', email: '', message: '' };
 
-// The refund answer says what the Terms say: change them together.
 const QUESTIONS = [
-  {
-    id: 'cancel', question: 'Can I cancel or change my booking?',
-    answer: (
-      <>
-        Yes. Email us at least 7 days before the event and we&apos;ll refund your ticket, less a $5 administration fee.
-        After that, you can ask to move to another event, up to 48 hours before the start. Later than that, or if you
-        don&apos;t come, there are no refunds or transfers. See our <Link href="/terms" className={linkClass}>Terms &amp; Conditions</Link>.
-      </>
-    ),
-  },
-  { id: 'matches', question: 'When do I get my matches?', answer: "By email after midnight on the night of the event. They're also on your My Match History page." },
-  { id: 'which-events', question: 'Which events can I book?', answer: "Any event that includes your age. You need to be 18 or over. The age range is on every event's page." },
-  {
-    id: 'friends', question: 'Can I bring a friend?',
-    answer: "Yes. At some events you can add friends to your booking and get $10 off for each one, up to five women and five men. Each friend must be in the event's age range. At other events, your friend can book their own place.",
-  },
+  { id: 'cancel', ...ANSWERS.cancel },
+  { id: 'matches', ...ANSWERS.matches },
+  { id: 'which-events', ...ANSWERS.whichEvents },
+  { id: 'friends', ...ANSWERS.friends },
 ];
 
 /** Opens the question a "Quick answers" link leads to (the browser goes to it by itself). */

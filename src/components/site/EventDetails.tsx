@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/Icon';
-import { linkClass } from '@/components/site/button';
+import { ArrowLink, linkClass } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
 import EventPhoto from '@/components/site/EventPhoto';
 import { BackLink, Container, SectionTitle } from '@/components/site/layout';
@@ -201,6 +201,7 @@ function WhatToExpect({ evenPlaces }: { evenPlaces: boolean }) {
           </li>
         ))}
       </ul>
+      <ArrowLink href="/how-speed-dating-works" className="self-start">See how speed dating works</ArrowLink>
     </div>
   );
 }
