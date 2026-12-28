@@ -29,10 +29,18 @@ export const findEvent = cache((slug: string) => {
  * page asks for links followed inside the site, where the layout doesn't run.
  */
 export async function toCurrentEventAddress() {
+  // Asked from inside the site (a link, or a refresh after logging in): the page sees to it, see MoveOn.tsx.
+  if ((await headers()).get('sec-fetch-dest') === 'empty') return;
+  const to = await currentEventAddress();
+  if (to) permanentRedirect(to);
+}
+
+/** Where an event's old address goes on to. Null when it's the current one. */
+export async function currentEventAddress() {
   const asked = /^\/events\/([^/?]+)\/?(\?.*)?$/.exec((await headers()).get(PATH_HEADER) ?? '');
-  if (!asked) return;
+  if (!asked) return null;
   const event = await findEvent(asked[1]);
-  if (!event || event.draft || event.visibility !== 'PUBLIC') return;
+  if (!event || event.draft || event.visibility !== 'PUBLIC') return null;
   const path = eventPath(event);
-  if (path !== `/events/${asked[1]}`) permanentRedirect(`${path}${asked[2] ?? ''}`);
+  return path === `/events/${asked[1]}` ? null : `${path}${asked[2] ?? ''}`;
 }

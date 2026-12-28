@@ -60,7 +60,7 @@ Admin (Gil, and franchisees where marked F)
 - **Terms and Privacy** (batch 7, item 232): "Fast Match" becomes "FastMatch", and "please advise the cameraman" becomes "please tell the photographer".
 - **About page** (batch 7b): take the text from the old site's pages. `old-site-content/what-we-can-use.md`, beside this project, says what they support. "Hundreds of events" and "more than 200 in Sydney" are backed by the old booking records. No guesses. Gil's photo is `gil-photo/Gil.jpg`, beside this project: 344 × 386, so show it at about 170 px wide, no bigger than 200, unless a larger one arrives. Copy it into `public/photos`. The user will send a better one later (28 December): use this one until then. Don't mention the name Fast Date.
 - **New content pages** are fine, new events never.
-- **The old-address problem** ("Seen on the way"): remind the user later.
+- **The old-address problem:** fixed on 28 December, before batch 5.
 
 What the code does about refunds, for the wording:
 
@@ -136,7 +136,6 @@ Also left out:
 ## Questions
 
 For the user
-- **Remind them** (they asked, 28 December): the older problem with events' old addresses ("Seen on the way", at the end of that list). Bring it up after batch 4, and again before going live. The fix is ready and tested. It touches how old addresses are sent on, which is on the "don't touch" list.
 - 11: Stripe test keys (see answer 8).
 
 Later (the user, 28 December: first the design, the content and SEO)
@@ -234,7 +233,7 @@ A link from one event's page to another must be an ordinary link (`freshPage` on
 - 11: on an event's page, a booking error stays on screen after the member has corrected the discount code, until they press the button again. As on the old site.
 - 11: the check-in page where members choose has no main heading.
 - 16: on a member's page, long dates wrap oddly under "Events viewed".
-- Not ours, on the live site too: someone who logs in on the way to an event's **old** address gets an empty page, and the browser asks the server for it again and again. It takes an old saved link such as `/login?next=/events/<the event's id>`, or an event whose ages, type or city was edited while someone had its page open and then pressed Book. The rest works: old addresses opened directly, booking, check-in, and logging in on the way to a current address. The cause: `permanentRedirect` is thrown in a page that has already begun to load. A tested fix waits in `fastmatch-redesign/test-tools/old-address-fix.patch`: inside the site the page shows "Loading…" and opens the current address with a full page load, while direct visits keep their permanent redirect. Not applied: addresses and login are on the "don't touch" list, so the user decides. If they say yes: `git apply ../fastmatch-redesign/test-tools/old-address-fix.patch`, then `node late.cjs http://localhost:3102 moves` in both engines (it counts the extra page load as "BAD": change that check too).
+- Done, 28 December, with the user's yes: someone who logged in on the way to an event's **old** address got an empty page, and the browser asked for it again and again (on the live site too). Inside the site the page now shows "Loading…" and opens the current address with one full page load (`src/components/MoveOn.tsx`). Direct visits keep their permanent redirect. Check: `node late.cjs http://localhost:3102 moves`.
 
 ### Later, as its own job
 

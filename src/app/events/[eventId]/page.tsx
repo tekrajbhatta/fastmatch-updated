@@ -7,12 +7,13 @@ import { dayOrdinal, eventsNearAge } from '@/lib/eventDisplay';
 import { eventPhoto } from '@/lib/eventFallbacks';
 import { placesTaken } from '@/lib/capacity';
 import { eventTitle, pageTitle } from '@/lib/pageTitles';
-import { findEvent, toCurrentEventAddress } from '@/lib/eventAddress';
+import { currentEventAddress, findEvent } from '@/lib/eventAddress';
 import { eventPath } from '@/lib/eventUrl';
 import { toPublicEvent } from '@/lib/publicEvent';
 import { autoEventSeo, eventJsonLd, withFallback } from '@/lib/seo';
 import { seoMetadata } from '@/lib/seoMetadata';
 import { upcomingEvents } from '@/lib/upcomingEvents';
+import MoveOn from '@/components/MoveOn';
 import EventPreview from '@/components/site/EventPreview';
 import JsonLd from '@/components/site/JsonLd';
 import MoreEvents from '@/components/site/MoreEvents';
@@ -41,7 +42,8 @@ export default async function Page({ params }: Props) {
   const { eventId } = await params;
   const event = await findEvent(eventId);
   if (!event || event.draft || event.visibility !== 'PUBLIC') return <EventPage eventId={event?.id ?? eventId} path={`/events/${eventId}`} />;
-  await toCurrentEventAddress();
+  const moved = await currentEventAddress();
+  if (moved) return <MoveOn to={moved} />;
 
   const member = await getCurrentMember();
   const [taken, upcoming] = await Promise.all([
