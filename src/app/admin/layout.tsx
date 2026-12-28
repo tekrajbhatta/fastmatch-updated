@@ -10,7 +10,7 @@ import { formatDiscountDay } from '@/lib/discountDates';
 import { PATH_HEADER } from '@/lib/pathHeader';
 import { isAdminPath } from '@/lib/accountSetup';
 import { adminTitle } from '@/lib/pageTitles';
-import { FormCard } from '@/components/site/layout';
+import { MessagePage } from '@/components/site/layout';
 import { ButtonLink, linkClass } from '@/components/site/button';
 
 // Admin tabs read "Events | FastMatch admin", so they stand apart from the
@@ -41,23 +41,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const staff = await getCurrentStaff();
   if (!staff) {
     return (
-      <div className="flex flex-1 items-start justify-center px-4 py-[clamp(40px,7.2vw,104px)]">
-        <FormCard className="text-center">
-          <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-ink-900">This area is for FastMatch staff</h1>
-          <p className="text-base leading-relaxed text-ink-600">
-            You&apos;re logged in as {member.name}, and this page is only for the people who run FastMatch.
-          </p>
-          <ButtonLink href="/events" block>Browse events</ButtonLink>
-          <Link href="/account" className={`${linkClass} self-center text-[15px]`}>My account</Link>
-        </FormCard>
-      </div>
+      <MessagePage>
+        <h1 className="text-panel text-balance text-ink">This area is for FastMatch staff</h1>
+        <p className="text-base text-ink-soft">
+          You&apos;re logged in as {member.name}, and this page is only for the people who run FastMatch.
+        </p>
+        <ButtonLink href="/events" block>Browse events</ButtonLink>
+        <Link href="/account" className={`${linkClass} self-center text-base`}>My account</Link>
+      </MessagePage>
     );
   }
 
-  // The admin nav used to live here, on its own row below the logo. It now
-  // sits in the site header beside the logo (see SiteChrome), which both
-  // puts it on one row and carries it onto non-admin pages — an admin no
-  // longer loses their menu by clicking through to the public site.
+  // The admin nav used to live here. It now sits in the site header (see
+  // SiteChrome), which carries it onto non-admin pages — an admin no longer
+  // loses their menu by clicking through to the public site.
   //
   // A franchisee's pages offer only their own locations (StaffContext); the
   // API keeps to them as well.
@@ -70,7 +67,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       cities,
       agreement: staff.agreement ? { from: formatDiscountDay(staff.agreement.from), till: formatDiscountDay(staff.agreement.till) } : null,
     }}>
-      <div className="mx-auto max-w-[1400px] px-6 py-8 md:px-10">{children}</div>
+      <div className="mx-auto w-full max-w-[1440px] px-[clamp(20px,2.8vw,40px)] pb-16 pt-9">{children}</div>
     </StaffProvider>
   );
 }

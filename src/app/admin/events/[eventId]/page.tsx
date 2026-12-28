@@ -181,7 +181,7 @@ export default function AdminEventDetailPage() {
         <p className="mb-4 rounded-lg bg-green/15 p-3 text-sm font-bold text-green-dark">{RESULTS_SENT_MESSAGE}</p>
       )}
       {closeStatus && resultsState(closeStatus) === 'not-all-emailed' && (
-        <p className="mb-4 rounded-lg bg-amber/15 p-3 text-sm font-bold text-ink">
+        <p className="mb-4 rounded-lg bg-amber-soft p-3 text-sm font-bold text-ink">
           {RESULTS_NOT_ALL_EMAILED_MESSAGE} See &ldquo;Close event &amp; calculate matches&rdquo; below.
         </p>
       )}
@@ -254,7 +254,7 @@ export default function AdminEventDetailPage() {
               {' '}· {closeStatus.emailed} {closeStatus.emailed === 1 ? 'person' : 'people'} emailed their results.
             </p>
             {closeStatus.notEmailed > 0 && (
-              <div className="mt-2 rounded-lg bg-amber/15 p-3 text-sm text-ink">
+              <div className="mt-2 rounded-lg bg-amber-soft p-3 text-sm text-ink">
                 <p className="mb-2">
                   {closeStatus.notEmailed === 1 ? '1 person hasn’t' : `${closeStatus.notEmailed} people haven’t`} been emailed their results yet.
                   The site tries again on its next results run, or you can send them now.
@@ -266,7 +266,7 @@ export default function AdminEventDetailPage() {
         ) : closeStatus?.closeBlocked && !closeResult ? (
           <p className="text-sm text-ink/60">{closeStatus.closeBlocked}</p>
         ) : confirmingClose && !closeResult ? (
-          <div className="rounded-lg bg-amber/15 p-3 text-sm text-ink">
+          <div className="rounded-lg bg-amber-soft p-3 text-sm text-ink">
             <p className="mb-3">
               <strong>{closeStatus?.submitted ?? 0} of {closeStatus?.checkedIn ?? 0}</strong> people checked in have sent their choices so far.
               Anyone who hasn&apos;t won&apos;t count: choices close as soon as the results are worked out, and they can&apos;t be worked out again.

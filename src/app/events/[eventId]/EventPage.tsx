@@ -301,13 +301,11 @@ export default function EventPage({ eventId, path, preview }: { eventId: string;
     <>
       <PageHero
         back={{ href: '/events', label: 'Back to upcoming events' }}
-        size="event"
         eyebrow={event.theme.name}
         title={event.name}
         lead={venueLineWithCity(event.venue, event.city.name)}
         aside={
-          // The venue's logo beside its name, on a white tile — logos are
-          // drawn for white backgrounds and vanish on the purple.
+          // The venue's logo beside its name.
           event.venue.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={event.venue.logoUrl} alt={event.venue.name} className="h-16 w-16 shrink-0 rounded-2xl bg-white object-contain p-2 md:h-24 md:w-24" />

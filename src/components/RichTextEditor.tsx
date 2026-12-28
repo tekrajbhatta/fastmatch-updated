@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CONTROL } from '@/components/controlClass';
+import { buttonClass } from '@/components/site/button';
 import { toEditorHtml, fromEditorHtml, wrapLooseLines, linkHref, linkHrefForDisplay } from '@/lib/richText';
 import {
   marksOf, rangeAt, stillIn, linkAround, linksIn, wordAround, wrapInLink, insertLink, unwrapLink, settleLinkColours, spaceAround, type Marks,
@@ -342,14 +344,14 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
   };
 
   // Finger-sized on a phone, smaller from tablet size up.
-  const tool = 'inline-flex h-10 min-w-10 touch-manipulation select-none items-center justify-center rounded-md px-2.5 text-sm text-ink hover:bg-plum/10 sm:h-8 sm:min-w-8 sm:px-2';
-  const on = 'bg-plum/15 text-plum';
+  const tool = 'inline-flex h-10 min-w-10 touch-manipulation select-none items-center justify-center rounded-[10px] px-2.5 text-sm text-ink focus-ring hover:bg-lilac sm:h-9 sm:min-w-9 sm:px-2';
+  const on = 'bg-lilac text-plum';
   // Not on a phone, where the buttons wrap onto several rows and a divider can start one.
   const divider = 'mx-1 hidden h-5 w-px bg-ink/10 sm:inline-block';
   // Pressing a tool mustn't take the focus (and the selection) out of the text.
   const keep = (e: React.MouseEvent | React.PointerEvent) => e.preventDefault();
-  const boxInput = 'w-full rounded-lg border border-ink/15 bg-white px-3 py-2.5 text-base text-ink outline-none focus:border-plum sm:py-2 sm:text-sm';
-  const boxButton = 'inline-flex min-h-11 touch-manipulation select-none items-center justify-center rounded-lg px-4 text-sm font-bold sm:min-h-9';
+  const boxInput = `${CONTROL} h-12 px-4`;
+  const boxButton = (variant: 'primary' | 'secondary' | 'danger') => `${buttonClass({ variant, size: 'sm' })} touch-manipulation select-none`;
 
   const onBoxKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     // Not the blast form's own Enter (it would save the blast).
@@ -358,11 +360,11 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
   };
 
   return (
-    <div ref={wrap} className="rounded-lg border border-ink/15 bg-white focus-within:border-plum">
+    <div ref={wrap} className="rounded-field border-[1.5px] border-field bg-white transition-[border-color,box-shadow] hover:border-ink focus-within:border-violet focus-within:ring-4 focus-within:ring-ring">
       <div
         role="toolbar"
         aria-label={`Formatting for ${label}`}
-        className="relative flex select-none flex-wrap items-center gap-0.5 border-b border-ink/10 px-1.5 py-1"
+        className="relative flex select-none flex-wrap items-center gap-0.5 border-b border-line px-1.5 py-1"
         onPointerDownCapture={startTool}
         onClickCapture={endTool}
         onPointerCancelCapture={endTool}
@@ -408,30 +410,30 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
       </div>
 
       {linkBox && (
-        <div role="group" aria-label={linkBox.mode === 'edit' ? 'Change link' : 'Add a link'} className="border-b border-ink/10 bg-plum/[0.04] px-3 py-3">
+        <div role="group" aria-label={linkBox.mode === 'edit' ? 'Change link' : 'Add a link'} className="border-b border-line bg-mist px-4 py-4">
           {linkBox.mode === 'insert' && (
-            <p className="mb-2 text-xs text-ink/60">Adds new words as a link where the cursor is (left empty, the address is shown). To link words already written, select them, or put the cursor in a word, first.</p>
+            <p className="mb-3 text-base leading-snug text-ink-soft">Adds new words as a link where the cursor is (left empty, the address is shown). To link words already written, select them, or put the cursor in a word, first.</p>
           )}
-          <label className="mb-2 block">
-            <span className="mb-1 block text-xs font-bold text-ink">Text to show</span>
+          <label className="mb-3 block">
+            <span className="mb-2 block text-base font-bold leading-[1.2] text-ink">Text to show</span>
             <input ref={textInput} autoFocus={linkBox.mode === 'insert'} value={linkBox.text} onChange={(e) => setLinkBox({ ...linkBox, text: e.target.value })} onKeyDown={onBoxKey}
               placeholder={linkBox.mode === 'insert' ? 'e.g. Register here' : ''} className={boxInput} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-bold text-ink">Link to</span>
+            <span className="mb-2 block text-base font-bold leading-[1.2] text-ink">Link to</span>
             <input ref={hrefInput} autoFocus={linkBox.mode !== 'insert'} value={linkBox.href} onChange={(e) => setLinkBox({ ...linkBox, href: e.target.value, error: null })} onKeyDown={onBoxKey}
               type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="done" autoComplete="off"
               placeholder="e.g. fastmatch.com.au/register" aria-invalid={!!linkBox.error} className={boxInput} />
           </label>
           {linkBox.error
-            ? <p role="alert" className="mt-1 text-xs font-medium text-coral">{linkBox.error}</p>
-            : <p className="mt-1 text-xs text-ink/50">A web address or an email address.</p>}
+            ? <p role="alert" className="mt-2 text-base font-semibold leading-[1.3] text-error">{linkBox.error}</p>
+            : <p className="mt-2 text-base leading-snug text-ink-soft">A web address or an email address.</p>}
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={applyLink} className={`${boxButton} bg-coral text-white hover:bg-coral/90`}>{linkBox.mode === 'edit' ? 'Save link' : 'Add link'}</button>
+            <button type="button" onClick={applyLink} className={boxButton('primary')}>{linkBox.mode === 'edit' ? 'Save link' : 'Add link'}</button>
             {linkBox.mode === 'edit' && (
-              <button type="button" onClick={removeLinkInBox} className={`${boxButton} border border-coral text-coral hover:bg-coral/5`}>Remove link</button>
+              <button type="button" onClick={removeLinkInBox} className={boxButton('danger')}>Remove link</button>
             )}
-            <button type="button" onClick={closeLinkBox} className={`${boxButton} border border-plum text-plum hover:bg-plum/5`}>Cancel</button>
+            <button type="button" onClick={closeLinkBox} className={boxButton('secondary')}>Cancel</button>
           </div>
         </div>
       )}
@@ -467,7 +469,7 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
           document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
           send();
         }}
-        className={`max-h-[420px] overflow-y-auto px-3.5 py-2.5 text-base outline-none sm:text-sm [&_a]:text-plum [&_a]:underline ${
+        className={`max-h-[420px] overflow-y-auto px-4 py-3 text-base outline-none [&_a]:text-plum [&_a]:underline ${
           kind === 'heading'
             ? 'min-h-[64px] text-center !text-[20px] font-bold leading-snug text-plum'
             : 'min-h-[120px] leading-relaxed text-ink [&_p]:mb-3'

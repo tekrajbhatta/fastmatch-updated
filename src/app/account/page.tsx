@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Container, FormCard, PageLoader, SplitLayout } from '@/components/site/layout';
+import { Container, FormCard, MessagePage, PageLoader, SplitLayout } from '@/components/site/layout';
 import { Button, ButtonLink } from '@/components/site/button';
 import { FormError, Notice } from '@/components/site/form';
 import { NETWORK_ERROR } from '@/lib/networkError';
@@ -66,12 +66,10 @@ export default function AccountPage() {
   // ?next= brings them back here once they log in again.
   if (!me) {
     return (
-      <div className="flex flex-1 items-start justify-center px-4 py-[clamp(40px,7.2vw,104px)]">
-        <FormCard className="text-center">
-          <p className="text-base leading-relaxed text-ink-600">Your session has expired. Please log in again.</p>
-          <ButtonLink href="/login?next=%2Faccount" block>Log in</ButtonLink>
-        </FormCard>
-      </div>
+      <MessagePage>
+        <p className="text-base leading-relaxed text-ink-600">Your session has expired. Please log in again.</p>
+        <ButtonLink href="/login?next=%2Faccount" block>Log in</ButtonLink>
+      </MessagePage>
     );
   }
 

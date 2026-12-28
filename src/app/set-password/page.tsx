@@ -90,7 +90,7 @@ function SetPasswordInner() {
       title="Welcome to FastMatch"
       lead={
         <>
-          {prefill?.invitedBy ? <><strong className="text-white">{prefill.invitedBy}</strong> registered you with FastMatch. </> : null}
+          {prefill?.invitedBy ? <><strong className="text-ink">{prefill.invitedBy}</strong> registered you with FastMatch. </> : null}
           Choose a password and check your details. You&apos;ll log in with your email to book events, check in on the
           night and see your matches.
         </>

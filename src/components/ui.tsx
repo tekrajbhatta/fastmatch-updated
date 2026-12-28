@@ -1,37 +1,47 @@
-import { InputHTMLAttributes, LabelHTMLAttributes, SelectHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
-import Link from 'next/link';
+import { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { CONTROL, SELECT } from '@/components/controlClass';
+import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
+import { buttonClass } from '@/components/site/button';
+import { BackLink as SiteBackLink } from '@/components/site/layout';
+
+// Admin's own pieces. They share their looks with the member-facing site
+// (controlClass.ts, components/site), a size smaller: the boxes and buttons
+// are 48px high here.
 
 export function Field({ label, children, error }: { label: string; children: ReactNode; error?: string | null }) {
   return (
     <div className="mb-4">
-      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/50">{label}</label>
+      <label className="mb-2 block text-base font-bold leading-[1.2] text-ink">{label}</label>
       {children}
       {/* What's wrong with this box, right under it. */}
-      {error && <p role="alert" className="mt-1 text-xs font-medium text-coral">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 flex items-start gap-1.5 text-base font-semibold leading-[1.3] text-error">
+          <Icon name="alert" size={16} className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      )}
     </div>
   );
 }
 
-// 16px text on a phone, 14px from tablet size up: an iPhone zooms the whole
-// page in when a box with smaller text is tapped (the member site's boxes are 16px).
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      {...props}
-      className={`w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base text-ink outline-none focus:border-plum sm:text-sm ${props.className ?? ''}`}
-    />
-  );
+  // Two date boxes side by side have little room: without this, Chrome's
+  // calendar button covers the end of the date.
+  const pad = props.type?.startsWith('date') ? 'px-3 [&::-webkit-calendar-picker-indicator]:ml-1' : 'px-4';
+  return <input {...props} className={`${CONTROL} h-12 ${pad} ${props.className ?? ''}`} />;
+}
+
+/** Its height comes from `rows`. */
+export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={`${CONTROL} block resize-y px-4 py-[13px] leading-normal ${props.className ?? ''}`} />;
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      {...props}
-      className={`w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base text-ink outline-none focus:border-plum sm:text-sm ${props.className ?? ''}`}
-    />
-  );
+  return <select {...props} className={`${CONTROL} ${SELECT} h-12 ${props.className ?? ''}`} />;
 }
+
+const BUTTON_VARIANT = { primary: 'primary', ghost: 'secondary', danger: 'danger' } as const;
 
 export function Button({
   variant = 'primary',
@@ -42,51 +52,47 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger'; loading?: boolean }) {
   // `loading` adds a spinner beside the label while the action runs.
   // Disabled-while-busy is still up to the caller, as before.
-  const base = 'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors disabled:opacity-40';
-  const styles = {
-    primary: 'bg-coral text-white hover:bg-coral/90',
-    ghost: 'border border-plum text-plum hover:bg-plum/5',
-    danger: 'border border-coral text-coral hover:bg-coral/5',
-  };
   return (
-    <button {...props} aria-busy={loading || undefined} className={`${base} ${styles[variant]} ${className}`}>
-      {loading && <Spinner className="h-4 w-4" />}
+    <button {...props} aria-busy={loading || undefined} className={`${buttonClass({ variant: BUTTON_VARIANT[variant], size: 'card', wrap: true })} ${className}`}>
+      {loading && <Spinner className="h-[1.15em] w-[1.15em]" />}
       {children}
     </button>
   );
 }
 
-/**
- * "← Back to …" at the top of an admin page, to the page it sits under.
- * Padded to a comfortable tap size for phones without looking any bigger.
- */
+/** "← Back to …" at the top of an admin page, to the page it sits under. */
 export function BackLink({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
-  return (
-    <Link href={href} className={`-ml-1 mb-1 inline-flex min-h-[40px] items-center gap-1 rounded px-1 text-sm font-bold text-plum hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-plum ${className}`}>
-      <span aria-hidden="true">←</span> {children}
-    </Link>
-  );
+  return <SiteBackLink href={href} label={children} className={`mb-2 ${className}`} />;
 }
 
-/** A page's or panel's content while it loads (admin styling). */
+/** A page's or panel's content while it loads. */
 export function Loader({ label = 'Loading…', className = '' }: { label?: string; className?: string }) {
   return (
-    <div role="status" className={`flex items-center justify-center gap-3 py-12 text-sm font-semibold text-ink/60 ${className}`}>
-      <Spinner className="h-6 w-6 text-plum" />
+    <div role="status" className={`flex items-center justify-center gap-3 py-12 text-base font-semibold text-ink-soft ${className}`}>
+      <Spinner className="h-6 w-6 text-violet" />
       <span>{label}</span>
     </div>
   );
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-ink/10 bg-white p-5 ${className}`}>{children}</div>;
+  return <div className={`rounded-admin border border-line bg-white p-5 shadow-flat sm:p-6 ${className}`}>{children}</div>;
+}
+
+/**
+ * The white card a table sits in, scrolling sideways by itself when the
+ * screen is narrower than the table. Give the table the class `admin-table`
+ * (globals.css): it draws the heading row, the padding and the lines.
+ */
+export function TableCard({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`overflow-x-auto rounded-admin border border-line bg-white shadow-flat ${className}`}>{children}</div>;
 }
 
 export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'plum' | 'muted' }) {
   const styles = {
-    green: 'bg-green/15 text-green-dark',
-    plum: 'bg-plum/10 text-plum',
-    muted: 'bg-ink/5 text-ink/50',
+    green: 'bg-lime-soft text-moss',
+    plum: 'bg-lilac text-plum',
+    muted: 'bg-ink/[.08] text-ink-soft',
   };
-  return <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${styles[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-[7px] whitespace-nowrap rounded-full px-3 py-[7px] text-base font-bold leading-none ${styles[tone]}`}>{children}</span>;
 }

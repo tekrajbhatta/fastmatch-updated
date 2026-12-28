@@ -117,7 +117,7 @@ export default function MemberEventsBrowser({ showBookedList, splitByAge = false
                   </Link>
                   <span className="mt-1 block text-sm leading-snug text-ink-600">{e.theme.name} · Ages {e.ageMin}–{e.ageMax} · {venueLine(e.venue)}</span>
                   </div>
-                  <div className="flex-none">
+                  <div className="max-w-full flex-none">
                     <CheckInAction eventId={e.id} cityName={e.city.name} state={e.checkIn} opensAt={e.checkInOpensAt} checkedIn={e.checkedIn} noMatches={e.noMatches} />
                   </div>
                 </li>

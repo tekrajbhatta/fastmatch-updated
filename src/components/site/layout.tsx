@@ -1,57 +1,62 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
 
 /** Where a page's "← Back to …" link goes, and what it says. */
-export interface BackTo { href: string; label: string }
+export interface BackTo { href: string; label: ReactNode }
 
 /**
- * "← Back to …" — to the page this one sits under. Padded to a comfortable
- * tap size (most visitors are on phones). `onDark` is for plum panels.
+ * "← Back to …" — to the page this one sits under. As tall as a finger needs
+ * (most visitors are on phones), without taking more room on the page.
  */
-export function BackLink({ href, label, onDark = false, className = '' }: BackTo & { onDark?: boolean; className?: string }) {
+export function BackLink({ href, label, className = '' }: BackTo & { className?: string }) {
   return (
     <Link
       href={href}
-      className={`-ml-1.5 inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-1.5 text-[15px] font-bold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 ${
-        onDark ? 'text-plum-200 hover:text-white focus-visible:outline-match-400' : 'text-plum-700 hover:text-plum-900 focus-visible:outline-plum-700'
-      } ${className}`}
+      className={`-my-2.5 inline-flex min-h-[44px] items-center gap-2 self-start rounded-md text-base font-bold leading-[1.2] text-violet underline-offset-4 hover:underline focus-ring ${className}`}
     >
-      <span aria-hidden="true">←</span>
+      <Icon name="arrow-left" size={18} strokeWidth={2.2} />
       {label}
     </Link>
   );
 }
 
-// Page scaffolding for the member-facing site (the redesign). Every member
-// page is full width (SiteChrome gives it a bare <main>) and lays itself out
-// with these.
+// Page scaffolding for the member-facing site. Every member page is full
+// width (SiteChrome gives it a bare <main>) and lays itself out with these.
 //
 // Sizes use clamp(min, N·vw, max) so type and spacing scale smoothly between
-// the 375px phone and 1440px desktop designs rather than jumping at breakpoints.
+// the 390px phone and 1440px desktop designs rather than jumping at breakpoints.
 
-/** The site's content width: 1200px of content inside 20–32px gutters. */
+/** The site's content width: 1280px at most, inside 20–80px gutters. */
 export function Container({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-[1264px] px-[clamp(20px,2.2vw,32px)] ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-[1440px] px-[clamp(20px,5.5vw,80px)] ${className}`}>{children}</div>;
 }
 
-/** Decorative outline circle (lime) for plum panels. */
+/** Decorative outline circle for the old plum panels (gone once the homepage,
+    booking and check-in pages are rebuilt: batches 2 and 11). */
 export function DecorRing({ className = '' }: { className?: string }) {
   return <div aria-hidden="true" className={`pointer-events-none absolute aspect-square rounded-full border-2 border-match-400 ${className}`} />;
 }
 
-/** Decorative soft disc for plum panels. */
+/** Decorative soft disc for the old plum panels (batch 2). */
 export function DecorDisc({ className = '' }: { className?: string }) {
   return <div aria-hidden="true" className={`pointer-events-none absolute aspect-square rounded-full bg-plum-200/10 ${className}`} />;
 }
 
+/** The small violet words in capitals above a heading. */
+export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <p className={`text-base font-extrabold uppercase leading-tight tracking-[0.07em] text-violet ${className}`}>{children}</p>;
+}
+
 /**
- * The plum band a page opens with (Upcoming Events, an event's page, …):
- * optional lime eyebrow, the page's <h1>, a lead line. `aside` sits to the
- * right of the text (an event's venue logo); `children` go under the lead.
+ * What a page opens with (Upcoming Events, an event's page, …), over a soft
+ * lilac glow: optional small words above, the page's <h1>, a lead line.
+ * `aside` sits to the right of the text (an event's venue logo); `children`
+ * go under the lead.
  */
 export function PageHero({
-  eyebrow, title, lead, aside, children, size = 'page', back,
+  eyebrow, title, lead, aside, children, back,
 }: {
   /** "← Back to …" above the title. */
   back?: BackTo;
@@ -60,49 +65,27 @@ export function PageHero({
   lead?: ReactNode;
   aside?: ReactNode;
   children?: ReactNode;
-  /** 'event' is the event page's larger title. */
-  size?: 'page' | 'event';
 }) {
-  const event = size === 'event';
   return (
-    <section className="relative overflow-hidden bg-plum-900">
-      <DecorRing className="bottom-[clamp(-150px,-8vw,-90px)] right-[clamp(-60px,6vw,140px)] w-[clamp(160px,20vw,300px)] opacity-60" />
-      <Container className={`relative pb-[clamp(36px,4.4vw,64px)] ${event ? 'pt-[clamp(36px,5vw,72px)]' : 'pt-[clamp(40px,5vw,72px)]'}`}>
-        <div className="flex items-start justify-between gap-6">
-          <div className="min-w-0">
-            {back && <BackLink {...back} onDark className="mb-3" />}
-            {eyebrow && (
-              <p className="text-[clamp(12px,1vw,14px)] font-extrabold uppercase tracking-[0.1em] text-match-300">{eyebrow}</p>
-            )}
-            <h1
-              className={`font-display font-extrabold leading-none text-white ${
-                event ? 'text-[clamp(44px,5vw,72px)] tracking-[-0.035em]' : 'text-[clamp(40px,4.4vw,64px)] tracking-[-0.03em]'
-              } ${eyebrow ? 'mt-3' : ''}`}
-            >
-              {title}
-            </h1>
-            {lead && (
-              <p
-                className={`text-[clamp(17px,1.4vw,20px)] text-plum-200 text-pretty ${
-                  event ? 'mt-3.5 max-w-[640px] leading-[1.45]' : 'mt-3 leading-normal'
-                }`}
-              >
-                {lead}
-              </p>
-            )}
-            {children}
-          </div>
-          {aside}
+    <section className="bg-white bg-glow">
+      <Container className="flex items-start justify-between gap-6 py-[clamp(36px,4.4vw,64px)]">
+        <div className="flex min-w-0 flex-col gap-3.5">
+          {back && <BackLink {...back} />}
+          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+          <h1 className="text-h1 text-balance text-ink">{title}</h1>
+          {lead && <p className="max-w-[28em] text-intro text-ink-soft">{lead}</p>}
+          {children}
         </div>
+        {aside}
       </Container>
     </section>
   );
 }
 
 /**
- * Two panels, as on Log in / Contact us / Sign up: the page title on plum
- * at the left, the form on cream at the right. They stack (title first)
- * once there isn't room for both, around 1000px.
+ * Two columns, as on Log in / Contact us / Sign up: the page title at the
+ * left, the form's white panel at the right. They stack (title first) once
+ * there isn't room for both, around 1000px.
  */
 export function SplitLayout({
   title, lead, intro, children, stickyIntro = false, back,
@@ -111,7 +94,7 @@ export function SplitLayout({
   back?: BackTo;
   title: ReactNode;
   lead?: ReactNode;
-  /** Anything else for the plum panel, under the lead. */
+  /** Anything else for the title's side, under the lead. */
   intro?: ReactNode;
   /** The form side. */
   children: ReactNode;
@@ -119,54 +102,53 @@ export function SplitLayout({
   stickyIntro?: boolean;
 }) {
   return (
-    <div className="flex flex-1 flex-wrap">
-      {/* overflow-clip rather than hidden: it trims the circles without
-          becoming a scroll container, which would switch `sticky` off. */}
-      <section className="relative flex-[1_1_480px] overflow-clip bg-plum-900 pb-[clamp(48px,7.2vw,104px)] pl-[max(20px,calc(50vw-568px))] pr-[clamp(20px,4.4vw,64px)] pt-[clamp(40px,7.2vw,104px)]">
-        <DecorRing className="bottom-[clamp(-110px,-6vw,-60px)] right-[clamp(-60px,-2vw,-20px)] w-[clamp(150px,22vw,320px)] opacity-70" />
-        <DecorDisc className="bottom-[clamp(-110px,-6vw,-60px)] right-[clamp(50px,11vw,160px)] w-[clamp(150px,22vw,320px)]" />
-        <div className={`relative max-w-[460px] ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
-          {back && <BackLink {...back} onDark className="mb-4" />}
-          <h1 className="font-display text-[clamp(40px,5vw,72px)] font-extrabold leading-none tracking-[-0.035em] text-white">{title}</h1>
-          {lead && <p className="mt-4 text-[clamp(17px,1.4vw,20px)] leading-normal text-plum-200 text-pretty">{lead}</p>}
-          {intro}
+    <div className="flex-1 bg-mist bg-glow-form">
+      <Container className="flex flex-wrap gap-x-[clamp(32px,5vw,72px)] gap-y-8 py-[clamp(36px,5vw,72px)]">
+        <div className="min-w-0 flex-[1_1_440px]">
+          <div className={`flex flex-col gap-3.5 ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
+            {back && <BackLink {...back} />}
+            <h1 className="text-h1 text-balance text-ink">{title}</h1>
+            {lead && <p className="max-w-[28em] text-intro text-ink-soft">{lead}</p>}
+            {intro}
+          </div>
         </div>
-      </section>
-      <section className="flex flex-[1_1_520px] items-start justify-center bg-cream-50 pb-[clamp(56px,6.7vw,96px)] pl-[clamp(16px,4.4vw,64px)] pr-[max(16px,calc(50vw-568px))] pt-[clamp(24px,5vw,72px)]">
-        {children}
-      </section>
+        <div className="min-w-0 flex-[1_1_460px]">{children}</div>
+      </Container>
     </div>
   );
 }
 
-/** The white form card on the right of a SplitLayout. */
+/** The white panel a form sits in, on the right of a SplitLayout. */
 export function FormCard({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`flex w-full max-w-[480px] flex-col gap-5 rounded-[28px] border border-line bg-white p-[clamp(24px,2.8vw,40px)] shadow-panel ${className}`}>
+    <div className={`flex w-full flex-col gap-[22px] rounded-panel border border-line bg-white p-[clamp(24px,3vw,40px)] shadow-card ${className}`}>
       {children}
+    </div>
+  );
+}
+
+/**
+ * One short message in the middle of a page of its own: page not found, staff
+ * only, a session that has ended. A title, a line about it and one button.
+ */
+export function MessagePage({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-1 items-start justify-center bg-mist bg-glow-form px-5 py-[clamp(36px,5vw,72px)]">
+      <FormCard className="max-w-[520px] text-center">{children}</FormCard>
     </div>
   );
 }
 
 /** A plain content card. */
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-card border border-line bg-white p-[clamp(20px,1.8vw,26px)] ${className}`}>{children}</div>;
-}
-
-/** Theme / category tag: speech-bubble pill. */
-export function Tag({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <span className={`inline-block self-start rounded-[999px_999px_999px_4px] bg-plum-100 px-3 py-[5px] text-[13px] font-bold leading-[1.3] text-plum-700 ${className}`}>
-      {children}
-    </span>
-  );
+  return <div className={`rounded-card border border-line bg-white p-[clamp(20px,1.8vw,26px)] shadow-card ${className}`}>{children}</div>;
 }
 
 /** "Loading…" and similar one-liners while data arrives, inside a card or list. */
 export function LoadingNote({ children = 'Loading…', className = '' }: { children?: ReactNode; className?: string }) {
   return (
-    <p role="status" className={`flex items-center gap-2.5 text-[15px] text-ink-600 ${className}`}>
-      <Spinner className="h-5 w-5 text-plum-700" />
+    <p role="status" className={`flex items-center gap-2.5 text-base text-ink-soft ${className}`}>
+      <Spinner className="h-5 w-5 text-violet" />
       <span>{children}</span>
     </p>
   );
@@ -179,17 +161,13 @@ export function LoadingNote({ children = 'Loading…', className = '' }: { child
 export function PageLoader({ children = 'Loading…', className = '' }: { children?: ReactNode; className?: string }) {
   return (
     <div role="status" className={`flex min-h-[40vh] flex-col items-center justify-center gap-4 py-16 text-center ${className}`}>
-      <Spinner className="h-10 w-10 text-plum-700" />
-      <p className="text-base font-semibold text-ink-600">{children}</p>
+      <Spinner className="h-10 w-10 text-violet" />
+      <p className="text-base font-semibold text-ink-soft">{children}</p>
     </div>
   );
 }
 
 /** Section heading inside a page body (e.g. "Looking at events in Sydney"). */
 export function SectionTitle({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <h2 className={`font-display text-[clamp(26px,2.4vw,34px)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink-900 ${className}`}>
-      {children}
-    </h2>
-  );
+  return <h2 className={`text-h2 text-balance text-ink ${className}`}>{children}</h2>;
 }

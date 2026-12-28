@@ -164,7 +164,7 @@ export default function SeriesPage() {
 
       {result && <p role="status" className={`mt-4 text-sm font-bold ${result.warn ? 'text-coral' : 'text-green-dark'}`}>{result.text}</p>}
       {askCancel && (
-        <div className="mt-3 rounded-lg bg-amber/15 p-3 text-sm text-ink">
+        <div className="mt-3 rounded-lg bg-amber-soft p-3 text-sm text-ink">
           <p className="mb-3 font-bold">
             Do you want to cancel {askCancel.length === 1 ? 'the event' : `these ${askCancel.length} events`} ({askCancel.map((e) => `#${e.number}`).join(', ')}) and notify bookings and refund?
           </p>

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 /**
- * A question or a short task in a box over the page (admin styling): "Delete
+ * A question or a short task in a box over the page (admin): "Delete
  * this venue?", "Confirm and send". It shows wherever the admin is on the
  * page, which a box drawn above a long list did not (it opened out of view).
  *
@@ -50,7 +50,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-night/55 sm:items-center sm:p-4"
       onClick={() => { if (!state.current.busy) onClose(); }}
     >
       <div
@@ -60,9 +60,9 @@ export default function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl outline-none sm:rounded-2xl sm:p-6 ${wide ? 'sm:max-w-lg' : 'sm:max-w-md'}`}
+        className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-panel bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-float outline-none sm:rounded-panel sm:p-8 ${wide ? 'sm:max-w-xl' : 'sm:max-w-lg'}`}
       >
-        <h2 id={titleId} className="mb-2 text-lg font-extrabold text-ink">{title}</h2>
+        <h2 id={titleId} className="mb-3 text-panel text-balance text-ink">{title}</h2>
         {children}
       </div>
     </div>

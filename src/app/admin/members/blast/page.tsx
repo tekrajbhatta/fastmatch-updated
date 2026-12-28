@@ -230,7 +230,7 @@ export default function BlastFilteredMembersPage() {
       </Card>
 
       {content.sendSms && smsCredits !== null && (
-        <div className="mb-4 rounded-lg bg-amber/10 p-3 text-center text-sm text-amber">
+        <div className="mb-4 rounded-lg bg-amber-soft p-3 text-center text-sm text-amber">
           SMS provider indicates {smsCredits.toLocaleString()} credits remaining (not a dollar value).
         </div>
       )}

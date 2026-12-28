@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Figtree } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import { BRAND_TAGLINE } from '@/lib/brand';
 import { getCurrentMember } from '@/lib/auth';
 import { toCurrentEventAddress } from '@/lib/eventAddress';
@@ -7,19 +7,20 @@ import { SITE_TITLE_TEMPLATE } from '@/lib/pageTitles';
 import SiteChrome from '@/components/SiteChrome';
 import MetaPixel from '@/components/MetaPixel';
 import { validPixelId } from '@/lib/metaPixel';
-import { siteHeaderLayout } from '@/components/siteHeaderLayout';
+import { initialsOf, siteHeaderLayout } from '@/components/siteHeaderLayout';
 import './globals.css';
 
 // Self-hosted by next/font (downloaded once at build time), so there's no
 // request to Google from the visitor's browser and no layout shift when the
-// fonts arrive. Figtree is the text face; Bricolage Grotesque is headings only.
-const figtree = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
-const bricolage = Bricolage_Grotesque({ subsets: ['latin'], axes: ['opsz'], variable: '--font-display', display: 'swap' });
+// font arrives. One family for everything, text and headings.
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 export const metadata: Metadata = {
   // Each page names itself in the browser tab ("Log in | FastMatch"); the
-  // home page keeps the site's own title. The tab icon is the logo's "f"
-  // (src/app/icon.png, apple-icon.png and favicon.ico).
+  // home page keeps the site's own title. The tab icon is the logo's heart
+  // (icon.svg, favicon.ico and apple-icon.png beside this file); the larger
+  // ones, for a phone's home screen, are public/icon-*.png, listed in
+  // manifest.webmanifest.
   title: { default: 'FastMatch - Speed Dating Sydney', template: SITE_TITLE_TEMPLATE },
   description: BRAND_TAGLINE,
 };
@@ -32,8 +33,8 @@ export const metadata: Metadata = {
 // Reading the session cookie opts every route into dynamic rendering, so the
 // pages that used to be statically prerendered (including "/") are now
 // rendered per request. That is the necessary cost of a header that depends
-// on who is asking; only a boolean crosses into the client bundle, never the
-// member record.
+// on who is asking; only booleans and the member's initials cross into the
+// client bundle, never the member record.
 // Read when each page is asked for, so the server's .env sets it (a restart,
 // no rebuild): a name in a variable is never built into the code.
 const readEnv = (name: string) => process.env[name];
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const member = await getCurrentMember();
 
   return (
-    <html lang="en" className={`${figtree.variable} ${bricolage.variable} ${siteHeaderLayout(member !== null, (member?.isAdmin || member?.isFranchisee) ?? false).headerH}`}>
+    <html lang="en" className={`${jakarta.variable} ${siteHeaderLayout(member !== null, (member?.isAdmin || member?.isFranchisee) ?? false).headerH}`}>
       {/*
         suppressHydrationWarning: browser extensions (Grammarly, password
         managers, some ad blockers) inject attributes onto <body> before React
@@ -65,14 +66,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         globals.css: as two utility classes, Tailwind emits min-h-dvh BEFORE
         min-h-screen, so the fallback would always win.
       */}
-      <body suppressHydrationWarning className="flex flex-col bg-cream-50 font-sans">
-        {/*
-          The member header and its max-w-5xl <main> used to live here, which
-          wrapped EVERY route including /admin — showing the member nav above
-          the admin nav, and nesting admin's own max-w-[1400px] container
-          inside a 1024px one. SiteChrome renders them only on member routes.
-        */}
-        <SiteChrome isLoggedIn={member !== null} isAdmin={member?.isAdmin ?? false} isFranchisee={member?.isFranchisee ?? false}>
+      <body suppressHydrationWarning className="flex flex-col bg-white font-sans">
+        <SiteChrome
+          isLoggedIn={member !== null}
+          isAdmin={member?.isAdmin ?? false}
+          isFranchisee={member?.isFranchisee ?? false}
+          initials={member ? initialsOf(member.name) : ''}
+        >
           {children}
         </SiteChrome>
         {/* The Meta Pixel, on the pages that allow it (src/lib/metaPixel.ts); nothing without an id. */}

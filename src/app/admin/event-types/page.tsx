@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Field, Input, Button, Card, Badge, Loader } from '@/components/ui';
+import { Field, Input, Button, Card, TableCard, Badge, Loader } from '@/components/ui';
+import { wordButtonClass } from '@/components/site/button';
 import Modal from '@/components/Modal';
 
 // The event types offered by the "Event type" dropdown on the event forms
@@ -125,30 +126,30 @@ export default function AdminEventTypesPage() {
       ) : types.length === 0 ? (
         <Card><p className="text-sm text-ink/50">No event types yet. Create one to start adding events.</p></Card>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-ink/10 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-cream/50 text-left text-xs font-bold uppercase text-ink/50">
-              <tr><th className="px-4 py-3">Event type</th><th className="px-4 py-3">Events</th><th className="px-4 py-3"></th></tr>
+        <TableCard>
+          <table className="admin-table">
+            <thead>
+              <tr><th>Event type</th><th>Events</th><th></th></tr>
             </thead>
             <tbody>
               {types.map((t) => (
-                <tr key={t.id} className="border-t border-ink/5">
-                  <td className="px-4 py-3 font-bold text-ink">{t.name}</td>
-                  <td className="px-4 py-3"><Badge tone={t._count.events > 0 ? 'green' : 'muted'}>{t._count.events}</Badge></td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <button onClick={() => startEdit(t)} className="text-sm font-bold text-plum hover:underline">Edit</button>
+                <tr key={t.id}>
+                  <td className="font-bold text-ink">{t.name}</td>
+                  <td><Badge tone={t._count.events > 0 ? 'green' : 'muted'}>{t._count.events}</Badge></td>
+                  <td className="whitespace-nowrap text-right">
+                    <button onClick={() => startEdit(t)} className={wordButtonClass()}>Edit</button>
                     {/* A type an event uses can't be deleted (the API refuses);
                         hiding the button avoids offering an action that can
                         only fail, as on Venues. */}
                     {t._count.events === 0 && (
-                      <button onClick={() => { setConfirmDelete(t); setError(null); }} className="ml-3 text-sm font-bold text-coral hover:underline">Delete</button>
+                      <button onClick={() => { setConfirmDelete(t); setError(null); }} className={wordButtonClass(true)}>Delete</button>
                     )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       )}
     </div>
   );

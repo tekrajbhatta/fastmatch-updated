@@ -1,7 +1,7 @@
 'use client';
 
 import RichTextEditor from '@/components/RichTextEditor';
-import { Field, Input } from '@/components/ui';
+import { Field, Input, Textarea } from '@/components/ui';
 import PhotoUploadField from '@/components/PhotoUploadField';
 import VenuePickerField from '@/components/VenuePickerField';
 import BookNowEventField from '@/components/BookNowEventField';
@@ -36,8 +36,6 @@ export function blastContentFrom(c: Record<string, any>): BlastContent {
   };
 }
 
-const TEXTAREA = 'w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base outline-none sm:text-sm focus:border-plum';
-
 /**
  * A blast's content and channels — shared by Edit blast and "Blast these
  * filtered members", so the two always offer the same fields.
@@ -62,7 +60,7 @@ export default function BlastFields({ value, onChange }: { value: BlastContent; 
           <VenuePickerField current={value} onApply={(patch) => onChange(patch)} />
           <PhotoUploadField value={value.photoUrl} onChange={(url) => onChange({ photoUrl: url })} />
           <Field label="Event details">
-            <textarea className={TEXTAREA} rows={3} value={value.eventDetailsText} onChange={(e) => onChange({ eventDetailsText: e.target.value })} />
+            <Textarea rows={3} value={value.eventDetailsText} onChange={(e) => onChange({ eventDetailsText: e.target.value })} />
           </Field>
           <PhotoUploadField label="Venue logo" value={value.venueLogoUrl} onChange={(url) => onChange({ venueLogoUrl: url })}
             hint="Optional. Shown under the event details. Filled in from the venue." />
@@ -77,7 +75,7 @@ export default function BlastFields({ value, onChange }: { value: BlastContent; 
       {value.sendSms && (
         <div className="mb-4 rounded-lg bg-cream/40 p-4">
           <Field label="SMS message">
-            <textarea className={TEXTAREA} rows={3} required value={value.smsBody} onChange={(e) => onChange({ smsBody: e.target.value })} />
+            <Textarea rows={3} required value={value.smsBody} onChange={(e) => onChange({ smsBody: e.target.value })} />
           </Field>
           <SmsCounter body={value.smsBody} className="-mt-2" />
         </div>

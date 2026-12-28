@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getCurrentStaff } from '@/lib/staff';
-import { FormCard } from '@/components/site/layout';
+import { MessagePage } from '@/components/site/layout';
 import { ButtonLink, linkClass } from '@/components/site/button';
 
 /**
@@ -14,13 +14,11 @@ export default async function GilOnly({ children }: { children: React.ReactNode 
   const staff = await getCurrentStaff();
   if (!staff || staff.isAdmin) return children;
   return (
-    <div className="flex flex-1 items-start justify-center px-4 py-[clamp(40px,7.2vw,104px)]">
-      <FormCard className="text-center">
-        <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-ink-900">This page is for FastMatch head office</h1>
-        <p className="text-base leading-relaxed text-ink-600">It isn&apos;t part of the franchise admin. Everything for your locations is in the menu above.</p>
-        <ButtonLink href="/admin" block>Dashboard</ButtonLink>
-        <Link href="/admin/events" className={`${linkClass} self-center text-[15px]`}>Events</Link>
-      </FormCard>
-    </div>
+    <MessagePage>
+      <h1 className="text-panel text-balance text-ink">This page is for FastMatch head office</h1>
+      <p className="text-base text-ink-soft">It isn&apos;t part of the franchise admin. Everything for your locations is in the menu above.</p>
+      <ButtonLink href="/admin" block>Dashboard</ButtonLink>
+      <Link href="/admin/events" className={`${linkClass} self-center text-base`}>Events</Link>
+    </MessagePage>
   );
 }

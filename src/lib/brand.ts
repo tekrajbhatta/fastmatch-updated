@@ -1,13 +1,8 @@
-// Single source of truth for fastmatch.com.au's brand identity — the
-// business name, tagline, and colors. Everywhere else (emails, and any
-// Tailwind config once the UI pages are built) should read from here
-// instead of having the name or hex values hardcoded in multiple places.
-// A rebrand (new tagline, new palette) becomes a change in this one file.
+// The emails' brand: name, tagline and colours. Every email template reads
+// these (src/lib/emails), so changing one changes the emails. Emails need raw
+// hex values, since HTML email can't use Tailwind classes.
 //
-// Emails need raw hex (HTML email can't reference Tailwind classes), so
-// BRAND_COLORS is exported as plain hex strings usable both by a future
-// tailwind.config.ts (as the actual class values) and directly in email
-// template strings — same approach as FastmatchLive's brand.ts.
+// The website has its own colours: SITE_PALETTE, below.
 
 export const BRAND_NAME = "fastmatch";
 export const BRAND_TAGLINE = "Connecting People Face to Face";
@@ -23,20 +18,31 @@ export const BRAND_COLORS = {
   cream: "#F1E9F8",
 };
 
-// The member-facing redesign's palette, from its style guide. Tailwind
-// exposes these as numbered shades next to the colours
-// above — `plum` stays #3D1E6D for the admin screens while `plum-900` is the
-// redesign's plum — so the public site can move to the new palette without
-// repainting admin. Every text pair the redesign uses meets WCAG AA; lime
-// (match-400) is never text on a light background, only a fill or text on plum.
+/**
+ * The website's colours, from the approved design (Dec 2026). Tailwind turns
+ * them into classes such as bg-violet, text-ink-soft and border-line
+ * (tailwind.config.ts).
+ *
+ * - Violet does the work on white: buttons, links, small labels.
+ * - Lime is a highlight. It carries plum text, or sits on plum or night.
+ *   Never lime text on white, never white text on lime.
+ * - Red is only for errors, and for removing or cancelling something.
+ *
+ * Every text pair used on the site passes 4.5:1.
+ */
 export const SITE_PALETTE = {
-  plum: { 50: "#F8F4FB", 100: "#EFE8F7", 200: "#D9CCEA", 700: "#4A2A6E", 900: "#2D1848", 950: "#1F1233" },
-  match: { 300: "#C4E26A", 400: "#A4CE39" },
-  coral: { 600: "#D23B2A", 700: "#B32F20" },
-  cream: { 50: "#FCF9F5", 100: "#F4ECE2" },
-  ink: { 500: "#736879", 600: "#5C5266", 900: "#221A2B" },
-  field: "#8A7E93", // input and checkbox borders (3.8:1 on white)
-  line: "#EDE6DD", // card borders and dividers
-  ring: "#E4D9F2", // focus ring around inputs
-  error: { 100: "#FDE3DF", 700: "#B42318" },
+  plum: "#3E0A63", // plum band, footer, admin menu, selected chips, text on lime
+  violet: { DEFAULT: "#5B1A99", hover: "#4A0F7A", press: "#3E0A63" },
+  lime: { DEFAULT: "#C2EB4B", hover: "#D4F27A", press: "#A9D12F", soft: "#E8F7C2" },
+  lilac: { DEFAULT: "#EFE6FA", deep: "#D9C2FF" }, // soft panels, chips, table headings
+  mist: "#F7F3FB", // alternate sections, the admin's background
+  night: "#160A24", // badges on photos, behind pop-ups
+  ink: { DEFAULT: "#1D1428", soft: "#5A4F66" }, // headings and text, supporting text
+  "on-plum": { DEFAULT: "#E9DDF7", soft: "#E3D6F2", faint: "#C9B8DD" }, // text on plum
+  field: "#8E829B", // field and chip borders (3.6:1 on white)
+  line: "rgba(29, 20, 40, 0.11)", // card borders and dividers
+  ring: "rgba(91, 26, 153, 0.22)", // the soft halo around what has the focus
+  error: { DEFAULT: "#B3261E", soft: "#FDECEA" },
+  moss: "#2F4A00", // text on lime-soft ("Public", "Sent")
+  amber: { DEFAULT: "#6B3A00", soft: "#FFE7C2" }, // "Draft", and warnings
 };

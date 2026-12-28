@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Field, Input, Select, Button, Card, Loader, BackLink } from '@/components/ui';
+import { Field, Input, Select, Textarea, Button, Card, Loader, BackLink } from '@/components/ui';
 import PhotoUploadField from '@/components/PhotoUploadField';
 import EventFlagFields from '@/components/EventFlagFields';
 import EventSeoFields from '@/components/EventSeoFields';
@@ -162,7 +162,7 @@ export default function EditEventPage() {
         <p className="mb-4 rounded-lg bg-coral/10 p-3 text-sm font-bold text-coral">This event was cancelled. It isn&apos;t on the site and can&apos;t be booked.</p>
       )}
       {isDraft && (
-        <p className="mb-4 rounded-lg bg-amber/15 p-3 text-sm text-ink">
+        <p className="mb-4 rounded-lg bg-amber-soft p-3 text-sm text-ink">
           <strong>{copiedFrom ? `This is a copy of event #${copiedFrom}, saved as a draft.` : 'This event is a draft.'}</strong>{' '}
           It isn&apos;t visible to the public or bookable until you save this form, so change the date and anything else first.
         </p>
@@ -178,7 +178,7 @@ export default function EditEventPage() {
             <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </Field>
           <Field label="Event description">
-            <textarea className="w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base outline-none sm:text-sm focus:border-plum" rows={4}
+            <Textarea rows={4}
               value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Shown to members on the event page, under the photo." />
           </Field>
@@ -187,7 +187,7 @@ export default function EditEventPage() {
           {/* Bottom-aligned: the start label names the city's clock, and a
               long city name wraps it onto a second line. */}
           {/* One above the other on a phone: side by side, the date and time box was too narrow to read. */}
-          <div className="grid items-end gap-x-3 sm:grid-cols-2">
+          <div className="grid items-end gap-x-3 sm:grid-cols-[1.25fr_1fr]">
             <Field label={`Start date & time (${cityName ?? 'event city'} time)`} error={err('startsAt')}>
               <Input type="datetime-local" required value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
                 disabled={isClosed} title={isClosed ? CLOSED_EVENT_DATE_MESSAGE : undefined}
@@ -262,7 +262,7 @@ export default function EditEventPage() {
             </div>
           )}
           {pendingNotice ? (
-            <div className="rounded-lg bg-amber/15 p-3 text-sm text-ink">
+            <div className="rounded-lg bg-amber-soft p-3 text-sm text-ink">
               <p className="mb-3 font-bold">{pendingNotice}</p>
               <div className="flex gap-2">
                 <Button type="button" onClick={(ev) => handleSave(ev, true)} disabled={saving} loading={saving}>{saving ? 'Saving…' : 'Save and notify them'}</Button>

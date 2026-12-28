@@ -7,6 +7,7 @@ import { timeZoneForCity } from '@/lib/timezone';
 import { countOf } from '@/lib/plural';
 import type { CommissionReport } from '@/lib/reports/commissions';
 import { useStaff, useCityChoices } from '@/components/StaffContext';
+import { tabClass } from '@/components/site/button';
 import {
   CATEGORY_OPTIONS, GROUP_OPTIONS, REPORT_TYPES, reportProblem,
   type Dimension, type ReportType, type Metrics, type CategoryRow, type Overview, type OverviewRow,
@@ -183,8 +184,8 @@ export default function ReportsPage() {
       )}
 
       <div className="mb-6 flex gap-2 print:hidden">
-        <button onClick={() => setTab('summary')} className={`rounded-full px-4 py-2 text-sm font-bold ${tab === 'summary' ? 'bg-plum text-white' : 'bg-plum/10 text-plum'}`}>Summary</button>
-        <button onClick={() => setTab('event')} className={`rounded-full px-4 py-2 text-sm font-bold ${tab === 'event' ? 'bg-plum text-white' : 'bg-plum/10 text-plum'}`}>Per-event</button>
+        <button onClick={() => setTab('summary')} className={tabClass(tab === 'summary')}>Summary</button>
+        <button onClick={() => setTab('event')} className={tabClass(tab === 'event')}>Per-event</button>
       </div>
 
       {tab === 'summary' && (
@@ -226,7 +227,7 @@ export default function ReportsPage() {
 
             <Card>
               <h2 className="mb-3 font-extrabold text-ink">Restrict to</h2>
-              <div className="grid grid-cols-2 gap-x-4 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-4 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
                 <Field label="Location">
                   <Select value={filters.cityId} onChange={(e) => setFilters({ ...filters, cityId: e.target.value, venueId: '' })}>
                     <option value="">All</option>{cityChoices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -290,7 +291,7 @@ export default function ReportsPage() {
               {/* Five across: revenue alone didn't answer "did the night make
                   money?" — expenses and profit are what Gil reports on. Built
                   with the table's own rules, so its totals agree with the table. */}
-              <div className="mb-2 grid grid-cols-2 gap-4 sm:grid-cols-5">
+              <div className="mb-2 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
                 <StatBox label="Attendees" value={summary.totals.attendees.toLocaleString()} />
                 <StatBox label="Revenue" value={money(summary.totals.revenue)} />
                 <StatBox label="Expenses" value={summary.totals.expenses === null ? '-' : money(summary.totals.expenses)} />
@@ -362,7 +363,7 @@ export default function ReportsPage() {
                     : 'This event hasn’t happened yet, so its figures are 0 until it has.'}
                 </p>
               )}
-              <div className="mb-6 grid grid-cols-3 gap-4 print:hidden">
+              <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 print:hidden">
                 <StatBox label="Attended" value={eventReport.attended} />
                 <StatBox label="Gender split" value={`${eventReport.men}M · ${eventReport.women}F`} />
                 <StatBox label="Match rate" value={eventReport.matchRate === null ? 'Results not in yet' : pct(eventReport.matchRate)} />
@@ -653,7 +654,7 @@ function EventPicker({ events, search, onSearch, selected, onSelect }: {
 
 function ReportTable({ title, rows }: { title: string; rows: OverviewRow[] }) {
   return (
-    <Card>
+    <Card className="overflow-x-auto">
       <h2 className="mb-3 font-extrabold text-ink">{title}</h2>
       <table className="w-full text-sm">
         <thead className="text-left text-xs font-bold uppercase text-ink/40">

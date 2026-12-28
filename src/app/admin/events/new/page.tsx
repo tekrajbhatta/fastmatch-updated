@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Field, Input, Select, Button, Card, BackLink } from '@/components/ui';
+import { Field, Input, Select, Textarea, Button, Card, BackLink } from '@/components/ui';
 import PhotoUploadField from '@/components/PhotoUploadField';
 import EventFlagFields from '@/components/EventFlagFields';
 import EventSeoFields from '@/components/EventSeoFields';
@@ -125,7 +125,7 @@ export default function NewEventPage() {
             <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ages 28–40, Sydney CBD" />
           </Field>
           <Field label="Event description">
-            <textarea className="w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base outline-none sm:text-sm focus:border-plum" rows={4}
+            <Textarea rows={4}
               value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Shown to members on the event page, under the photo." />
           </Field>
@@ -134,7 +134,7 @@ export default function NewEventPage() {
           {/* Bottom-aligned: the start label names the city's clock, and a
               long city name wraps it onto a second line. */}
           {/* One above the other on a phone: side by side, the date and time box was too narrow to read. */}
-          <div className="grid items-end gap-x-3 sm:grid-cols-2">
+          <div className="grid items-end gap-x-3 sm:grid-cols-[1.25fr_1fr]">
             <Field label={`Start date & time (${cityName ?? 'event city'} time)`} error={err('startsAt')}>
               <Input type="datetime-local" required value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
             </Field>

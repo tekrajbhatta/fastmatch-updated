@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand';
+import { BRAND_TAGLINE } from '@/lib/brand';
+import { Icon } from '@/components/Icon';
 import { siteHeaderLayout } from '@/components/siteHeaderLayout';
 
 // Header, footer and page frame for every route.
@@ -18,23 +19,25 @@ import { siteHeaderLayout } from '@/components/siteHeaderLayout';
 // `isLoggedIn` is resolved in the root layout, server-side, so the correct
 // nav is in the very first HTML response.
 //
-// Member-facing pages run edge to edge — most open with a full-width plum
-// band — so each one lays out its own container (see components/site).
+// Member-facing pages run edge to edge, so each one lays out its own
+// container (see components/site).
 
-// Admin screens use a wider container than the rest of the site
-// (admin/layout.tsx: max-w-[1400px]). The header matches it on those routes
-// so the right-aligned nav lines up with the edge of the content below it
-// rather than stopping short of it.
-const ADMIN_CONTAINER = 'max-w-[1400px] px-6 md:px-10';
-const SITE_CONTAINER = 'max-w-[1264px] px-5 md:px-8';
+// Gil and the franchisees get a wider header and footer than the rest of the
+// site, the same width as the admin's pages (admin/layout.tsx), wherever they
+// are: the admin's menu needs the room.
+const STAFF_CONTAINER = 'max-w-[1440px] px-[clamp(20px,2.8vw,40px)]';
+const SITE_CONTAINER = 'max-w-[1440px] px-[clamp(20px,5.5vw,80px)]';
 
 interface NavLink { href: string; label: string }
+
+const MY_ACCOUNT: NavLink = { href: '/account', label: 'My Account' };
 
 export default function SiteChrome({
   children,
   isLoggedIn,
   isAdmin,
   isFranchisee = false,
+  initials = '',
 }: {
   children: React.ReactNode;
   isLoggedIn: boolean;
@@ -45,27 +48,39 @@ export default function SiteChrome({
   /** The viewer is a franchisee (src/lib/franchise.ts): staff too, with
       their part of the admin's menu. */
   isFranchisee?: boolean;
+  /** The member's, for their My Account button. */
+  initials?: string;
 }) {
   // Gil or a franchisee: the admin's header, footer and logo link.
   const isStaff = isAdmin || isFranchisee;
   const pathname = usePathname() ?? '';
   const isAdminRoute = pathname.startsWith('/admin');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
 
   // Following a link from the open menu lands on a new page with the menu
-  // shut, and Escape closes it without choosing anything.
+  // shut. Escape, or a tap on the page below it, closes it without choosing
+  // anything.
   useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false); };
+    const onTap = (e: PointerEvent) => { if (!header.current?.contains(e.target as Node)) setMobileOpen(false); };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onTap);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onTap);
+    };
   }, [mobileOpen]);
 
   // Three audiences, one header. The admin nav lives here rather than in
   // admin/layout.tsx so it travels with the admin onto every page — an admin
   // who clicked the logo through to the homepage previously got the member
   // menu and had to type /admin to get back.
+  //
+  // My Account isn't in these lists: it has its own button at the right, and
+  // closes the list in the phone menu.
   const navLinks: NavLink[] = isAdmin
     ? [
         // Gil's order. The dashboard's cards follow it too.
@@ -81,7 +96,6 @@ export default function SiteChrome({
         { href: '/admin/seo', label: 'SEO' },
         { href: '/admin/feedback', label: 'Member Feedback' },
         { href: '/admin/reports', label: 'Reports' },
-        { href: '/account', label: 'My Account' },
       ]
     : isFranchisee
       ? [
@@ -93,7 +107,6 @@ export default function SiteChrome({
           { href: '/admin/venues', label: 'Venues' },
           { href: '/admin/discounts', label: 'Discount codes' },
           { href: '/admin/reports', label: 'Reports' },
-          { href: '/account', label: 'My Account' },
         ]
     : isLoggedIn
       ? [
@@ -102,11 +115,12 @@ export default function SiteChrome({
           { href: '/matches', label: 'My Match History' },
           { href: '/feedback', label: 'Feedback' },
           { href: '/tell-a-friend', label: 'Tell A Friend' },
-          { href: '/account', label: 'My Account' },
         ]
       : [
           { href: '/events', label: 'Upcoming Events' },
+          { href: '/#how-it-works', label: 'How it works' },
           { href: '/contact', label: 'Contact' },
+          { href: '/login', label: 'Log In' },
         ];
 
   // The dashboard is the prefix of every admin path, so it only counts as
@@ -114,122 +128,149 @@ export default function SiteChrome({
   // pages beneath it (an event's page sits under Upcoming Events).
   const isCurrent = (href: string) =>
     href === '/admin' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const current = (href: string) => (isCurrent(href) ? 'page' as const : undefined);
 
-  const container = isAdminRoute ? ADMIN_CONTAINER : SITE_CONTAINER;
+  const container = isStaff ? STAFF_CONTAINER : SITE_CONTAINER;
   const closeMobile = () => setMobileOpen(false);
 
   // Breakpoints and sizes for this audience's header (see siteHeaderLayout).
   const bp = siteHeaderLayout(isLoggedIn, isStaff);
 
+  // A menu item: a pill, lilac on the current page.
+  const pill = (href: string) =>
+    `min-h-[44px] items-center whitespace-nowrap rounded-full text-base leading-none transition-colors hover:bg-lilac focus-ring ${
+      isCurrent(href) ? 'bg-lilac font-bold text-plum' : 'font-semibold text-ink'
+    }`;
+  const signUp = 'items-center whitespace-nowrap rounded-full bg-violet text-base font-bold leading-none text-white transition-colors hover:bg-violet-hover active:bg-violet-press focus-ring';
+  // The violet disc of the My Account button: a member's initials, or a
+  // person for staff.
+  const accountMark = (size: string, iconSize: number) => (
+    <span aria-hidden="true" className={`flex flex-none items-center justify-center rounded-full bg-violet font-extrabold leading-none text-white ${size}`}>
+      {!isStaff && initials ? initials : <Icon name="user" size={iconSize} strokeWidth={2.1} />}
+    </span>
+  );
+
   return (
     <>
-      {/* Sticky on every page, so the menu is always one tap away. Its height
-          comes from --header-h (set on <html> by the root layout), the same
-          value the homepage hero and sticky panels use to clear it.
-          print:hidden — printed reports are just the report. */}
-      <header className="sticky top-0 z-40 border-b border-line bg-white print:hidden">
-        <div className={`mx-auto flex ${container} h-[calc(var(--header-h)-1px)] items-center justify-between gap-6`}>
-          {/* The homepage for visitors and members. The logo used to point at
-              /events, which sent a logged-out visitor into the app rather
-              than to the page that explains what FastMatch is; for members
-              their events are still one click away via the nav. An admin's
-              home is the dashboard, so their logo goes there. */}
-          <Link href={isStaff ? '/admin' : '/'} className="flex shrink-0 rounded-md focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-plum-700">
-            <Image src="/logo.png" alt={`${BRAND_NAME}, ${BRAND_TAGLINE}`} width={200} height={61} priority className={`h-auto ${bp.logo}`} />
-          </Link>
+      {/* Sticky on every page, so the menu is always one tap away; on a wide
+          staff screen the menu bar stays and the row with the logo scrolls
+          away (siteHeaderLayout). print:hidden — printed reports are just
+          the report. */}
+      <header ref={header} className={`sticky top-0 z-40 border-line bg-white print:hidden ${bp.header}`}>
+        <div className={`mx-auto flex min-h-[78px] items-center justify-between gap-4 ${container}`}>
+          <div className="flex min-w-0 items-center gap-[18px]">
+            {/* The homepage for visitors and members. The logo used to point at
+                /events, which sent a logged-out visitor into the app rather
+                than to the page that explains what FastMatch is; for members
+                their events are still one click away via the nav. An admin's
+                home is the dashboard, so their logo goes there. */}
+            <Link
+              href={isStaff ? '/admin' : '/'}
+              aria-label={`FastMatch, ${BRAND_TAGLINE}: ${isStaff ? 'admin dashboard' : 'home page'}`}
+              className="flex min-h-[44px] items-center rounded-md focus-ring"
+            >
+              <Image src="/brand/fastmatch-logo.svg" alt="" width={532} height={153} priority className="mt-1 h-auto w-[min(191.5px,calc(44.2vw-1px))]" />
+            </Link>
+            {isStaff && (
+              <span className="hidden rounded-full bg-lilac px-[13px] py-2 text-base font-extrabold leading-none text-plum sm:block">Admin</span>
+            )}
+          </div>
 
-          <nav aria-label="Main" className={`${bp.nav} items-center ${bp.links}`}>
-            {navLinks.map((l) => {
-              const current = isCurrent(l.href);
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={current ? 'page' : undefined}
-                  className="relative whitespace-nowrap rounded-sm py-1.5 font-bold text-plum-900 hover:text-plum-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-plum-700"
-                >
+          {isStaff ? (
+            <Link href={MY_ACCOUNT.href} aria-current={current(MY_ACCOUNT.href)} className={`${bp.nav} ${pill(MY_ACCOUNT.href)} gap-[9px] border-[1.5px] border-field pl-[5px] pr-4`}>
+              {accountMark('h-8 w-8', 18)}
+              {MY_ACCOUNT.label}
+            </Link>
+          ) : (
+            <nav aria-label="Main" className={`${bp.nav} items-center gap-1`}>
+              {navLinks.map((l) => (
+                <Link key={l.href} href={l.href} aria-current={current(l.href)} className={`inline-flex ${pill(l.href)} ${bp.links}`}>
                   {l.label}
-                  {current && <span aria-hidden="true" className="absolute inset-x-0 -bottom-1 h-1 rounded bg-match-400" />}
                 </Link>
-              );
-            })}
-            {!isLoggedIn && (
-              <div className="flex gap-2.5">
-                <Link href="/login" className="flex h-11 items-center rounded-full border-[1.5px] border-plum-700 px-5 font-bold text-plum-700 transition-colors hover:bg-plum-700 hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-plum-700">Log In</Link>
-                <Link href="/register" className="flex h-11 items-center rounded-full bg-coral-600 px-5 font-bold text-white transition-colors hover:bg-coral-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-plum-700">Sign Up</Link>
-              </div>
-            )}
-          </nav>
+              ))}
+              {isLoggedIn ? (
+                <Link href={MY_ACCOUNT.href} aria-current={current(MY_ACCOUNT.href)} className={`ml-1 inline-flex ${pill(MY_ACCOUNT.href)} gap-[9px] border-[1.5px] border-field pl-[5px] pr-4`}>
+                  {accountMark('h-8 w-8 text-base tracking-[-0.02em]', 18)}
+                  {MY_ACCOUNT.label}
+                </Link>
+              ) : (
+                <Link href="/register" aria-current={current('/register')} className={`ml-1 inline-flex min-h-[44px] px-[22px] ${signUp}`}>Sign Up</Link>
+              )}
+            </nav>
+          )}
 
-          <button
-            type="button"
-            className={`${bp.burger} relative -mr-1.5 flex h-12 w-12 flex-col items-center justify-center gap-[5px] rounded-field bg-[#F3EDF9] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-plum-700`}
-            onClick={() => setMobileOpen((open) => !open)}
-            aria-expanded={mobileOpen}
-            aria-controls="site-menu"
-            aria-label="Menu"
-          >
-            {mobileOpen ? (
-              <>
-                <span aria-hidden="true" className="absolute h-[2.5px] w-[22px] rotate-45 rounded-sm bg-plum-900" />
-                <span aria-hidden="true" className="absolute h-[2.5px] w-[22px] -rotate-45 rounded-sm bg-plum-900" />
-              </>
+          <div className={`${bp.burger} flex items-center gap-2`}>
+            {isLoggedIn ? (
+              <Link href={MY_ACCOUNT.href} aria-label={MY_ACCOUNT.label} aria-current={current(MY_ACCOUNT.href)} className="flex rounded-full focus-ring">
+                {accountMark('h-11 w-11 text-[17px]', 22)}
+              </Link>
             ) : (
-              <>
-                <span aria-hidden="true" className="h-[2.5px] w-[22px] rounded-sm bg-plum-900" />
-                <span aria-hidden="true" className="h-[2.5px] w-[22px] rounded-sm bg-plum-900" />
-                <span aria-hidden="true" className="mr-2 h-[2.5px] w-[14px] rounded-sm bg-plum-900" />
-              </>
+              <Link href="/register" aria-current={current('/register')} className={`inline-flex min-h-[44px] px-[clamp(12px,calc(23vw-67.8px),22px)] ${signUp}`}>Sign Up</Link>
             )}
-          </button>
+            <button
+              type="button"
+              className="flex h-11 w-11 flex-none items-center justify-center rounded-full border-[1.5px] border-field text-ink transition-colors hover:bg-lilac focus-ring"
+              onClick={() => setMobileOpen((open) => !open)}
+              aria-expanded={mobileOpen}
+              aria-controls="site-menu"
+              aria-label="Menu"
+            >
+              <Icon name={mobileOpen ? 'close' : 'menu'} size={22} strokeWidth={1.75} />
+            </button>
+          </div>
         </div>
 
-        {mobileOpen && (
-          <div
-            id="site-menu"
-            className={`${bp.burger} absolute inset-x-0 top-full flex h-[calc(100dvh-var(--header-h)+1px)] flex-col overflow-y-auto overscroll-contain bg-plum-900 px-5 pb-8 pt-3`}
-          >
-            <nav aria-label="Main" className="flex flex-col">
+        {isStaff && (
+          <nav aria-label="Admin" className={`${bp.nav} bg-plum`}>
+            <div className={`mx-auto flex min-h-[58px] w-full items-center gap-0.5 ${isAdmin ? 'justify-between' : ''} ${container}`}>
               {navLinks.map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
-                  onClick={closeMobile}
-                  aria-current={isCurrent(l.href) ? 'page' : undefined}
-                  className={`border-b border-white/15 font-display font-bold tracking-[-0.02em] text-white hover:text-match-300 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-match-400 aria-[current=page]:text-match-300 ${
-                    isStaff ? 'py-3.5 text-[22px]' : 'py-5 text-[28px]'
+                  aria-current={current(l.href)}
+                  className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-[clamp(7px,calc(3.75vw-38.4px),13px)] text-base leading-none transition-colors focus-ring-on-dark ${
+                    isCurrent(l.href) ? 'bg-lime font-extrabold text-plum' : 'font-semibold text-white hover:bg-white/[.12]'
                   }`}
                 >
                   {l.label}
                 </Link>
               ))}
-            </nav>
-            {!isLoggedIn && (
-              <div className="mt-7 flex flex-col gap-3">
-                <Link href="/login" onClick={closeMobile} className="flex h-[54px] items-center justify-center rounded-full border-[1.5px] border-white text-[17px] font-bold text-white transition-colors hover:bg-white hover:text-plum-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-match-400">Log In</Link>
-                <Link href="/register" onClick={closeMobile} className="flex h-[54px] items-center justify-center rounded-full bg-coral-600 text-[17px] font-bold text-white transition-colors hover:bg-coral-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-match-400">Sign Up</Link>
-              </div>
-            )}
-          </div>
+            </div>
+          </nav>
+        )}
+
+        {/* The phone's menu, over the page. It scrolls by itself when the
+            staff's thirteen links are taller than the screen. */}
+        {mobileOpen && (
+          <nav
+            id="site-menu"
+            aria-label={isStaff ? 'Admin' : 'Main'}
+            className={`${bp.burger} absolute inset-x-0 top-full flex max-h-[calc(100dvh-var(--header-h))] flex-col overflow-y-auto overscroll-contain border-y border-line bg-white px-[clamp(20px,5.5vw,80px)] pb-5 pt-1 shadow-[0_24px_32px_-12px_rgba(22,10,36,0.25)]`}
+          >
+            {[...navLinks, ...(isLoggedIn ? [MY_ACCOUNT] : [])].map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={closeMobile}
+                aria-current={current(l.href)}
+                className={`flex flex-none items-center border-b border-line font-extrabold leading-none tracking-[-0.012em] text-ink transition-colors hover:text-violet focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-violet aria-[current=page]:text-violet ${
+                  isStaff ? 'min-h-[52px] text-[20px]' : 'min-h-[58px] text-[26px]'
+                }`}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         )}
       </header>
 
       {/* flex-1 makes the content area absorb any leftover viewport height, so
           the footer below it sits at the bottom of the screen rather than
-          immediately under short content.
+          immediately under short content. The admin's pages sit on the pale
+          mist background, in admin/layout.tsx's own container. */}
+      <main className={`flex flex-1 flex-col ${isAdminRoute ? 'bg-mist print:bg-white' : ''}`}>{children}</main>
 
-          Admin keeps the frame it had: admin/layout.tsx owns its own
-          max-w-[1400px] container, on the same faint lavender page
-          background as before (a white base under cream/30). */}
-      {isAdminRoute ? (
-        <div className="flex flex-1 flex-col bg-white">
-          <div className="flex-1 bg-cream/30">{children}</div>
-        </div>
-      ) : (
-        <main className="flex flex-1 flex-col">{children}</main>
-      )}
-
-      <SiteFooter isLoggedIn={isLoggedIn} isAdmin={isStaff} container={container} />
+      <SiteFooter isLoggedIn={isLoggedIn} isStaff={isStaff} container={container} />
     </>
   );
 }
@@ -239,41 +280,62 @@ export default function SiteChrome({
 // reachable from anywhere.
 function SiteFooter({
   isLoggedIn,
-  isAdmin,
+  isStaff,
   container,
 }: {
   isLoggedIn: boolean;
-  isAdmin: boolean;
+  isStaff: boolean;
   container: string;
 }) {
-  // A finger-sized target on a phone (each line is 40px tall), the same text as before.
-  const link = 'inline-flex min-h-[40px] items-center rounded-sm font-bold text-white hover:text-match-300 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-match-400 md:min-h-0';
+  const links: NavLink[] = [
+    // Staff get no navigation repeated down here: all of theirs is in the
+    // header on every page. What the footer uniquely carries is Contact and
+    // the two legal pages.
+    ...(isStaff ? [] : [
+      { href: '/events', label: 'Upcoming Events' },
+      ...(isLoggedIn ? [
+        { href: '/matches', label: 'My Match History' },
+        { href: '/feedback', label: 'Feedback' },
+        { href: '/tell-a-friend', label: 'Tell A Friend' },
+        MY_ACCOUNT,
+      ] : []),
+    ]),
+    { href: '/contact', label: 'Contact' },
+    { href: '/terms', label: 'Terms & Conditions' },
+    { href: '/privacy', label: 'Privacy Policy' },
+  ];
+  const nav = (
+    <nav aria-label="Footer" className="flex flex-wrap gap-1">
+      {links.map((l) => (
+        <Link key={l.href} href={l.href} className="inline-flex min-h-[44px] items-center rounded-full px-3.5 text-base font-semibold leading-none text-white transition-colors hover:bg-white/[.12] focus-ring-on-dark">
+          {l.label}
+        </Link>
+      ))}
+    </nav>
+  );
+  const smallPrint = `© ${new Date().getFullYear()} FastMatch. ${BRAND_TAGLINE}. Established 1999.`;
+
+  // One row for staff, as on the rest of their pages.
+  if (isStaff) {
+    return (
+      <footer className="bg-plum print:hidden">
+        <div className={`mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-[22px] ${container}`}>
+          <p className="text-base text-on-plum-faint">{smallPrint}</p>
+          {nav}
+        </div>
+      </footer>
+    );
+  }
   return (
-    <footer className="bg-plum-950 print:hidden">
-      <div className={`mx-auto flex flex-col gap-6 py-10 md:py-14 ${container}`}>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-0 text-base md:gap-y-3.5">
-          {/* An admin gets no navigation duplicated down here. All seven admin
-              destinations are already in the header on every page, so
-              repeating them would just be a second menu competing with the
-              first — the thing we removed from the admin layout. What the
-              footer uniquely carries is Contact and the two legal pages. */}
-          {!isAdmin && (
-            <>
-              <Link href="/events" className={link}>Upcoming Events</Link>
-              {isLoggedIn && <Link href="/matches" className={link}>My Match History</Link>}
-              {isLoggedIn && <Link href="/feedback" className={link}>Feedback</Link>}
-              {isLoggedIn && <Link href="/tell-a-friend" className={link}>Tell A Friend</Link>}
-              {isLoggedIn && <Link href="/account" className={link}>My Account</Link>}
-            </>
-          )}
-          <Link href="/contact" className={link}>Contact</Link>
-          <Link href="/terms" className={link}>Terms &amp; Conditions</Link>
-          <Link href="/privacy" className={link}>Privacy Policy</Link>
-        </nav>
-        <div className="h-px bg-white/[.12]" />
-        <p className="text-sm leading-relaxed text-[#BFB0D4] text-pretty">
-          © {new Date().getFullYear()} {BRAND_NAME}. {BRAND_TAGLINE}. Australia&apos;s original speed dating organizer, since 1999.
-        </p>
+    <footer className="bg-plum print:hidden">
+      <div className={`mx-auto flex flex-col gap-7 pb-10 pt-14 ${container}`}>
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <Link href="/" aria-label="FastMatch: home page" className="inline-flex min-h-[44px] items-center rounded-md focus-ring-on-dark">
+            <Image src="/brand/fastmatch-logo-no-tagline-on-dark.svg" alt="" width={532} height={90} className="h-auto w-[149px]" />
+          </Link>
+          {nav}
+        </div>
+        <p className="border-t border-white/[.16] pt-6 text-base text-on-plum-faint">{smallPrint}</p>
       </div>
     </footer>
   );

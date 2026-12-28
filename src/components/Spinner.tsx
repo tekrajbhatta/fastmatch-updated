@@ -1,6 +1,6 @@
 // Loading indicators shared by the member site and admin. Colour comes from
 // the surrounding text (currentColor) unless a class says otherwise, so the
-// same spinner works inside a coral button, on plum, or in admin's palette.
+// same spinner works inside a violet button, on plum, or beside grey text.
 
 /** A small spinning ring. Decorative: pair it with visible text or an aria-label on its container. */
 export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {
@@ -25,7 +25,7 @@ export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {
  * measured yet.
  */
 export function ProgressBar({
-  value, max, label, trackClassName = 'bg-plum/10', barClassName = 'bg-plum',
+  value, max, label, trackClassName = 'bg-ink/10', barClassName = 'bg-violet',
 }: {
   value?: number;
   max?: number;

@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { Field, Input, Select, Button, Card, Badge, Loader, BackLink } from '@/components/ui';
+import { tabClass } from '@/components/site/button';
 import BlastTestSend from '@/components/BlastTestSend';
 import BlastSendProgress, { blastOutcome } from '@/components/BlastSendProgress';
 import { ProgressBar } from '@/components/Spinner';
@@ -363,9 +364,9 @@ function ViewBlastInner() {
         </div>
       )}
 
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         {(['details', 'send', 'history', 'clicks'] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === t ? 'bg-plum text-white' : 'bg-plum/10 text-plum'}`}>
+          <button key={t} onClick={() => setTab(t)} className={tabClass(tab === t)}>
             {t === 'details' ? 'Preview' : t.charAt(0).toUpperCase() + t.slice(1)}
           </button>
         ))}
@@ -408,7 +409,7 @@ function ViewBlastInner() {
       )}
 
       {smsCredits !== null && (
-        <div className="mb-4 rounded-lg bg-amber/10 p-3 text-center text-sm text-amber">
+        <div className="mb-4 rounded-lg bg-amber-soft p-3 text-center text-sm text-amber">
           SMS provider indicates {smsCredits.toLocaleString()} credits remaining (not a dollar value).
         </div>
       )}

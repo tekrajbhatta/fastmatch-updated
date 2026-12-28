@@ -4,6 +4,7 @@ import { getCurrentMember } from '@/lib/auth';
 import { Container, DecorDisc, DecorRing } from '@/components/site/layout';
 import { ButtonLink } from '@/components/site/button';
 import JsonLd from '@/components/site/JsonLd';
+import ScrollToHash from '@/components/site/ScrollToHash';
 import { organizationJsonLd } from '@/lib/seo';
 import { pageMetadata } from '@/lib/seoMetadata';
 
@@ -31,6 +32,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={organizationJsonLd()} />
+      <ScrollToHash />
       {/* Hero. Header + hero fill the screen exactly (.hero-fill: 100dvh
           minus --header-h); the next section starts just below the fold.
           Phones: the text sits at the bottom and the photo fills whatever
@@ -98,8 +100,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* How it works — explainer video + the real 6-step flow */}
-      <section className="bg-cream-50 py-[clamp(64px,7.8vw,112px)]">
+      {/* How it works — explainer video + the real 6-step flow. The id is
+          where the visitors' menu goes (SiteChrome). */}
+      <section id="how-it-works" className="bg-cream-50 py-[clamp(64px,7.8vw,112px)]">
         <Container>
           <h2 className="mb-[clamp(28px,3.3vw,48px)] font-display text-[clamp(34px,3.9vw,56px)] font-extrabold leading-none tracking-[-0.03em] text-ink-900">
             How it works

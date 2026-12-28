@@ -1,39 +1,75 @@
 import type { Config } from 'tailwindcss';
-import { BRAND_COLORS, SITE_PALETTE } from './src/lib/brand';
+import plugin from 'tailwindcss/plugin';
+import { SITE_PALETTE as C } from './src/lib/brand';
+
+// The arrow of a drop-down, drawn on the <select> itself: the icon set's
+// chevron (components/Icon.tsx) turned down, in violet.
+const chevron = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${C.violet.DEFAULT}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 9l6.5 6.5L18.5 9"/></svg>`;
 
 const config: Config = {
   content: ['./src/app/**/*.{ts,tsx}', './src/components/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        // The original single colours stay as each family's DEFAULT, so every
-        // existing class (text-plum, bg-cream/50, bg-coral …) renders exactly
-        // as before on the admin screens. The numbered shades are the
-        // member-facing redesign's palette.
-        ink: { DEFAULT: BRAND_COLORS.ink, ...SITE_PALETTE.ink },
-        plum: { DEFAULT: BRAND_COLORS.plum, ...SITE_PALETTE.plum },
-        'plum-dark': BRAND_COLORS.plumDark,
-        green: BRAND_COLORS.green,
-        'green-dark': BRAND_COLORS.greenDark,
-        amber: BRAND_COLORS.amber,
-        coral: { DEFAULT: BRAND_COLORS.redCta, ...SITE_PALETTE.coral },
-        cream: { DEFAULT: BRAND_COLORS.cream, ...SITE_PALETTE.cream },
-        match: SITE_PALETTE.match,
-        field: SITE_PALETTE.field,
-        line: SITE_PALETTE.line,
-        ring: SITE_PALETTE.ring,
-        error: SITE_PALETTE.error,
+        ...C,
+
+        // OLD NAMES, on the way out. The pages are being rebuilt in batches
+        // (redesign-progress.md); until a page's turn, its old classes show
+        // the nearest new colour. Don't use these in new work. Each goes once
+        // a search shows nothing uses it (batch 19 at the latest).
+        plum: { DEFAULT: C.plum, 50: C.mist, 100: C.lilac.DEFAULT, 200: C['on-plum'].DEFAULT, 700: C.violet.DEFAULT, 900: C.plum, 950: C.plum },
+        ink: { ...C.ink, 500: C.ink.soft, 600: C.ink.soft, 900: C.ink.DEFAULT },
+        error: { ...C.error, 100: C.error.soft, 700: C.error.DEFAULT },
+        match: { 300: C.lime.DEFAULT, 400: C.lime.DEFAULT },
+        coral: { DEFAULT: C.error.DEFAULT, 600: C.violet.DEFAULT, 700: C.violet.hover },
+        cream: { DEFAULT: C.lilac.DEFAULT, 50: '#FFFFFF', 100: C.mist },
+        green: C.lime.DEFAULT,
+        'green-dark': C.moss,
       },
       fontFamily: {
-        // Both loaded with next/font in the root layout.
+        // Plus Jakarta Sans, loaded with next/font in the root layout.
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+        // The old headings' font: the same family now. Goes with the old names above.
+        display: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+      },
+      // The design's type scale. Sizes with vw grow with the screen between
+      // the phone and desktop designs. Nothing on the site is smaller than
+      // text-base (16px), except the note under a price (14px).
+      fontSize: {
+        h1: ['clamp(46px, 5vw, 72px)', { lineHeight: '1', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'h1-lg': ['clamp(48px, 5.8vw, 86px)', { lineHeight: '0.98', letterSpacing: '-0.035em', fontWeight: '800' }], // Contact, the visitors' Upcoming Events
+        h2: ['clamp(30px, 3vw, 42px)', { lineHeight: '1.06', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'h2-home': ['clamp(34px, 3.8vw, 54px)', { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'h1-admin': ['38px', { lineHeight: '1.1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'h2-admin': ['21px', { lineHeight: '1.25', letterSpacing: '-0.012em', fontWeight: '800' }],
+        panel: ['28px', { lineHeight: '1.1', letterSpacing: '-0.012em', fontWeight: '800' }],
+        step: ['24px', { lineHeight: '1.2', letterSpacing: '-0.012em', fontWeight: '800' }],
+        card: ['22px', { lineHeight: '1.25', letterSpacing: '-0.012em', fontWeight: '800' }],
+        title: ['18px', { lineHeight: '1.3', letterSpacing: '-0.006em', fontWeight: '800' }],
+        intro: ['18.5px', { lineHeight: '1.55' }],
       },
       borderRadius: {
         field: '14px',
+        tile: '16px', // date tiles, notices
+        admin: '20px', // the admin's cards and tables
+        photo: '22px', // tickets on photos, gallery photos, question boxes
         card: '24px',
-        // One tight corner: a speech bubble, the brand's signature shape.
-        bubble: '28px 28px 28px 6px',
+        panel: '28px', // form panels, step cards, the booked-in ticket
+        hero: '34px',
+        bubble: '28px', // old name for panel
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(62, 10, 99, 0.12), 0 14px 36px rgba(62, 10, 99, 0.12)',
+        flat: '0 1px 2px rgba(62, 10, 99, 0.12)', // the admin's cards
+        float: '0 18px 44px rgba(22, 10, 36, 0.28)', // over a photo or the page
+        photo: '0 1px 2px rgba(62, 10, 99, 0.12), 0 14px 36px rgba(62, 10, 99, 0.12)', // old name for card
+      },
+      // Soft light in a page's top corner, over the colour set with it.
+      backgroundImage: {
+        chevron: `url("data:image/svg+xml,${encodeURIComponent(chevron)}")`,
+        glow: 'radial-gradient(48% 90% at 94% 0%, rgba(217, 194, 255, 0.55) 0%, rgba(217, 194, 255, 0) 72%)', // over white: a page's heading
+        'glow-form': 'radial-gradient(46% 62% at 98% 0%, rgba(217, 194, 255, 0.55) 0%, rgba(217, 194, 255, 0) 72%)', // over mist: a page with a form panel
+        'glow-plum': 'radial-gradient(60% 150% at 100% 0%, rgba(125, 58, 193, 0.6) 0%, rgba(62, 10, 99, 0) 72%)', // over plum: the booked-in ticket
       },
       // The indeterminate progress bar's sliding stripe (components/Spinner).
       keyframes: {
@@ -45,15 +81,13 @@ const config: Config = {
       animation: {
         indeterminate: 'indeterminate 1.3s ease-in-out infinite',
       },
-      boxShadow: {
-        card: '0 18px 36px -22px rgb(45 24 72 / .45)',
-        cta: '0 10px 24px -14px rgb(210 59 42 / .9)',
-        panel: '0 24px 48px -30px rgb(45 24 72 / .4)',
-        photo: '0 14px 30px -18px rgb(45 24 72 / .5)',
-      },
     },
   },
-  plugins: [],
+  plugins: [
+    // `off:` — a button that can't be used now. Not one that's busy: while its
+    // work runs it keeps its colour and shows a spinner (aria-busy).
+    plugin(({ addVariant }) => addVariant('off', '&:disabled:not([aria-busy="true"])')),
+  ],
 };
 
 export default config;

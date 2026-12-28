@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { Field } from '@/components/ui';
+import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
+import { wordButtonClass } from '@/components/site/button';
 
 /**
  * Photo picker for a blast, shared by the create and edit screens so the two
@@ -49,17 +51,17 @@ export default function PhotoUploadField({
   return (
     <Field label={label}>
       {value ? (
-        <div className="flex items-start gap-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {/* Plain <img>, not next/image: this is a runtime-uploaded file
               served from outside public/, so there is nothing for the image
               optimiser to know about at build time. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {/* Logos are shown whole on white; photos are cropped to fill. */}
-          <img src={value} alt="" className={`h-24 w-24 rounded-lg ${/logo/i.test(label) ? 'border border-ink/10 bg-white object-contain p-1' : 'object-cover'}`} />
+          <img src={value} alt="" className={`h-24 w-24 rounded-tile ${/logo/i.test(label) ? 'border border-line bg-white object-contain p-1' : 'object-cover'}`} />
           <button
             type="button"
             onClick={() => { onChange(''); setError(null); }}
-            className="text-sm font-bold text-coral hover:underline"
+            className={wordButtonClass(true)}
           >
             Remove {label.toLowerCase()}
           </button>
@@ -70,13 +72,18 @@ export default function PhotoUploadField({
           accept="image/jpeg,image/png,image/webp"
           disabled={uploading}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
-          className="w-full cursor-pointer text-sm text-ink/70 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-plum/10 file:px-3 file:py-2 file:text-sm file:font-bold file:text-plum hover:file:bg-plum/20"
+          className="w-full cursor-pointer rounded-full text-base text-ink-soft focus-ring file:mr-3 file:h-11 file:cursor-pointer file:rounded-full file:border-[1.5px] file:border-solid file:border-ink file:bg-white file:px-[18px] file:text-base file:font-bold file:text-ink hover:file:bg-lilac disabled:cursor-not-allowed"
         />
       )}
-      {uploading && <p role="status" className="mt-1 flex items-center gap-1.5 text-xs text-ink/50"><Spinner className="h-3.5 w-3.5 text-plum" />Uploading and optimising…</p>}
-      {error && <p className="mt-1 text-xs font-medium text-coral">{error}</p>}
+      {uploading && <p role="status" className="mt-2 flex items-center gap-2 text-base text-ink-soft"><Spinner className="h-4 w-4 text-violet" />Uploading and optimising…</p>}
+      {error && (
+        <p className="mt-2 flex items-start gap-1.5 text-base font-semibold leading-[1.3] text-error">
+          <Icon name="alert" size={16} className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      )}
       {!value && !uploading && !error && (
-        <p className="mt-1 text-xs text-ink/50">{hint}</p>
+        <p className="mt-2 text-base leading-snug text-ink-soft">{hint}</p>
       )}
     </Field>
   );

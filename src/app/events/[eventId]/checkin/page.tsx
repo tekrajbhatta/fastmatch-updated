@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Container, DecorRing, FormCard, SplitLayout, PageLoader } from '@/components/site/layout';
+import { Container, DecorRing, FormCard, MessagePage, PageLoader, SplitLayout } from '@/components/site/layout';
 import { FormError } from '@/components/site/form';
 import { Button, ButtonLink, buttonClass, linkClass } from '@/components/site/button';
 import { eventClock } from '@/lib/timezone';
@@ -228,12 +228,10 @@ export default function CheckinPage() {
   // shouldn't have to find their way back.
   if (!me) {
     return (
-      <Container className="flex justify-center py-[clamp(48px,7vw,96px)]">
-        <FormCard className="text-center">
-          <p className="text-base text-ink-600">Please log in to check in for the event.</p>
-          <ButtonLink href={`/login?next=${encodeURIComponent(`/events/${eventId}/checkin`)}`} block>Log in</ButtonLink>
-        </FormCard>
-      </Container>
+      <MessagePage>
+        <p className="text-base text-ink-600">Please log in to check in for the event.</p>
+        <ButtonLink href={`/login?next=${encodeURIComponent(`/events/${eventId}/checkin`)}`} block>Log in</ButtonLink>
+      </MessagePage>
     );
   }
 

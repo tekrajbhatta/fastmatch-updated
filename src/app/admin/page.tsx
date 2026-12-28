@@ -59,7 +59,7 @@ export default async function AdminDashboard() {
                 {e.results === 'sent' && <p className="mt-1 text-sm font-bold text-green-dark">{RESULTS_SENT_MESSAGE}</p>}
                 {e.results === 'not-all-emailed' && <p className="mt-1 text-sm font-bold text-coral">{RESULTS_NOT_ALL_EMAILED_MESSAGE}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Link href={`/admin/events/${e.id}/bookings`} className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg bg-coral px-3 text-sm font-bold text-white hover:bg-coral/90">Bookings</Link>
+                  <Link href={`/admin/events/${e.id}/bookings`} className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg bg-violet px-3 text-sm font-bold text-white hover:bg-violet-hover">Bookings</Link>
                   {!e.noMatches && (
                     <Link href={`/admin/events/${e.id}/checkin-qr`} className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg border border-plum px-3 text-sm font-bold text-plum hover:bg-plum/5">Check-in QR</Link>
                   )}

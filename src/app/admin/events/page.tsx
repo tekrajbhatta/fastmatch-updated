@@ -124,7 +124,7 @@ export default function AdminEventsPage() {
       {madeEvent && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-green/15 p-3 text-sm text-ink">
           <span><b>Event #{madeEvent.number} is saved.</b> Make an ad for it to post on social media?</span>
-          <a href={`/admin/social-ads?event=${madeEvent.id}`} className="inline-flex min-h-[40px] items-center rounded-lg bg-coral px-4 font-bold text-white hover:bg-coral/90">Make an ad</a>
+          <a href={`/admin/social-ads?event=${madeEvent.id}`} className="inline-flex min-h-[40px] items-center rounded-lg bg-violet px-4 font-bold text-white hover:bg-violet-hover">Make an ad</a>
         </div>
       )}
 

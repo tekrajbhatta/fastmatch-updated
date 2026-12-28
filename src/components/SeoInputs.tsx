@@ -1,4 +1,4 @@
-import { Field, Input } from '@/components/ui';
+import { Field, Input, Textarea } from '@/components/ui';
 import { SEO_MAX, type SeoFields } from '@/lib/seo';
 
 export type SeoForm = { [K in keyof SeoFields]: string };
@@ -24,9 +24,8 @@ export default function SeoInputs({ value, onChange, blank, errors = {} }: {
         {hint('metaTitle', 60)}
       </Field>
       <Field label="Meta description" error={errors.metaDescription}>
-        <textarea aria-label="Meta description" rows={3} maxLength={SEO_MAX.metaDescription} value={value.metaDescription} placeholder={blank?.metaDescription}
-          onChange={(e) => onChange({ metaDescription: e.target.value })}
-          className="w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base text-ink outline-none focus:border-plum sm:text-sm" />
+        <Textarea aria-label="Meta description" rows={3} maxLength={SEO_MAX.metaDescription} value={value.metaDescription} placeholder={blank?.metaDescription}
+          onChange={(e) => onChange({ metaDescription: e.target.value })} />
         {hint('metaDescription', 160)}
       </Field>
       <Field label="Keywords" error={errors.keywords}>

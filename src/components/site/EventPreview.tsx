@@ -26,7 +26,6 @@ export default function EventPreview({ event }: {
     <>
       <PageHero
         back={{ href: '/events', label: 'Back to upcoming events' }}
-        size="event"
         eyebrow={event.theme.name}
         title={event.name}
         lead={venueLineWithCity(event.venue, event.city.name)}

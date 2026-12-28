@@ -27,7 +27,7 @@ export interface MemberTableEvent {
   city: { name: string };
 }
 
-// View is the plum outline, Book the coral primary — the row's main action.
+// View is the ink outline, Book the violet primary — the row's main action.
 const VIEW = buttonClass({ variant: 'secondary', size: 'sm' });
 const BOOK = buttonClass({ variant: 'primary', size: 'sm' });
 // "Booked in" / "Sold out" are statuses, not buttons: speech-bubble pills.

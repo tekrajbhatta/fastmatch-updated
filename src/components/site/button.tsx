@@ -2,47 +2,57 @@ import Link from 'next/link';
 import type { ButtonHTMLAttributes, ComponentProps } from 'react';
 import { Spinner } from '@/components/Spinner';
 
-// Buttons for the member-facing site (the redesign's style guide). Admin
-// keeps its own in components/ui.tsx.
+// Buttons for the whole site. Admin's own <Button> (components/ui.tsx) is
+// drawn with buttonClass too.
 //
-// Primary (coral) is the one main action per view; secondary is the plum
-// outline; `light` is the white outline used on plum panels. Always pill
-// shaped. Heights: hero 56 · forms 54 · header 44 · sm 36 (table rows).
-// Disabled uses a neutral fill so it can't be mistaken for a pale primary.
+// Always pill shaped, with no shadow. Primary (violet) is the one main action
+// per view; on plum (`onDark`) it's lime with plum text. Secondary is the ink
+// outline, `light` the white outline used on plum, and `danger` the red
+// outline for removing or cancelling something.
+//
+// One that can't be used now has a dashed edge and no fill (the `off:`
+// variant, tailwind.config.ts). One that's busy keeps its colour and shows a
+// spinner.
 
-export type ButtonVariant = 'primary' | 'secondary' | 'light';
-export type ButtonSize = 'hero' | 'form' | 'header' | 'sm';
+export type ButtonVariant = 'primary' | 'secondary' | 'light' | 'danger';
+export type ButtonSize = 'hero' | 'form' | 'section' | 'card' | 'sm';
 
 interface ButtonStyle {
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Full width. */
   block?: boolean;
-  /** Sitting on a plum panel: the focus outline turns lime so it stays visible. */
+  /** Sitting on a plum panel. */
   onDark?: boolean;
+  /** A label too long for one line on a phone may go onto two. */
+  wrap?: boolean;
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    'bg-coral-600 text-white shadow-cta hover:bg-coral-700 disabled:bg-[#E9E4EC] disabled:text-[#6B6273] disabled:shadow-none',
-  secondary:
-    'border-[1.5px] border-plum-700 text-plum-700 hover:bg-plum-700 hover:text-white disabled:border-[#B9AFC1] disabled:bg-transparent disabled:text-[#6B6273]',
-  light: 'border-[1.5px] border-white/90 text-white hover:bg-white hover:text-plum-900',
+  primary: 'bg-violet text-white hover:bg-violet-hover active:bg-violet-press',
+  secondary: 'border-[1.5px] border-ink text-ink hover:bg-lilac',
+  light: 'border-[1.5px] border-white text-white hover:bg-white/[.12]',
+  danger: 'border-[1.5px] border-error text-error hover:bg-error-soft',
 };
+const PRIMARY_ON_DARK = 'bg-lime text-plum hover:bg-lime-hover active:bg-lime-press';
 
 const SIZES: Record<ButtonSize, string> = {
-  hero: 'h-14 px-7 text-[17px]',
-  form: 'h-[54px] px-7 text-[17px]',
-  header: 'h-11 px-5 text-base',
-  sm: 'h-9 px-4 text-sm',
+  hero: 'min-h-[58px] px-[30px] text-[17.5px]',
+  form: 'min-h-[56px] px-[26px] text-[17px]',
+  section: 'min-h-[52px] px-[26px] text-[16.5px]',
+  // On an event card, and everywhere in admin.
+  card: 'min-h-[48px] px-5 text-base',
+  // In a table row.
+  sm: 'min-h-[44px] px-[18px] text-base',
 };
 
-export function buttonClass({ variant = 'primary', size = 'form', block = false, onDark = false }: ButtonStyle = {}) {
+export function buttonClass({ variant = 'primary', size = 'form', block = false, onDark = false, wrap = false }: ButtonStyle = {}) {
   return [
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-center font-bold transition-colors',
-    'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] disabled:cursor-not-allowed',
-    onDark ? 'focus-visible:outline-match-400' : 'focus-visible:outline-plum-700',
-    VARIANTS[variant],
+    'inline-flex items-center justify-center gap-2.5 rounded-full text-center font-bold tracking-[-0.005em] transition-colors',
+    'disabled:cursor-not-allowed off:border-2 off:border-dashed off:bg-transparent',
+    onDark ? 'focus-ring-on-dark off:border-white/70 off:text-white' : 'focus-ring off:border-field off:text-ink-soft',
+    wrap ? 'py-2.5 leading-tight' : 'whitespace-nowrap leading-none',
+    onDark && variant === 'primary' ? PRIMARY_ON_DARK : VARIANTS[variant],
     SIZES[size],
     block ? 'w-full' : '',
   ].join(' ');
@@ -53,10 +63,10 @@ export function buttonClass({ variant = 'primary', size = 'form', block = false,
     spinner beside the label while its work is in progress; disabling the
     button meanwhile stays the caller's call, as it always was. */
 export function Button({
-  variant, size, block, onDark, loading = false, className = '', children, ...props
+  variant, size, block, onDark, wrap, loading = false, className = '', children, ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle & { loading?: boolean }) {
   return (
-    <button {...props} aria-busy={loading || undefined} className={`${buttonClass({ variant, size, block, onDark })} ${className}`}>
+    <button {...props} aria-busy={loading || undefined} className={`${buttonClass({ variant, size, block, onDark, wrap })} ${className}`}>
       {loading && <Spinner className="h-[1.15em] w-[1.15em]" />}
       {children}
     </button>
@@ -65,15 +75,34 @@ export function Button({
 
 /** A link that looks like a button. */
 export function ButtonLink({
-  variant, size, block, onDark, className = '', ...props
+  variant, size, block, onDark, wrap, className = '', ...props
 }: ComponentProps<typeof Link> & ButtonStyle) {
-  return <Link {...props} className={`${buttonClass({ variant, size, block, onDark })} ${className}`} />;
+  return <Link {...props} className={`${buttonClass({ variant, size, block, onDark, wrap })} ${className}`} />;
 }
 
-/** Inline text link on a light background. */
-export const linkClass =
-  'rounded-sm font-bold text-plum-700 underline underline-offset-[3px] hover:text-plum-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-plum-700';
+/** One of a set of choices that stays pressed (an age group, a month, an
+    event type). Say which one is chosen with aria-pressed as well. */
+export function chipClass(selected: boolean) {
+  return `inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full border-[1.5px] px-[18px] text-base font-bold leading-none transition-colors focus-ring ${
+    selected ? 'border-plum bg-plum text-white' : 'border-field text-ink hover:bg-lilac'
+  }`;
+}
 
-/** Inline text link on a plum panel. */
-export const linkOnDarkClass =
-  'rounded-sm font-bold text-match-300 underline underline-offset-[3px] hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-match-400';
+/** One of a page's tabs (a blast's Preview, Send, Clicks and History). */
+export function tabClass(selected: boolean) {
+  return `inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full px-4 text-base font-bold leading-none transition-colors focus-ring sm:px-5 ${
+    selected ? 'bg-plum text-white' : 'bg-lilac text-plum hover:bg-lilac-deep'
+  }`;
+}
+
+/** A word that does something, in a table row or under a picture ("Edit",
+    "Duplicate"). Removing something is red. */
+export function wordButtonClass(danger = false) {
+  return `inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-[10px] px-2 text-base font-bold leading-none underline-offset-4 hover:underline focus-ring disabled:cursor-not-allowed disabled:text-ink-soft disabled:no-underline ${
+    danger ? 'text-error' : 'text-violet'
+  }`;
+}
+
+/** Inline text link. */
+export const linkClass =
+  'rounded-sm font-bold text-violet underline decoration-2 underline-offset-4 transition-colors hover:text-violet-hover focus-ring';

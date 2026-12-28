@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Field, Input, Select, Button, Card, Badge, Loader } from '@/components/ui';
+import { Field, Input, Select, Textarea, Button, Card, TableCard, Badge, Loader } from '@/components/ui';
+import { wordButtonClass } from '@/components/site/button';
 import PhotoUploadField from '@/components/PhotoUploadField';
 import { Spinner } from '@/components/Spinner';
 import Modal from '@/components/Modal';
@@ -169,12 +170,11 @@ export default function AdminVenuesPage() {
               </Field>
             </div>
             <Field label="Description">
-              <textarea
+              <Textarea
                 rows={4}
                 value={form.description}
                 onChange={(e) => set({ description: e.target.value })}
                 placeholder="A few words about the venue: the setting, the drinks, how to find it."
-                className="w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base outline-none sm:text-sm focus:border-plum"
               />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -237,44 +237,44 @@ export default function AdminVenuesPage() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-ink/10 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-cream/50 text-left text-xs font-bold uppercase text-ink/50">
+        <TableCard>
+          <table className="admin-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3">Venue</th><th className="px-4 py-3">City</th>
-                <th className="px-4 py-3">Address</th><th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Events</th><th className="px-4 py-3"></th>
+                <th>Venue</th><th>City</th>
+                <th>Address</th><th>Contact</th>
+                <th>Events</th><th></th>
               </tr>
             </thead>
             <tbody>
               {venues.map((v) => (
-                <tr key={v.id} className="border-t border-ink/5">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
+                <tr key={v.id}>
+                  <td>
+                    <div className="flex items-center gap-3.5">
                       {(v.logoUrl || v.imageUrl) && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={(v.logoUrl || v.imageUrl)!} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />
+                        <img src={(v.logoUrl || v.imageUrl)!} alt="" className="h-[42px] w-[42px] shrink-0 rounded-full object-cover" />
                       )}
-                      <span className="font-bold text-ink">{v.name}</span>
+                      <span className="text-[17px] font-bold leading-[1.35] text-ink">{v.name}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-ink/60">{v.city.name}</td>
-                  <td className="px-4 py-3 text-ink/60">{v.address ?? <span className="text-ink/30">-</span>}</td>
-                  <td className="px-4 py-3 text-ink/60">
+                  <td>{v.city.name}</td>
+                  <td>{v.address ?? '-'}</td>
+                  <td>
                     {v.phone ?? ''}{v.phone && v.websiteUrl ? ' · ' : ''}{v.websiteUrl ?? ''}
-                    {!v.phone && !v.websiteUrl && <span className="text-ink/30">-</span>}
+                    {!v.phone && !v.websiteUrl && '-'}
                   </td>
-                  <td className="px-4 py-3"><Badge tone={v._count.events > 0 ? 'green' : 'muted'}>{v._count.events}</Badge></td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <button onClick={() => startEdit(v)} className="text-sm font-bold text-plum hover:underline">Edit</button>
+                  <td><Badge tone={v._count.events > 0 ? 'green' : 'muted'}>{v._count.events}</Badge></td>
+                  <td className="whitespace-nowrap text-right">
+                    <button onClick={() => startEdit(v)} className={wordButtonClass()}>Edit</button>
                     {/* Deleting a venue an event uses is refused by the API;
                         hiding the button avoids offering an action that can
                         only fail. */}
                     {v._count.events === 0 && (
-                      <button onClick={() => setConfirmDelete(v)} className="ml-3 text-sm font-bold text-coral hover:underline">Delete</button>
+                      <button onClick={() => setConfirmDelete(v)} className={wordButtonClass(true)}>Delete</button>
                     )}
-                    <button onClick={() => handleDuplicate(v)} disabled={duplicating !== null} className="ml-3 inline-flex items-center gap-1.5 text-sm font-bold text-plum hover:underline disabled:opacity-50">
-                      {duplicating === v.id && <Spinner className="h-3.5 w-3.5" />}
+                    <button onClick={() => handleDuplicate(v)} disabled={duplicating !== null} className={wordButtonClass()}>
+                      {duplicating === v.id && <Spinner className="h-4 w-4" />}
                       {duplicating === v.id ? 'Duplicating…' : 'Duplicate'}
                     </button>
                   </td>
@@ -282,7 +282,7 @@ export default function AdminVenuesPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       )}
     </div>
   );

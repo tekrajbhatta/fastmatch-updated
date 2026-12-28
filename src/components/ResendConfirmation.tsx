@@ -31,7 +31,7 @@ export default function ResendConfirmation({ block = true }: { block?: boolean }
   return (
     <>
       {error && <FormError>{error}</FormError>}
-      <Button onClick={send} disabled={state === 'sending'} loading={state === 'sending'} block={block}>
+      <Button onClick={send} disabled={state === 'sending'} loading={state === 'sending'} block={block} wrap>
         {state === 'sending' ? 'Sending…' : 'Send a new confirmation link'}
       </Button>
     </>

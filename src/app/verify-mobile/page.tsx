@@ -128,17 +128,17 @@ function VerifyMobileInner() {
       lead={
         askFirst ? (
           <>
-            We&apos;ll text a 6-digit code to <span className="font-bold text-white">{me.mobile}</span>.
+            We&apos;ll text a 6-digit code to <span className="font-bold text-ink">{me.mobile}</span>.
           </>
         ) : smsFailed && !me.mobileVerified ? (
           <>
             Your account is created, but we couldn&apos;t text the code to{' '}
-            <span className="font-bold text-white">{me.mobile}</span> just now. Check the number is
-            right and tap <span className="font-bold text-white">Resend code</span> below.
+            <span className="font-bold text-ink">{me.mobile}</span> just now. Check the number is
+            right and tap <span className="font-bold text-ink">Resend code</span> below.
           </>
         ) : (
           <>
-            We texted a 6-digit code to <span className="font-bold text-white">{me.mobile}</span>.
+            We texted a 6-digit code to <span className="font-bold text-ink">{me.mobile}</span>.
           </>
         )
       }

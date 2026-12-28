@@ -1,27 +1,37 @@
-// The header's size, by audience. Lives outside SiteChrome (a client
+import { shortName } from '@/lib/personName';
+
+// The header's sizes, by audience. Lives outside SiteChrome (a client
 // component) so the root layout — a server component — can put the
 // --header-h variable on <html> for the first paint.
 //
-// The admin (thirteen items) and member (five) navs won't fit beside the logo
-// on a tablet, so they collapse into the menu button later than the
-// two-item public nav does — the admin one latest of all. The header's own
-// height switches at the same point, so the compact header is always the one
-// with the menu button.
+// Each menu collapses into the menu button where it stops fitting on one
+// line: the visitors' at 900px, the members' (five longer items) at 1024px,
+// and the staff's own bar (Gil's twelve items) at 1190px.
 //
-// --header-h is the header's full height including its 1px bottom border:
-// 69px compact, 89px full. Everything that has to clear the sticky header
-// reads it — the homepage hero (100dvh minus the header), sticky panels'
-// `top`, and the page's scroll-padding for anchors and keyboard focus.
+// --header-h is what stays on screen while the page scrolls: the 78px bar
+// and its 1px line, or on a wide staff screen only the 58px menu bar (the
+// row with the logo scrolls away). Everything that has to clear the sticky
+// header reads it — the homepage hero (100dvh minus the header), sticky
+// panels' `top`, and the page's scroll-padding for anchors and keyboard focus.
 //
 // Full class strings, not interpolated fragments — Tailwind only generates
 // classes it can find literally in the source (this folder is in its
 // `content` paths; src/lib is not).
-export function siteHeaderLayout(isLoggedIn: boolean, isAdmin: boolean) {
-  return isAdmin
-    // Gil's thirteen items only fit beside the logo at 1280px with the logo
-    // and the links a little smaller; from 1536px they're full size.
-    ? { headerH: '[--header-h:69px] xl:[--header-h:89px]', nav: 'hidden xl:flex', burger: 'xl:hidden', logo: 'w-[150px] xl:w-[160px] 2xl:w-[200px]', links: 'gap-4 text-[14px] 2xl:gap-5 2xl:text-[15px]' }
+export function siteHeaderLayout(isLoggedIn: boolean, isStaff: boolean) {
+  return isStaff
+    ? {
+        headerH: '[--header-h:79px] min-[1190px]:[--header-h:58px]',
+        header: 'border-b min-[1190px]:-top-[78px] min-[1190px]:border-b-0 min-[1190px]:has-[:focus-visible]:top-0',
+        nav: 'hidden min-[1190px]:flex',
+        burger: 'min-[1190px]:hidden',
+        links: '',
+      }
     : isLoggedIn
-      ? { headerH: '[--header-h:69px] lg:[--header-h:89px]', nav: 'hidden lg:flex', burger: 'lg:hidden', logo: 'w-[150px] lg:w-[200px]', links: 'gap-8 text-base' }
-      : { headerH: '[--header-h:69px] md:[--header-h:89px]', nav: 'hidden md:flex', burger: 'md:hidden', logo: 'w-[150px] md:w-[200px]', links: 'gap-8 text-base' };
+      ? { headerH: '[--header-h:79px]', header: 'border-b', nav: 'hidden lg:flex', burger: 'lg:hidden', links: 'px-2.5 min-[1120px]:px-4' }
+      : { headerH: '[--header-h:79px]', header: 'border-b', nav: 'hidden min-[900px]:flex', burger: 'min-[900px]:hidden', links: 'px-3 min-[960px]:px-4' };
+}
+
+/** "Anna Smith" -> "AS", for the header's My Account button. */
+export function initialsOf(name: string): string {
+  return shortName(name).split(' ').map((word) => word.match(/\p{L}/u)?.[0] ?? '').join('').toUpperCase();
 }

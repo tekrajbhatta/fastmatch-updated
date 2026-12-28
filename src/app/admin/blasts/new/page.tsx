@@ -3,7 +3,7 @@
 import RichTextEditor from '@/components/RichTextEditor';
 import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Field, Input, Select, Button, Card, BackLink } from '@/components/ui';
+import { Field, Input, Select, Textarea, Button, Card, BackLink } from '@/components/ui';
 import PhotoUploadField from '@/components/PhotoUploadField';
 import VenuePickerField from '@/components/VenuePickerField';
 import BookNowEventField from '@/components/BookNowEventField';
@@ -137,7 +137,7 @@ function NewBlastInner() {
               <PhotoUploadField value={form.photoUrl} onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} />
 
               <Field label="Event details">
-                <textarea className="w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base outline-none sm:text-sm focus:border-plum" rows={3}
+                <Textarea rows={3}
                   value={form.eventDetailsText} onChange={(e) => setForm({ ...form, eventDetailsText: e.target.value })} />
               </Field>
               <PhotoUploadField label="Venue logo" value={form.venueLogoUrl} onChange={(url) => setForm((f) => ({ ...f, venueLogoUrl: url }))}
@@ -154,7 +154,7 @@ function NewBlastInner() {
           {form.sendSms && (
             <div className="mb-4 rounded-lg bg-cream/40 p-4">
               <Field label="SMS message">
-                <textarea className="w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-base outline-none sm:text-sm focus:border-plum" rows={3} required
+                <Textarea rows={3} required
                   value={form.smsBody} onChange={(e) => setForm({ ...form, smsBody: e.target.value })} />
               </Field>
               <SmsCounter body={form.smsBody} className="-mt-2" />
