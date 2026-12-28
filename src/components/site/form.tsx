@@ -6,6 +6,7 @@ import {
 } from 'react';
 import { CONTROL, SELECT } from '@/components/controlClass';
 import { Icon } from '@/components/Icon';
+import { useKeepTyped } from '@/components/site/useKeepTyped';
 
 // Form controls for the member-facing site. Admin has its own, a little
 // lower, in components/ui.tsx; both draw the box with controlClass.ts.
@@ -31,6 +32,7 @@ export function Field({
   className?: string;
 }) {
   const id = useId();
+  const box = useKeepTyped<HTMLDivElement>();
   const childProps = children.props as { id?: string; 'aria-describedby'?: string };
   const controlId = childProps.id ?? `${id}-control`;
   const hintId = hint ? `${id}-hint` : undefined;
@@ -38,7 +40,7 @@ export function Field({
   const describedBy = [childProps['aria-describedby'], hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className={`relative flex min-w-0 flex-col gap-2 ${className}`}>
+    <div ref={box} className={`relative flex min-w-0 flex-col gap-2 ${className}`}>
       <label htmlFor={controlId} className="text-base font-bold leading-[1.2] text-ink">{label}</label>
       {cloneElement(children as ReactElement<Record<string, unknown>>, {
         id: controlId,
@@ -96,8 +98,9 @@ export function TextArea({ className = '', ...props }: TextareaHTMLAttributes<HT
 export function Checkbox({
   children, className = '', ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { children: ReactNode }) {
+  const box = useKeepTyped<HTMLLabelElement>();
   return (
-    <label className={`flex min-h-[44px] cursor-pointer items-start gap-3 ${className}`}>
+    <label ref={box} className={`flex min-h-[44px] cursor-pointer items-start gap-3 ${className}`}>
       <input type="checkbox" {...props} className="h-6 w-6 flex-none cursor-pointer rounded-md focus-ring disabled:cursor-not-allowed" />
       <span className="text-base text-ink-soft">{children}</span>
     </label>
@@ -116,8 +119,9 @@ export function RadioCards<T extends string>({
   required?: boolean;
   disabled?: boolean;
 }) {
+  const box = useKeepTyped<HTMLFieldSetElement>();
   return (
-    <fieldset className="min-w-0">
+    <fieldset ref={box} className="min-w-0">
       <legend className="mb-2 text-base font-bold leading-[1.2] text-ink">{legend}</legend>
       <div className="flex flex-wrap gap-2.5">
         {options.map((o) => (

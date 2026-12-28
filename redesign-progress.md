@@ -104,6 +104,8 @@ What the code does about refunds, for the wording:
 - Page not found: the big "404" is gone, as the kit's one-message pages have the heart, a title, a line and one button. Its button says "See all events", the kit's name for that link.
 - No connection (batch 7): never blame the link. An answer that isn't the site's own (the error page a restarting server gives) counts as no connection too.
 
+- YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
+
 Wording for events (PDF 66, 76, 77, 80, 81):
 
 - Title: `[Type] [city], Ages [45–60], [Tue 23 Feb] | FastMatch`. Drop "| FastMatch" when it passes 60 characters.
@@ -124,6 +126,7 @@ Small code changes the design needs. Each is reported in its batch.
 - 5: Show and Hide on the password boxes of Log in and Sign up. "Send another message" on Contact, which empties the form. Links from the quick answers to the questions. After sending, the thanks scrolls into view on a phone. `autoComplete` hints, so browsers fill in the right details (done).
 - 6: Show and Hide on every password box, and `autoComplete` hints (the texted code too). What the page says after unsubscribing is drawn by the page, not by `UnsubscribeChoice` (done).
 - 7: the error page, and what catches a broken page (`PageErrorBoundary.tsx`, `global-error.tsx`). "Try again" on the email link, the welcome link and finishing sign-up, when there was no connection (done).
+- After 7: forms keep what was typed before the page had started. Until then a blank email could be sent, or "Male" for someone who chose Female. An old fault, corrected with the user's yes (done).
 - 10: the next booking on My Account, from the existing `/api/account/bookings`.
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
@@ -147,8 +150,7 @@ Also left out:
 ## Questions
 
 For the user
-- The Privacy Policy says YouTube is one of our service providers, for "the video on our home page". The new homepage has no video. Take those words out? (Asked after batch 7. They must stay while the old homepage is live.)
-- On a slow phone, an email typed or filled in by the browser before the page has started is lost: Forgot password then sends an empty one and still says "a reset link is on its way". Old, and on the live site too. Correct it? (Asked after batch 7.)
+- Under heavy load about 2 clicks in 100 on an event's card do nothing (measured 29 December: 7 of 240 on the old site, 5 of 360 with batch 7, 9 of 360 after it). It's the same React 19.2 fault as between two events' pages, and the same cure would do: ordinary links on every event card (`freshPage`). Shall we? (Asked after batch 7b.)
 - 11: Stripe test keys (see answer 8).
 
 Later (the user, 28 December: first the design, the content and SEO)
@@ -256,6 +258,12 @@ From batch 7:
 
 Don't add a `src/app/error.tsx`. In Next 15.5 its code is one more file the page waits for, and when that came late React drew the page twice (error 418, 29 of 180 loads on a busy computer; 0 without it). Check with `node late-code.cjs`.
 
+After batch 7:
+
+| Piece | Where |
+|---|---|
+| Keeps what's typed, ticked or chosen before a slow page has started | `src/components/site/useKeepTyped.ts`, used by `Field`, `Checkbox` and `RadioCards`. A form box outside those three needs it too. The admin's own fields (`ui.tsx`) don't have it. |
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -290,6 +298,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Two fixes, 29 December 2026** (their own commit, after batch 7). YouTube out of the Privacy Policy, and forms that keep early typing. Checked on eight forms in both browser engines with `node early-typing.cjs`; the old site sends blanks there.
 
 **Batch 7, 29 December 2026.** Terms, Privacy, page not found and the error page. Before them, the messages without a connection on four pages. Every other word of Terms and Privacy is the same as on the live site (compared by script). All 879 tests pass. The Meta Pixel says the same as before. No change in the locked places.
 
