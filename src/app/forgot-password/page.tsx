@@ -3,24 +3,30 @@
 import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { SplitLayout, FormCard, SentCard } from '@/components/site/layout';
-import { Field, TextInput, Notice } from '@/components/site/form';
+import { Field, TextInput, FormError, Notice } from '@/components/site/form';
 import { Button } from '@/components/site/button';
 import { LOGIN_PHOTO } from '@/components/site/photos';
+import { NETWORK_ERROR } from '@/lib/networkError';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   // The button used to give no sign it had been pressed while the email went.
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
     setSending(true);
-    await fetch('/api/auth/forgot-password', {
+    const res = await fetch('/api/auth/forgot-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
-    }).finally(() => setSending(false));
+    }).catch(() => null);
+    setSending(false);
+    // No answer, or the server's own trouble (a restart): no link is on its way.
+    if (!res || res.status >= 500) { setError(NETWORK_ERROR); return; }
     setSent(true);
   }
 
@@ -51,6 +57,7 @@ export default function ForgotPasswordPage() {
             <Field label="Email">
               <TextInput type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
+            {error && <FormError>{error}</FormError>}
             <Button type="submit" disabled={sending} loading={sending} block>Send reset link<Icon name="arrow-right" size={20} strokeWidth={2.2} /></Button>
           </form>
           {senderNote}

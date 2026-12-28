@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 6 are done, and Gil's answers of 28 December are in. Next is batch 7.
+**Now:** batches 1 to 7 are done, and Gil's answers of 28 December are in. Next is batch 7b.
 
 ## Batches
 
@@ -17,7 +17,7 @@ Visitors
 - [x] **4. Event Details** `/events/[event]`. PDF 76 to 104, except the link of 89 (waits for batch 7b) and 100, 101.
 - [x] **5. Contact, Log In, Sign Up** `/contact`, `/login`, `/register`. PDF 191 to 212, except 200 and 201.
 - [x] **6. Password, email and unsubscribe pages** `/forgot-password`, `/reset-password`, `/set-password`, `/verify-email`, `/complete-signup`, `/unsubscribe`, `/optout`, and `/verify-mobile` (members).
-- [ ] **7. Terms, Privacy, page not found, error page.** `/terms`, `/privacy`, `not-found.tsx`, and a new `error.tsx`.
+- [x] **7. Terms, Privacy, page not found, error page.** `/terms`, `/privacy`, `not-found.tsx`, `PageErrorBoundary.tsx` and `global-error.tsx`. PDF 232. Also the messages without a connection on `/forgot-password`, `/verify-email`, `/set-password` and `/complete-signup`.
 - [ ] **7b. New pages** (allowed by the user on 28 December). `/how-speed-dating-works` (PDF 123 to 156), `/speed-dating-over-40s-sydney` (167 to 183), `/about` (184 to 190, from the old site's own pages: see "Gil's answers"). Then the links to them (26, 34, 35, 53, 62, 89, 214, 218) and `src/app/sitemap.ts`. **On hold:** `/valentines-day-speed-dating-sydney` (157 to 166) and its bar (220). On 28 December the live site had no Valentine's events left: ask the user before building it.
 
 Members
@@ -100,6 +100,10 @@ What the code does about refunds, for the wording:
 - Password, email and unsubscribe pages (batch 6): they weren't drawn. A page with a form follows Log in, with the photo beside it. A page that only tells you something is one centred panel with the heart, a title and one button (`DonePage`). The PDF has nothing on them, so the words are today's, except new titles for what went wrong: "This link didn't work", "We couldn't confirm your email", "We couldn't finish signing you up".
 - Unsubscribe keeps Gil's question word for word, and its two buttons as they were.
 
+- Terms and Privacy (batch 7): only the name, "photographer" and the date changed. Their Google titles and descriptions stay, their built-in keywords are gone. Headings use the size of the event page's.
+- Page not found: the big "404" is gone, as the kit's one-message pages have the heart, a title, a line and one button. Its button says "See all events", the kit's name for that link.
+- No connection (batch 7): never blame the link. An answer that isn't the site's own (the error page a restarting server gives) counts as no connection too.
+
 Wording for events (PDF 66, 76, 77, 80, 81):
 
 - Title: `[Type] [city], Ages [45–60], [Tue 23 Feb] | FastMatch`. Drop "| FastMatch" when it passes 60 characters.
@@ -119,7 +123,7 @@ Small code changes the design needs. Each is reported in its batch.
 - 4: "More events near your age", from the list the site already has (read only), and whether the two maximums are equal. The new Google wording and its tests. The admin event form shows that wording in grey, so it's given the venue's address, the cost and the offering (done).
 - 5: Show and Hide on the password boxes of Log in and Sign up. "Send another message" on Contact, which empties the form. Links from the quick answers to the questions. After sending, the thanks scrolls into view on a phone. `autoComplete` hints, so browsers fill in the right details (done).
 - 6: Show and Hide on every password box, and `autoComplete` hints (the texted code too). What the page says after unsubscribing is drawn by the page, not by `UnsubscribeChoice` (done).
-- 7: an error page.
+- 7: the error page, and what catches a broken page (`PageErrorBoundary.tsx`, `global-error.tsx`). "Try again" on the email link, the welcome link and finishing sign-up, when there was no connection (done).
 - 10: the next booking on My Account, from the existing `/api/account/bookings`.
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
@@ -143,7 +147,8 @@ Also left out:
 ## Questions
 
 For the user
-- Three messages when there's no internet connection, as on the old site: Forgot password says nothing at all, and the email link and the welcome link say the link is bad when it may be fine. Correct them? (Asked after batch 6.)
+- The Privacy Policy says YouTube is one of our service providers, for "the video on our home page". The new homepage has no video. Take those words out? (Asked after batch 7. They must stay while the old homepage is live.)
+- On a slow phone, an email typed or filled in by the browser before the page has started is lost: Forgot password then sends an empty one and still says "a reset link is on its way". Old, and on the live site too. Correct it? (Asked after batch 7.)
 - 11: Stripe test keys (see answer 8).
 
 Later (the user, 28 December: first the design, the content and SEO)
@@ -157,7 +162,10 @@ For Gil
 
 **Remind the user: a fresh copy of the live database and its uploads.** They agreed to send it at the end, just before the content scripts and the last check. Gil keeps editing events on the live site, and they show in the new design by themselves. Never put the local database on the live site.
 
-**In the code:** the new event photos on the homepage (`NIGHT_PHOTOS` in `src/app/page.tsx`), from the user.
+**In the code:**
+
+- **The Privacy Policy's date.** It says 29 December 2026 for now (the user, 29 December). Set it to the day the redesign goes live: `LAST_UPDATED` in `src/app/privacy/page.tsx`, and the same date in `src/lib/__tests__/batch18.test.ts`, or the tests fail and nothing is deployed.
+- The new event photos on the homepage (`NIGHT_PHOTOS` in `src/app/page.tsx`), from the user.
 
 **In admin:** the full list, with the new wording, is `dynamic-content.md`. The ones that show most:
 
@@ -238,6 +246,16 @@ From batch 6:
 | A page that only tells you something: heart, title, a line, one button | `DonePage` in `src/components/site/layout.tsx`. `problem` for bad news. Use it for the booking confirmation (11), 404 and the error page (7). |
 | The photos beside the forms | `src/components/site/photos.ts` |
 
+From batch 7:
+
+| Piece | Where |
+|---|---|
+| A page of long text: title, one column, `H2`, `P`, `Ul` | `TextPage` in `src/components/site/text.tsx` |
+| The error page | `src/components/site/ErrorPage.tsx`. `PageErrorBoundary.tsx` shows it inside the header and footer, `src/app/global-error.tsx` when the whole site breaks (an event's page, or anyone logged in, while the database is away) |
+| The font | `src/app/font.ts` |
+
+Don't add a `src/app/error.tsx`. In Next 15.5 its code is one more file the page waits for, and when that came late React drew the page twice (error 418, 29 of 180 loads on a busy computer; 0 without it). Check with `node late-code.cjs`.
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -272,6 +290,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 7, 29 December 2026.** Terms, Privacy, page not found and the error page. Before them, the messages without a connection on four pages. Every other word of Terms and Privacy is the same as on the live site (compared by script). All 879 tests pass. The Meta Pixel says the same as before. No change in the locked places.
 
 **Batch 6, 28 December 2026.** Forgot, reset and set password, email confirmation, finishing sign-up, the mobile code, unsubscribe and opt out, in every state. The page after unsubscribing from My Account has the new look too. All 879 tests pass. The Meta Pixel stays silent on all of them. No change in the locked places.
 

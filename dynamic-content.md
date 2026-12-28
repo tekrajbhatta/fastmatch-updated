@@ -64,6 +64,15 @@ It uses the event card's fields above, and these:
 | `/contact` | Keywords | `PageSeo.keywords`, key `contact` (SEO) | Four phrases | Empty. The page then has no keywords tag. | |
 | `/register` | The list of cities | `City.name` | 18 cities, from Adelaide to Wollongong | Fine as they are | |
 
+## Terms, Privacy
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/terms` | Google title and description | `PageSeo.metaTitle`, `PageSeo.metaDescription`, key `terms` (SEO) | The same as the built-in wording | Fine as they are (PDF 232) | |
+| `/terms` | Keywords | `PageSeo.keywords`, key `terms` (SEO) | Fastmatch terms and conditions, Fastmatch booking policy | Empty. The page then has no keywords tag. | |
+| `/privacy` | Google title and description | `PageSeo.metaTitle`, `PageSeo.metaDescription`, key `privacy` (SEO) | The same as the built-in wording | Fine as they are (PDF 232) | |
+| `/privacy` | Keywords | `PageSeo.keywords`, key `privacy` (SEO) | Fastmatch privacy policy, Fastmatch Australia | Empty. The page then has no keywords tag. | |
+
 ## Typed in the code, to keep in step
 
 These name facts that otherwise come from admin. Change them in the code when the facts change.

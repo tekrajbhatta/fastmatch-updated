@@ -58,13 +58,13 @@ export const PAGE_SEO = {
     label: 'Privacy Policy', path: '/privacy',
     metaTitle: 'Privacy Policy | FastMatch Australia',
     metaDescription: 'Read how FastMatch collects, uses, and protects your personal information and match details under the Australian Privacy Principles.',
-    keywords: 'Fastmatch privacy policy, Fastmatch Australia',
+    keywords: '',
   },
   terms: {
     label: 'Terms & Conditions', path: '/terms',
     metaTitle: 'Terms & Conditions | FastMatch Australia',
     metaDescription: "Review FastMatch's terms and conditions for speed dating and singles event bookings, cancellations, refunds, and match privacy.",
-    keywords: 'Fastmatch terms and conditions, Fastmatch booking policy',
+    keywords: '',
   },
 } satisfies Record<string, PageWording>;
 export type PageKey = keyof typeof PAGE_SEO;

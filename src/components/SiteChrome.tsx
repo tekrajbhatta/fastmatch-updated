@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { BRAND_TAGLINE } from '@/lib/brand';
 import { Icon } from '@/components/Icon';
+import PageErrorBoundary from '@/components/PageErrorBoundary';
 import { siteHeaderLayout } from '@/components/siteHeaderLayout';
 
 // Header, footer and page frame for every route.
@@ -271,7 +272,9 @@ export default function SiteChrome({
           On the homepage it has no box of its own (contents): its sections
           sit in the body's column, so its lime bar can go above the header
           (TopBar in app/page.tsx). */}
-      <main className={pathname === '/' ? 'contents' : `flex flex-1 flex-col ${isAdminRoute ? 'bg-mist print:bg-white' : ''}`}>{children}</main>
+      <main className={pathname === '/' ? 'contents' : `flex flex-1 flex-col ${isAdminRoute ? 'bg-mist print:bg-white' : ''}`}>
+        <PageErrorBoundary address={pathname}>{children}</PageErrorBoundary>
+      </main>
 
       <SiteFooter isLoggedIn={isLoggedIn} isStaff={isStaff} container={container} />
     </>

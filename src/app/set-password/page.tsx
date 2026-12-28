@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon';
 import { DonePage, SplitLayout, FormCard, FormTitle, LoadingNote, SentCard } from '@/components/site/layout';
 import { Field, TextInput, PasswordInput, SelectInput, Checkbox, FormError } from '@/components/site/form';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
+import LoadFailed from '@/components/site/LoadFailed';
 import { JOIN_PHOTO } from '@/components/site/photos';
 import { latestAdultDateOfBirth } from '@/lib/age';
 import { safeNext } from '@/lib/safeNext';
@@ -30,6 +31,8 @@ function SetPasswordInner() {
   const token = params.get('token') ?? '';
   const [prefill, setPrefill] = useState<Prefill | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
+  // The site couldn't be reached: the link itself may be fine.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [cities, setCities] = useState<City[]>([]);
   const [form, setForm] = useState({
     password: '', confirm: '', name: '', mobile: '', dateOfBirth: '', cityId: '',
@@ -44,10 +47,11 @@ function SetPasswordInner() {
     if (!token) { setLinkError('This link is incomplete. Please use the button in your email.'); return; }
     fetch(`/api/auth/set-password?token=${encodeURIComponent(token)}`).then(async (r) => {
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { setLinkError(typeof d.error === 'string' ? d.error : 'This link is invalid or has expired.'); return; }
+      // A refusal without a reason isn't the site's answer (it's restarting).
+      if (!r.ok) { if (typeof d.error === 'string') setLinkError(d.error); else setLoadFailed(true); return; }
       setPrefill(d);
       setForm((f) => ({ ...f, name: d.name, mobile: d.mobile, dateOfBirth: d.dateOfBirth ?? '', cityId: d.cityId, gender: d.gender }));
-    }).catch(() => setLinkError(NETWORK_ERROR));
+    }).catch(() => setLoadFailed(true));
   }, [token]);
 
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
@@ -114,7 +118,9 @@ function SetPasswordInner() {
         </SentCard>
       ) : (
         <FormCard>
-          {!prefill ? (
+          {loadFailed ? (
+            <LoadFailed />
+          ) : !prefill ? (
             <LoadingNote>Loading…</LoadingNote>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">

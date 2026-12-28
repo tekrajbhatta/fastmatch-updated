@@ -26,7 +26,7 @@ const PASSWORD_CODES = ['PASSWORD_NEEDED', 'PASSWORD_WRONG', 'TOO_MANY'];
 function CompleteSignupInner() {
   const token = useSearchParams().get('token');
   const router = useRouter();
-  const [state, setState] = useState<'working' | 'password' | 'done' | 'error'>('working');
+  const [state, setState] = useState<'working' | 'password' | 'done' | 'error' | 'unreachable'>('working');
   // The password box (another browser): what was typed, the API's request or
   // complaint, and whether it's being checked.
   const [password, setPassword] = useState('');
@@ -49,10 +49,10 @@ function CompleteSignupInner() {
       setError('This link is missing part of its code. Please use the full link from your email.');
       return;
     }
-    finish(token).catch(() => setState('error'));
+    finish(token).catch(() => setState('unreachable'));
   }, [token, router]); // finish only uses the state setters and the router
 
-  /** Asks for the account to be made, with the password when it's been asked for. */
+  /** Asks for the account to be made, with the password when it's been asked for. Throws when the site can't be reached. */
   async function finish(linkToken: string, typedPassword?: string) {
     const r = await fetch('/api/auth/complete-signup', {
       method: 'POST',
@@ -77,7 +77,10 @@ function CompleteSignupInner() {
       setState('password');
       return;
     }
-    if (data?.error) setError(data.error);
+    // Every refusal comes with its reason. Without one it isn't the site's
+    // answer (it's restarting), and says nothing about the link.
+    if (!data?.error) throw new Error('No answer from the site');
+    setError(data.error);
     setAlreadyMember(r.status === 409);
     setState('error');
   }
@@ -119,6 +122,15 @@ function CompleteSignupInner() {
         )}
       >
         <ButtonLink href={verifyMobileLink(smsSent, next)} block>Enter SMS code</ButtonLink>
+      </DonePage>
+    );
+  }
+
+  // The link may be fine: it's never blamed for a lost connection.
+  if (state === 'unreachable') {
+    return (
+      <DonePage problem title="We couldn't finish signing you up" text={NETWORK_ERROR}>
+        <Button type="button" onClick={() => window.location.reload()} block>Try again</Button>
       </DonePage>
     );
   }

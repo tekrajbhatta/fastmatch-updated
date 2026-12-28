@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import { BRAND_TAGLINE } from '@/lib/brand';
 import { getCurrentMember } from '@/lib/auth';
 import { toCurrentEventAddress } from '@/lib/eventAddress';
@@ -9,12 +8,8 @@ import MetaPixel from '@/components/MetaPixel';
 import StalePageGuard from '@/components/StalePageGuard';
 import { validPixelId } from '@/lib/metaPixel';
 import { initialsOf, siteHeaderLayout } from '@/components/siteHeaderLayout';
+import { jakarta } from './font';
 import './globals.css';
-
-// Self-hosted by next/font (downloaded once at build time), so there's no
-// request to Google from the visitor's browser and no layout shift when the
-// font arrives. One family for everything, text and headings.
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 export const metadata: Metadata = {
   // Each page names itself in the browser tab ("Log in | FastMatch"); the
