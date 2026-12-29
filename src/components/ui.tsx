@@ -1,4 +1,7 @@
-import { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import {
+  Children, cloneElement, isValidElement, useId,
+  type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
+} from 'react';
 import { CONTROL, SELECT } from '@/components/controlClass';
 import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
@@ -9,14 +12,31 @@ import { BackLink as SiteBackLink } from '@/components/site/layout';
 // (controlClass.ts, components/site), a size smaller: the boxes and buttons
 // are 48px high here.
 
-export function Field({ label, children, error }: { label: string; children: ReactNode; error?: string | null }) {
+/**
+ * A label, its box and what's wrong with it. The box is the first one in
+ * `children` (a line of help may follow it): it's given the label's id and
+ * turns red with an error. Something that isn't a box, such as a picture
+ * already chosen, is left as it is.
+ */
+export function Field({ label, children, error, className = '' }: { label: ReactNode; children: ReactNode; error?: string | null; className?: string }) {
+  const id = useId();
+  const parts = Children.toArray(children);
+  const at = parts.findIndex((c) => isValidElement(c) && BOXES.includes(c.type));
+  const box = parts[at] as ReactElement<{ id?: string; 'aria-describedby'?: string }> | undefined;
+  const boxId = box && (box.props.id ?? `${id}-box`);
+  if (box) {
+    parts[at] = cloneElement(box as ReactElement<Record<string, unknown>>, {
+      id: boxId,
+      ...(error ? { 'aria-invalid': true, 'aria-describedby': [box.props['aria-describedby'], `${id}-error`].filter(Boolean).join(' ') } : {}),
+    });
+  }
   return (
-    <div className="mb-4">
-      <label className="mb-2 block text-base font-bold leading-[1.2] text-ink">{label}</label>
-      {children}
+    <div className={`mb-4 min-w-0 ${className}`}>
+      <label htmlFor={boxId} className="mb-2 block text-base font-bold leading-[1.2] text-ink">{label}</label>
+      {parts}
       {/* What's wrong with this box, right under it. */}
       {error && (
-        <p role="alert" className="mt-2 flex items-start gap-1.5 text-base font-semibold leading-[1.3] text-error">
+        <p id={`${id}-error`} role="alert" className="mt-2 flex items-start gap-1.5 text-base font-semibold leading-[1.3] text-error">
           <Icon name="alert" size={16} className="mt-0.5" />
           <span>{error}</span>
         </p>
@@ -39,6 +59,21 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={`${CONTROL} ${SELECT} h-12 ${props.className ?? ''}`} />;
+}
+
+const BOXES: unknown[] = ['input', 'select', 'textarea', Input, Select, Textarea];
+
+/** A tick box, what it means, and a line of help under that. */
+export function Tick({ label, hint, className = '', ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { label: ReactNode; hint?: ReactNode }) {
+  return (
+    <label className={`flex min-h-[44px] cursor-pointer gap-3 ${hint ? 'items-start' : 'items-center'} ${className}`}>
+      <input type="checkbox" {...props} className={`h-5 w-5 flex-none cursor-pointer rounded focus-ring disabled:cursor-not-allowed ${hint ? 'mt-0.5' : ''}`} />
+      <span className="min-w-0">
+        <span className="font-bold text-ink">{label}</span>
+        {hint && <span className="mt-0.5 block leading-[1.45] text-ink-soft">{hint}</span>}
+      </span>
+    </label>
+  );
 }
 
 const BUTTON_VARIANT = { primary: 'primary', ghost: 'secondary', danger: 'danger' } as const;
@@ -92,6 +127,9 @@ export function Loader({ label = 'Loading…', className = '' }: { label?: strin
   );
 }
 
+/** The white panel a form sits in: for the <form> itself. */
+export const FORM_PANEL = 'rounded-card border border-line bg-white p-5 shadow-card sm:px-[30px] sm:pb-[30px] sm:pt-7';
+
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-admin border border-line bg-white p-5 shadow-flat sm:p-6 ${className}`}>{children}</div>;
 }
@@ -105,11 +143,13 @@ export function TableCard({ children, className = '' }: { children: ReactNode; c
   return <div className={`overflow-x-auto rounded-admin border border-line bg-white shadow-flat ${className}`}>{children}</div>;
 }
 
-export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'plum' | 'muted' }) {
+export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'plum' | 'muted' | 'amber' | 'red' }) {
   const styles = {
     green: 'bg-lime-soft text-moss',
     plum: 'bg-lilac text-plum',
     muted: 'bg-ink/[.08] text-ink-soft',
+    amber: 'bg-amber-soft text-amber', // a draft
+    red: 'bg-error-soft text-error', // cancelled
   };
   return <span className={`inline-flex items-center gap-[7px] whitespace-nowrap rounded-full px-3 py-[7px] text-base font-bold leading-none ${styles[tone]}`}>{children}</span>;
 }

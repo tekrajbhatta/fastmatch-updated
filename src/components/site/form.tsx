@@ -179,12 +179,21 @@ export function FormSuccess({ children, className = '' }: { children: ReactNode;
   );
 }
 
-/** A neutral heads-up box (e.g. "please accept the terms"). Put the words
-    that matter most in bold ink. `className` lays out what's inside. */
-export function Notice({ children, icon = 'info', className = '' }: { children: ReactNode; icon?: IconName; className?: string }) {
+const NOTICE_TONES = {
+  info: { box: 'bg-lilac text-ink-soft', mark: 'text-violet', icon: 'info' },
+  good: { box: 'bg-lime-soft text-ink', mark: 'text-moss', icon: 'check' },
+  warn: { box: 'bg-amber-soft text-ink', mark: 'text-amber', icon: 'alert' },
+  bad: { box: 'bg-error-soft text-ink', mark: 'text-error', icon: 'alert' },
+} as const;
+
+/** A heads-up box (e.g. "please accept the terms"), neutral unless `tone` says
+    otherwise. Put the words that matter most in bold ink. `className` lays
+    out what's inside. */
+export function Notice({ children, tone = 'info', icon, className = '' }: { children: ReactNode; tone?: keyof typeof NOTICE_TONES; icon?: IconName; className?: string }) {
+  const look = NOTICE_TONES[tone];
   return (
-    <div className="flex items-start gap-2.5 rounded-tile bg-lilac px-4 py-3.5 text-base text-ink-soft">
-      <Icon name={icon} className="mt-0.5 text-violet" />
+    <div className={`flex items-start gap-2.5 rounded-tile px-4 py-3.5 text-base ${look.box}`}>
+      <Icon name={icon ?? look.icon} className={`mt-0.5 ${look.mark}`} />
       <div className={`min-w-0 flex-1 ${className}`}>{children}</div>
     </div>
   );

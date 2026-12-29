@@ -9,21 +9,24 @@ import { buttonClass } from '@/components/site/button';
 /**
  * A list's page buttons: "Showing 51–100 of 49,673", First, Previous, the
  * page numbers around this one (src/lib/pageItems.ts), Next, Last, and
- * "Go to page" for a long list. Only the page being looked at is ever
- * loaded, so a list of 200,000 is as quick as one of 200.
+ * "Go to page". A short list (seven pages at most) has no First, Last or "Go
+ * to page": its first and last numbers are always there.
  */
-export default function Pagination({ page, totalPages, total, pageSize, onPage, disabled }: {
+export default function Pagination({ page, totalPages, total, pageSize, things, onPage, disabled }: {
   page: number;
   totalPages: number;
   /** How many there are in all, for "Showing … of …". */
   total?: number;
   pageSize?: number;
+  /** What they are: "Showing 1–10 of 38 events". */
+  things?: string;
   onPage: (page: number) => void;
   /** While a page is loading. */
   disabled?: boolean;
 }) {
   const phone = useIsPhone();
   const [jump, setJump] = useState('');
+  const long = totalPages > 7;
   const go = (p: number) => {
     if (!disabled && Number.isInteger(p) && p >= 1 && p <= totalPages && p !== page) onPage(p);
   };
@@ -35,7 +38,7 @@ export default function Pagination({ page, totalPages, total, pageSize, onPage, 
       current ? 'bg-plum text-white' : 'text-ink hover:bg-lilac disabled:cursor-not-allowed disabled:text-[#6F6480] disabled:hover:bg-transparent'
     }`;
   const showing = total != null && pageSize && total > 0
-    ? `Showing ${((page - 1) * pageSize + 1).toLocaleString('en-AU')}–${Math.min(page * pageSize, total).toLocaleString('en-AU')} of ${total.toLocaleString('en-AU')}`
+    ? `Showing ${((page - 1) * pageSize + 1).toLocaleString('en-AU')}–${Math.min(page * pageSize, total).toLocaleString('en-AU')} of ${total.toLocaleString('en-AU')}${things ? ` ${things}` : ''}`
     : null;
 
   return (
@@ -44,7 +47,7 @@ export default function Pagination({ page, totalPages, total, pageSize, onPage, 
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
         {totalPages > 1 && (
           <div className="flex flex-wrap items-center justify-center gap-1">
-            {!phone && <button type="button" className={word} onClick={() => go(1)} disabled={disabled || page <= 1}>First</button>}
+            {long && !phone && <button type="button" className={word} onClick={() => go(1)} disabled={disabled || page <= 1}>First</button>}
             <button type="button" className={word} onClick={() => go(page - 1)} disabled={disabled || page <= 1} aria-label="Previous page">Previous</button>
             {pageItems(page, totalPages, phone ? 1 : 2).map((item, i) => (item === 'gap'
               ? <span key={`gap-${i}`} className="px-1.5 text-ink-soft" aria-hidden>…</span>
@@ -62,10 +65,10 @@ export default function Pagination({ page, totalPages, total, pageSize, onPage, 
                 </button>
               )))}
             <button type="button" className={word} onClick={() => go(page + 1)} disabled={disabled || page >= totalPages} aria-label="Next page">Next</button>
-            {!phone && <button type="button" className={word} onClick={() => go(totalPages)} disabled={disabled || page >= totalPages}>Last</button>}
+            {long && !phone && <button type="button" className={word} onClick={() => go(totalPages)} disabled={disabled || page >= totalPages}>Last</button>}
           </div>
         )}
-        {totalPages > 7 && (
+        {long && (
           <form
             className="flex items-center gap-2"
             onSubmit={(e) => {

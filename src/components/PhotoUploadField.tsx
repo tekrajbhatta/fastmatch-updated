@@ -21,6 +21,7 @@ export default function PhotoUploadField({
   onChange,
   hint = 'Optional. Resized automatically to fit the email.',
   label = 'Photo',
+  wide = false,
 }: {
   value: string;
   onChange: (url: string) => void;
@@ -29,6 +30,8 @@ export default function PhotoUploadField({
   hint?: string;
   /** Field label — venues have two of these (logo and image). */
   label?: string;
+  /** The photo as large as an event's page shows it (16:10), not as a small square. */
+  wide?: boolean;
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,17 +54,17 @@ export default function PhotoUploadField({
   return (
     <Field label={label}>
       {value ? (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className={wide ? 'flex flex-col items-start gap-1' : 'flex flex-wrap items-center gap-x-2 gap-y-1'}>
           {/* Plain <img>, not next/image: this is a runtime-uploaded file
               served from outside public/, so there is nothing for the image
               optimiser to know about at build time. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {/* Logos are shown whole on white; photos are cropped to fill. */}
-          <img src={value} alt="" className={`h-24 w-24 rounded-tile ${/logo/i.test(label) ? 'border border-line bg-white object-contain p-1' : 'object-cover'}`} />
+          <img src={value} alt="" className={`rounded-tile ${wide ? 'aspect-[16/10] w-full max-w-[360px]' : 'h-24 w-24'} ${/logo/i.test(label) ? 'border border-line bg-white object-contain p-1' : 'object-cover'}`} />
           <button
             type="button"
             onClick={() => { onChange(''); setError(null); }}
-            className={wordButtonClass(true)}
+            className={`${wordButtonClass(true)} ${wide ? '!px-0' : ''}`}
           >
             Remove {label.toLowerCase()}
           </button>

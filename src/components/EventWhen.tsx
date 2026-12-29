@@ -12,7 +12,7 @@ export default function EventWhen({ startsAt, city, weekday = false }: { startsA
   return (
     <>
       {c.date({ ...(weekday ? { weekday: 'short' } : {}), day: 'numeric', month: 'short' })}, {c.time}
-      {c.note && <span className="block text-xs font-normal text-ink/50">{c.note}</span>}
+      {c.note && <span className="block text-base font-normal text-ink-soft">{c.note}</span>}
     </>
   );
 }

@@ -25,8 +25,8 @@ const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 export default function CancelSummary({ result }: { result: CancelResult }) {
   const refundedTotal = result.refunded.reduce((sum, r) => sum + r.amount, 0);
   return (
-    <div className="space-y-2 text-sm text-ink">
-      <p className="font-bold text-green-dark">
+    <div className="space-y-2 leading-[1.55] text-ink">
+      <p className="font-bold text-moss">
         {result.cancelled === undefined
           ? 'Event cancelled.'
           : `${result.cancelled} event${result.cancelled === 1 ? '' : 's'} cancelled.`}
@@ -46,27 +46,27 @@ export default function CancelSummary({ result }: { result: CancelResult }) {
         </p>
       )}
       {result.refundFailed.length > 0 && (
-        <p className="font-medium text-coral">
+        <p className="font-semibold text-error">
           <strong>Couldn&apos;t refund automatically:</strong>{' '}
           {result.refundFailed.map((r) => r.member).join(', ')}. Please refund them in Stripe. You&apos;ve been emailed the details.
         </p>
       )}
       {result.notifyFailures.length > 0 && (
-        <p className="font-medium text-coral">
+        <p className="font-semibold text-error">
           <strong>Couldn&apos;t be told:</strong>{' '}
           {result.notifyFailures.map((f) => `${f.member} (${f.channel === 'sms' ? 'text' : 'email'})`).join(', ')}. Please contact them yourself.
         </p>
       )}
       {result.paymentsClosed > 0 && (
-        <p className="text-ink/60">{result.paymentsClosed} unpaid payment page{result.paymentsClosed === 1 ? ' was' : 's were'} closed, so {result.paymentsClosed === 1 ? 'it' : 'they'} can&apos;t be paid now.</p>
+        <p className="text-ink-soft">{result.paymentsClosed} unpaid payment page{result.paymentsClosed === 1 ? ' was' : 's were'} closed, so {result.paymentsClosed === 1 ? 'it' : 'they'} can&apos;t be paid now.</p>
       )}
       {result.paymentsArriving > 0 && (
-        <p className="text-ink/60">
+        <p className="text-ink-soft">
           {result.paymentsArriving} payment{result.paymentsArriving === 1 ? ' was' : 's were'} going through as you cancelled: refunded automatically as soon as Stripe confirms {result.paymentsArriving === 1 ? 'it' : 'them'}, and the person is told.
         </p>
       )}
       {!!result.skipped?.length && (
-        <p className="text-ink/60">
+        <p className="text-ink-soft">
           Not cancelled: {result.skipped.map((s) => `#${s.number} (${s.reason})`).join(' ')}
         </p>
       )}

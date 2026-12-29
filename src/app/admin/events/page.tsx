@@ -1,11 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Button, Loader } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Card, Loader, TableCard, TitleRow } from '@/components/ui';
+import { EVENT_GROUPS, Seats, VisibilityPill } from '@/components/admin/eventLook';
+import { NothingHere } from '@/components/site/layout';
+import { ButtonLink, buttonClass, linkClass } from '@/components/site/button';
+import { Notice } from '@/components/site/form';
+import LoadFailed from '@/components/site/LoadFailed';
+import Pagination from '@/components/Pagination';
 import { adminEventGroup, sortAdminEvents, isInactive, GROUP_ORDER, type AdminEventGroup } from '@/lib/adminEventGroups';
 import EventWhen from '@/components/EventWhen';
-import { useIsPhone } from '@/lib/useMediaQuery';
+import { useNarrowerThan } from '@/lib/useMediaQuery';
 import { resultsState, RESULTS_LABEL } from '@/lib/eventResults';
 import { formatPrice } from '@/lib/price';
 import { offeringLabel, priceWithOffering } from '@/lib/eventOffering';
@@ -45,54 +52,23 @@ interface AdminEvent {
 
 const PER_PAGE = 10;
 
-/**
- * Gil's colour key, carried over from the old admin. Bright on purpose so the
- * groups are obvious at a glance; all four are pale enough that the dark
- * table text keeps well above AA contrast. Hover goes one step deeper.
- */
-const GROUP_STYLE: Record<AdminEventGroup, { row: string; swatch: string; label: string }> = {
-  confirmedNextWeek: {
-    row: 'bg-[#FFF176] hover:bg-[#FFEE58]',
-    swatch: 'bg-[#FFF176]',
-    label: 'Confirmed event in the next week',
-  },
-  unconfirmedNextWeek: {
-    row: 'bg-[#FFB74D] hover:bg-[#FFA726]',
-    swatch: 'bg-[#FFB74D]',
-    label: 'Unconfirmed event in the next week',
-  },
-  upcoming: {
-    row: 'bg-[#AED581] hover:bg-[#9CCC65]',
-    swatch: 'bg-[#AED581]',
-    label: 'Upcoming event',
-  },
-  inactive: {
-    row: 'bg-[#E9E4EC] text-ink/70 hover:bg-[#DDD6E2]',
-    swatch: 'bg-[#E9E4EC]',
-    label: 'Cancelled, or a copy not saved yet',
-  },
-  past: {
-    row: 'bg-white hover:bg-cream/40',
-    swatch: 'bg-white',
-    label: 'Past event',
-  },
-};
-
 export default function AdminEventsPage() {
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [page, setPage] = useState(1);
-  const phone = useIsPhone();
+  // The table's ten columns fit from here on; narrower, one card per event.
+  const asCards = useNarrowerThan(1190);
   // Just made on "New event" (?made=<id>): offer Gil's Ad Maker for it, so
   // the social media pictures can be made there and then.
   const [made, setMade] = useState<string | null>(null);
 
   useEffect(() => {
     setMade(new URLSearchParams(window.location.search).get('made'));
-    fetch('/api/admin/events').then((r) => r.json()).then((data) => {
-      setEvents(data);
-      setLoading(false);
-    });
+    fetch('/api/admin/events').then(async (r) => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      setEvents(await r.json());
+    }).catch(() => setLoadFailed(true)).finally(() => setLoading(false));
   }, []);
 
   // One "now" for the whole render, so grouping and sorting agree with each
@@ -107,222 +83,155 @@ export default function AdminEventsPage() {
   const visible = sorted.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
   const madeEvent = made ? events.find((e) => e.id === made) : undefined;
 
-  return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink">Events</h1>
-          <p className="text-sm text-ink/60">Numbers assign automatically, starting at #1.</p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/admin/social-ads"><Button variant="ghost" className="whitespace-nowrap">Social Ads</Button></Link>
-          <Link href="/admin/events/new"><Button className="whitespace-nowrap">+ New event</Button></Link>
-        </div>
-      </div>
+  const href = (e: AdminEvent) => `/admin/events/${e.id}`;
+  const group = (e: AdminEvent) => adminEventGroup(new Date(e.startsAt), e.confirmed, now, isInactive(e));
 
-      {loading && <Loader label="Loading events…" />}
+  // In the same order as the groups. Under the cards, where it would push
+  // the first event off a phone's screen.
+  const key = (
+    <ul aria-label="What the colours mean" className="flex flex-wrap gap-x-6 gap-y-2">
+      {GROUP_ORDER.map((g) => (
+        <li key={g} className="flex items-center gap-[9px] font-semibold leading-[1.4] text-ink-soft">
+          <span aria-hidden="true" className={`h-[22px] w-[22px] flex-none rounded-md border border-l-[6px] ${EVENT_GROUPS[g].swatch}`} />
+          {EVENT_GROUPS[g].label}
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <TitleRow title="Events" help="Numbers assign automatically, starting at #1. Times are the event city’s time.">
+        <ButtonLink href="/admin/social-ads" variant="secondary" size="card"><Icon name="image" size={19} />Social Ads</ButtonLink>
+        <ButtonLink href="/admin/events/new" size="card"><Icon name="plus" size={19} strokeWidth={2.3} />New event</ButtonLink>
+      </TitleRow>
+
       {madeEvent && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-green/15 p-3 text-sm text-ink">
-          <span><b>Event #{madeEvent.number} is saved.</b> Make an ad for it to post on social media?</span>
-          <a href={`/admin/social-ads?event=${madeEvent.id}`} className="inline-flex min-h-[40px] items-center rounded-lg bg-violet px-4 font-bold text-white hover:bg-violet-hover">Make an ad</a>
-        </div>
+        <Notice tone="good" className="flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 leading-normal"><b>Event #{madeEvent.number} is saved.</b> Make an ad for it to post on social media?</p>
+          <a href={`/admin/social-ads?event=${madeEvent.id}`} className={buttonClass({ size: 'sm' })}>Make an ad</a>
+        </Notice>
       )}
 
-      {phone ? (
-        // A phone: one card per event, in its row colour; tap it to open the event.
-        <div className="space-y-2">
-          {visible.map((e) => (
-            <div
-              key={e.id}
-              role="link"
-              tabIndex={0}
-              onClick={() => (window.location.href = `/admin/events/${e.id}`)}
-              onKeyDown={(ev) => { if (ev.key === 'Enter') window.location.href = `/admin/events/${e.id}`; }}
-              className={`cursor-pointer rounded-xl border border-ink/10 p-4 ${GROUP_STYLE[adminEventGroup(new Date(e.startsAt), e.confirmed, now, isInactive(e))].row}`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-xs text-ink/60">#{e.number} · {e.theme.name}</div>
-                  <div className="font-bold text-ink">{e.name}</div>
-                </div>
-                <VisibilityChip e={e} />
-              </div>
-              <div className="mt-1 text-sm text-ink"><EventWhen startsAt={e.startsAt} city={e.city.name} /></div>
-              <div className="text-sm text-ink/70">{e.venue.name}, {e.city.name} · Ages {e.ageMin}–{e.ageMax} · {priceWithOffering(formatPrice(e.cost), e.offering)}</div>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span>Men <b>{e.menBooked}/{e.maxMen}</b> · Women <b>{e.womenBooked}/{e.maxWomen}</b></span>
-                {e.seriesId && (
-                  <Link href={`/admin/events/series/${e.seriesId}`} onClick={(ev) => ev.stopPropagation()} className="whitespace-nowrap rounded-full bg-white/70 px-2.5 py-1 text-xs font-bold text-plum ring-1 ring-plum/20">
-                    part of a series
-                  </Link>
-                )}
-                <ResultsChip e={e} />
-              </div>
+      {loading ? <Loader label="Loading events…" />
+        : loadFailed ? <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card>
+        : events.length === 0 ? <NothingHere title="No events yet" action={<ButtonLink href="/admin/events/new" size="card">New event</ButtonLink>} />
+        : (
+          <>
+            {!asCards && key}
+            <div>
+              {asCards ? (
+                <ul className="grid gap-3.5 md:grid-cols-2">
+                  {visible.map((e) => (
+                    <li key={e.id} className={`relative flex flex-col gap-2 rounded-admin border border-line py-4 pl-[22px] pr-4 transition-colors ${EVENT_GROUPS[group(e)].row} ${EVENT_GROUPS[group(e)].edge}`}>
+                      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                        <div className="min-w-0 flex-[1_1_150px] break-words">
+                          <p className="leading-[1.4] text-ink-soft">#{e.number} · {e.theme.name}</p>
+                          {/* The whole card opens the event. */}
+                          <a href={href(e)} className="text-title text-ink after:absolute after:inset-0 after:rounded-admin focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-offset-[3px] focus-visible:after:outline-violet">{e.name}</a>
+                        </div>
+                        <VisibilityPill event={e} />
+                      </div>
+                      <div className="flex flex-wrap items-start gap-x-3 gap-y-0.5 leading-[1.4]">
+                        <div className="font-bold text-ink"><EventWhen startsAt={e.startsAt} city={e.city.name} /></div>
+                        <State event={e} group={group(e)} />
+                      </div>
+                      <p className="leading-[1.4] text-ink-soft">{e.venue.name}, {e.city.name} · Ages {e.ageMin}–{e.ageMax} · {priceWithOffering(formatPrice(e.cost), e.offering)}</p>
+                      <div className="mt-0.5 flex flex-wrap gap-x-6 gap-y-2">
+                        <div className="flex items-start gap-2"><span className="text-ink-soft">Men</span><Seats booked={e.menBooked} max={e.maxMen} /></div>
+                        <div className="flex items-start gap-2"><span className="text-ink-soft">Women</span><Seats booked={e.womenBooked} max={e.maxWomen} /></div>
+                      </div>
+                      {e.seriesId && <SeriesLink id={e.seriesId} />}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <TableCard>
+                  <table className="admin-table" aria-label="Events">
+                    <thead>
+                      <tr>
+                        <th scope="col" className="w-[5%]">#</th>
+                        <th scope="col" className="w-[18.5%]">Event</th>
+                        <th scope="col" className="w-[15.5%]">Date and time</th>
+                        <th scope="col" className="w-[13%]">Venue</th>
+                        <th scope="col" className="w-[7%]">Ages</th>
+                        <th scope="col" className="w-[9%]">Cost</th>
+                        <th scope="col" className="w-[7.5%]">Men</th>
+                        <th scope="col" className="w-[7.5%]">Women</th>
+                        <th scope="col" className="w-[9%]">Visibility</th>
+                        <th scope="col" className="w-[8%] text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visible.map((e) => (
+                        <tr key={e.id} className={`cursor-pointer transition-colors ${EVENT_GROUPS[group(e)].row}`} onClick={() => (window.location.href = href(e))}>
+                          <td className={EVENT_GROUPS[group(e)].edge}>#{e.number}</td>
+                          <th scope="row">
+                            <Two first={e.name}>{e.theme.name}</Two>
+                            {e.seriesId && <SeriesLink id={e.seriesId} />}
+                          </th>
+                          <td><Two first={<span className="whitespace-nowrap"><EventWhen startsAt={e.startsAt} city={e.city.name} /></span>}><State event={e} group={group(e)} /></Two></td>
+                          {/* The venue's name only: its address would take over the table. That's on the event's own page and in Venues. */}
+                          <td><Two first={e.venue.name}>{e.city.name}</Two></td>
+                          <td className="whitespace-nowrap">{e.ageMin}–{e.ageMax}</td>
+                          <td className="whitespace-nowrap">
+                            <span className="block font-bold text-ink">{formatPrice(e.cost)}</span>
+                            {offeringLabel(e.offering) && <span className="block text-sm font-semibold leading-[1.3]">{offeringLabel(e.offering)}</span>}
+                          </td>
+                          <td><Seats booked={e.menBooked} max={e.maxMen} /></td>
+                          <td><Seats booked={e.womenBooked} max={e.maxWomen} /></td>
+                          <td><VisibilityPill event={e} /></td>
+                          <td className="text-right">
+                            {/* The same as clicking the row, for people who
+                                don't think to click a table's row. */}
+                            <Link href={href(e)} onClick={(ev) => ev.stopPropagation()} className={`${buttonClass({ variant: 'secondary', size: 'sm' })} bg-white/60`}>
+                              Manage<span className="sr-only"> event #{e.number}</span>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableCard>
+              )}
+              {/* Hidden until there is a second page. */}
+              {pageCount > 1 && <Pagination page={currentPage} totalPages={pageCount} total={sorted.length} pageSize={PER_PAGE} things="events" onPage={setPage} />}
             </div>
-          ))}
-        </div>
-      ) : (
-      <div className="overflow-x-auto rounded-xl border border-ink/10 bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-cream/50 text-left text-xs font-bold uppercase text-ink/50">
-            <tr>
-              <th className="px-4 py-3">#</th>
-              <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3">Date &amp; Time</th>
-              <th className="px-4 py-3">Event type</th>
-              <th className="px-4 py-3">City</th>
-              <th className="px-4 py-3">Venue</th>
-              <th className="px-4 py-3">Ages</th>
-              <th className="px-4 py-3">Cost</th>
-              <th className="px-4 py-3">Men</th>
-              <th className="px-4 py-3">Women</th>
-              <th className="px-4 py-3">Visibility</th>
-              <th className="px-4 py-3 text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((e) => (
-              <tr
-                key={e.id}
-                className={`cursor-pointer border-t border-ink/10 ${GROUP_STYLE[adminEventGroup(new Date(e.startsAt), e.confirmed, now, isInactive(e))].row}`}
-                onClick={() => (window.location.href = `/admin/events/${e.id}`)}
-              >
-                <td className="px-4 py-3 text-ink/60">#{e.number}</td>
-                <td className="px-4 py-3 font-bold text-ink">
-                  {e.name}
-                  {e.seriesId && (
-                    <Link href={`/admin/events/series/${e.seriesId}`} onClick={(ev) => ev.stopPropagation()} className="ml-2 whitespace-nowrap rounded-full bg-white/70 px-2 py-0.5 text-xs font-bold text-plum ring-1 ring-plum/20">
-                      part of a series
-                    </Link>
-                  )}
-                  <ResultsChip e={e} className="ml-2" />
-                </td>
-                {/* Cell order must mirror the <th> order above: Date & Time,
-                    Event type, City, Venue, Ages, Cost, Men, Women, Visibility, Action. */}
-                <td className="whitespace-nowrap px-4 py-3">
-                  <EventWhen startsAt={e.startsAt} city={e.city.name} />
-                </td>
-                <td className="px-4 py-3">{e.theme.name}</td>
-                <td className="px-4 py-3">{e.city.name}</td>
-                {/* Name only — venueLine() would add the full street address
-                    and make this column dominate the table. The address is on
-                    the event's own page and in /admin/venues. */}
-                <td className="px-4 py-3">{e.venue.name}</td>
-                <td className="whitespace-nowrap px-4 py-3">{e.ageMin}–{e.ageMax}</td>
-                <td className="whitespace-nowrap px-4 py-3 tabular-nums">
-                  {formatPrice(e.cost)}
-                  {offeringLabel(e.offering) && <span className="block text-xs text-ink/70">{offeringLabel(e.offering)}</span>}
-                </td>
-                <td className="px-4 py-3">{e.menBooked}/{e.maxMen}</td>
-                <td className="px-4 py-3">{e.womenBooked}/{e.maxWomen}</td>
-                {/* A solid white chip rather than <Badge>: the badge's pale
-                    tint vanishes against the coloured rows. */}
-                <td className="px-4 py-3"><VisibilityChip e={e} /></td>
-                <td className="px-4 py-3 text-right">
-                  {/* Same destination as clicking the row — a visible target
-                      for people who don't think to click a table row. */}
-                  <Link
-                    href={`/admin/events/${e.id}`}
-                    onClick={(ev) => ev.stopPropagation()}
-                    className="inline-block rounded-lg border border-plum bg-white px-3 py-1.5 text-xs font-bold text-plum hover:bg-plum hover:text-white"
-                  >
-                    Manage
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      )}
-
-      {/* Hidden until there is a second page — a lone "Page 1 of 1" is just
-          clutter on a short list. */}
-      {pageCount > 1 && (
-        <Pager page={currentPage} pageCount={pageCount} total={sorted.length} onChange={setPage} />
-      )}
-
-      {/* The key sits under the table, as it did on the old admin, in the same
-          order the groups appear. */}
-      <div className="mt-6 overflow-hidden rounded-xl border border-ink/10 bg-white">
-        <div className="bg-cream/50 px-4 py-2 text-xs font-bold uppercase text-ink/50">Legend</div>
-        <div className="grid sm:grid-cols-5">
-          {GROUP_ORDER.map((g) => (
-            <div key={g} className={`border-t border-ink/10 px-4 py-2.5 text-sm font-semibold text-ink sm:border-l sm:first:border-l-0 ${GROUP_STYLE[g].swatch}`}>
-              {GROUP_STYLE[g].label}
-            </div>
-          ))}
-        </div>
-      </div>
+            {asCards && key}
+          </>
+        )}
     </div>
   );
 }
 
-function Pager({ page, pageCount, total, onChange }: {
-  page: number; pageCount: number; total: number; onChange: (p: number) => void;
-}) {
-  const first = (page - 1) * PER_PAGE + 1;
-  const last = Math.min(page * PER_PAGE, total);
-
+/** Where it stands, in a word beside its colour; once it's closed, whether the results went (Gil, 7 Nov). */
+function State({ event: e, group }: { event: AdminEvent; group: AdminEventGroup }) {
+  const results = resultsState(e);
+  if (results === 'not-all-emailed') {
+    return <span className="flex items-start gap-1.5 font-semibold text-error"><Icon name="alert" size={16} strokeWidth={2.2} className="mt-[3px]" />{RESULTS_LABEL[results]}</span>;
+  }
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-ink/50">Showing {first}–{last} of {total} events</p>
-      <div className="flex items-center gap-1">
-        <PagerButton disabled={page === 1} onClick={() => onChange(page - 1)}>Previous</PagerButton>
-        {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-          <button
-            key={n}
-            onClick={() => onChange(n)}
-            aria-current={n === page ? 'page' : undefined}
-            className={`min-w-9 rounded-lg px-3 py-1.5 text-sm font-bold ${
-              n === page ? 'bg-plum text-white' : 'text-ink/60 hover:bg-cream/60'
-            }`}
-          >
-            {n}
-          </button>
-        ))}
-        <PagerButton disabled={page === pageCount} onClick={() => onChange(page + 1)}>Next</PagerButton>
-      </div>
-    </div>
-  );
-}
-
-function PagerButton({ disabled, onClick, children }: {
-  disabled: boolean; onClick: () => void; children: React.ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className="rounded-lg px-3 py-1.5 text-sm font-bold text-ink/60 hover:bg-cream/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-    >
-      {children}
-    </button>
-  );
-}
-
-/**
- * "Closed · matches sent" once the results are worked out and emailed (Gil,
- * 7 Nov), or "not all emailed" if some failed. White, like the other chips,
- * so it reads on every row colour.
- */
-function ResultsChip({ e, className = '' }: { e: Pick<AdminEvent, 'matchesCalculated' | 'matchEmailsSent'>; className?: string }) {
-  const state = resultsState(e);
-  if (state === 'open') return null;
-  return (
-    <span className={`inline-block whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-xs font-bold ring-1 ${state === 'sent' ? 'text-green-dark ring-green-dark/30' : 'text-coral ring-coral/30'} ${className}`}>
-      {RESULTS_LABEL[state]}
+    <span className="flex items-start gap-[7px]">
+      <span aria-hidden="true" className={`mt-[7px] h-[9px] w-[9px] flex-none rounded-full ${EVENT_GROUPS[group].dot}`} />
+      {results === 'sent' ? RESULTS_LABEL[results] : group === 'inactive' && e.status === 'CANCELLED' ? 'Cancelled' : EVENT_GROUPS[group].word}
     </span>
   );
 }
 
-/** Cancelled, Draft, Public or Not public. A solid white chip rather than <Badge>: the badge's pale tint vanishes against the coloured rows. */
-function VisibilityChip({ e }: { e: Pick<AdminEvent, 'status' | 'draft' | 'visibility'> }) {
-  if (e.status === 'CANCELLED') return <span className="inline-block whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-xs font-bold text-coral">Cancelled</span>;
-  if (e.draft) return <span className="inline-block whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-xs font-bold text-coral">Draft</span>;
+/** A cell with two lines: what it is, and a word more. */
+function Two({ first, children }: { first: ReactNode; children: ReactNode }) {
   return (
-    <span className={`inline-block whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-xs font-bold ${e.visibility === 'PUBLIC' ? 'text-green-dark' : 'text-ink/60'}`}>
-      {e.visibility === 'PUBLIC' ? 'Public' : 'Not public'}
+    <span className="flex flex-col gap-0.5 break-words">
+      <span className="font-bold text-ink">{first}</span>
+      <span>{children}</span>
     </span>
+  );
+}
+
+function SeriesLink({ id }: { id: string }) {
+  return (
+    <Link href={`/admin/events/series/${id}`} onClick={(ev) => ev.stopPropagation()} className={`${linkClass} relative z-[1] self-start whitespace-nowrap`}>
+      Part of a series
+    </Link>
   );
 }

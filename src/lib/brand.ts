@@ -45,4 +45,12 @@ export const SITE_PALETTE = {
   error: { DEFAULT: "#B3261E", soft: "#FDECEA" },
   moss: "#2F4A00", // text on lime-soft ("Public", "Sent")
   amber: { DEFAULT: "#6B3A00", soft: "#FFE7C2" }, // "Draft", and warnings
+  // The admin's rows of events: a pale fill, one step deeper under the mouse, and the edge.
+  row: {
+    confirmed: { DEFAULT: "#F4EDFC", hover: "#EADFF9", edge: "#5B1A99" },
+    unconfirmed: { DEFAULT: "#FFF3E0", hover: "#FFE9C9", edge: "#D97A00" },
+    upcoming: { DEFAULT: "#F8FCEC", hover: "#EFF8D6", edge: "#A9D12F" },
+    inactive: { DEFAULT: "#F1EDF5", hover: "#E8E1EE", edge: "#8E829B" },
+    past: { DEFAULT: "#FFFFFF", hover: "#F7F3FB", edge: "#D5CDDF" },
+  },
 };

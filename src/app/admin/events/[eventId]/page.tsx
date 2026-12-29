@@ -1,11 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Icon, type IconName } from '@/components/Icon';
 import { Card, Button, Loader, BackLink } from '@/components/ui';
+import { Seats, VisibilityPill } from '@/components/admin/eventLook';
+import { ButtonLink } from '@/components/site/button';
+import DateTile from '@/components/site/DateTile';
+import { FormError, Notice } from '@/components/site/form';
+import { DonePage } from '@/components/site/layout';
+import LoadFailed from '@/components/site/LoadFailed';
 import { venueLine } from '@/lib/venue';
-import { timeZoneForCity } from '@/lib/timezone';
+import { eventClock, timeZoneForCity } from '@/lib/timezone';
+import { eventDateParts } from '@/lib/eventDisplay';
+import { NETWORK_ERROR } from '@/lib/networkError';
 import { Spinner } from '@/components/Spinner';
 import { formatPrice } from '@/lib/price';
 import { eventLabel } from '@/lib/eventLabel';
@@ -26,6 +35,8 @@ interface EventDetail {
   // What the price includes, for "Create blast" ("Cost: $49 · inc one drink").
   offering?: string;
   ageMin: number; ageMax: number; maxMen: number; maxWomen: number;
+  // Paid places taken.
+  menBooked: number; womenBooked: number;
   // Every booking, any status (from /api/admin/events).
   _count: { bookings: number };
 }
@@ -37,6 +48,10 @@ export default function AdminEventDetailPage() {
   // what to send) and matches (worked out by themselves, Gil's answer 3).
   const { isAdmin } = useStaff();
   const [event, setEvent] = useState<EventDetail | null>(null);
+  // Not there (or not in a franchisee's locations), or the site couldn't be
+  // reached: both used to say "Loading event…" for good.
+  const [missing, setMissing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [closing, setClosing] = useState(false);
   const [closeResult, setCloseResult] = useState<{ matchesCreated?: number; alreadyCalculated?: boolean; emailsSent?: number; emailFailures?: string[] } | null>(null);
   const [closeError, setCloseError] = useState<string | null>(null);
@@ -60,7 +75,11 @@ export default function AdminEventDetailPage() {
 
   function loadEvent() {
     // Just this event (it used to load them all to find it).
-    fetch(`/api/admin/events/${eventId}`).then((r) => (r.ok ? r.json() : null)).then(setEvent);
+    fetch(`/api/admin/events/${eventId}`).then(async (r) => {
+      if (r.status === 404) { setMissing(true); return; }
+      if (!r.ok) throw new Error(`${r.status}`);
+      setEvent(await r.json());
+    }).catch(() => setLoadFailed(true));
   }
 
   useEffect(() => {
@@ -110,7 +129,8 @@ export default function AdminEventDetailPage() {
   async function handleDuplicate() {
     setDuplicating(true);
     setDuplicateError(null);
-    const res = await fetch(`/api/admin/events/${eventId}/duplicate`, { method: 'POST' });
+    const res = await fetch(`/api/admin/events/${eventId}/duplicate`, { method: 'POST' }).catch(() => null);
+    if (!res) { setDuplicating(false); setDuplicateError(NETWORK_ERROR); return; }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setDuplicating(false);
@@ -123,7 +143,8 @@ export default function AdminEventDetailPage() {
   async function handleDelete() {
     setDeleting(true);
     setDeleteError(null);
-    const res = await fetch(`/api/admin/events/${eventId}`, { method: 'DELETE' });
+    const res = await fetch(`/api/admin/events/${eventId}`, { method: 'DELETE' }).catch(() => null);
+    if (!res) { setDeleting(false); setDeleteError(NETWORK_ERROR); return; }
     const data = await res.json().catch(() => ({}));
     setDeleting(false);
     if (!res.ok) { setDeleteError(typeof data.error === 'string' ? data.error : 'Could not delete this event.'); return; }
@@ -132,7 +153,8 @@ export default function AdminEventDetailPage() {
 
   async function askToCancel() {
     setCancelError(null);
-    const res = await fetch(`/api/admin/events/${eventId}/cancel`);
+    const res = await fetch(`/api/admin/events/${eventId}/cancel`).catch(() => null);
+    if (!res) { setCancelError(NETWORK_ERROR); return; }
     if (!res.ok) { setCancelError('Could not check the bookings. Please try again.'); return; }
     setCancelPreview(await res.json());
   }
@@ -140,7 +162,8 @@ export default function AdminEventDetailPage() {
   async function handleCancel() {
     setCancelling(true);
     setCancelError(null);
-    const res = await fetch(`/api/admin/events/${eventId}/cancel`, { method: 'POST' });
+    const res = await fetch(`/api/admin/events/${eventId}/cancel`, { method: 'POST' }).catch(() => null);
+    if (!res) { setCancelling(false); setCancelError(NETWORK_ERROR); return; }
     const data = await res.json().catch(() => ({}));
     setCancelling(false);
     if (!res.ok) { setCancelError(typeof data.error === 'string' ? data.error : 'Could not cancel the event.'); return; }
@@ -152,8 +175,9 @@ export default function AdminEventDetailPage() {
   async function handleCloseEventNow() {
     setClosing(true);
     setCloseError(null);
-    const res = await fetch(`/api/admin/events/${eventId}/close`, { method: 'POST' });
-    const data = await res.json();
+    const res = await fetch(`/api/admin/events/${eventId}/close`, { method: 'POST' }).catch(() => null);
+    if (!res) { setClosing(false); setCloseError(NETWORK_ERROR); return; }
+    const data = await res.json().catch(() => ({}));
     setClosing(false);
     setConfirmingClose(false);
     if (!res.ok) { setCloseError(data.error ?? 'Could not close the event.'); return; }
@@ -161,173 +185,156 @@ export default function AdminEventDetailPage() {
     loadCloseStatus();
   }
 
-  if (!event) return <Loader label="Loading event…" />;
+  if (!event && missing) {
+    return (
+      <DonePage inside problem title="We couldn't find that event" text="It may have been deleted.">
+        <ButtonLink href="/admin/events" block>Back to events</ButtonLink>
+      </DonePage>
+    );
+  }
+  if (!event) return loadFailed ? <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card> : <Loader label="Loading event…" />;
   // No check-in or matches (a day at the races, say).
   const noMatchesEvent = event.ratingAudience === 'NO_MATCHES';
+  const clock = eventClock(event.startsAt, event.city.name);
+  const cancelled = event.status === 'CANCELLED';
 
   return (
-    <div className="mx-auto max-w-md">
-      {/* At the top as well as the bottom: on a phone the bottom one is a
-          long scroll away. */}
-      <BackLink href="/admin/events">Back to events</BackLink>
-      {event.status === 'CANCELLED' && (
-        <p className="mb-4 rounded-lg bg-coral/10 p-3 text-sm font-bold text-coral">This event was cancelled. It isn&apos;t on the site and can&apos;t be booked.</p>
+    <div className="flex flex-col gap-6">
+      <BackLink href="/admin/events" className="!-mb-2.5">Back to events</BackLink>
+      {cancelled && (
+        <Notice tone="bad"><p className="font-bold">This event was cancelled. It isn&apos;t on the site and can&apos;t be booked.</p></Notice>
       )}
       {/* Results worked out: said at the top (Gil, 7 Nov), not only in the
-          "Close event" card further down, by the same rule as the dashboard
-          and the events list. Who hasn't been emailed is in that card, with
+          "Close event" part further down, by the same rule as the dashboard
+          and the events list. Who hasn't been emailed is in that part, with
           "Send them now". */}
-      {closeStatus && resultsState(closeStatus) === 'sent' && (
-        <p className="mb-4 rounded-lg bg-green/15 p-3 text-sm font-bold text-green-dark">{RESULTS_SENT_MESSAGE}</p>
-      )}
+      {closeStatus && resultsState(closeStatus) === 'sent' && <Notice tone="good"><p className="font-bold">{RESULTS_SENT_MESSAGE}</p></Notice>}
       {closeStatus && resultsState(closeStatus) === 'not-all-emailed' && (
-        <p className="mb-4 rounded-lg bg-amber-soft p-3 text-sm font-bold text-ink">
-          {RESULTS_NOT_ALL_EMAILED_MESSAGE} See &ldquo;Close event &amp; calculate matches&rdquo; below.
-        </p>
+        <Notice tone="warn"><p className="font-bold">{RESULTS_NOT_ALL_EMAILED_MESSAGE} See &ldquo;Close event &amp; calculate matches&rdquo; below.</p></Notice>
       )}
-      <h1 className="mb-1 text-2xl font-extrabold text-ink">{event.name}</h1>
-      <p className="mb-6 text-sm text-ink/60">{venueLine(event.venue)} · {new Date(event.startsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', timeZone: timeZoneForCity(event.city.name) })}</p>
+      {/* A day at the races, say: "On the night" is left out below. */}
+      {noMatchesEvent && <Notice>{NO_MATCHES_ADMIN_NOTE}</Notice>}
 
-      {/* A day at the races, say: the check-in and results cards below are left out. */}
-      {noMatchesEvent && <p className="mb-4 rounded-lg bg-ink/5 p-3 text-sm text-ink">{NO_MATCHES_ADMIN_NOTE}</p>}
-
-      <Card className="mb-3">
-        <Link href={`/admin/events/${event.id}/bookings`} className="block font-bold text-ink hover:text-plum">View bookings</Link>
-        <p className="mt-0.5 text-sm text-ink/50">{noMatchesEvent ? 'Attendee list and payments' : 'Attendee list, payments, check-ins'}</p>
-      </Card>
-      {isAdmin && !noMatchesEvent && (
-        <Card className="mb-3">
-          <Link href={`/admin/events/${event.id}/matches`} className="block font-bold text-ink hover:text-plum">Matches and choices</Link>
-          <p className="mt-0.5 text-sm text-ink/50">Who matched with whom, and everyone&apos;s Date, Friend and No choices</p>
-        </Card>
-      )}
-      <Card className="mb-3">
-        <Link href={`/admin/events/${event.id}/edit`} className="block font-bold text-ink hover:text-plum">Edit event</Link>
-      </Card>
-      <Card className="mb-3">
-        <button onClick={handleDuplicate} disabled={duplicating} className="flex items-center gap-2 text-left font-bold text-ink hover:text-plum disabled:opacity-50">
-          {duplicating && <Spinner className="h-4 w-4 text-plum" />}
-          {duplicating ? 'Duplicating…' : 'Duplicate event'}
-        </button>
-        <p className="mt-0.5 text-sm text-ink/50">Makes a copy with the same details, then opens it for editing</p>
-        {duplicateError && <p className="mt-2 text-sm font-medium text-coral">{duplicateError}</p>}
-      </Card>
-      {isAdmin && (
-        <Card className="mb-3">
-          <button onClick={createBlastForEvent} className="block text-left font-bold text-ink hover:text-plum">Create blast for this event</button>
-          <p className="mt-0.5 text-sm text-ink/50">Auto-fills subject, details, and booking link, so there&apos;s nothing to retype</p>
-        </Card>
-      )}
-      {/* This event's ads, and the others to use for it (src/app/admin/social-ads/page.tsx). */}
-      <Card className="mb-3">
-        <Link href={`/admin/social-ads?event=${event.id}`} className="block font-bold text-ink hover:text-plum">Social Ads</Link>
-        <p className="mt-0.5 text-sm text-ink/50">Make a picture for Eventbrite, Facebook, Meetup or Instagram with this event&apos;s details filled in, or reuse an ad you&apos;ve saved</p>
-      </Card>
-      {/* A cancelled event can't be booked into: everyone on it has been told. */}
-      {event.status !== 'CANCELLED' && (
-        <>
-          <Card className="mb-3">
-            <Link href={`/admin/events/${event.id}/bookings/new`} className="block font-bold text-ink hover:text-plum">Add a new booking</Link>
-            <p className="mt-0.5 text-sm text-ink/50">Book one or more registered members into this event</p>
-          </Card>
-          <Card className="mb-3">
-            <Link href={`/admin/events/${event.id}/members/new`} className="block font-bold text-ink hover:text-plum">Add a new member</Link>
-            <p className="mt-0.5 text-sm text-ink/50">Register someone new and book them into this event</p>
-          </Card>
-        </>
-      )}
-
-      {!noMatchesEvent && (<>
-      <Card className="mb-3">
-        <div className="font-bold text-ink">Close event &amp; calculate matches</div>
-        <p className="mt-0.5 mb-3 text-sm text-ink/50">
-          Results are worked out automatically after midnight (the event city&apos;s time), when choices close. Use this only to run them early, on the night (e.g. the host wants results before leaving the venue).
-        </p>
-        {closeStatus?.matchesCalculated && !closeResult ? (
-          <>
-            <p className="text-sm font-bold text-green-dark">
-              Calculated on{' '}
-              {closeStatus.matchesCalculatedAt
-                // On the event city's clock, as "Worked out" on Matches and choices.
-                ? new Date(closeStatus.matchesCalculatedAt).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: timeZoneForCity(event.city.name) })
-                : 'an earlier date'}
-              {' '}· {closeStatus.emailed} {closeStatus.emailed === 1 ? 'person' : 'people'} emailed their results.
-            </p>
-            {closeStatus.notEmailed > 0 && (
-              <div className="mt-2 rounded-lg bg-amber-soft p-3 text-sm text-ink">
-                <p className="mb-2">
-                  {closeStatus.notEmailed === 1 ? '1 person hasn’t' : `${closeStatus.notEmailed} people haven’t`} been emailed their results yet.
-                  The site tries again on its next results run, or you can send them now.
-                </p>
-                <Button onClick={handleCloseEventNow} disabled={closing} loading={closing}>{closing ? 'Sending…' : 'Send them now'}</Button>
-              </div>
-            )}
-          </>
-        ) : closeStatus?.closeBlocked && !closeResult ? (
-          <p className="text-sm text-ink/60">{closeStatus.closeBlocked}</p>
-        ) : confirmingClose && !closeResult ? (
-          <div className="rounded-lg bg-amber-soft p-3 text-sm text-ink">
-            <p className="mb-3">
-              <strong>{closeStatus?.submitted ?? 0} of {closeStatus?.checkedIn ?? 0}</strong> people checked in have sent their choices so far.
-              Anyone who hasn&apos;t won&apos;t count: choices close as soon as the results are worked out, and they can&apos;t be worked out again.
-            </p>
-            <div className="flex gap-2">
-              <Button onClick={handleCloseEventNow} disabled={closing} loading={closing}>{closing ? 'Calculating matches…' : 'Work out results now'}</Button>
-              <Button variant="ghost" onClick={() => setConfirmingClose(false)} disabled={closing}>Not yet</Button>
+      <div className="flex flex-wrap items-center gap-x-10 gap-y-[22px] rounded-card border border-line bg-white p-5 shadow-card sm:px-[30px] sm:py-[26px]">
+        <div className="flex min-w-0 flex-[2_1_560px] items-center gap-4 sm:gap-[22px]">
+          <DateTile {...eventDateParts(event.startsAt, event.city.name)} large />
+          <div className="flex min-w-0 flex-col gap-1.5 break-words">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+              <h1 className="min-w-0 text-h1-admin text-balance text-ink max-sm:text-[30px]">{event.name}</h1>
+              <VisibilityPill event={event} />
             </div>
-          </div>
-        ) : closeResult ? (
-          <>
-            <p className="text-sm font-bold text-green-dark">
-              {closeResult.alreadyCalculated
-                ? `Done. ${closeResult.emailsSent ?? 0} more result email${closeResult.emailsSent === 1 ? '' : 's'} sent.`
-                : `Done. ${countOf(closeResult.matchesCreated ?? 0, 'match', 'matches')} created, ${countOf(closeResult.emailsSent ?? 0, 'result email', 'result emails')} sent.`}
+            <p className="text-[17px] leading-normal text-ink-soft">
+              {event.theme.name}&nbsp;· {venueLine(event.venue)}&nbsp;· <span className="sr-only">{clock.date({ weekday: 'long', day: 'numeric', month: 'long' })}, </span>
+              <span className="whitespace-nowrap">{clock.time}</span>{clock.note && ` (${clock.note})`}
             </p>
-            {!!closeResult.emailFailures?.length && (
-              <p className="mt-1 text-sm font-medium text-coral">
-                {closeResult.emailFailures.length} couldn&apos;t be emailed: {closeResult.emailFailures.join(', ')}. Their matches are on My Match History.
-              </p>
-            )}
-          </>
-        ) : (
-          <Button onClick={askToClose} variant="ghost">Close event now &amp; calculate early</Button>
-        )}
-        {closeError && <p className="mt-2 text-sm font-medium text-coral">{closeError}</p>}
-      </Card>
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-[1_1_400px] flex-wrap gap-x-7 gap-y-4">
+          <Seats label="Men booked" booked={event.menBooked} max={event.maxMen} />
+          <Seats label="Women booked" booked={event.womenBooked} max={event.maxWomen} />
+        </div>
+      </div>
 
-      <Card className="mb-3">
-        <Link href={`/admin/events/${event.id}/checkin-qr`} className="block font-bold text-ink hover:text-plum">Printable check-in QR code</Link>
-        <p className="mt-0.5 text-sm text-ink/50">Display or print at the venue for attendees to scan when they check in</p>
-      </Card>
-      </>)}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] items-start gap-6">
+        <Section title="Bookings">
+          <Item icon="users" title="View bookings" href={`/admin/events/${event.id}/bookings`}>{noMatchesEvent ? 'Attendee list and payments' : 'Attendee list, payments, check-ins'}</Item>
+          {/* A cancelled event can't be booked into: everyone on it has been told. */}
+          {!cancelled && (
+            <>
+              <Item icon="plus" title="Add a new booking" href={`/admin/events/${event.id}/bookings/new`}>Book one or more registered members into this event</Item>
+              <Item icon="user" title="Add a new member" href={`/admin/events/${event.id}/members/new`}>Register someone new and book them into this event</Item>
+            </>
+          )}
+        </Section>
+
+        <Section title="Event and promotion">
+          <Item icon="edit" title="Edit event" href={`/admin/events/${event.id}/edit`} />
+          <Item icon="copy" title={duplicating ? 'Duplicating…' : 'Duplicate event'} onClick={handleDuplicate} busy={duplicating} below={duplicateError && <FormError>{duplicateError}</FormError>}>
+            Makes a copy with the same details, then opens it for editing
+          </Item>
+          {isAdmin && <Item icon="send" title="Create blast for this event" onClick={createBlastForEvent}>Auto-fills subject, details, and booking link, so there&apos;s nothing to retype</Item>}
+          {/* This event's ads, and the others to use for it (src/app/admin/social-ads/page.tsx). */}
+          <Item icon="image" title="Social Ads" href={`/admin/social-ads?event=${event.id}`}>
+            Make a picture for Eventbrite, Facebook, Meetup or Instagram with this event&apos;s details filled in, or reuse an ad you&apos;ve saved
+          </Item>
+        </Section>
+
+        {!noMatchesEvent && (
+          <Section title="On the night">
+            <Item icon="qr-code" title="Printable check-in QR code" href={`/admin/events/${event.id}/checkin-qr`}>Display or print at the venue for attendees to scan when they check in</Item>
+            {isAdmin && <Item icon="heart" title="Matches and choices" href={`/admin/events/${event.id}/matches`}>Who matched with whom, and everyone&apos;s Date, Friend and No choices</Item>}
+            <Item icon="timer" title="Close event & calculate matches" below={(
+              <>
+                {closeStatus?.matchesCalculated && !closeResult ? (
+                  <>
+                    <p className="font-bold text-moss">
+                      Calculated on{' '}
+                      {closeStatus.matchesCalculatedAt
+                        // On the event city's clock, as "Worked out" on Matches and choices.
+                        ? new Date(closeStatus.matchesCalculatedAt).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: timeZoneForCity(event.city.name) })
+                        : 'an earlier date'}
+                      {' '}· {closeStatus.emailed} {closeStatus.emailed === 1 ? 'person' : 'people'} emailed their results.
+                    </p>
+                    {closeStatus.notEmailed > 0 && (
+                      <Notice tone="warn" className="flex flex-col items-start gap-3">
+                        <p>
+                          {closeStatus.notEmailed === 1 ? '1 person hasn’t' : `${closeStatus.notEmailed} people haven’t`} been emailed their results yet.
+                          The site tries again on its next results run, or you can send them now.
+                        </p>
+                        <Button type="button" onClick={handleCloseEventNow} disabled={closing} loading={closing}>{closing ? 'Sending…' : 'Send them now'}</Button>
+                      </Notice>
+                    )}
+                  </>
+                ) : closeStatus?.closeBlocked && !closeResult ? (
+                  <Notice>{closeStatus.closeBlocked}</Notice>
+                ) : confirmingClose && !closeResult ? (
+                  <Notice tone="warn" className="flex flex-col items-start gap-3">
+                    <p>
+                      <strong>{closeStatus?.submitted ?? 0} of {closeStatus?.checkedIn ?? 0}</strong> people checked in have sent their choices so far.
+                      Anyone who hasn&apos;t won&apos;t count: choices close as soon as the results are worked out, and they can&apos;t be worked out again.
+                    </p>
+                    <div className="flex flex-wrap gap-2.5">
+                      <Button type="button" onClick={handleCloseEventNow} disabled={closing} loading={closing}>{closing ? 'Calculating matches…' : 'Work out results now'}</Button>
+                      <Button type="button" variant="ghost" onClick={() => setConfirmingClose(false)} disabled={closing}>Not yet</Button>
+                    </div>
+                  </Notice>
+                ) : closeResult ? (
+                  <>
+                    <p className="font-bold text-moss">
+                      {closeResult.alreadyCalculated
+                        ? `Done. ${closeResult.emailsSent ?? 0} more result email${closeResult.emailsSent === 1 ? '' : 's'} sent.`
+                        : `Done. ${countOf(closeResult.matchesCreated ?? 0, 'match', 'matches')} created, ${countOf(closeResult.emailsSent ?? 0, 'result email', 'result emails')} sent.`}
+                    </p>
+                    {!!closeResult.emailFailures?.length && (
+                      <FormError>{closeResult.emailFailures.length} couldn&apos;t be emailed: {closeResult.emailFailures.join(', ')}. Their matches are on My Match History.</FormError>
+                    )}
+                  </>
+                ) : (
+                  <Button type="button" onClick={askToClose} variant="ghost" className="self-start">Close event now &amp; calculate early</Button>
+                )}
+                {closeError && <FormError>{closeError}</FormError>}
+              </>
+            )}>
+              Results are worked out automatically after midnight (the event city&apos;s time), when choices close. Use this only to run them early, on the night.
+            </Item>
+          </Section>
+        )}
+      </div>
 
       {/* Cancelling is its own action (Gil, Q3): hiding the event (Edit event,
           "Visible to the public") only hides it. */}
-      {(event.status !== 'CANCELLED' || cancelResult || unfinished > 0) && (
-        <Card className="mb-3">
-          <div className="font-bold text-ink">{event.status === 'CANCELLED' && !cancelResult ? 'Finish cancelling' : 'Cancel event'}</div>
-          {cancelResult ? (
-            <div className="mt-2"><CancelSummary result={cancelResult} /></div>
-          ) : (
+      {(!cancelled || cancelResult || unfinished > 0) && (
+        <Ending
+          title={cancelled && !cancelResult ? 'Finish cancelling' : 'Cancel event'}
+          button={!cancelResult && !cancelPreview && <Button type="button" variant="danger" onClick={askToCancel}>{cancelled ? 'Finish cancelling' : 'Cancel event'}</Button>}
+          below={(
             <>
-              {event.status === 'CANCELLED' ? (
-                <p className="mt-0.5 mb-3 text-sm font-medium text-coral">
-                  This event was cancelled, but the cancellation stopped part-way: {unfinished === 1 ? '1 person is' : `${unfinished} people are`} still
-                  booked, not yet told or refunded. Finishing it deals with them as it would have.
-                </p>
-              ) : (
-                <p className="mt-0.5 mb-3 text-sm text-ink/50">
-                  Tells everyone booked by email and text, and refunds what they paid online. To only take it off the site, untick
-                  &ldquo;Visible to the public&rdquo; in Edit event instead.
-                </p>
-              )}
-              {cancelPreview ? (
-                cancelPreview.blocked ? (
-                  <p className="text-sm font-medium text-coral">{cancelPreview.blocked}</p>
-                ) : (
-                  <div className="rounded-lg bg-coral/10 p-3 text-sm text-ink">
-                    <p className="mb-2 font-bold">{cancelPreview.finishing ? 'Finish cancelling this event?' : 'Cancel this event? This can\u2019t be undone.'}</p>
-                    <ul className="mb-3 list-inside list-disc space-y-1">
+              {cancelResult && <CancelSummary result={cancelResult} />}
+              {cancelPreview && !cancelResult && (
+                cancelPreview.blocked ? <FormError>{cancelPreview.blocked}</FormError> : (
+                  <Notice tone="bad" className="flex flex-col gap-3">
+                    <p className="font-bold">{cancelPreview.finishing ? 'Finish cancelling this event?' : 'Cancel this event? This can\u2019t be undone.'}</p>
+                    <ul className="list-outside list-disc space-y-1 pl-5">
                       <li>
                         {cancelPreview.attendees === 0
                           ? 'Nobody is booked, so nobody needs telling.'
@@ -341,40 +348,101 @@ export default function AdminEventDetailPage() {
                       )}
                       {cancelPreview.unpaidPages > 0 && <li>{cancelPreview.unpaidPages} unpaid payment page{cancelPreview.unpaidPages === 1 ? ' is' : 's are'} closed.</li>}
                     </ul>
-                    <div className="flex gap-2">
-                      <Button variant="danger" onClick={handleCancel} disabled={cancelling} loading={cancelling}>{cancelling ? 'Cancelling…' : cancelPreview.finishing ? 'Yes, finish cancelling' : 'Yes, cancel and refund'}</Button>
-                      <Button variant="ghost" onClick={() => setCancelPreview(null)} disabled={cancelling}>Keep it</Button>
+                    <div className="flex flex-wrap gap-2.5">
+                      <Button type="button" variant="danger" onClick={handleCancel} disabled={cancelling} loading={cancelling}>{cancelling ? 'Cancelling…' : cancelPreview.finishing ? 'Yes, finish cancelling' : 'Yes, cancel and refund'}</Button>
+                      <Button type="button" variant="ghost" onClick={() => setCancelPreview(null)} disabled={cancelling}>Keep it</Button>
                     </div>
-                  </div>
+                  </Notice>
                 )
-              ) : (
-                <Button variant="ghost" onClick={askToCancel}>{event.status === 'CANCELLED' ? 'Finish cancelling' : 'Cancel event'}</Button>
               )}
+              {cancelError && <FormError>{cancelError}</FormError>}
             </>
           )}
-          {cancelError && <p className="mt-2 text-sm font-medium text-coral">{cancelError}</p>}
-        </Card>
+        >
+          {!cancelResult && (cancelled ? (
+            <>
+              This event was cancelled, but the cancellation stopped part-way: {unfinished === 1 ? '1 person is' : `${unfinished} people are`} still
+              booked, not yet told or refunded. Finishing it deals with them as it would have.
+            </>
+          ) : (
+            <>
+              Tells everyone booked by email and text, and refunds what they paid online. To only take it off the site, untick
+              &ldquo;Visible to the public&rdquo; in Edit event instead.
+            </>
+          ))}
+        </Ending>
       )}
 
       {/* Only for an event nobody has booked (a duplicate made by mistake, say):
           one with bookings is never deleted. */}
       {event._count.bookings === 0 && (
-        <Card className="mb-3">
-          <div className="font-bold text-ink">Delete event</div>
-          <p className="mt-0.5 mb-3 text-sm text-ink/50">Nobody has booked it, so it can be removed completely. This can&apos;t be undone.</p>
-          {confirmingDelete ? (
-            <div className="flex gap-2">
-              <Button variant="danger" onClick={handleDelete} disabled={deleting} loading={deleting}>{deleting ? 'Deleting…' : 'Yes, delete it'}</Button>
-              <Button variant="ghost" onClick={() => setConfirmingDelete(false)} disabled={deleting}>Keep it</Button>
+        <Ending
+          title="Delete event"
+          button={confirmingDelete ? (
+            <div className="flex flex-wrap gap-2.5">
+              <Button type="button" variant="danger" onClick={handleDelete} disabled={deleting} loading={deleting}>{deleting ? 'Deleting…' : 'Yes, delete it'}</Button>
+              <Button type="button" variant="ghost" onClick={() => setConfirmingDelete(false)} disabled={deleting}>Keep it</Button>
             </div>
-          ) : (
-            <Button variant="ghost" onClick={() => setConfirmingDelete(true)}>Delete event</Button>
-          )}
-          {deleteError && <p className="mt-2 text-sm font-medium text-coral">{deleteError}</p>}
-        </Card>
+          ) : <Button type="button" variant="danger" onClick={() => setConfirmingDelete(true)}>Delete event</Button>}
+          below={deleteError && <FormError>{deleteError}</FormError>}
+        >
+          Nobody has booked it, so it can be removed completely. This can&apos;t be undone.
+        </Ending>
       )}
 
-      <Button variant="ghost" onClick={() => router.push('/admin/events')} className="w-full">Back to events</Button>
+      {/* Again at the end of the page on a phone: the one at the top is a long scroll away. */}
+      <Button type="button" variant="ghost" onClick={() => router.push('/admin/events')} className="w-full md:hidden">Back to events</Button>
     </div>
+  );
+}
+
+/** A card of things to do with the event. */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-admin border border-line bg-white shadow-flat">
+      <h2 className="px-5 pb-4 pt-5 text-h2-admin text-ink">{title}</h2>
+      <ul>{children}</ul>
+    </section>
+  );
+}
+
+/** One of them: a link, a button, or neither, with what goes under its words (`below`: a question, a result, an error). */
+function Item({ icon, title, href, onClick, busy = false, children, below }: {
+  icon: IconName; title: string; href?: string; onClick?: () => void; busy?: boolean; children?: ReactNode; below?: ReactNode;
+}) {
+  const open = !!href || !!onClick;
+  const inside = (
+    <>
+      <span aria-hidden="true" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lilac text-violet">{busy ? <Spinner className="h-5 w-5" /> : <Icon name={icon} size={22} strokeWidth={1.9} />}</span>
+      <span className="flex min-h-[44px] min-w-0 flex-1 flex-col justify-center gap-[3px]">
+        <span className="text-[17px] font-bold leading-[1.35] text-ink">{title}</span>
+        {children && <span className="leading-[1.45] text-ink-soft">{children}</span>}
+      </span>
+      {open && <Icon name="chevron-right" size={20} strokeWidth={2.2} className="mt-3 text-violet" />}
+    </>
+  );
+  // The ring sits inside the row: the card cuts off what's outside it.
+  const row = `flex w-full items-start gap-3.5 px-5 py-4 text-left ${open ? 'transition-colors hover:bg-mist focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-violet disabled:cursor-wait' : ''}`;
+  return (
+    <li className="border-t border-line">
+      {href ? <Link href={href} className={row}>{inside}</Link> : onClick ? <button type="button" onClick={onClick} disabled={busy} className={row}>{inside}</button> : <div className={row}>{inside}</div>}
+      {below && <div className="flex flex-col gap-3 px-5 pb-5 leading-[1.45] sm:pl-[78px]">{below}</div>}
+    </li>
+  );
+}
+
+/** Cancelling and deleting: apart from the rest, with a red edge. */
+function Ending({ title, button, children, below }: { title: string; button: ReactNode; children?: ReactNode; below?: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-admin border border-error/[.35] bg-white px-5 py-[22px] shadow-flat sm:px-[26px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-1">
+          <h2 className="text-h2-admin text-ink">{title}</h2>
+          {children && <p className="leading-[1.55] text-ink-soft">{children}</p>}
+        </div>
+        {button}
+      </div>
+      {below}
+    </section>
   );
 }

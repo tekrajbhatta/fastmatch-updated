@@ -3,21 +3,25 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Is the screen narrower than a tablet? Lists that are tables on a computer
- * show as cards on a phone (bookings, events, members, venues), where a
- * table's last columns (Status, Edit, Manage) sat off the side of the screen.
+ * Is the screen narrower than this many pixels? Lists that are tables on a
+ * computer show as cards where the table doesn't fit (bookings, events,
+ * members, venues): its last columns (Status, Edit, Manage) sat off the side
+ * of the screen.
  *
  * One layout is drawn at a time, never both: false until the page is running
  * in the browser, which is before these lists have loaded their rows.
  */
-export function useIsPhone(): boolean {
-  const [phone, setPhone] = useState(false);
+export function useNarrowerThan(width: number): boolean {
+  const [narrower, setNarrower] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const update = () => setPhone(mq.matches);
+    const mq = window.matchMedia(`(max-width: ${width - 1}px)`);
+    const update = () => setNarrower(mq.matches);
     update();
     mq.addEventListener('change', update);
     return () => mq.removeEventListener('change', update);
-  }, []);
-  return phone;
+  }, [width]);
+  return narrower;
 }
+
+/** Narrower than a tablet. */
+export const useIsPhone = () => useNarrowerThan(768);

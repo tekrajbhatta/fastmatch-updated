@@ -1,5 +1,7 @@
 'use client';
 
+import { Tick } from '@/components/ui';
+import { FieldError } from '@/components/site/form';
 import { GROUP_DISCOUNT_PER_FRIEND } from '@/lib/bookingPrice';
 import { RATING_AUDIENCE_OPTIONS, type RatingAudience } from '@/lib/ratingAudience';
 import { NO_MATCHES_SWITCH_MESSAGE } from '@/lib/eventInput';
@@ -26,55 +28,45 @@ export default function EventFlagFields({ value, onChange, noMatchesLock, audien
 }) {
   return (
     <>
-      <Option
+      <Tick
         checked={value.confirmed}
-        onChange={(v) => onChange({ confirmed: v })}
+        onChange={(e) => onChange({ confirmed: e.target.checked })}
         label="Event confirmed"
-        hint="Tick once the venue is locked in and enough people are coming. Shows yellow instead of orange on the events list in its final week."
+        hint="Tick once the venue is locked in and enough people are coming. Shows purple instead of orange on the events list in its final week."
       />
-      <Option
+      <Tick
         checked={value.fastmatchDiscounts}
-        onChange={(v) => onChange({ fastmatchDiscounts: v })}
+        onChange={(e) => onChange({ fastmatchDiscounts: e.target.checked })}
         label="FastMatch Discounts"
         hint="Shows the discount code box on the event page. Untick to stop codes being used for this event."
       />
-      <Option
+      <Tick
         checked={value.groupDiscounts}
-        onChange={(v) => onChange({ groupDiscounts: v })}
+        onChange={(e) => onChange({ groupDiscounts: e.target.checked })}
         label="Group Discounts"
         hint={`Lets members bring friends when they book, with $${GROUP_DISCOUNT_PER_FRIEND} off for each friend.`}
       />
       {/* Who appears on each member's check-in list, to rate (Gil). */}
-      <fieldset className="mb-4">
-        <legend className="mb-1.5 text-sm font-semibold text-ink">On the night, members see and rate</legend>
-        {RATING_AUDIENCE_OPTIONS.map((o) => {
-          const locked = !!noMatchesLock && (o.value === 'NO_MATCHES') !== noMatchesLock.savedNoMatches;
-          return (
-            <label key={o.value} className={`mb-2 flex items-start gap-2 text-sm font-semibold ${locked ? 'text-ink/40' : 'text-ink'}`}>
-              <input type="radio" name="ratingAudience" className="mt-0.5" disabled={locked} title={locked ? NO_MATCHES_SWITCH_MESSAGE : undefined}
-                checked={value.ratingAudience === o.value} onChange={() => onChange({ ratingAudience: o.value })} />
-              <span>
-                {o.label}
-                <span className="block text-xs font-normal text-ink/50">{o.hint}</span>
-              </span>
-            </label>
-          );
-        })}
-        {noMatchesLock && !audienceError && <p className="text-xs text-ink/60">{NO_MATCHES_SWITCH_MESSAGE}</p>}
-        {audienceError && <p role="alert" className="mt-1 text-xs font-medium text-coral">{audienceError}</p>}
+      <fieldset className="mt-2 min-w-0">
+        <legend className="mb-2 font-bold leading-[1.2] text-ink">On the night, members see and rate</legend>
+        <div className="flex flex-col gap-2.5">
+          {RATING_AUDIENCE_OPTIONS.map((o) => {
+            const locked = !!noMatchesLock && (o.value === 'NO_MATCHES') !== noMatchesLock.savedNoMatches;
+            return (
+              <label key={o.value} className={`flex items-start gap-3 rounded-field border-[1.5px] px-4 py-3 transition-colors has-[:focus-visible]:border-violet has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring ${locked ? 'cursor-not-allowed border-dashed border-field bg-mist' : 'cursor-pointer border-field bg-white hover:border-ink has-[:checked]:border-violet has-[:checked]:bg-lilac'}`}>
+                <input type="radio" name="ratingAudience" className="mt-0.5 h-5 w-5 flex-none focus:outline-none" disabled={locked} title={locked ? NO_MATCHES_SWITCH_MESSAGE : undefined}
+                  checked={value.ratingAudience === o.value} onChange={() => onChange({ ratingAudience: o.value })} />
+                <span className="min-w-0">
+                  <span className={`font-bold ${locked ? 'text-ink-soft' : 'text-ink'}`}>{o.label}</span>
+                  <span className="mt-0.5 block leading-[1.45] text-ink-soft">{o.hint}</span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+        {noMatchesLock && !audienceError && <p className="mt-2 leading-[1.45] text-ink-soft">{NO_MATCHES_SWITCH_MESSAGE}</p>}
+        {audienceError && <div role="alert" className="mt-2"><FieldError>{audienceError}</FieldError></div>}
       </fieldset>
     </>
-  );
-}
-
-function Option({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
-  return (
-    <label className="mb-4 flex items-start gap-2 text-sm font-semibold text-ink">
-      <input type="checkbox" className="mt-0.5" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>
-        {label}
-        <span className="block text-xs font-normal text-ink/50">{hint}</span>
-      </span>
-    </label>
   );
 }

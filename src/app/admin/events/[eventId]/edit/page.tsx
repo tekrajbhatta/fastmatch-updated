@@ -3,21 +3,21 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Field, Input, Select, Textarea, Button, Card, Loader, BackLink } from '@/components/ui';
-import PhotoUploadField from '@/components/PhotoUploadField';
-import EventFlagFields from '@/components/EventFlagFields';
-import EventSeoFields from '@/components/EventSeoFields';
-import VenueInfoPanel, { venueFillPatch } from '@/components/VenueInfoPanel';
+import { Button, Card, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
+import EventFields, { type EventForm, type EventVenue } from '@/components/admin/EventFields';
+import { ButtonLink, linkClass } from '@/components/site/button';
+import { FormError, Notice } from '@/components/site/form';
+import { DonePage } from '@/components/site/layout';
+import LoadFailed from '@/components/site/LoadFailed';
 import { toDateTimeLocalValue, fromDateTimeLocalValue } from '@/lib/datetime';
 import { checkInWindow } from '@/lib/eventNight';
-import { OFFERING_OPTIONS, type EventOffering } from '@/lib/eventOffering';
+import { NETWORK_ERROR } from '@/lib/networkError';
 import { timeZoneForCity } from '@/lib/timezone';
-import { checkEventFields, eventNumbers, EVENT_NUMBER_FIELDS, CHECK_FIELDS, CLOSED_EVENT_DATE_MESSAGE, type EventFieldErrors } from '@/lib/eventInput';
+import { checkEventFields, eventNumbers, EVENT_NUMBER_FIELDS, CHECK_FIELDS, type EventFieldErrors } from '@/lib/eventInput';
 import { useCityChoices } from '@/components/StaffContext';
 
 interface City { id: string; name: string; }
 interface Theme { id: string; name: string; }
-interface Venue { id: string; name: string; address: string | null; logoUrl: string | null; imageUrl: string | null; description: string | null; city: { id: string; name: string }; }
 
 export default function EditEventPage() {
   const { eventId } = useParams<{ eventId: string }>();
@@ -26,8 +26,12 @@ export default function EditEventPage() {
   // A franchisee's events stay in their own locations (src/lib/staff.ts).
   const cityChoices = useCityChoices(cities);
   const [themes, setThemes] = useState<Theme[]>([]);
-  const [venues, setVenues] = useState<Venue[]>([]);
-  const [form, setForm] = useState<any>(null);
+  const [venues, setVenues] = useState<EventVenue[]>([]);
+  const [form, setForm] = useState<EventForm | null>(null);
+  // Not there (or not in a franchisee's locations), or the site couldn't be
+  // reached: both used to say "Loading event…" for good.
+  const [missing, setMissing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // What's wrong with each box, shown under it — the same rules as New event.
@@ -58,10 +62,15 @@ export default function EditEventPage() {
   }, []);
 
   useEffect(() => {
-    fetch('/api/cities').then((r) => r.json()).then(setCities);
-    fetch('/api/event-themes').then((r) => r.json()).then(setThemes);
-    fetch('/api/admin/venues').then((r) => r.json()).then(setVenues);
-    fetch(`/api/admin/events/${eventId}`).then((r) => (r.ok ? r.json() : null)).then((e: any) => {
+    const failed = () => setLoadFailed(true);
+    fetch('/api/cities').then((r) => r.json()).then(setCities).catch(failed);
+    fetch('/api/event-themes').then((r) => r.json()).then(setThemes).catch(failed);
+    fetch('/api/admin/venues').then((r) => r.json()).then(setVenues).catch(failed);
+    fetch(`/api/admin/events/${eventId}`).then((r) => {
+      if (r.status === 404) setMissing(true);
+      else if (!r.ok) throw new Error(`${r.status}`);
+      return r.ok ? r.json() : null;
+    }).then((e: any) => {
       if (e) {
         setIsDraft(!!e.draft);
         setIsCancelled(e.status === 'CANCELLED');
@@ -84,7 +93,7 @@ export default function EditEventPage() {
           metaTitle: e.metaTitle ?? '', metaDescription: e.metaDescription ?? '', keywords: e.keywords ?? '',
         });
       }
-    });
+    }).catch(failed);
   }, [eventId]);
 
   // The city whose clock the start time is on (the loaded event's own city
@@ -95,6 +104,7 @@ export default function EditEventPage() {
 
   async function handleSave(e: React.FormEvent, confirmed = false) {
     e.preventDefault();
+    if (!form) return;
     setError(null);
     setFieldErrors({});
     setNotifyFailures([]);
@@ -132,9 +142,11 @@ export default function EditEventPage() {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-    });
-    const data = await res.json();
+    }).catch(() => null);
+    // No answer, or not the site's own (it's restarting): it turned for good.
+    const data = await res?.json().catch(() => null);
     setSaving(false);
+    if (!res || !data) { setPendingNotice(null); setError(NETWORK_ERROR); return; }
     if (!res.ok) {
       setFieldErrors(data.fieldErrors ?? {});
       setPendingNotice(null);
@@ -151,129 +163,74 @@ export default function EditEventPage() {
     router.push(`/admin/events/${eventId}`);
   }
 
+  if (missing) {
+    return (
+      <DonePage inside problem title="We couldn't find that event" text="It may have been deleted.">
+        <ButtonLink href="/admin/events" block>Back to events</ButtonLink>
+      </DonePage>
+    );
+  }
+  if (loadFailed) return <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card>;
   if (!form) return <Loader label="Loading event…" />;
-  const err = (k: string) => fieldErrors[k];
 
   return (
-    <div className="mx-auto max-w-lg">
-      <BackLink href={`/admin/events/${eventId}`}>Back to event</BackLink>
-      <h1 className="mb-6 text-2xl font-extrabold text-ink">Edit event</h1>
+    <div className="flex flex-col gap-6">
+      <BackLink href={`/admin/events/${eventId}`} className="!-mb-2.5">Back to event</BackLink>
+      <TitleRow title="Edit event" />
       {isCancelled && (
-        <p className="mb-4 rounded-lg bg-coral/10 p-3 text-sm font-bold text-coral">This event was cancelled. It isn&apos;t on the site and can&apos;t be booked.</p>
+        <Notice tone="bad"><p className="font-bold">This event was cancelled. It isn&apos;t on the site and can&apos;t be booked.</p></Notice>
       )}
       {isDraft && (
-        <p className="mb-4 rounded-lg bg-amber-soft p-3 text-sm text-ink">
+        <Notice tone="warn">
           <strong>{copiedFrom ? `This is a copy of event #${copiedFrom}, saved as a draft.` : 'This event is a draft.'}</strong>{' '}
           It isn&apos;t visible to the public or bookable until you save this form, so change the date and anything else first.
-        </p>
+        </Notice>
       )}
-      <Card>
-        <form onSubmit={handleSave}>
-          <Field label="Event type" error={err('themeId')}>
-            <Select value={form.themeId} onChange={(e) => setForm({ ...form, themeId: e.target.value })}>
-              {themes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </Select>
-          </Field>
-          <Field label="Event name / description" error={err('name')}>
-            <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </Field>
-          <Field label="Event description">
-            <Textarea rows={4}
-              value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="Shown to members on the event page, under the photo." />
-          </Field>
-          <PhotoUploadField value={form.photoUrl} onChange={(url) => setForm({ ...form, photoUrl: url })}
-            hint="Optional. Shown at the top of the event page." />
-          {/* Bottom-aligned: the start label names the city's clock, and a
-              long city name wraps it onto a second line. */}
-          {/* One above the other on a phone: side by side, the date and time box was too narrow to read. */}
-          <div className="grid items-end gap-x-3 sm:grid-cols-[1.25fr_1fr]">
-            <Field label={`Start date & time (${cityName ?? 'event city'} time)`} error={err('startsAt')}>
-              <Input type="datetime-local" required value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
-                disabled={isClosed} title={isClosed ? CLOSED_EVENT_DATE_MESSAGE : undefined}
-                className={isClosed ? 'cursor-not-allowed bg-ink/5 text-ink/60' : undefined} />
-            </Field>
-            <Field label="City" error={err('cityId')}>
-              <Select value={form.cityId} onChange={(e) => setForm({ ...form, cityId: e.target.value })}>
-                {cityChoices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </Select>
-            </Field>
-          </div>
-          {/* Under both boxes: inside the date's box it pushed the city out of line. */}
-          {isClosed && !err('startsAt') && <p className="-mt-2 mb-4 text-xs text-ink/60">{CLOSED_EVENT_DATE_MESSAGE}</p>}
-          <Field label="Venue" error={err('venueId')}>
-            <Select required value={form.venueId} onChange={(e) => {
-              const venueId = e.target.value;
-              // Fills only the event's EMPTY photo/description — see VenueInfoPanel.
-              setForm((f: any) => ({ ...f, venueId, ...venueFillPatch(f, venues.find((v) => v.id === venueId)) }));
-            }}>
-              <option value="">Select a venue…</option>
-              {venues.filter((v) => v.city.id === form.cityId).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-            </Select>
-            <p className="mt-1 text-xs text-ink/50">
-              Only venues in the selected city are listed.{' '}
-              <Link href="/admin/venues" className="font-bold text-plum hover:underline">Manage venues</Link>
-            </p>
-            <VenueInfoPanel venue={venues.find((v) => v.id === form.venueId)} photoUrl={form.photoUrl} description={form.description}
-              onUse={(patch) => setForm((f: any) => ({ ...f, ...patch }))} />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Age min" error={err('ageMin')}><Input type="number" required value={form.ageMin} onChange={(e) => setForm({ ...form, ageMin: e.target.value })} /></Field>
-            <Field label="Age max" error={err('ageMax')}><Input type="number" required value={form.ageMax} onChange={(e) => setForm({ ...form, ageMax: e.target.value })} /></Field>
-          </div>
-          <Field label="Cost ($)" error={err('cost')}><Input type="number" step="0.01" required value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} /></Field>
-          <Field label="Offerings">
-            {/* What the price includes, shown to members beside it (src/lib/eventOffering.ts). */}
-            <Select value={form.offering} onChange={(e) => setForm({ ...form, offering: e.target.value as EventOffering })}>
-              {OFFERING_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </Select>
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Max men" error={err('maxMen')}><Input type="number" value={form.maxMen} onChange={(e) => setForm({ ...form, maxMen: e.target.value })} /></Field>
-            <Field label="Max women" error={err('maxWomen')}><Input type="number" value={form.maxWomen} onChange={(e) => setForm({ ...form, maxWomen: e.target.value })} /></Field>
-          </div>
-          <Field label="Expenses ($)" error={err('expenses')}><Input type="number" step="0.01" value={form.expenses} onChange={(e) => setForm({ ...form, expenses: e.target.value })} /></Field>
+      <form onSubmit={handleSave} className={FORM_PANEL}>
+        <EventFields
+          form={form}
+          onChange={(patch) => setForm((f) => f && { ...f, ...patch })}
+          onCity={(cityId) => setForm((f) => f && { ...f, cityId })}
+          themes={themes}
+          cities={cityChoices}
+          venues={venues}
+          cityName={cityName}
+          errors={fieldErrors}
+          closed={isClosed}
+          noMatchesLock={noMatchesLock}
+          venueHelp={() => <>Only venues in the selected city are listed. <Link href="/admin/venues" className={linkClass}>Manage venues</Link></>}
+          visibilityHelp={<>Untick to take it off the site, so it can&apos;t be booked online. Nothing else changes: bookings stay and nobody is told. To call it off, use &ldquo;Cancel event&rdquo; on the event&apos;s page.</>}
+        />
 
-          <label className="mb-4 flex items-start gap-2 text-sm font-semibold text-ink">
-            <input type="checkbox" className="mt-0.5" checked={form.visibility === 'PUBLIC'} onChange={(e) => setForm({ ...form, visibility: e.target.checked ? 'PUBLIC' : 'NOT_PUBLIC' })} />
-            <span>
-              Visible to the public
-              <span className="block text-xs font-normal text-ink/50">
-                Untick to take it off the site, so it can&apos;t be booked online. Nothing else changes: bookings stay and nobody is told.
-                To call it off, use &ldquo;Cancel event&rdquo; on the event&apos;s page.
-              </span>
-            </span>
-          </label>
-          <EventFlagFields value={form} onChange={(patch) => setForm({ ...form, ...patch })} noMatchesLock={noMatchesLock} audienceError={err('ratingAudience')} />
-          <EventSeoFields form={form} onChange={(patch) => setForm((f: any) => ({ ...f, ...patch }))} errors={fieldErrors}
-            names={{ theme: themes.find((t) => t.id === form.themeId)?.name, city: cityName, venue: venues.find((v) => v.id === form.venueId) }} />
-
-          {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
-          {notifyFailures.length > 0 && (
-            <div className="mb-4 rounded-lg bg-cream/60 p-3 text-sm">
-              <p className="font-bold text-ink">Event saved, but {notifyFailures.length} notification{notifyFailures.length === 1 ? '' : 's'} couldn&apos;t be sent:</p>
-              <ul className="mt-1 list-inside list-disc text-ink/70">
+        {error && <FormError className="mb-5">{error}</FormError>}
+        {notifyFailures.length > 0 && (
+          <div role="status" className="mb-5">
+            <Notice tone="warn">
+              <p className="font-bold">Event saved, but {notifyFailures.length} notification{notifyFailures.length === 1 ? '' : 's'} couldn&apos;t be sent:</p>
+              <ul className="my-1 list-inside list-disc">
                 {notifyFailures.map((f, i) => <li key={i}>{f.member} ({f.channel.toUpperCase()})</li>)}
               </ul>
-              <p className="mt-1 text-ink/60">
+              <p>
                 Please contact them directly about{' '}
                 {[notifiedAbout?.time && 'the new date and time', notifiedAbout?.venue && 'the new venue'].filter(Boolean).join(' and ') || 'the change'}.
               </p>
-            </div>
-          )}
+            </Notice>
+          </div>
+        )}
+        <div className="border-t border-line pt-5">
           {pendingNotice ? (
-            <div className="rounded-lg bg-amber-soft p-3 text-sm text-ink">
-              <p className="mb-3 font-bold">{pendingNotice}</p>
-              <div className="flex gap-2">
+            <Notice tone="warn" className="flex flex-col items-start gap-3">
+              <p role="alert" className="font-bold">{pendingNotice}</p>
+              <div className="flex flex-wrap gap-2.5">
                 <Button type="button" onClick={(ev) => handleSave(ev, true)} disabled={saving} loading={saving}>{saving ? 'Saving…' : 'Save and notify them'}</Button>
                 <Button type="button" variant="ghost" onClick={() => setPendingNotice(null)} disabled={saving}>Go back</Button>
               </div>
-            </div>
+            </Notice>
           ) : (
-            <Button type="submit" disabled={saving} loading={saving} className="w-full">{saving ? 'Saving…' : 'Save changes'}</Button>
+            <Button type="submit" disabled={saving} loading={saving} className="max-sm:w-full">{saving ? 'Saving…' : 'Save changes'}</Button>
           )}
-        </form>
-      </Card>
+        </div>
+      </form>
     </div>
   );
 }

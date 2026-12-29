@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 12 are done: every page visitors and members see, and the admin's Dashboard. Gil's answers of 28 December are in. Next is batch 13, the admin's events.
+**Now:** batches 1 to 13 are done: every page visitors and members see, and the admin's Dashboard and events. Gil's answers of 28 December are in. Next is batch 14, the admin's bookings.
 
 ## Batches
 
@@ -28,7 +28,7 @@ Members
 
 Admin (Gil, and franchisees where marked F)
 - [x] **12. Dashboard** `/admin` F, and the messages for people who aren't staff. The header and menu were done in batch 1.
-- [ ] **13. Events** `/admin/events` F, `/new` F, `/[event]` F, `/[event]/edit` F, `/admin/events/series/[series]` F.
+- [x] **13. Events** `/admin/events` F, `/new` F, `/[event]` F, `/[event]/edit` F, `/admin/events/series/[series]` F.
 - [ ] **14. Bookings** `/admin/events/[event]/bookings` F, `/bookings/new` F, `/members/new` F, `/checkin-qr` F, `/matches`.
 - [ ] **15. Blasts** `/admin/blasts`, `/new`, `/[blast]` (Preview, Send, History, Clicks), `/[blast]/edit`, `/admin/members/blast`.
 - [ ] **16. Members, Venues** `/admin/members` F, `/admin/members/new`, `/admin/members/[member]`, `/admin/venues` F.
@@ -123,6 +123,11 @@ What the code does about refunds, for the wording:
 - Dashboard (batch 12): the links are in the kit's four groups, not in the menu's order. "Create a new blast" and "New event" are links to pages that exist. A franchisee has the same page with only their own links, in the same groups, and no blasts.
 - "Coming up" isn't drawn: a white card for each event with the lime date tile, the pill and the three links, "Bookings" first and full width on a phone. It says "Events today", not "tonight", as some events are in the day.
 - The messages for people who may not see a page are the kit's one-message panel. "Browse events" there is "See all events".
+- The admin's events list (batch 13): the kit's ten columns, with type under the name, city under the venue, and a word for each colour under the date. Once an event is closed that word says whether the results went. The colour key is above the table, as in the kit, and under the cards on smaller screens.
+- Below 1190 px (where the menu folds too) the list is cards, two across on a tablet: the table no longer runs off the screen.
+- Manage Event (batch 13): the kit's three cards of things to do. "Back to events" shows again at the end on phones only. Deleting, for an event nobody booked, looks like cancelling.
+- New event and Edit event weren't drawn: the kit's Edit venue form, in two columns, with the photo and the options at the right. Both use the same boxes (`EventFields.tsx`). No "Cancel" button beside "Save changes": on an event it could be taken for "Cancel event". The link back is at the top.
+- "Shows yellow instead of orange" on the form is "purple instead of orange", as the list's colours changed.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -153,6 +158,8 @@ Small code changes the design needs. Each is reported in its batch.
 - 11, the event's page: correcting the discount code or a friend's details takes the last refusal away. Without a connection the code's "Checking…" stayed for good, and nobody could book: now it says so and tries again by itself (done).
 - 11, check-in: without a connection the page said "Please log in", and "Checking in…" and "Submitting…" turned for good. Now it says so and can be tried again; what was chosen is kept in the phone, as before. "Your matches could not be submitted" stays on screen: the list refreshes itself every 25 seconds, and that used to clear it. Each step opens from its top (done).
 - 11, pop-ups: Tab stays inside every pop-up, as the kit asks. The rating pop-up is the shared `Modal.tsx` now, and its Tab rule came with it (done).
+- 13, on the admin's event pages: without a connection the pages said "Loading…" for good, and so did the buttons (Create, Save, Duplicate, Close, Cancel, Delete, and the series' three). Now they say so and can be pressed again. An event that doesn't exist says so too. A photo that finishes uploading no longer undoes what was typed meanwhile on Edit event (done).
+- 13, every form in the admin: a click on a label goes to its box, screen readers can name the box, and a box with a mistake turns red ("Please check the highlighted fields" had none highlighted) (done).
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
 ## Left out, waiting for Gil
@@ -343,6 +350,17 @@ From batch 12:
 | The top of an admin page: title, a line of help, buttons at the right | `TitleRow` in `src/components/ui.tsx`. Use it on every admin page (13 to 18). |
 | A one-message panel inside the admin's frame | `inside` on `DonePage` and `MessagePage` in `src/components/site/layout.tsx` |
 
+From batch 13:
+
+| Piece | Where |
+|---|---|
+| The colours of event rows, the visibility pill, places taken with a bar | `src/components/admin/eventLook.tsx`; the colours are `row` in `SITE_PALETTE` |
+| Label, box and error tied together; a tick box with help; the panel of a form | `Field`, `Tick`, `FORM_PANEL` in `src/components/ui.tsx` |
+| A notice in green, amber or red | `tone` on `Notice` in `src/components/site/form.tsx` |
+| Amber and red pills | `tone` on `Badge` in `ui.tsx` |
+| Cards instead of a table below a certain width | `useNarrowerThan()` in `src/lib/useMediaQuery.ts` |
+| "Showing 1–10 of 38 events" | `things` on `Pagination.tsx`. "First", "Last" and "Go to page" show from eight pages on. |
+
 ### Old names, to remove by batch 19
 
 - Colours: `coral`, `cream`, `green`, `green-dark`, in the admin only. The others, and `font-display`, `rounded-bubble`, `shadow-photo` and `DecorRing`, went in batch 11.
@@ -350,14 +368,14 @@ From batch 12:
 
 ### Colours still typed in the code
 
-`admin/events/page.tsx`, `admin/reports/page.tsx`, `checkin-qr/page.tsx`, `matches/page.tsx` (the admin's). The colours in `RichTextEditor.tsx` belong to the emails: leave them.
+`admin/reports/page.tsx`, `checkin-qr/page.tsx`, `matches/page.tsx` (the admin's). The colours in `RichTextEditor.tsx` belong to the emails: leave them.
 
 ### Seen on the way, to fix in their batch
 
-- 13: the events list has its own page numbers. Use `Pagination.tsx`.
-- 13 and 16: at 768 px the events, members and venues tables scroll sideways.
+- 16: at 768 px the members and venues tables scroll sideways. Show cards until the table fits (`useNarrowerThan`), as on the events list.
 - 15 and 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
 - Admin pages still have small grey text and capitals in places. The kit's smallest text is 16 px.
+- 18: Event Types' last column has no heading for screen readers. On SEO, `SeoInputs` can go in two columns (`wide`) once the page is wider.
 - 16: on a member's page, long dates wrap oddly under "Events viewed".
 - Done, 28 December, with the user's yes: someone who logged in on the way to an event's **old** address got an empty page, and the browser asked for it again and again (on the live site too). Inside the site the page now shows "Loading…" and opens the current address with one full page load (`src/components/MoveOn.tsx`). Direct visits keep their permanent redirect. Check: `node late.cjs http://localhost:3102 moves`.
 
@@ -372,6 +390,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 13, 29 December 2026.** The admin's events list, Manage Event, New event, Edit event and a series, in every state, for Gil and for a franchisee. Both forms send exactly what they sent before (the same typed on the old site and the new, compared by script). In the private database an event was made, edited, copied, booked, closed early and refused a cancellation, and a weekly series was hidden, partly deleted and partly cancelled. All 884 tests pass. Of the other admin pages only SEO changed a little: its boxes' help is larger. No change in the locked places.
 
 **Batch 12, 29 December 2026.** The admin's Dashboard, for Gil and for a franchisee, with "Coming up" in every state, and the messages for people who may not see a page. The database query is the same; it only passes on the date for the tile. Every link was followed, for both. All 884 tests pass. The Meta Pixel stays silent there. Every other visitor and member page looks the same as after batch 11 (compared by script). No change in the locked places.
 

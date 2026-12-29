@@ -1,5 +1,7 @@
 'use client';
 
+import { wordButtonClass } from '@/components/site/button';
+
 export interface VenueDetails {
   id: string;
   name: string;
@@ -41,25 +43,25 @@ export default function VenueInfoPanel({
   const canUseDescription = !!venue.description && venue.description !== description;
 
   return (
-    <div className="mt-2 flex gap-3 rounded-lg bg-cream/40 p-3 text-xs text-ink/70">
+    <div className="mt-3 flex gap-3.5 rounded-tile border border-line bg-mist p-3.5 leading-[1.45] text-ink-soft">
       {(venue.logoUrl || venue.imageUrl) && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={(venue.logoUrl || venue.imageUrl)!} alt="" className="h-14 w-14 shrink-0 rounded object-cover" />
+        <img src={(venue.logoUrl || venue.imageUrl)!} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
       )}
       <div className="min-w-0 flex-1">
         <p className="font-bold text-ink">From {venue.name}</p>
         {venue.description && <p className="line-clamp-2">{venue.description}</p>}
         {(canUseImage || canUseDescription) && (
-          <div className="mt-1.5 flex flex-wrap gap-3">
+          <div className="-mb-2 mt-0.5 flex flex-wrap gap-x-5">
             {canUseImage && (
-              <button type="button" className="font-bold text-plum underline" onClick={() => onUse({ photoUrl: venue.imageUrl! })}>
+              <button type="button" className={USE} onClick={() => onUse({ photoUrl: venue.imageUrl! })}>
                 Use venue image as the photo
               </button>
             )}
             {canUseDescription && (
               <button
                 type="button"
-                className="font-bold text-plum underline"
+                className={USE}
                 onClick={() => {
                   if (!description.trim() || confirm('Replace the event description with the venue’s?')) onUse({ description: venue.description! });
                 }}
@@ -73,3 +75,5 @@ export default function VenueInfoPanel({
     </div>
   );
 }
+
+const USE = `${wordButtonClass()} !px-0 !whitespace-normal text-left !leading-tight`;

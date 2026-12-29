@@ -16,11 +16,11 @@ export default function EventSeoFields({ form, onChange, names, errors }: {
     ? autoEventSeo({ theme: { name: names.theme }, city: { name: names.city }, venue: names.venue, ageMin: Number(form.ageMin), ageMax: Number(form.ageMax), startsAt, cost: form.cost, offering: form.offering })
     : undefined;
   return (
-    <fieldset className="mb-4 rounded-lg bg-cream/40 p-4">
+    <fieldset className="mb-5 min-w-0 rounded-admin border border-line bg-mist p-5 pb-1">
       <legend className="sr-only">SEO</legend>
-      <p className="text-sm font-bold text-ink">SEO</p>
-      <p className="mb-4 text-xs text-ink/50">How this event&apos;s page shows in Google. Leave a box blank to use the wording made from the event&apos;s details (shown in grey).</p>
-      <SeoInputs value={form} onChange={onChange} blank={blank} errors={errors} />
+      <p className="text-title text-ink">SEO</p>
+      <p className="mb-4 mt-0.5 leading-[1.45] text-ink-soft">How this event&apos;s page shows in Google. Leave a box blank to use the wording made from the event&apos;s details (shown in grey).</p>
+      <SeoInputs value={form} onChange={onChange} blank={blank} errors={errors} wide />
     </fieldset>
   );
 }
