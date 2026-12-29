@@ -419,7 +419,7 @@ function MonthLine<K extends string>({ data, of, name, axis, value, whole = fals
         <LineChart data={data} margin={{ top: 8, right: 34, bottom: 4, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={SITE_PALETTE.line} />
           <XAxis dataKey="month" tick={tick} stroke={SITE_PALETTE.field} tickMargin={8} minTickGap={14} tickFormatter={(m: string) => m.replace(/^(\w{3})\w*/, '$1')} />
-          <YAxis tick={tick} stroke={SITE_PALETTE.field} width={whole ? 58 : 84} allowDecimals={!whole} tickFormatter={axis} />
+          <YAxis tick={tick} stroke={SITE_PALETTE.field} width={whole ? 72 : 84} allowDecimals={!whole} tickFormatter={axis} />
           <Tooltip formatter={(v) => [value(Number(v)), name]} contentStyle={{ borderRadius: 14, borderColor: SITE_PALETTE.line, color: SITE_PALETTE.ink.DEFAULT }} itemStyle={{ color: SITE_PALETTE.violet.DEFAULT, fontWeight: 700 }} />
           <Line type="linear" dataKey={of} stroke={SITE_PALETTE.violet.DEFAULT} strokeWidth={2.5} dot={{ r: 4, fill: '#FFFFFF' }} activeDot={{ r: 6 }} />
         </LineChart>

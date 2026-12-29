@@ -33,13 +33,13 @@ The next-event ticket and the bar at the bottom of the homepage use the same fie
 | `/`, `/events` | Event type | `EventTheme.name` (Event Types) | FREE SPEED DATING (events 41, 37, 46) | Free speed dating, like "Speed dating" beside it. Changing the letters alone doesn't change the events' addresses. | |
 | `/`, `/events` | Event type | `EventTheme.name` (Event Types) | Valentines Day Speed Dating (no listed event uses it now) | Valentine's Day Speed Dating (PDF 120) | |
 | `/`, `/events` | Event type | `EventTheme.name` (Event Types) | Post Valentines Day Speed Dating (no event uses it) | Post-Valentine's Speed Dating (PDF 121) | |
-| `/`, `/events` | Ages, date, time, price | `Event.ageMin`, `ageMax`, `startsAt`, `cost` (Events) | "Ages 45 to 60", "Tue 2 Feb · 7 pm", "$49" | Fine as they are. The three FREE events say "$49" too: they're free with the code FMFEBFREE. Ask Gil whether that's what he wants people to see. | |
+| `/`, `/events` | Ages, date, time, price | `Event.ageMin`, `ageMax`, `startsAt`, `cost` (Events) | "Ages 45 to 60", "Tue 2 Feb · 7 pm", "$49" | Fine as they are, but the three free events cost $0 from the go-live on: they say "Free" (the user, 29 December). | |
 | `/`, `/events` | The event's own name | `Event.name` (Events) | "45 to 60 years" and so on | Fine. A name shows on the card only when it says more than the ages, such as "All age mingle". | |
 | `/`, `/events` | What the price includes | `Event.offering` (Events) | "inc one drink" on the four paid events (42, 40, 52, 54), nothing on the three FREE ones | Fine as they are | |
 | `/`, `/events` | Venue name | `Venue.name` (Venues) | The Nags Head | The Nag's Head (PDF 117) | |
 | `/`, `/events` | Venue address, and the suburb on the photo | `Venue.address` (Venues) | 162 Johns St Glebe | 162 St Johns Rd, Glebe (PDF 118). The street name is wrong today. | |
 | `/`, `/events` | Venue address, and the suburb on the photo | `Venue.address` (Venues) | 557 Crown St Surry Hills | 557 Crown St, Surry Hills (PDF 115) | |
-| `/`, `/events` | Description: its first two lines | `Event.description`, or `Venue.description` when empty (Events) | Gil rewrote 41, 37, 46 and 42. 52 and 54 have the same text. | Written again from the PDF's texts (105 to 114) for the dates, ages and types of 29 December: in `src/lib/launchTexts.ts`. The free ones begin with the code. | |
+| `/`, `/events` | Description: its first two lines | `Event.description`, or `Venue.description` when empty (Events) | Gil rewrote 41, 37, 46 and 42. 52 and 54 have the same text. | Written again from the PDF's texts (105 to 114) for the dates, ages and types of 29 December: in `src/lib/launchTexts.ts`. | |
 | `/`, `/events` | Photos of the seven listed events | `Event.photoUrl`, or `Venue.imageUrl` when empty (Events) | New from Gil: wide, no words, 1040 × 690 | Fine as they are | 16:10, best at 1120 × 700 or more |
 
 The suburb is what follows the last comma of the address. The two addresses have no comma, so the photos say "Sydney" until they're corrected.

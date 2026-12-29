@@ -1,8 +1,9 @@
 /**
  * The words for the redesign's go-live (30 Dec 2026) that aren't in the code
  * but in the database: Google's wording, the two venues, the event types'
- * names and the seven listed events' descriptions. Written into the live
- * database once, by src/scripts/launchTexts.ts.
+ * names and the seven listed events' descriptions. And the three free events
+ * cost $0 from now on: they were $49, and free with a code. Written into the
+ * live database once, by src/scripts/launchTexts.ts.
  *
  * `from` is what each box said in the copy of the live database of
  * 29 December 2026. The script stops where a box says anything else, and can
@@ -21,8 +22,8 @@ export interface TextChange {
   /** The page's key, the event's number, or the row's id. */
   key: string | number;
   field: string;
-  from: string | null;
-  to: string | null;
+  from: string | number | boolean | null;
+  to: string | number | boolean | null;
   /** What the preview calls it. */
   label: string;
 }
@@ -102,12 +103,16 @@ const VENUES: { id: string; from: { name: string; address: string; description: 
   },
 ];
 
-const FREE_WITH_CODE = "We're back, and we're celebrating with a few free events. Enter the code in the discount code box when you book, and your place is free.";
+const CELEBRATING = "We're back, and we're celebrating with a few free events. Book your place and there's nothing to pay.";
 
-/** `seo`: the title, description and keywords saved on 13 December, some about an earlier date. Emptied, as on the pages. */
-export const EVENTS: { number: number; facts: EventFacts; seo?: [string, string, string]; from: string; to: string[] }[] = [
+/**
+ * `seo`: the title, description and keywords saved on 13 December, some about an
+ * earlier date. Emptied, as on the pages. `free`: its price becomes $0, and the
+ * discount code box goes, as there's nothing to take a discount off.
+ */
+export const EVENTS: { number: number; free?: true; facts: EventFacts; seo?: [string, string, string]; from: string; to: string[] }[] = [
   { // Wed 27 January
-    number: 41,
+    number: 41, free: true,
     facts: { startsAt: '2027-01-27T08:00:00.000Z', ageMin: 50, ageMax: 65, cost: 49, offering: 'NONE', themeId: FREE_SPEED_DATING, venueId: NOCTURNE },
     seo: [
       "FREE SPEED DATING 50 to 65 Years in Sydney | FastMatch",
@@ -116,13 +121,13 @@ export const EVENTS: { number: number; facts: EventFacts; seo?: [string, string,
     ],
     from: "We're back by popular demand, and ready to host our famous speed dating events again - the Fastmatch way!. Join us to celebrate our return with a few FREE relaunch events. \n\nMeet, banter, drink and laugh your way through 10 energetic singles in a series of fun 5 minutes dates…and when the speed dating is over you can mingle by the bar and keep the night going. \n\nHurry reserve your FREE place now! The Nocturne is an intimate venue with a maximum capacity of 24 persons! USE CODE FMFEBFREE ",
     to: [
-      "Free with the code FMFEBFREE. An easy evening out in Surry Hills for singles from 50 to their mid-60s: five minutes with one person, then on to the next.",
+      "We're back, and we'd love you to join us for an easy evening out in Surry Hills: five minutes with one person, then on to the next. It's for singles from 50 to their mid-60s.",
       "We have the upstairs area of The Nocturne, a small cocktail bar on Crown Street, to ourselves. When the last round is over, stay for a drink and keep talking.",
-      FREE_WITH_CODE,
+      "We're celebrating with a few free events, and this is one of them. Book your place and there's nothing to pay.",
     ],
   },
   { // Tue 2 February
-    number: 37,
+    number: 37, free: true,
     facts: { startsAt: '2027-02-02T08:00:00.000Z', ageMin: 45, ageMax: 60, cost: 49, offering: 'NONE', themeId: FREE_SPEED_DATING, venueId: NAGS_HEAD },
     seo: [
       "FREE SPEED DATING 45 to 60 Years in Sydney | FastMatch",
@@ -131,13 +136,13 @@ export const EVENTS: { number: number; facts: EventFacts; seo?: [string, string,
     ],
     from: "We're back and celebrating with a few FREE relaunch events in February!.\n\nThe Nags Head combines the charm of a classic pub with the creativity of modern gastronomy. Great atmosphere, intimate, with a terrific vibe and a super range of cocktails, beers and refined wines...just perfect for our Fastmatch speed dating events.\n\nHurry and reserve your FREE place now! USE CODE FMFEBFREE Maximum 24 persons.",
     to: [
-      "Free with the code FMFEBFREE. If the apps have started to feel like a second job, try a relaxed evening in Glebe instead, with singles from their mid-40s to 60.",
+      "If the apps have started to feel like a second job, try a relaxed evening in Glebe instead, with singles from their mid-40s to 60.",
       "It's simple: sit down, talk for five minutes and decide for yourself. The Nag's Head is a classic pub with a good range of cocktails, beers and wines, so stay on afterwards if you'd like a longer chat.",
-      FREE_WITH_CODE,
+      CELEBRATING,
     ],
   },
   { // Wed 3 February
-    number: 46,
+    number: 46, free: true,
     facts: { startsAt: '2027-02-03T08:00:00.000Z', ageMin: 30, ageMax: 45, cost: 49, offering: 'NONE', themeId: FREE_SPEED_DATING, venueId: NOCTURNE },
     seo: [
       "FREE SPEED DATING 30 to 45 Years in Sydney | FastMatch",
@@ -146,9 +151,9 @@ export const EVENTS: { number: number; facts: EventFacts; seo?: [string, string,
     ],
     from: "We're back and ready to start hosting our classic speed dating events the Fastmatch way... and to celebrate we are offering some FREE places to our relaunch event.\n\nReserve your FREE place NOW!! USE CODE FMFEBFREE ",
     to: [
-      "Free with the code FMFEBFREE. Swap the scrolling for a midweek evening out in Surry Hills, with singles from 30 to their mid-40s who would rather talk than text.",
+      "Swap the scrolling for a midweek evening out in Surry Hills, with singles from 30 to their mid-40s who would rather talk than text.",
       "We have the upstairs area of The Nocturne, a small cocktail bar on Crown Street, to ourselves. Meet someone you like, and there's still time to make a plan for the weekend.",
-      FREE_WITH_CODE,
+      CELEBRATING,
     ],
   },
   { // Wed 24 February
@@ -208,6 +213,12 @@ export function textChanges(): TextChange[] {
     ...EVENTS.flatMap((e) => (e.seo ?? []).map((from, i) => ({ table: 'event' as const, key: e.number, field: SEO_BOXES[i], from, to: null, label: `Event #${e.number}, SEO` }))),
     ...TYPES.map((t) => ({ table: 'eventTheme' as const, key: t.id, field: 'name', from: t.from, to: t.to, label: 'Event type' })),
     ...VENUES.flatMap((v) => (['name', 'address', 'description'] as const).filter((f) => v.from[f] !== v.to[f]).map((field) => ({ table: 'venue' as const, key: v.id, field, from: v.from[field], to: v.to[field], label: `Venue, ${v.to.name}` }))),
-    ...EVENTS.map((e) => ({ table: 'event' as const, key: e.number, field: 'description', from: e.from, to: e.to.join('\n\n'), label: `Event #${e.number}` })),
+    ...EVENTS.flatMap((e) => [
+      ...(e.free ? [
+        { table: 'event' as const, key: e.number, field: 'cost', from: e.facts.cost, to: 0, label: `Event #${e.number}` },
+        { table: 'event' as const, key: e.number, field: 'fastmatchDiscounts', from: true, to: false, label: `Event #${e.number}` },
+      ] : []),
+      { table: 'event' as const, key: e.number, field: 'description', from: e.from, to: e.to.join('\n\n'), label: `Event #${e.number}` },
+    ]),
   ];
 }

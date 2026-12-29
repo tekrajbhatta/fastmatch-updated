@@ -38,8 +38,8 @@ Admin (Gil, and franchisees where marked F)
 
 Going live (the user, 29 December: new design, content and SEO, and a clean-up of the test records. Scripts for the live database are allowed from here on: a preview first, and the user runs them)
 - [x] **20. Content and SEO.** `src/scripts/launchTexts.ts` puts the new words into the live database: see "Going live". In the code: the Privacy date, the picture shown when a page is shared, the old site's addresses, "Free" for an event that costs $0, Forgot password hidden from Google, and Gil's real photo on How speed dating works.
-- [ ] **21. The test records** behind Reports.
-- [ ] **22. A rehearsal** of the whole evening on a fresh private copy, and the last checks.
+- [x] **21. The test records** behind Reports: `src/scripts/deleteTestEvents.ts`. And the three free events cost $0, without a code box (`launchTexts.ts`; the user's yes, 29 December).
+- [x] **22. A rehearsal** of both scripts, in order, on a fresh private copy of the live database, and every page once more. No changes to the site.
 
 ## The user's answers (28 December 2026)
 
@@ -236,8 +236,9 @@ For the user
 
 Later (the user, 28 December: first the design, the content and SEO)
 - Valentine's events in 2027? The user will come back to it. Until then no Valentine's page (batch 7b).
-- The free events show "$49", as the code FMFEBFREE makes them free. Asked again on 29 December, with pictures of both ways. Set to $0 in admin they say "Free" everywhere and need no code (built in batch 20, tried on a private copy). Then the code has to come out of their texts.
-- **Both free codes work on every event, the $49 ones too, until 4 February** (tried on a private copy, 29 December): FMFEBFREE and FMDCFREE have no event type set. Told the user.
+- The free events cost $0 from the go-live on (the user, 29 December): "Free" everywhere, no code, no code box.
+- **Both free codes work on the $49 events too, until 4 February** (tried on a private copy): FMFEBFREE and FMDCFREE have no event type set. Gil ends them in admin.
+- Gil's next email to old members, edited on 29 December and not sent yet, says "Use code FMDCFREE" and "Australia's original speed dating pioneers", and its "BY POPULAR DEMAND!!" links to google.com. His saved ads name FMFEBFREE. Told the user.
 
 For Gil
 - The Ad Maker's "Start from" texts offer the codes FMOLD50, FMNEW25 and FMDC25 (his own, from November). None of them existed on 27 December. Make them, or leave the code out of such an ad.
@@ -256,18 +257,22 @@ The steps in order. The user pushes, deploys and runs the scripts. Nothing here 
 
 **Right after it, on the server**
 
-3. **The new words:** `src/scripts/launchTexts.ts`, first the preview, then `--confirm`. It changes 47 boxes: Google's wording of the five pages and five events (emptied, so the site writes it), the names of five event types, both venues, and the seven listed events' descriptions. All of it is in `src/lib/launchTexts.ts`, old and new. No date, time, venue, price, photo or number of events changes. It stops if a box isn't as it was on 29 December, and `--undo` puts the old words back.
-4. **The test records:** batch 21.
+3. **A backup of the database.** Only that can bring back what step 5 deletes.
+4. **The new words, and the free events' price:** `src/scripts/launchTexts.ts`, first the preview, then `--confirm`. 53 changes: Google's wording of the five pages and five events (emptied, so the site writes it), the names of five event types, both venues, the seven listed events' descriptions, and $0 and no code box for 41, 37 and 46. All of it is in `src/lib/launchTexts.ts`, old and new. No date, time, venue, photo, booking or number of events changes. It stops if something isn't as it was on 29 December, and `--undo` puts it back.
+5. **The test records:** `src/scripts/deleteTestEvents.ts`, the same way. The 25 events from 30 August to 12 December, with 87 bookings, 126 choices and 30 matches, the four test messages in Member Feedback, and the event type "testtest". Every account stays (the user), and so do both paid bookings on coming events: $39 on event 37, the one the user named, and $29 on event 42, paid live by an old member on 7 December. The user is to look at that one. Reports then shows 0 until the first event has happened, on 27 January.
+6. **In admin, Discount codes:** end FMFEBFREE and FMDCFREE, or they make the $49 events free until 4 February.
 
 **Then**
 
-5. Open the site as a visitor, a member and in the admin. A tab that was open before the deploy has to be refreshed.
-6. **Gil makes a real payment** and refunds it. The Meta Pixel's Purchase should show in Events Manager.
-7. **Social Ads:** open each saved ad, look at it, and press Save. Until then its small picture shows the old design. The badge of Gil's six still says "Australia's original speed dating pioneers are back!!".
-8. **Search Console:** send `sitemap.xml` again. It has three new pages.
-9. New Valentine's events: leave their three SEO boxes empty, and write a description of their own.
+7. Open the site as a visitor, a member and in the admin. A tab that was open before the deploy has to be refreshed.
+8. **Gil makes a real payment** on a $49 event and refunds it. The Meta Pixel's Purchase should show in Events Manager.
+9. **Social Ads:** open each saved ad, look at it, and press Save. Until then its small picture shows the old design. The badge of Gil's six still says "Australia's original speed dating pioneers are back!!".
+10. **Search Console:** send `sitemap.xml` again. It has three new pages.
+11. New Valentine's events: leave their three SEO boxes empty, and write a description of their own.
 
 **Not part of this job, so still in the old look:** the emails and the SMS (PDF 223 to 225), and the logo in them.
+
+Seen on the way, left as it is: a link that brings a discount code (`?code=`) to an event without the code box can't be booked from ("Discount codes can't be used for this event"), as before the redesign. None of the sent emails has such a link.
 
 ## Shared pieces, from batch 1
 

@@ -2,8 +2,9 @@
  * Puts the words of the redesign that live in the database in place
  * (src/lib/launchTexts.ts): Google's wording, the two venues' names, addresses
  * and descriptions, the event types' names and the seven listed events'
- * descriptions. Only words: no event's date, time, venue, ages, price or
- * photo changes, none is added or removed, and nobody is emailed.
+ * descriptions. The three free events also get their price, $0, and lose the
+ * discount code box. No event's date, time, venue, ages or photo changes, no
+ * booking changes, none is added or removed, and nobody is emailed.
  *
  * Usage (on the server, from /var/www/fastmatch.com.au/current, once the
  * redesign is deployed):
@@ -13,7 +14,7 @@
  *   # 2. Make them, all or none.
  *   sudo -u fastmatch -H npx tsx src/scripts/launchTexts.ts --confirm
  *
- *   # Put the old words back: preview, then with --confirm.
+ *   # Put the old words and prices back: preview, then with --confirm.
  *   sudo -u fastmatch -H npx tsx src/scripts/launchTexts.ts --undo
  *
  * Someone may have edited a box since the copy of 29 December: then nothing
@@ -26,6 +27,7 @@ import { prisma } from '../lib/prisma';
 import { EVENTS, textChanges, type TextChange } from '../lib/launchTexts';
 import { eventPath } from '../lib/eventUrl';
 import { publicUpcomingWhere } from '../lib/eventAvailability';
+import { eventPrice, formatPrice } from '../lib/price';
 import { autoEventSeo, withFallback } from '../lib/seo';
 
 const OPTIONS = ['--confirm', '--undo', '--skip-changed'];
@@ -42,20 +44,31 @@ const where = (c: TextChange) => ({ where: { [KEY[c.table]]: c.key } });
 async function stateOf(db: Db, c: TextChange): Promise<'to do' | 'done' | 'changed'> {
   const row = await table(db, c).findUnique(where(c));
   if (!row) return 'changed';
-  return row[c.field] === c.to ? 'done' : row[c.field] === c.from ? 'to do' : 'changed';
+  const now = c.field === 'cost' ? Number(row.cost) : row[c.field];
+  return now === c.to ? 'done' : now === c.from ? 'to do' : 'changed';
 }
 
 /** The events whose date, venue, ages, price or type isn't what their new description was written for. */
 async function movedEvents(): Promise<Set<string | number>> {
   const rows = await prisma.event.findMany({ where: { number: { in: EVENTS.map((e) => e.number) } } });
-  const same = ({ number, facts }: (typeof EVENTS)[number]) => {
+  const same = ({ number, facts, free }: (typeof EVENTS)[number]) => {
     const now = rows.find((r) => r.number === number);
-    return !!now && Object.entries({ ...now, startsAt: now.startsAt.toISOString(), cost: Number(now.cost) }).every(([k, v]) => !(k in facts) || facts[k as keyof typeof facts] === v);
+    if (!now) return false;
+    const cost = free && Number(now.cost) === 0 ? facts.cost : Number(now.cost);
+    return Object.entries({ ...now, startsAt: now.startsAt.toISOString(), cost }).every(([k, v]) => !(k in facts) || facts[k as keyof typeof facts] === v);
   };
   return new Set(EVENTS.filter((e) => !same(e)).map((e) => e.number));
 }
 
-const show = (text: string | null, max = 90) => (text === null ? '(empty)' : text.length > max ? `${text.slice(0, max).replace(/\s+/g, ' ')}...` : text.replace(/\s+/g, ' '));
+const show = (value: TextChange['to'], max = 90) => {
+  if (typeof value === 'number') return formatPrice(value);
+  if (typeof value === 'boolean') return value ? 'on' : 'off';
+  const text = (value ?? '(empty)').replace(/\s+/g, ' ');
+  return text.length > max ? `${text.slice(0, max)}...` : text;
+};
+/** What the admin calls the two that aren't words. */
+const FIELD: Record<string, string> = { cost: 'price', fastmatchDiscounts: 'discount code box' };
+const named = (c: TextChange) => FIELD[c.field] ?? c.field;
 
 async function main() {
   const args = process.argv.slice(2);
@@ -63,7 +76,7 @@ async function main() {
   if (unknown.length) throw new Error(`Not an option: ${unknown.join(' ')}. Options: ${OPTIONS.join(' ')}`);
   const [confirm, undo, skip] = OPTIONS.map((o) => args.includes(o));
 
-  console.log(`${confirm ? (undo ? 'PUTTING THE OLD WORDS BACK' : 'CHANGING THE WORDS') : `PREVIEW${undo ? ' of putting the old words back' : ''} (nothing will change)`}\n`);
+  console.log(`${confirm ? (undo ? 'PUTTING THE OLD WORDS AND PRICES BACK' : 'CHANGING THE WORDS, AND THE PRICE OF THE FREE EVENTS') : `PREVIEW${undo ? ' of putting the old words and prices back' : ''} (nothing will change)`}\n`);
   const changes = textChanges().map((c) => (undo ? { ...c, from: c.to, to: c.from } : c));
   const moved = undo ? new Set() : await movedEvents();
 
@@ -78,11 +91,13 @@ async function main() {
     if (c.label !== label) console.log((label = c.label));
     if (state === 'changed') {
       const why = moved.has(c.key) && c.field === 'description' ? "the event's date, venue, ages, price or type has changed" : 'it says something else now';
-      console.log(`  ${c.field}: LEFT ALONE, ${why} (in the copy of 29 December: "${show(c.from)}")`);
+      console.log(`  ${named(c)}: LEFT ALONE, ${why} (in the copy of 29 December: "${show(c.from)}")`);
       continue;
     }
     todo.push(c);
-    console.log(c.to === null ? `  ${c.field}: emptied (${show(c.from)})` : `  ${c.field}: ${show(c.from)}\n    -> ${c.to.replace(/\n\n/g, '\n       ')}`);
+    if (c.to === null) console.log(`  ${c.field}: emptied (${show(c.from)})`);
+    else if (typeof c.to === 'string') console.log(`  ${c.field}: ${show(c.from)}\n    -> ${c.to.replace(/\n\n/g, '\n       ')}`);
+    else console.log(`  ${named(c)}: ${show(c.from)} -> ${show(c.to)}`);
   }
   console.log(`\n${count['to do']} to change, ${count.done} done already, ${count.changed} changed by someone since.`);
 
@@ -100,7 +115,7 @@ async function main() {
   const before = await listed();
   await prisma.$transaction(async (tx) => {
     for (const c of todo) {
-      if ((await stateOf(tx, c)) !== 'to do') throw new Error(`${c.label}, ${c.field}: changed just now by someone else. Nothing was changed.`);
+      if ((await stateOf(tx, c)) !== 'to do') throw new Error(`${c.label}, ${named(c)}: changed just now by someone else. Nothing was changed.`);
       await table(tx, c).update({ ...where(c), data: { [c.field]: c.to } });
     }
   }, { timeout: 60_000 });
@@ -111,7 +126,7 @@ async function main() {
     const seo = withFallback(e, autoEventSeo(e));
     const path = eventPath(e);
     const was = before.find((b) => b.id === e.id);
-    console.log(`\n  ${seo.metaTitle}\n  ${seo.metaDescription}\n  ${path}${was && eventPath(was) !== path ? `  (was ${eventPath(was)})` : ''}`);
+    console.log(`\n  ${seo.metaTitle}  (${eventPrice(Number(e.cost))})\n  ${seo.metaDescription}\n  ${path}${was && eventPath(was) !== path ? `  (was ${eventPath(was)})` : ''}`);
   }
 }
 

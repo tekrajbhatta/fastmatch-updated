@@ -213,7 +213,7 @@ export function VisitorNotes({ event }: { event: Pick<ShownEvent, 'cost' | 'grou
     ...(event.groupDiscounts ? [`Bring friends: add them to your booking and get $${GROUP_DISCOUNT_PER_FRIEND} off for each one.`] : []),
   ];
   return (
-    <ul className="mt-auto flex flex-col gap-2.5">
+    <ul className="flex flex-col gap-2.5">
       {notes.map((note) => (
         <li key={note} className="flex items-start gap-2.5 font-semibold leading-[1.45] text-ink">
           <span aria-hidden="true" className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name="check" size={14} strokeWidth={2.6} /></span>
