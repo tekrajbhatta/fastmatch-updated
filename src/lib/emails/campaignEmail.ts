@@ -1,6 +1,6 @@
-import { BRAND_COLORS } from '../brand';
+import { SITE_PALETTE as C } from '../brand';
 import { escapeHtml, safeHref, safeSrc } from '../escapeHtml';
-import { EMAIL_HEADING, EMAIL_FRAME } from './layout';
+import { emailButton, emailCard, emailFooter, emailLogo, emailPanel, EMAIL_FOOTER_LINK, EMAIL_HEADING, EMAIL_TEXT } from './layout';
 import { isRich, richBody, wrapLooseLines, withLinkStyles } from '../richText';
 
 /** Cleans editor HTML (src/lib/richTextClean.ts). Server code passes it in; the
@@ -61,41 +61,29 @@ export function resolveCampaignEmailHtml(
 // any wordmark/branding the banner needs has to be baked into the uploaded
 // image itself, same as any real marketing-email banner graphic. A rebrand
 // doesn't touch already-uploaded banner images — those need re-uploading
-// with new artwork; only the default fallback below updates automatically
-// from brand.ts.
+// with new artwork; only the default below follows the site's logo.
 function campaignBanner(bannerImageUrl?: string | null) {
   const bannerSrc = safeSrc(bannerImageUrl);
   if (bannerSrc) {
-    return `<img src="${bannerSrc}" alt="" style="width:100%;display:block;" />`;
+    return `<tr><td><img src="${bannerSrc}" alt="" style="width:100%;display:block;border-radius:21px 21px 0 0;" /></td></tr>`;
   }
-  // The real logo on white, replacing the text approximation of it that used
-  // to sit on a plum block. Absolute URL because email clients can't resolve
-  // relative paths; read here rather than at module scope so `next build`
-  // (which imports every module) can't trip over a missing APP_URL.
-  const logoSrc = `${(process.env.APP_URL ?? '').replace(/\/+$/, '')}/logo.png`;
-  return `
-    <div style="background-color:#ffffff;padding:24px;text-align:center;">
-      <img src="${logoSrc}" width="200" height="61" alt="fastmatch, Connecting People Face to Face"
-           style="width:200px;height:auto;border:0;display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;color:${BRAND_COLORS.plum};" />
-    </div>
-    <div style="height:6px;background-color:${BRAND_COLORS.green};"></div>`;
+  // The logo in the middle, over a lime line.
+  return `<tr><td align="center" style="padding:10px 8px;border-bottom:6px solid ${C.lime.DEFAULT};">${emailLogo(true)}</td></tr>`;
 }
 
 // "Update your details" (as on the old site): the member's Edit profile page.
 // Logged-out readers are sent to log in first, then straight on to it.
 function campaignFooter(unsubscribeUrl: string) {
   const updateUrl = `${(process.env.APP_URL ?? '').replace(/\/+$/, '')}/account/edit-profile`;
-  return `
-    <div style="background-color:${BRAND_COLORS.plumDark};color:#fff;text-align:center;padding:24px;font-size:12px;line-height:1.7;margin-top:8px;">
+  return emailFooter(`
       <p style="margin:0;">&copy; ${new Date().getFullYear()} fastmatch. All rights reserved.</p>
-      <p style="margin:4px 0 0;">
-        <a href="mailto:gil@fastmatch.com.au" style="color:#fff;text-decoration:underline;">Contact us</a>
+      <p style="margin:6px 0 0;">
+        <a href="mailto:gil@fastmatch.com.au" style="${EMAIL_FOOTER_LINK}">Contact us</a>
         &nbsp;&middot;&nbsp;
-        <a href="${updateUrl}" style="color:#fff;text-decoration:underline;">Update your details</a>
+        <a href="${updateUrl}" style="${EMAIL_FOOTER_LINK}">Update your details</a>
         &nbsp;&middot;&nbsp;
-        <a href="${unsubscribeUrl}" style="color:#fff;text-decoration:underline;">Unsubscribe</a>
-      </p>
-    </div>`;
+        <a href="${unsubscribeUrl}" style="${EMAIL_FOOTER_LINK}">Unsubscribe</a>
+      </p>`);
 }
 
 // Renders a campaign/template's structured fields into the full branded
@@ -117,9 +105,9 @@ export function renderCampaignEmailHtml(fields: {
   // event) is escaped, its line breaks kept: here as paragraphs, in the
   // heading as <br/>, in the details by pre-line. Written in the editor: its
   // HTML, cleaned, with the same spacing between paragraphs, and its links in
-  // the colour the editor shows them in (their own, or plum).
+  // the colour the editor shows them in (their own, or violet).
   const paragraphs = isRich(fields.freeText)
-    ? `<div>${withLinkStyles(wrapLooseLines(clean(richBody(fields.freeText))), BRAND_COLORS.plum).replace(/<p( style="([^"]*)")?>/g, '<p style="margin:0 0 14px;$2">')}</div>`
+    ? `<div>${withLinkStyles(wrapLooseLines(clean(richBody(fields.freeText))), C.violet.DEFAULT).replace(/<p( style="([^"]*)")?>/g, '<p style="margin:0 0 14px;$2">')}</div>`
     : (fields.freeText || '')
         .split('\n')
         .filter((line) => line.trim())
@@ -127,23 +115,23 @@ export function renderCampaignEmailHtml(fields: {
         .join('');
   // Lines of a heading written in the editor are <div>s: a <p> can't sit in an <h1>.
   const headingHtml = isRich(fields.heading)
-    ? withLinkStyles(clean(richBody(fields.heading)), BRAND_COLORS.plum).replace(/<p(\s|>)/g, '<div$1').replace(/<\/p>/g, '</div>')
+    ? withLinkStyles(clean(richBody(fields.heading)), C.violet.DEFAULT).replace(/<p(\s|>)/g, '<div$1').replace(/<\/p>/g, '</div>')
     : (fields.heading ?? '').split('\n').filter((l) => l.trim()).map(escapeHtml).join('<br/>');
 
-  // Light background with dark text, NOT the plum block this briefly used.
+  // Light panel with dark text, NOT the plum block this briefly used.
   // Mail clients auto-detect the address, phone number and website in here and
   // re-colour them as links — mid-blue, which was unreadable on purple. There
   // is no reliable way to override Apple Mail's data detectors from an inline
   // style, so the background gives way instead of the text.
   const eventDetailsHtml = fields.eventDetailsText
-    ? `<div style="background-color:${BRAND_COLORS.cream};color:${BRAND_COLORS.ink};border-left:4px solid ${BRAND_COLORS.green};border-radius:8px;padding:16px 20px;margin:18px 0;white-space:pre-line;font-size:14px;">${escapeHtml(fields.eventDetailsText)}</div>`
+    ? emailPanel(escapeHtml(fields.eventDetailsText), 'lilac', 'white-space:pre-line;')
     : '';
 
   // 70% rather than full width, centred. Full-bleed made the photo dominate
   // the email; this keeps it clearly secondary to the copy.
   const photoSrc = safeSrc(fields.photoUrl);
   const photoHtml = photoSrc
-    ? `<img src="${photoSrc}" alt="" width="330" style="width:70%;max-width:330px;height:auto;border-radius:12px;margin:18px auto;display:block;" />`
+    ? `<img src="${photoSrc}" alt="" width="330" style="width:70%;max-width:330px;height:auto;border-radius:22px;margin:0 auto 20px;display:block;" />`
     : '';
 
   // The venue's logo, centred just under the event details (Gil). Width
@@ -159,21 +147,19 @@ export function renderCampaignEmailHtml(fields: {
   // and so does one that isn't an http(s) link (a javascript: one, say).
   const bookingUrl =
     safeHref(fields.bookingLink) || `${(process.env.APP_URL ?? '').replace(/\/+$/, '')}/events`;
-  const bookingButtonHtml = `<p style="text-align:center;margin:24px 0 8px;"><a href="${bookingUrl}" style="background:${BRAND_COLORS.redCta};color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:bold;">Book Now</a></p>`;
+  const bookingButtonHtml = emailButton(bookingUrl, 'Book Now', true);
 
-  return `
-    <div style="max-width:520px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:${BRAND_COLORS.ink};line-height:1.6;background-color:#ffffff;${EMAIL_FRAME}">
+  return emailCard(`
       ${campaignBanner(fields.bannerImageUrl)}
-      <div style="padding:24px 24px 8px;">
+      <tr><td style="padding:28px 24px 8px;${EMAIL_TEXT}word-break:break-word;">
         ${headingHtml ? `<h1 style="${EMAIL_HEADING}text-align:center;">${headingHtml}</h1>` : ''}
         ${photoHtml}
         ${paragraphs}
         ${eventDetailsHtml}
         ${venueLogoHtml}
         ${bookingButtonHtml}
-      </div>
-      ${campaignFooter(fields.unsubscribeUrl)}
-    </div>`;
+      </td></tr>
+      ${campaignFooter(fields.unsubscribeUrl)}`);
 }
 
 // Legacy simple path — still used where a campaign only has a plain

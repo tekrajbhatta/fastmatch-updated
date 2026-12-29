@@ -86,7 +86,7 @@ describe('one heading style for every email', () => {
     const headings = files.flatMap((f) => (fs.readFileSync(f, 'utf8').match(/<h1 style="[^"]*"/g) ?? []).map((h) => `${path.basename(f)}: ${h}`));
     expect(headings.length).toBeGreaterThan(15);
     expect(headings.filter((h) => !h.includes('<h1 style="${EMAIL_HEADING}'))).toEqual([]);
-    expect(EMAIL_HEADING).toContain('font-size:20px');
+    expect(EMAIL_HEADING).toContain('font-size:24px');
   });
 });
 

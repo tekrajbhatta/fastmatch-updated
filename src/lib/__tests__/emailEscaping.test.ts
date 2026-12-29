@@ -195,7 +195,7 @@ describe('blast email', () => {
     expect(html).toContain(`PROFESSIONAL SPEED DATING<br/>${escaped('heading')}</h1>`);
     expect(html).toContain(`<p style="margin:0 0 14px;">First paragraph ${escaped('free')}</p><p style="margin:0 0 14px;">Second paragraph</p>`);
     expect(html).toMatch(/white-space:pre-line;[^>]*>[^<]*&lt;a href=&quot;https:\/\/evil\.test\/details/);
-    expect(html).toContain(`${escaped('details')}\n45 Jones St, Ultimo</div>`);
+    expect(html).toContain(`${escaped('details')}\n45 Jones St, Ultimo</td>`);
   });
 
   it('a booking link that isn’t http(s) falls back to the events page', () => {
@@ -227,14 +227,14 @@ describe('blast email', () => {
     expect(html).not.toMatch(/javascript:|data:image|evil\.test/);
     expect(html).not.toContain('width="330"'); // no photo
     expect(html).not.toContain('width="160"'); // no venue logo
-    expect(html).toContain('src="https://fastmatch.test/logo.png"'); // the default banner instead
+    expect(html).toContain('src="https://fastmatch.test/brand/fastmatch-logo-email.png"'); // the default banner instead
 
     const quoted = resolveCampaignEmailHtml({ heading: 'Hi', photoUrl: 'https://fastmatch.test/p.jpg" onerror="alert(1)' }, unsubscribe);
     expect(quoted).not.toContain('" onerror="');
     expect(quoted).toContain('src="https://fastmatch.test/p.jpg&quot; onerror=&quot;alert(1)"');
 
     const uploaded = resolveCampaignEmailHtml({ heading: 'Hi', bannerImageUrl: '/api/uploads/0123abcd.jpg' }, unsubscribe);
-    expect(uploaded).toContain('<img src="/api/uploads/0123abcd.jpg" alt="" style="width:100%;display:block;" />');
+    expect(uploaded).toContain('<img src="/api/uploads/0123abcd.jpg" alt="" style="width:100%;display:block;border-radius:21px 21px 0 0;" />');
   });
 
   it('emailBody is the deliberate exception: admin-written HTML, sent as written', () => {

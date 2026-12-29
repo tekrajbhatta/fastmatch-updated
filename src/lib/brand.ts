@@ -1,27 +1,14 @@
-// The emails' brand: name, tagline and colours. Every email template reads
-// these (src/lib/emails), so changing one changes the emails. Emails need raw
-// hex values, since HTML email can't use Tailwind classes.
-//
-// The website has its own colours: SITE_PALETTE, below.
+// The name and tagline as the emails, the header and the footer write them,
+// and the colours of the website and the emails.
 
 export const BRAND_NAME = "fastmatch";
 export const BRAND_TAGLINE = "Connecting People Face to Face";
 
-export const BRAND_COLORS = {
-  ink: "#2B2630",
-  plum: "#3D1E6D", // primary brand color — the deep purple from the real logo
-  plumDark: "#2E1558",
-  green: "#A4CE39", // the lighter yellow-green from the real logo
-  greenDark: "#7A9A2E",
-  amber: "#D98A1E", // Friend-match accent, used sparingly
-  redCta: "#E1382E", // call-to-action buttons (Login, Sign Up, Book Now — matches the real site)
-  cream: "#F1E9F8",
-};
-
 /**
  * The website's colours, from the approved design (Dec 2026). Tailwind turns
  * them into classes such as bg-violet, text-ink-soft and border-line
- * (tailwind.config.ts).
+ * (tailwind.config.ts). The emails use the same values, written into each
+ * tag (src/lib/emails/layout.ts), since mail programs don't know classes.
  *
  * - Violet does the work on white: buttons, links, small labels.
  * - Lime is a highlight. It carries plum text, or sits on plum or night.

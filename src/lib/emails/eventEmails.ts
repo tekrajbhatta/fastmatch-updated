@@ -1,5 +1,5 @@
-import { emailLayout, EMAIL_HEADING, EMAIL_SUBHEADING } from './layout';
-import { BRAND_COLORS } from '../brand';
+import { emailLayout, emailButton, emailPanel, EMAIL_HEADING, EMAIL_SUBHEADING } from './layout';
+import { SITE_PALETTE } from '../brand';
 import { formatEventShort, EVENT_TIME_ZONE } from '../datetime';
 import { escapeHtml, oneLine } from '../escapeHtml';
 import { registeredAccountHtml, type RegisteredLinks } from './signupEmails';
@@ -11,7 +11,7 @@ import { contactLink, FASTMATCH_CONTACT_EMAIL } from '../contactEmail';
 // An event is named by its type and name, "Speed dating, 28-40 years"
 // (eventLabel, src/lib/eventLabel.ts): that's what the eventName options take.
 
-const CHECK_IN_BUTTON = `background:${BRAND_COLORS.redCta};color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:bold;`;
+const SECTION = `${EMAIL_SUBHEADING}color:${SITE_PALETTE.ink.DEFAULT};`;
 
 /**
  * What to do on the night, step by step, with the check-in button — in the
@@ -24,16 +24,16 @@ const CHECK_IN_BUTTON = `background:${BRAND_COLORS.redCta};color:#fff;padding:10
 export function checkInStepsHtml(checkInUrl: string | null): string {
   // An event with no check-in or matches (a day at the races, say): nothing to explain.
   if (!checkInUrl) return '';
-  return `
-    <h2 style="${EMAIL_SUBHEADING}color:${BRAND_COLORS.plum};">How to check in to the event</h2>
-    <ol style="margin:0 0 16px;padding-left:22px;">
+  return emailPanel(`
+    <h2 style="${SECTION}">How to check in to the event</h2>
+    <ol style="margin:0 0 18px;padding-left:22px;">
       <li style="margin:0 0 8px;">When you arrive at the venue, tap <strong>Check in</strong> below on your phone, or scan the QR code at the venue. Check-in opens an hour before the start.</li>
       <li style="margin:0 0 8px;">Log in if you're asked to, check your details and tap <strong>Confirm &amp; check in</strong>. You'll see your number for this event.</li>
       <li style="margin:0 0 8px;">After you meet each person, tap their name and choose <strong>Date</strong>, <strong>Friend</strong> or <strong>No</strong>. Then tap <strong>Submit matches</strong> before midnight.</li>
     </ol>
-    <p style="margin:0 0 16px;"><a href="${checkInUrl}" style="${CHECK_IN_BUTTON}">Check in</a></p>
-    <p>Your matches are emailed to you after midnight, and shown on your My Match History page.</p>
-  `;
+    ${emailButton(checkInUrl, 'Check in')}
+    <p style="margin:0;">Your matches are emailed to you after midnight, and shown on your My Match History page.</p>
+  `);
 }
 
 /**
@@ -77,9 +77,9 @@ export function bookingConfirmationEmail(opts: {
     <h1 style="${EMAIL_HEADING}">${opts.registered ? "You're registered and booked in!" : "You're booked in!"}</h1>
     <p>Hi ${escapeHtml(opts.memberName)},</p>
     <p>You're confirmed for <strong>${escapeHtml(opts.eventName)}</strong> at ${escapeHtml(opts.venue)}.</p>
-    <p><strong>${dateStr}</strong><br>${timeStr}</p>
+    ${emailPanel(`<strong>${dateStr}</strong><br>${timeStr}`, 'ticket')}
     ${opts.bookedByName ? `<p>${escapeHtml(opts.bookedByName)} booked this place for you. Not expecting this? Email ${contactLink(opts.contactEmail)} and we'll cancel it.</p>` : ''}
-    ${opts.registered ? `<h2 style="${EMAIL_SUBHEADING}color:${BRAND_COLORS.plum};">Your FastMatch account</h2>${registeredAccountHtml(opts.registered)}` : ''}
+    ${opts.registered ? `<h2 style="${SECTION}">Your FastMatch account</h2>${registeredAccountHtml(opts.registered)}` : ''}
     ${checkInStepsHtml(opts.checkInUrl)}
     <p>If for whatever reason you can't make it, please let us know as soon as you can at
       ${contactLink(opts.contactEmail)}.</p>
@@ -108,7 +108,7 @@ export function eventReminderEmail(opts: { memberName: string; eventName: string
     <p>What to wear? Entirely up to you. Smart casual is always a safe bet. Just be yourself.</p>
     <p>There'll be plenty of first-timers there too, so relax, smile, and enjoy the process.</p>
     <p>${opts.checkInUrl ? "Remember to arrive at least 10 minutes early so you're checked in and ready to go." : 'Remember to arrive at least 10 minutes early.'}</p>
-    <p><strong>${escapeHtml(opts.eventName)}</strong><br>${escapeHtml(opts.venue)}<br>${dateStr}, ${timeStr}</p>
+    ${emailPanel(`<strong>${escapeHtml(opts.eventName)}</strong><br>${escapeHtml(opts.venue)}<br>${dateStr}, ${timeStr}`, 'ticket')}
     ${checkInStepsHtml(opts.checkInUrl)}
     <p>Can't make it? Let us know at ${contactLink(opts.contactEmail)}.</p>
     <p>See you there!</p>
@@ -219,15 +219,15 @@ export function eventChangeEmail(c: EventChange & { memberName: string; refunded
   }
 
   const changes: string[] = [];
-  if (c.venueChanged) changes.push(`<p style="${P}"><strong>Venue:</strong> ${escapeHtml(c.oldVenue)} &rarr; <strong>${escapeHtml(c.newVenue)}</strong></p>`);
-  if (c.timeChanged) changes.push(`<p style="${P}"><strong>When:</strong> ${fmt(c.oldStartsAt)} &rarr; <strong>${fmt(c.newStartsAt)}</strong></p>`);
+  if (c.venueChanged) changes.push(`<p style="margin:0 0 8px;"><strong>Venue:</strong> ${escapeHtml(c.oldVenue)} &rarr; <strong>${escapeHtml(c.newVenue)}</strong></p>`);
+  if (c.timeChanged) changes.push(`<p style="margin:0 0 8px;"><strong>When:</strong> ${fmt(c.oldStartsAt)} &rarr; <strong>${fmt(c.newStartsAt)}</strong></p>`);
 
   const html = emailLayout(`
     <h1 style="${EMAIL_HEADING}">Change to your FastMatch event</h1>
     <p style="${P}">Hi ${escapeHtml(c.memberName)},</p>
     <p style="${P}">There's been a change to <strong>${escapeHtml(c.oldVenue)} ${escapeHtml(c.themeName)} ${c.ageMin}-${c.ageMax} years</strong>,
       which you're booked into:</p>
-    ${changes.join('')}
+    ${changes.length ? emailPanel(changes.join(''), 'lilac', 'padding-bottom:10px;') : ''}
     <p style="${P}">Sorry for the inconvenience. If this doesn't work for you, please email
       ${contactLink(c.contactEmail)}.</p>
     <p style="${P}">See you there!</p>
@@ -310,7 +310,7 @@ export function eventFullRefundEmail(opts: {
     <p style="${P}"><strong>${escapeHtml(opts.eventName)}</strong> on ${dateStr} filled up while you were paying: someone else took the last place, so we couldn't book you in.</p>
     <p style="${P}">${money}</p>
     <p style="${P}">We're sorry about that. There are more events coming up:</p>
-    <p style="margin:0 0 20px;"><a href="${opts.eventsUrl}" style="${CHECK_IN_BUTTON}">Upcoming events</a></p>
+    ${emailButton(opts.eventsUrl, 'Upcoming events')}
     <p style="${P}">If you have any questions, please contact <a href="mailto:gil@fastmatch.com.au">gil@fastmatch.com.au</a>.</p>
     <p style="${P}">The FastMatch Team</p>
   `);

@@ -93,7 +93,7 @@ describe('a frame around every email (item 2)', () => {
       renderCampaignEmailHtml({ heading: 'Hi', freeText: 'Text', unsubscribeUrl: 'https://x.test/u' }),
     ];
     for (const html of emails) expect(html).toContain(EMAIL_FRAME);
-    expect(EMAIL_FRAME).toBe('border:2px solid #3D1E6D;');
+    expect(EMAIL_FRAME).toBe('border:2px solid #3E0A63;');
   });
 
   it('an admin\'s own pasted HTML is still sent exactly as written', () => {

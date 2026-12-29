@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { RICH_PREFIX, linkHref, linkHrefForDisplay, withLinkStyles } from '@/lib/richText';
 import { cleanRichHtml } from '@/lib/richTextClean';
 import { renderCampaignEmailHtml } from '@/lib/emails/campaignEmail';
-import { BRAND_COLORS } from '@/lib/brand';
+import { SITE_PALETTE } from '@/lib/brand';
 
 /**
  * The blast editor's links (the user and Gil, 17 Nov): added in the editor's
@@ -43,17 +43,17 @@ describe('links in the email', () => {
     expect(cleanRichHtml('<a href="javascript:alert(1)" style="color:red">Link</a>')).toBe('<a style="color:red">Link</a>');
   });
 
-  it('show in their own colour, or plum as in the editor, underlined (mail programs show their own blue otherwise)', () => {
-    const plum = BRAND_COLORS.plum;
-    expect(withLinkStyles('<a href="https://x.test">a</a>', plum)).toBe(`<a href="https://x.test" style="color:${plum};text-decoration:underline;">a</a>`);
-    expect(withLinkStyles('<a href="https://x.test" style="color:rgb(226, 35, 26)">a</a>', plum))
+  it('show in their own colour, or violet as in the editor, underlined (mail programs show their own blue otherwise)', () => {
+    const violet = SITE_PALETTE.violet.DEFAULT;
+    expect(withLinkStyles('<a href="https://x.test">a</a>', violet)).toBe(`<a href="https://x.test" style="color:${violet};text-decoration:underline;">a</a>`);
+    expect(withLinkStyles('<a href="https://x.test" style="color:rgb(226, 35, 26)">a</a>', violet))
       .toBe('<a href="https://x.test" style="text-decoration:underline;color:rgb(226, 35, 26)">a</a>');
-    expect(withLinkStyles('<a href="https://x.test" style="background-color:#fff200">a</a>', plum))
-      .toBe(`<a href="https://x.test" style="color:${plum};text-decoration:underline;background-color:#fff200">a</a>`);
-    expect(withLinkStyles('<a href="https://x.test" style="color:red;text-decoration:none">a</a>', plum)).toBe('<a href="https://x.test" style="color:red;text-decoration:none">a</a>');
+    expect(withLinkStyles('<a href="https://x.test" style="background-color:#fff200">a</a>', violet))
+      .toBe(`<a href="https://x.test" style="color:${violet};text-decoration:underline;background-color:#fff200">a</a>`);
+    expect(withLinkStyles('<a href="https://x.test" style="color:red;text-decoration:none">a</a>', violet)).toBe('<a href="https://x.test" style="color:red;text-decoration:none">a</a>');
     // Single quotes, and a ">" inside an address.
-    expect(withLinkStyles(`<a href='https://x.test/?a>b' style='color:red'>a</a>`, plum)).toBe(`<a href='https://x.test/?a>b' style="text-decoration:underline;color:red">a</a>`);
-    expect(withLinkStyles('<p>No links</p><abbr>x</abbr>', plum)).toBe('<p>No links</p><abbr>x</abbr>');
+    expect(withLinkStyles(`<a href='https://x.test/?a>b' style='color:red'>a</a>`, violet)).toBe(`<a href='https://x.test/?a>b' style="text-decoration:underline;color:red">a</a>`);
+    expect(withLinkStyles('<p>No links</p><abbr>x</abbr>', violet)).toBe('<p>No links</p><abbr>x</abbr>');
   });
 
   it('in the heading and the free text, as the preview shows them', () => {
@@ -64,6 +64,6 @@ describe('links in the email', () => {
       clean: cleanRichHtml,
     });
     expect(html).toContain('Test heading <a href="https://fastmatch.com.au/register" style="text-decoration:underline;color:rgb(226, 35, 26)">Link</a></h1>');
-    expect(html).toContain(`Click this <a href="https://fastmatch.com.au/register" style="color:${BRAND_COLORS.plum};text-decoration:underline;">Link</a></p>`);
+    expect(html).toContain(`Click this <a href="https://fastmatch.com.au/register" style="color:${SITE_PALETTE.violet.DEFAULT};text-decoration:underline;">Link</a></p>`);
   });
 });

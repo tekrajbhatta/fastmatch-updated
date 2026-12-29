@@ -31,7 +31,7 @@ import {
 
 const COLOURS: [string, string][] = [
   ['Black', '#1f1a24'], ['Red', '#e2231a'], ['Dark red', '#a10e0e'], ['Orange', '#e8590c'], ['Green', '#2f8a1f'],
-  ['Blue', '#1a5fb4'], ['Plum', '#3d1e6d'], ['Pink', '#c2185b'], ['Grey', '#6b6b6b'], ['White', '#ffffff'],
+  ['Blue', '#1a5fb4'], ['Plum', '#3e0a63'], ['Pink', '#c2185b'], ['Grey', '#6b6b6b'], ['White', '#ffffff'],
 ];
 const HIGHLIGHTS: [string, string][] = [
   ['Yellow', '#fff200'], ['Light green', '#c8f59a'], ['Pink', '#ffc2e2'], ['Light blue', '#bde0fe'], ['Orange', '#ffd8a8'], ['Grey', '#e5e5e5'],
@@ -59,7 +59,7 @@ const sameWords = (a: string, b: string) => a.replace(/\s+/g, ' ').trim() === b.
 export default function RichTextEditor({ value, onChange, kind, label }: {
   value: string;
   onChange: (value: string) => void;
-  /** A heading is shown as it's emailed: bold, centred, in plum. */
+  /** A heading is shown as it's emailed: large, bold and centred. */
   kind: 'heading' | 'text';
   /** For screen readers. */
   label: string;
@@ -474,9 +474,9 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
           document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
           send();
         }}
-        className={`max-h-[420px] overflow-y-auto px-4 py-3 text-base outline-none [&_a]:text-plum [&_a]:underline ${
+        className={`max-h-[420px] overflow-y-auto px-4 py-3 text-base outline-none [&_a]:text-violet [&_a]:underline ${
           kind === 'heading'
-            ? 'min-h-[64px] text-center !text-[20px] font-bold leading-snug text-plum'
+            ? 'min-h-[64px] text-center !text-[24px] font-extrabold !leading-[1.3] tracking-[-0.02em] text-ink'
             : 'min-h-[120px] leading-relaxed text-ink [&_p]:mb-3'
         }`}
       />

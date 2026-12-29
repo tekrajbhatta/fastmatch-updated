@@ -1,8 +1,6 @@
-import { emailLayout, EMAIL_HEADING, EMAIL_SUBHEADING } from './layout';
+import { emailLayout, emailButton, emailPanel, EMAIL_HEADING, EMAIL_SUBHEADING } from './layout';
 import { escapeHtml, oneLine } from '../escapeHtml';
-import { BRAND_COLORS } from '../brand';
-
-const BUTTON = `background:${BRAND_COLORS.redCta};color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:bold;`;
+import { SITE_PALETTE as C } from '../brand';
 
 /**
  * The results email: every attendee gets one after the night. With matches,
@@ -31,6 +29,7 @@ export function matchResultsEmail(opts: {
   const listItem = (m: { name: string; email: string; mobile: string }) =>
     `<li>${escapeHtml(m.name)}, ${escapeHtml(m.email)}, ${escapeHtml(m.mobile)}</li>`;
 
+  const LIST = 'margin:0;padding-left:20px;';
   const html = emailLayout(`
     <h1 style="${EMAIL_HEADING}">Your matches from ${escapeHtml(opts.eventName)}</h1>
     <p>Hi ${escapeHtml(opts.memberName)},</p>
@@ -38,12 +37,12 @@ export function matchResultsEmail(opts: {
 
     ${
       opts.dateMatches.length
-        ? `<h2 style="${EMAIL_SUBHEADING}color:#7A9A2E;">Date matches</h2><ul>${opts.dateMatches.map(listItem).join('')}</ul>`
+        ? emailPanel(`<h2 style="${EMAIL_SUBHEADING}color:${C.violet.DEFAULT};">Date matches</h2><ul style="${LIST}">${opts.dateMatches.map(listItem).join('')}</ul>`)
         : ''
     }
     ${
       opts.friendMatches.length
-        ? `<h2 style="${EMAIL_SUBHEADING}color:#D98A1E;">Friend matches</h2><ul>${opts.friendMatches.map(listItem).join('')}</ul>`
+        ? emailPanel(`<h2 style="${EMAIL_SUBHEADING}color:${C.moss};">Friend matches</h2><ul style="${LIST}">${opts.friendMatches.map(listItem).join('')}</ul>`, 'lime')
         : ''
     }
 
@@ -63,7 +62,7 @@ function noMatchesEmail(opts: { memberName: string; eventName: string; eventsUrl
     <p><strong>…BUT DON'T STOP NOW!</strong></p>
     <p>Our research over the years analyzing thousands of events has shown that members usually meet someone special after attending about 6 events.</p>
     <p>So book into another event and keep trying!!</p>
-    <p style="margin:20px 0;"><a href="${opts.eventsUrl}" style="${BUTTON}">Upcoming events</a></p>
+    ${emailButton(opts.eventsUrl, 'Upcoming events')}
     <p>The FastMatch Team</p>
   `);
   return { subject: `Your results from ${oneLine(opts.eventName)}`, html };

@@ -1,4 +1,5 @@
-import { emailLayout, EMAIL_HEADING } from './layout';
+import { SITE_PALETTE } from '../brand';
+import { emailLayout, emailPanel, EMAIL_HEADING } from './layout';
 import { escapeHtml, oneLine } from '../escapeHtml';
 
 /** Where member feedback goes — the same inbox as the Contact Us form. */
@@ -19,8 +20,8 @@ export function memberFeedbackEmail(opts: {
     <p style="${P}"><strong>From:</strong> ${escapeHtml(m.name)} ·
       <a href="mailto:${escapeHtml(m.email)}">${escapeHtml(m.email)}</a> · ${escapeHtml(m.mobile)}</p>
     <p style="${P}"><strong>About:</strong> ${escapeHtml(about)}</p>
-    <div style="white-space:pre-wrap;border-left:4px solid #A4CE39;background:#F1E9F8;padding:12px 16px;border-radius:8px;">${escapeHtml(opts.message)}</div>
-    <p style="margin:16px 0 0;font-size:13px;color:#666;">Reply to the member at the address above. Replying to this email won't reach them.</p>
+    ${emailPanel(escapeHtml(opts.message), 'lilac', 'white-space:pre-wrap;')}
+    <p style="margin:0 0 16px;color:${SITE_PALETTE.ink.soft};">Reply to the member at the address above. Replying to this email won't reach them.</p>
   `);
   const subject = oneLine(opts.event ? `Feedback from ${m.name}: ${opts.event.name} (${opts.event.when})` : `Feedback from ${m.name}`);
   return { subject, html };

@@ -1,17 +1,10 @@
-import { emailLayout, EMAIL_HEADING } from './layout';
-import { BRAND_COLORS } from '../brand';
+import { emailLayout, emailButton, emailPanel, EMAIL_HEADING } from './layout';
 import { formatEventWhen } from '../datetime';
 import { escapeHtml, oneLine } from '../escapeHtml';
 import { checkInStepsHtml } from './eventEmails';
 import { contactLink } from '../contactEmail';
 
-// Inline styles only — email clients ignore <style>. Same values as
-// welcomeEmail.ts so the two read as one family.
 const PARA = 'margin:0 0 16px;';
-const PARA_BUTTON = 'margin:0 0 24px;';
-const BUTTON =
-  `background:${BRAND_COLORS.redCta};color:#fff;padding:12px 24px;border-radius:8px;` +
-  'text-decoration:none;display:inline-block;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;';
 
 // Every name in these was typed by someone other than the recipient (the
 // friend's and the sender's by a member, the event's and venue's by an admin),
@@ -42,11 +35,11 @@ export function friendWelcomeEmail(opts: {
   const html = emailLayout(`
     <h1 style="${EMAIL_HEADING}">You're booked in, ${escapeHtml(opts.friendName)}!</h1>
     <p style="${PARA}">${escapeHtml(opts.bookedByName)} has booked you into <strong>${escapeHtml(opts.eventName)}</strong> at ${escapeHtml(opts.venue)}.</p>
-    <p style="${PARA}"><strong>${formatEventWhen(opts.startsAt, opts.timeZone)}${opts.zoneNote ? ` (${escapeHtml(opts.zoneNote)})` : ''}</strong></p>
+    ${emailPanel(`<strong>${formatEventWhen(opts.startsAt, opts.timeZone)}${opts.zoneNote ? ` (${escapeHtml(opts.zoneNote)})` : ''}</strong>`, 'ticket')}
     <p style="${PARA}">You've been added to FastMatch with this email address. ${opts.checkInUrl
       ? 'Set a password so you can check in for the event and choose your matches afterwards:'
       : 'Set a password so you can log in to FastMatch:'}</p>
-    <p style="${PARA_BUTTON}"><a href="${opts.setPasswordUrl}" style="${BUTTON}">Set your password</a></p>
+    ${emailButton(opts.setPasswordUrl, 'Set your password')}
     ${checkInStepsHtml(opts.checkInUrl)}
     <p style="${PARA}">Can't make it, or not expecting this? Let us know at
       ${contactLink(opts.contactEmail)} and we'll cancel it.</p>
@@ -75,7 +68,7 @@ export function tellAFriendEmail(opts: { friendName: string; inviterName: string
       speed dating organiser, connecting people face to face since 1999.</p>
     <p style="${PARA}">Your account is ready. Set your password and fill in your profile details to see our upcoming
       events and book your place:</p>
-    <p style="${PARA_BUTTON}"><a href="${opts.setPasswordUrl}" style="${BUTTON}">Set your password</a></p>
+    ${emailButton(opts.setPasswordUrl, 'Set your password')}
     <p style="${PARA}">Not interested? Just ignore this email. We won't contact you again unless you complete your registration.</p>
     <p style="${PARA}">The FastMatch Team</p>
   `);

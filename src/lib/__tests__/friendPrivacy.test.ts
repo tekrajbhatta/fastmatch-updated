@@ -374,7 +374,7 @@ describe('the booking confirmation of a member someone else booked', () => {
 
   it('says who booked them and how to have it cancelled (names escaped)', () => {
     const { html } = bookingConfirmationEmail({ ...base, bookedByName: 'Lisa <b>' });
-    expect(html).toContain('Lisa &lt;b&gt; booked this place for you. Not expecting this? Email <a href="mailto:gil@fastmatch.com.au">gil@fastmatch.com.au</a> and we\'ll cancel it.');
+    expect(html).toContain('Lisa &lt;b&gt; booked this place for you. Not expecting this? Email <a href="mailto:gil@fastmatch.com.au" style="color:#5B1A99;text-decoration:underline;">gil@fastmatch.com.au</a> and we\'ll cancel it.');
     expect(bookingConfirmationEmail(base).html).not.toContain('Not expecting this');
   });
 

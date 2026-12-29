@@ -31,7 +31,7 @@ describe('the results email', () => {
 
   it('ends with Gil’s line, linked to Upcoming Events, after the matches and before the sign-off', () => {
     const { html } = matchResultsEmail({ ...base, dateMatches: [{ name: 'Bob', email: 'bob@example.com', mobile: '0412345678' }] });
-    expect(html).toContain('Hope you enjoyed the event and we see you at <a href="https://fastmatch.test/events">another FastMatch event</a> real soon.');
+    expect(html).toContain('Hope you enjoyed the event and we see you at <a href="https://fastmatch.test/events" style="color:#5B1A99;text-decoration:underline;">another FastMatch event</a> real soon.');
     expect(html.indexOf('bob@example.com')).toBeLessThan(html.indexOf('Hope you enjoyed the event'));
     expect(html.indexOf('Hope you enjoyed the event')).toBeLessThan(html.indexOf('The FastMatch Team'));
   });
