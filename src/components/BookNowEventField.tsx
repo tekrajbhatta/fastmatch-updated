@@ -57,7 +57,7 @@ export default function BookNowEventField({ bookingLink, subject, heading, event
           </option>
         ))}
       </Select>
-      <p className="mt-1 text-xs text-ink/50">
+      <p className="mt-2 leading-[1.45] text-ink-soft">
         Sets the booking link to that event&apos;s page, and fills in the subject, heading and event details if
         they&apos;re empty. With no booking link, Book Now goes to Upcoming Events.
       </p>

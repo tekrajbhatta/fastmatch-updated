@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
-import EventGone from '@/components/admin/EventGone';
+import Gone from '@/components/admin/Gone';
 import PaidFields, { BLANK_PAID } from '@/components/admin/PaidFields';
 import { useAdminEvent } from '@/components/admin/useAdminEvent';
 import { ButtonLink, linkClass } from '@/components/site/button';
@@ -69,7 +69,7 @@ export default function AddMemberPage() {
     setWarnings(missed.map((m) => `${data.member?.name ?? 'The member'} was added (badge #${data.badge}), but ${m} couldn’t be sent.`));
   }
 
-  if (!event) return gone ? <EventGone why={gone} /> : <Loader />;
+  if (!event) return gone ? <Gone why={gone} /> : <Loader />;
 
   const back = <BackLink href={`/admin/events/${eventId}`} className="!-mb-2.5">Back to event</BackLink>;
   // Nobody can be booked into a cancelled event (the server refuses too).

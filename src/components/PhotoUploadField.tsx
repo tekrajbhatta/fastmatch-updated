@@ -5,6 +5,7 @@ import { Field } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
 import { wordButtonClass } from '@/components/site/button';
+import { NETWORK_ERROR } from '@/lib/networkError';
 
 /**
  * Photo picker for a blast, shared by the create and edit screens so the two
@@ -41,9 +42,10 @@ export default function PhotoUploadField({
     setUploading(true);
     const body = new FormData();
     body.append('file', file);
-    const res = await fetch('/api/admin/uploads', { method: 'POST', body });
-    const data = await res.json().catch(() => ({}));
+    const res = await fetch('/api/admin/uploads', { method: 'POST', body }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
     setUploading(false);
+    if (!res) { setError(NETWORK_ERROR); return; }
     if (!res.ok) {
       setError(typeof data.error === 'string' ? data.error : 'That image could not be uploaded.');
       return;

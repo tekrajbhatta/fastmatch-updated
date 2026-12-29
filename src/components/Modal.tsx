@@ -77,6 +77,11 @@ export default function Modal({
   );
 }
 
+/** The answers, at the bottom right (side by side, as wide as the box, on a phone). The one that does it comes last. */
+export function ModalActions({ children }: { children: ReactNode }) {
+  return <div className="mt-6 flex flex-wrap justify-end gap-2.5 max-sm:[&>*]:flex-auto">{children}</div>;
+}
+
 /** Tab after the last thing in the box goes to the first, and Shift + Tab the other way: never to the page behind. */
 function stayInside(e: KeyboardEvent, box: HTMLElement) {
   const stops = [...box.querySelectorAll<HTMLElement>('a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, iframe, [tabindex="0"]')]

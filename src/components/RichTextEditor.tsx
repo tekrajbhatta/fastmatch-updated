@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CONTROL } from '@/components/controlClass';
-import { buttonClass } from '@/components/site/button';
+import { Icon } from '@/components/Icon';
+import { buttonClass, wordButtonClass } from '@/components/site/button';
 import { toEditorHtml, fromEditorHtml, wrapLooseLines, linkHref, linkHrefForDisplay } from '@/lib/richText';
 import {
   marksOf, rangeAt, stillIn, linkAround, linksIn, wordAround, wrapInLink, insertLink, unwrapLink, settleLinkColours, spaceAround, type Marks,
@@ -343,11 +344,11 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
     setTimeout(() => { holding.current = false; }, 0);
   };
 
-  // Finger-sized on a phone, smaller from tablet size up.
-  const tool = 'inline-flex h-10 min-w-10 touch-manipulation select-none items-center justify-center rounded-[10px] px-2.5 text-sm text-ink focus-ring hover:bg-lilac sm:h-9 sm:min-w-9 sm:px-2';
+  // Finger-sized.
+  const tool = 'inline-flex h-11 min-w-11 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-base text-ink focus-ring hover:bg-lilac';
   const on = 'bg-lilac text-plum';
   // Not on a phone, where the buttons wrap onto several rows and a divider can start one.
-  const divider = 'mx-1 hidden h-5 w-px bg-ink/10 sm:inline-block';
+  const divider = 'mx-1 hidden h-6 w-px bg-line sm:inline-block';
   // Pressing a tool mustn't take the focus (and the selection) out of the text.
   const keep = (e: React.MouseEvent | React.PointerEvent) => e.preventDefault();
   const boxInput = `${CONTROL} h-12 px-4`;
@@ -377,21 +378,23 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
             the copy/paste bar an iPhone shows above the selected words. */}
         <button type="button" onMouseDown={keep} onClick={openLinkBox} className={`${tool} ${active.link || linkBox ? on : ''}`}
           title={active.link ? 'Change or remove this link' : 'Make the selected words a link (or add a new link)'} aria-expanded={linkBox !== null}>
-          <span className="text-xs font-bold underline">{active.link ? 'Edit link' : 'Link'}</span>
+          <span className="font-bold underline underline-offset-4">{active.link ? 'Edit link' : 'Link'}</span>
         </button>
         <span className={divider} aria-hidden="true" />
         <button type="button" onMouseDown={keep} onClick={() => setMenu(menu === 'colour' ? null : 'colour')} className={tool} title="Text colour" aria-expanded={menu === 'colour'}>
-          <span className="font-bold" style={{ borderBottom: '3px solid #e2231a', lineHeight: 1 }}>A</span><span className="ml-1 text-xs">Colour</span>
+          <span className="font-bold" style={{ borderBottom: '3px solid #e2231a', lineHeight: 1 }}>A</span>Colour
         </button>
         <button type="button" onMouseDown={keep} onClick={() => setMenu(menu === 'highlight' ? null : 'highlight')} className={tool} title="Highlight" aria-expanded={menu === 'highlight'}>
-          <span className="px-0.5 font-bold" style={{ backgroundColor: '#fff200', lineHeight: 1.2 }}>A</span><span className="ml-1 text-xs">Highlight</span>
+          <span className="px-0.5 font-bold" style={{ backgroundColor: '#fff200', lineHeight: 1.2 }}>A</span>Highlight
         </button>
         <button type="button" onMouseDown={keep} onClick={() => setMenu(menu === 'size' ? null : 'size')} className={tool} title="Text size" aria-expanded={menu === 'size'}>
-          <span className="text-xs">Size ▾</span>
+          Size<Icon name="chevron-down" size={16} strokeWidth={2.4} />
         </button>
-        <span className={divider} aria-hidden="true" />
-        <button type="button" onMouseDown={keep} onClick={removeLinks} className={tool} title="Remove the link the cursor is in, or from the selected words"><span className="text-xs">Remove link</span></button>
-        <button type="button" onMouseDown={keep} onClick={() => run('removeFormat')} className={tool} title="Clear the formatting of the selected text"><span className="text-xs">Clear formatting</span></button>
+        {/* Together, on the first row or the next. */}
+        <span className="inline-flex flex-wrap items-center gap-0.5">
+          <button type="button" onMouseDown={keep} onClick={removeLinks} className={tool} title="Remove the link the cursor is in, or from the selected words">Remove link</button>
+          <button type="button" onMouseDown={keep} onClick={() => run('removeFormat')} className={tool} title="Clear the formatting of the selected text">Clear formatting</button>
+        </span>
 
         {menu === 'colour' && (
           <Swatches label="Text colour" colours={COLOURS} onPick={(c) => run('foreColor', c)} />
@@ -400,10 +403,10 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
           <Swatches label="Highlight" colours={HIGHLIGHTS} onPick={(c) => run('hiliteColor', c)} onNone={() => run('hiliteColor', 'transparent')} />
         )}
         {menu === 'size' && (
-          <div className="absolute left-1 top-full z-10 mt-1 flex max-w-[calc(100vw-48px)] flex-wrap gap-1 rounded-lg border border-ink/10 bg-white p-2 shadow-lg" role="menu" aria-label="Text size">
+          <div className={`${MENU} flex flex-wrap gap-1`} role="menu" aria-label="Text size">
             {SIZES.map((px) => (
               <button key={px} type="button" role="menuitem" onMouseDown={keep} onClick={() => setSize(px)}
-                className="min-h-10 min-w-10 touch-manipulation rounded-md px-2 text-sm text-ink hover:bg-plum/10 sm:min-h-0 sm:min-w-0 sm:py-1">{px}</button>
+                className="h-11 min-w-11 touch-manipulation rounded-[10px] px-2 text-base text-ink hover:bg-lilac focus-ring">{px}</button>
             ))}
           </div>
         )}
@@ -479,17 +482,20 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
   );
 }
 
+/** What a tool opens, under the toolbar: five colours to a row, or the sizes. */
+const MENU = 'absolute left-1.5 top-full z-10 mt-1 w-[266px] max-w-[calc(100%-12px)] rounded-tile border border-line bg-white p-2.5 shadow-float';
+
 function Swatches({ label, colours, onPick, onNone }: { label: string; colours: [string, string][]; onPick: (colour: string) => void; onNone?: () => void }) {
   return (
-    <div className="absolute left-1 top-full z-10 mt-1 w-[260px] max-w-[calc(100vw-48px)] rounded-lg border border-ink/10 bg-white p-2 shadow-lg" role="menu" aria-label={label}>
+    <div className={MENU} role="menu" aria-label={label}>
       <div className="flex flex-wrap gap-1.5">
         {colours.map(([name, c]) => (
           <button key={c} type="button" role="menuitem" title={name} aria-label={name} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(c)}
-            className="h-9 w-9 touch-manipulation rounded-md border border-ink/20 sm:h-7 sm:w-7" style={{ backgroundColor: c }} />
+            className="h-11 w-11 touch-manipulation rounded-[10px] border border-field focus-ring" style={{ backgroundColor: c }} />
         ))}
       </div>
       {onNone && (
-        <button type="button" role="menuitem" onMouseDown={(e) => e.preventDefault()} onClick={onNone} className="mt-2 min-h-10 touch-manipulation text-xs font-bold text-plum underline sm:min-h-0">No highlight</button>
+        <button type="button" role="menuitem" onMouseDown={(e) => e.preventDefault()} onClick={onNone} className={`${wordButtonClass()} mt-1.5 touch-manipulation`}>No highlight</button>
       )}
     </div>
   );

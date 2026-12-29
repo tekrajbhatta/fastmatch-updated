@@ -28,19 +28,21 @@ export default function BlastSendProgress({
 }) {
   const people = `${total.toLocaleString()} member${total === 1 ? '' : 's'}`;
   const failed = failedCount > 0 ? ` · ${failedCount.toLocaleString()} failed` : '';
+  const box = 'mb-5 rounded-tile px-4 py-5 text-center leading-[1.45] text-ink-soft sm:px-6';
+  const count = 'mb-1 text-[22px] font-extrabold leading-[1.25] tracking-[-0.012em]';
 
   if (status === 'SENT') {
     const delivered = Math.max(0, (sentCount ?? total) - failedCount);
     return (
-      <div role="status" className="mb-4 rounded-lg border border-green/40 bg-green/10 p-3 text-center text-sm">
-        <div className="text-xl font-extrabold text-green-dark">{failedCount > 0 ? blastOutcome(delivered, failedCount) : `${sentCount} / ${total} sent`}</div>
-        <div className="mb-2 text-ink/60">
+      <div role="status" className={`${box} bg-lime-soft`}>
+        <p className={`${count} text-moss`}>{failedCount > 0 ? blastOutcome(delivered, failedCount) : blastSoFar(sentCount ?? total, total)}</p>
+        <p className="mb-4">
           {failedCount > 0
             ? 'Done. Some messages couldn’t be sent; everyone else has theirs. An email the mail server was too busy for can be sent again from History.'
             : 'Blast delivered to everyone in the filtered list.'}
-        </div>
-        <ProgressBar value={sentCount ?? total} max={Math.max(total, 1)} label="Blast sending progress" trackClassName="bg-green/20" barClassName="bg-green-dark" />
-        {children && <div className="mt-2">{children}</div>}
+        </p>
+        <ProgressBar value={sentCount ?? total} max={Math.max(total, 1)} label="Blast sending progress" trackClassName="bg-white" barClassName="bg-moss" />
+        {children && <div className="mt-4">{children}</div>}
       </div>
     );
   }
@@ -48,24 +50,32 @@ export default function BlastSendProgress({
   const starting = status === 'STARTING';
   const paused = status === 'PAUSED';
   return (
-    <div role="status" aria-live="polite" className="mb-4 rounded-lg bg-cream/50 p-3 text-center text-sm">
-      <div className="mb-1 flex items-center justify-center gap-2 text-xl font-extrabold text-plum">
-        {!paused && <Spinner className="h-5 w-5" />}
-        {starting ? `Sending to ${people}…` : `${sentCount ?? 0} / ${total}${failed}`}
-      </div>
-      <div className="mb-3 text-ink/50">
+    <div role="status" aria-live="polite" className={`${box} bg-lilac`}>
+      <p className={`${count} flex items-center justify-center gap-2.5 text-plum`}>
+        {!paused && <Spinner className="h-5 w-5 text-violet" />}
+        <span>{starting ? `Sending to ${people}…` : `${(sentCount ?? 0).toLocaleString()} / ${total.toLocaleString()}${failed}`}</span>
+      </p>
+      <p className="mb-4">
         {starting
           ? 'Hold on, the blast is going out. Short lists finish in a few seconds; longer ones carry on in batches of 100.'
-          : paused ? 'paused' : 'sending…'}
-      </div>
+          : paused ? 'Paused' : 'Sending…'}
+      </p>
       {starting ? (
-        <ProgressBar label="Blast sending progress" />
+        <ProgressBar label="Blast sending progress" trackClassName="bg-white" />
       ) : (
-        <ProgressBar value={sentCount ?? 0} max={Math.max(total, 1)} label="Blast sending progress" barClassName={paused ? 'bg-ink/30' : 'bg-plum'} />
+        <ProgressBar value={sentCount ?? 0} max={Math.max(total, 1)} label="Blast sending progress" trackClassName="bg-white" barClassName={paused ? 'bg-field' : 'bg-violet'} />
       )}
-      {children && <div className="mt-3">{children}</div>}
+      {children && <div className="mt-5">{children}</div>}
     </div>
   );
+}
+
+/** The send was asked for, but the answer never came: "try again" could send it twice. */
+export const MAY_BE_GOING = 'The connection dropped while the blast was starting, so it may be going out. Check its history before you send it again.';
+
+/** "1,480 / 1,480 sent": how far a send got through its list. */
+export function blastSoFar(sent: number, total: number): string {
+  return `${sent.toLocaleString()} / ${total.toLocaleString()} sent`;
 }
 
 /** "1,234 sent", or "1,230 sent, 4 failed": for the progress box and a blast's History. */

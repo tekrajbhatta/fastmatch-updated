@@ -113,7 +113,7 @@ How speed dating works and About show nothing from the database.
 | `/privacy` | Google title and description | `PageSeo.metaTitle`, `PageSeo.metaDescription`, key `privacy` (SEO) | The same as the built-in wording | Fine as they are (PDF 232) | |
 | `/privacy` | Keywords | `PageSeo.keywords`, key `privacy` (SEO) | Fastmatch privacy policy, Fastmatch Australia | Empty. The page then has no keywords tag. | |
 
-## Admin: Dashboard, events, bookings
+## Admin: Dashboard, events, bookings, blasts
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
 |---|---|---|---|---|---|
@@ -122,6 +122,8 @@ How speed dating works and About show nothing from the database.
 | `/admin/events/[event]/bookings`, `/bookings/new`, `/members/new` | Who's booked, how they paid, and the event's name, venue, price and places | `Booking`, `Member`, `Event`, `Venue`, `City` | As booked, or typed by staff | Nothing to type | |
 | `/admin/events/[event]/checkin-qr` | The event's name on the poster | `Event.name` | "28 to 48 years" | Nothing to type. The poster doesn't say what kind of event it is, as before. | |
 | `/admin/events/[event]/matches` | What members chose, and their matches | `Rating`, `Match`, `Member`, `EventTheme` | As members chose | Nothing to type | |
+| `/admin/blasts`, `/admin/blasts/[blast]`, `/admin/members/blast` | The blasts, their words, photos and links | `Campaign`, `CampaignTemplate` | As written by Gil | Nothing to change in what was sent. New ones: "FastMatch", and no "original" or "pioneers" (the content PDF's rules). | Photo: 660 wide is enough |
+| `/admin/blasts/[blast]` | History and Clicks | `CampaignSend`, `BlastLink`, `BlastClick` | As sent and clicked | Nothing to type | |
 
 ## Typed in the code, to keep in step
 

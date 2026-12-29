@@ -104,7 +104,7 @@ export function chipClass(selected: boolean) {
 
 /** One of a page's tabs (a blast's Preview, Send, Clicks and History). */
 export function tabClass(selected: boolean) {
-  return `inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full px-4 text-base font-bold leading-none transition-colors focus-ring sm:px-5 ${
+  return `inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full px-3 text-base font-bold leading-none transition-colors focus-ring sm:px-5 ${
     selected ? 'bg-plum text-white' : 'bg-lilac text-plum hover:bg-lilac-deep'
   }`;
 }

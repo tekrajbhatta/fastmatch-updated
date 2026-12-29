@@ -1,14 +1,11 @@
 'use client';
 
-import RichTextEditor from '@/components/RichTextEditor';
 import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Field, Input, Select, Textarea, Button, Card, BackLink } from '@/components/ui';
-import PhotoUploadField from '@/components/PhotoUploadField';
-import VenuePickerField from '@/components/VenuePickerField';
-import BookNowEventField from '@/components/BookNowEventField';
-import ExcludeBookedField from '@/components/ExcludeBookedField';
-import SmsCounter from '@/components/SmsCounter';
+import { Field, Input, Select, Button, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
+import { FormError } from '@/components/site/form';
+import BlastFields from '@/components/BlastFields';
+import { NETWORK_ERROR } from '@/lib/networkError';
 
 interface Template {
   id: string; title: string; subject: string | null; heading: string | null;
@@ -39,7 +36,8 @@ function NewBlastInner() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/admin/campaign-templates').then((r) => r.json()).then(setTemplates);
+    // Without the list a blast can still be started blank.
+    fetch('/api/admin/campaign-templates').then((r) => r.json()).then((t) => setTemplates(Array.isArray(t) ? t : [])).catch(() => {});
   }, []);
 
   // Pre-fill the title from subject the first time query params arrive
@@ -72,7 +70,6 @@ function NewBlastInner() {
     }));
   }
 
-
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -81,9 +78,10 @@ function NewBlastInner() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...form, templateId: templateId || undefined, filter: {} }),
-    });
-    const data = await res.json();
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
     setSaving(false);
+    if (!res) { setError(NETWORK_ERROR); return; }
     if (!res.ok) {
       setError(typeof data.error === 'string' ? data.error : 'Please check the required fields.');
       return;
@@ -94,87 +92,36 @@ function NewBlastInner() {
     router.push(`/admin/blasts/${data.id}`);
   }
 
+  const from = params.get('fromEvent');
+
   return (
-    <div className="mx-auto max-w-lg">
+    <div className="flex flex-col gap-6">
       {/* Opened from an event's "Create blast for this event", it goes back
           to that event; otherwise to the blasts list. */}
-      {params.get('fromEvent')
-        ? <BackLink href={`/admin/events/${params.get('fromEvent')}`}>Back to event</BackLink>
-        : <BackLink href="/admin/blasts">Back to blasts</BackLink>}
-      <h1 className="mb-1 text-2xl font-extrabold text-ink">Create blast</h1>
-      <p className="mb-6 text-sm text-ink/60">Reusable: you can send it more than once, to different filtered lists, until you stop re-using it.</p>
+      <BackLink href={from ? `/admin/events/${from}` : '/admin/blasts'} className="!-mb-2.5">{from ? 'Back to event' : 'Back to blasts'}</BackLink>
+      <TitleRow title="Create blast" help="Reusable: you can send it more than once, to different filtered lists, until you stop re-using it." />
 
-      <Card>
-        <form onSubmit={handleSave}>
-          <Field label="Title"><Input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
-
+      <form onSubmit={handleSave} className={FORM_PANEL}>
+        <div className="grid gap-x-11 lg:grid-cols-2">
+          <Field label="Title"><Input required value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} /></Field>
           <Field label="Blast template">
             <Select value={templateId} onChange={(e) => applyTemplate(e.target.value)}>
               <option value="">(None, start blank)</option>
               {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
             </Select>
+            {templateId && (
+              <p className="mt-2 leading-[1.45] text-ink-soft">
+                Content copied in below. Edit freely: this blast has its own independent copy and won&apos;t affect the template or any other blast.
+              </p>
+            )}
           </Field>
-          {templateId && (
-            <p className="mb-4 -mt-2 text-xs text-ink/50">
-              Content copied in below. Edit freely: this blast has its own independent copy and won&apos;t affect the template or any other blast.
-            </p>
-          )}
-
-          <label className="mb-2 flex items-center gap-2 text-sm font-bold text-ink">
-            <input type="checkbox" checked={form.sendEmail} onChange={(e) => setForm({ ...form, sendEmail: e.target.checked })} /> Send Email?
-          </label>
-          {form.sendEmail && (
-            <div className="mb-4 rounded-lg bg-cream/40 p-4">
-              <Field label="Email subject"><Input required value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></Field>
-              {/* Editors, not text boxes (Gil): bold, colour, highlight, size and links. */}
-              <Field label="Heading">
-                <RichTextEditor kind="heading" label="Heading" value={form.heading} onChange={(heading) => setForm((f) => ({ ...f, heading }))} />
-              </Field>
-              <Field label="Free text">
-                <RichTextEditor kind="text" label="Free text" value={form.freeText} onChange={(freeText) => setForm((f) => ({ ...f, freeText }))} />
-              </Field>
-              <VenuePickerField current={form} onApply={(patch) => setForm((f) => ({ ...f, ...patch }))} />
-              <PhotoUploadField value={form.photoUrl} onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} />
-
-              <Field label="Event details">
-                <Textarea rows={3}
-                  value={form.eventDetailsText} onChange={(e) => setForm({ ...form, eventDetailsText: e.target.value })} />
-              </Field>
-              <PhotoUploadField label="Venue logo" value={form.venueLogoUrl} onChange={(url) => setForm((f) => ({ ...f, venueLogoUrl: url }))}
-                hint="Optional. Shown under the event details. Filled in from the venue." />
-              <BookNowEventField bookingLink={form.bookingLink} subject={form.subject} heading={form.heading} eventDetailsText={form.eventDetailsText}
-                onApply={(patch) => setForm((f) => ({ ...f, ...patch }))} />
-              <Field label="Booking link"><Input value={form.bookingLink} onChange={(e) => setForm({ ...form, bookingLink: e.target.value })} /></Field>
-            </div>
-          )}
-
-          <label className="mb-2 flex items-center gap-2 text-sm font-bold text-ink">
-            <input type="checkbox" checked={form.sendSms} onChange={(e) => setForm({ ...form, sendSms: e.target.checked })} /> Send SMS?
-          </label>
-          {form.sendSms && (
-            <div className="mb-4 rounded-lg bg-cream/40 p-4">
-              <Field label="SMS message">
-                <Textarea rows={3} required
-                  value={form.smsBody} onChange={(e) => setForm({ ...form, smsBody: e.target.value })} />
-              </Field>
-              <SmsCounter body={form.smsBody} className="-mt-2" />
-            </div>
-          )}
-
-          <label className="mb-4 flex items-start gap-2 text-sm text-ink/70">
-            <input type="checkbox" className="mt-0.5" checked={form.ignorePreference} onChange={(e) => setForm({ ...form, ignorePreference: e.target.checked })} />
-            <span>
-              Ignore preference (overrides each member's contact setting)
-              <span className="block text-xs text-ink/50">Also sends to members who chose not to be contacted this way (email or text). Never to members who unsubscribed from event news and offers, and never to an email address or mobile that isn’t confirmed, or an email address that bounced.</span>
-            </span>
-          </label>
-          <ExcludeBookedField excludeBooked={form.excludeBooked} eventId={form.excludeBookedEventId} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} />
-
-          {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
-
-          <Button type="submit" disabled={saving} loading={saving} className="w-full">{saving ? 'Saving…' : 'Save blast & preview'}</Button>
-        </form>
-      </Card>
+        </div>
+        <BlastFields value={form} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} />
+        {error && <FormError className="mb-4 mt-2">{error}</FormError>}
+        <div className="mt-2 border-t border-line pt-5">
+          <Button type="submit" disabled={saving} loading={saving} className="max-sm:w-full">{saving ? 'Saving…' : 'Save blast & preview'}</Button>
+        </div>
+      </form>
     </div>
   );
 }

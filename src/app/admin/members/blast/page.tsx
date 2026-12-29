@@ -1,15 +1,21 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { Button, Card, Field, Input, Select, Loader, BackLink } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Button, Card, Field, Input, Select, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
+import { SmsCredits, TextMessage } from '@/components/admin/blastLook';
+import { linkClass } from '@/components/site/button';
+import { FormError, FormSuccess } from '@/components/site/form';
+import { LoadingNote } from '@/components/site/layout';
 import BlastFields, { blastContentFrom, type BlastContent } from '@/components/BlastFields';
 import BlastTestSend from '@/components/BlastTestSend';
 import { resolveCampaignEmailHtml } from '@/lib/emails/campaignEmail';
 import { memberFilterFromParams, memberFilterToParams, describeMemberFilter } from '@/lib/memberFilterParams';
-import BlastSendProgress from '@/components/BlastSendProgress';
+import BlastSendProgress, { MAY_BE_GOING } from '@/components/BlastSendProgress';
 import EmailPreview from '@/components/EmailPreview';
-import Modal from '@/components/Modal';
+import Modal, { ModalActions } from '@/components/Modal';
+import { NETWORK_ERROR } from '@/lib/networkError';
 import { countOf } from '@/lib/plural';
 import { leftOutSentence, leftOutPart, type LeftOutGroup } from '@/lib/campaigns/leftOut';
 import { backToMembersList, savedMembersList } from '@/lib/membersListReturn';
@@ -47,10 +53,16 @@ export default function BlastFilteredMembersPage() {
   const [smsCredits, setSmsCredits] = useState<number | null>(null);
 
   const [selected, setSelected] = useState('');
+  // The chosen blast's content is on its way, or couldn't be had.
+  const [choosing, setChoosing] = useState(false);
+  const [chooseFailed, setChooseFailed] = useState(false);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState<BlastContent>(EMPTY);
   const [savedSnapshot, setSavedSnapshot] = useState('');
   const [audience, setAudience] = useState<{ matching: number; recipients: number; leftOut: LeftOutGroup[] } | null>(null);
+  const [audienceFailed, setAudienceFailed] = useState(false);
+  // "Try again" under a count that couldn't be had: counts again.
+  const [recount, setRecount] = useState(0);
   // "See who": the members left out, under each reason. Loaded when opened.
   const [seeWho, setSeeWho] = useState(false);
   const [leftOutList, setLeftOutList] = useState<LeftOutList[] | null>(null);
@@ -62,6 +74,9 @@ export default function BlastFilteredMembersPage() {
   const [send, setSend] = useState<SendState | null>(null);
   // The send request is in flight (see handleConfirmSend).
   const [starting, setStarting] = useState(false);
+  // Off once the page is left, so its progress checks stop.
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
 
   const filter = useMemo(() => memberFilterFromParams(new URLSearchParams(query ?? '')), [query]);
   // Every blast's title, for "Clicked a link in “…”" (the list below leaves some out).
@@ -72,17 +87,18 @@ export default function BlastFilteredMembersPage() {
 
   function loadBlasts() {
     return fetch('/api/admin/campaigns').then((r) => r.json()).then((list: BlastOption[]) => {
+      if (!Array.isArray(list)) return;
       setBlastTitles(Object.fromEntries(list.map((b) => [b.id, b.title])));
       // "Stop re-using" blasts that have been sent can't be sent again.
       setBlasts(list.filter((b) => b.reusable || !b.hasBeenSent));
-    });
+    }).catch(() => setChooseFailed(true));
   }
 
   useEffect(() => {
     // Normalised, so only the Members screen's own filter fields come along.
     setQuery(memberFilterToParams(memberFilterFromParams(new URLSearchParams(window.location.search))).toString());
     setSavedList(savedMembersList());
-    fetch('/api/cities').then((r) => r.json()).then(setCities);
+    fetch('/api/cities').then((r) => r.json()).then((c) => setCities(Array.isArray(c) ? c : [])).catch(() => {});
     fetch('/api/admin/sms-credits').then((r) => r.json()).then((d) => setSmsCredits(typeof d?.credits === 'number' ? d.credits : null)).catch(() => {});
     loadBlasts();
   }, []);
@@ -92,16 +108,21 @@ export default function BlastFilteredMembersPage() {
   useEffect(() => {
     if (query === null) return;
     const t = setTimeout(() => {
+      setAudienceFailed(false);
       fetch('/api/admin/members/blast-audience', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query, sendEmail: content.sendEmail, sendSms: content.sendSms, ignorePreference: content.ignorePreference,
           excludeBooked: content.excludeBooked, excludeBookedEventId: content.excludeBookedEventId,
         }),
-      }).then((r) => r.json()).then((d) => setAudience({ matching: d.matching, recipients: d.recipients, leftOut: Array.isArray(d.leftOut) ? d.leftOut : [] }));
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((d) => setAudience({ matching: d.matching, recipients: d.recipients, leftOut: Array.isArray(d.leftOut) ? d.leftOut : [] }))
+        // An old count mustn't stay beside "Send to … members".
+        .catch(() => { setAudience(null); setAudienceFailed(true); });
     }, 250);
     return () => clearTimeout(t);
-  }, [query, content.sendEmail, content.sendSms, content.ignorePreference, content.excludeBooked, content.excludeBookedEventId]);
+  }, [recount, query, content.sendEmail, content.sendSms, content.ignorePreference, content.excludeBooked, content.excludeBookedEventId]);
 
   // "See who": the names behind the counts, for the same filter and settings.
   // Fetched again whenever those change while it's open.
@@ -129,13 +150,17 @@ export default function BlastFilteredMembersPage() {
     setMessage(null);
     setSend(null);
     setSelected(id);
-    if (id === NEW || !id) {
-      setTitle('');
-      setContent(EMPTY);
-      setSavedSnapshot(JSON.stringify({ title: '', content: EMPTY }));
-      return;
-    }
-    const c = await fetch(`/api/admin/campaigns/${id}`).then((r) => r.json());
+    // Emptied first: if the chosen one can't be loaded, the last one's words
+    // mustn't be left there, to be saved over it.
+    setTitle('');
+    setContent(EMPTY);
+    setSavedSnapshot(JSON.stringify({ title: '', content: EMPTY }));
+    setChooseFailed(false);
+    if (id === NEW || !id) return;
+    setChoosing(true);
+    const c = await fetch(`/api/admin/campaigns/${id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    setChoosing(false);
+    if (!c) { setSelected(''); setChooseFailed(true); return; }
     const loaded = blastContentFrom(c);
     setTitle(c.title);
     setContent(loaded);
@@ -147,11 +172,12 @@ export default function BlastFilteredMembersPage() {
     setSaving(true);
     setMessage(null);
     const body = { title, ...content, filter };
-    const res = campaignId
-      ? await fetch(`/api/admin/campaigns/${campaignId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      : await fetch('/api/admin/campaigns', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const data = await res.json().catch(() => ({}));
+    const res = await fetch(campaignId ? `/api/admin/campaigns/${campaignId}` : '/api/admin/campaigns', {
+      method: campaignId ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
     setSaving(false);
+    if (!res) { setMessage({ ok: false, text: NETWORK_ERROR }); return null; }
     if (!res.ok) {
       setMessage({ ok: false, text: typeof data.error === 'string' ? data.error : 'Please check the blast. A title and an email subject are needed.' });
       return null;
@@ -174,9 +200,11 @@ export default function BlastFilteredMembersPage() {
     // back; without this nothing on screen said it was going.
     setStarting(true);
     setSend(null);
+    let asked = false;
     try {
       const id = await save();
       if (!id) return;
+      asked = true;
       const res = await fetch(`/api/admin/campaigns/${id}/send`, { method: 'POST' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -188,7 +216,8 @@ export default function BlastFilteredMembersPage() {
       }
       await pollSend(id);
     } catch {
-      setMessage({ ok: false, text: 'The blast could not be sent. Check your connection and try again.' });
+      // No answer to the send itself: it may have started all the same.
+      setMessage({ ok: false, text: asked ? MAY_BE_GOING : 'The blast could not be sent. Check your connection and try again.' });
     } finally {
       setStarting(false);
     }
@@ -196,8 +225,16 @@ export default function BlastFilteredMembersPage() {
 
   // The first batch goes out straight after the send starts; bigger lists
   // are carried on by the scheduled job, so keep checking until it's done.
+  // A dropped connection doesn't stop the checks, for a minute.
   async function pollSend(id: string) {
-    const [latest] = await fetch(`/api/admin/campaigns/${id}/sends`).then((r) => r.json());
+    let list: unknown = null;
+    for (let tries = 0; tries < 30 && here.current && !Array.isArray(list); tries++) {
+      if (tries) await new Promise((next) => setTimeout(next, 2000));
+      list = await fetch(`/api/admin/campaigns/${id}/sends`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    }
+    if (!here.current) return;
+    if (!Array.isArray(list)) { setSend(null); setMessage({ ok: false, text: MAY_BE_GOING }); return; }
+    const latest = (list as SendState[])[0];
     if (!latest) return;
     setSend(latest);
     if (latest.status === 'SENDING') setTimeout(() => pollSend(id), 2000);
@@ -214,30 +251,21 @@ export default function BlastFilteredMembersPage() {
   // filter; otherwise this filter's first page.
   const backHref = backToMembersList(savedList, query);
 
+  const reach = countOf(audience?.recipients ?? 0, 'member', 'members');
+  const someLeftOut = !!audience && audience.recipients < audience.matching;
+
   return (
-    <div className="mx-auto max-w-2xl">
-      <BackLink href={backHref}>Back to members</BackLink>
-      <h1 className="mb-4 text-2xl font-extrabold text-ink">Blast filtered members</h1>
+    <div className="flex flex-col gap-6">
+      <BackLink href={backHref} className="!-mb-2.5">Back to members</BackLink>
+      <TitleRow title="Blast filtered members" />
 
-      <Card className="mb-4">
-        <p className="text-sm text-ink">
-          <strong>Members currently selected:</strong> {audience ? audience.matching.toLocaleString() : '…'}
-        </p>
-        <p className="mt-1 text-sm text-ink">
-          <strong>Filter currently applied:</strong>{' '}
-          <span className="text-ink/70">{summary.length ? summary.join(' · ') : 'none (every member)'}</span>
-        </p>
-      </Card>
-
-      {content.sendSms && smsCredits !== null && (
-        <div className="mb-4 rounded-lg bg-amber-soft p-3 text-center text-sm text-amber">
-          SMS provider indicates {smsCredits.toLocaleString()} credits remaining (not a dollar value).
+      <Card className="grid gap-x-11 gap-y-5 lg:grid-cols-2">
+        <div className="min-w-0 space-y-2 break-words leading-[1.45] text-ink-soft">
+          <p><strong className="text-ink">Members currently selected:</strong> {audience ? audience.matching.toLocaleString() : '…'}</p>
+          <p><strong className="text-ink">Filter currently applied:</strong> {summary.length ? summary.join(' · ') : 'none (every member)'}</p>
         </div>
-      )}
-
-      <Card className="mb-4">
-        <Field label="Blast">
-          <Select value={selected} onChange={(e) => choose(e.target.value)}>
+        <Field label="Blast" className="!mb-0">
+          <Select value={selected} onChange={(e) => choose(e.target.value)} disabled={choosing || saving || starting}>
             <option value="">Choose a blast…</option>
             <option value={NEW}>+ Start a new blast</option>
             {blasts.map((b) => (
@@ -246,123 +274,125 @@ export default function BlastFilteredMembersPage() {
               </option>
             ))}
           </Select>
+          <p className="mt-2 leading-[1.45] text-ink-soft">Picking a blast fills in its content below. Changes you make are saved to that blast.</p>
+          {chooseFailed && <FormError className="mt-3">{NETWORK_ERROR}</FormError>}
         </Field>
-        <p className="-mt-2 text-xs text-ink/50">
-          Picking a blast fills in its content below. Changes you make are saved to that blast.
-        </p>
       </Card>
 
-      {selected && (
-        <>
-          <Card className="mb-4">
+      {choosing && <Loader label="Loading blast…" />}
+      {selected && !choosing && (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.3fr_1fr]">
+          <section aria-label="The blast" className={FORM_PANEL}>
             <Field label="Title"><Input required value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
             <BlastFields value={content} onChange={(patch) => setContent((c) => ({ ...c, ...patch }))} />
-          </Card>
+          </section>
 
-          {previewHtml && (
-            <Card className="mb-4">
-              <div className="mb-2 text-sm font-extrabold text-ink">Email preview</div>
-              {/* Sandboxed (EmailPreview): without it, a srcDoc frame runs any
-                  script in the email as the logged-in admin, on this site. The
-                  template escapes what it renders; the preview shouldn't rely on that. */}
-              <EmailPreview html={previewHtml} className="h-[420px] w-full rounded-lg border border-ink/10 bg-white" />
-            </Card>
-          )}
+          <div className="flex min-w-0 flex-col gap-6">
+            {previewHtml && (
+              <Card>
+                <h2 className="mb-4 text-h2-admin text-ink">Email preview</h2>
+                {/* Sandboxed (EmailPreview): without it, a srcDoc frame runs any
+                    script in the email as the logged-in admin, on this site. The
+                    template escapes what it renders; the preview shouldn't rely on that. */}
+                <EmailPreview html={previewHtml} className="h-[480px]" />
+              </Card>
+            )}
 
-          <Card className="mb-4">
-            <div className="mb-3 text-sm font-extrabold text-ink">Send a test</div>
             <BlastTestSend
               campaignId={campaignId}
               content={{ subject: content.subject, heading: content.heading, freeText: content.freeText, eventDetailsText: content.eventDetailsText, bookingLink: content.bookingLink, photoUrl: content.photoUrl, venueLogoUrl: content.venueLogoUrl, smsBody: content.smsBody }}
             />
-          </Card>
 
-          <Card className="mb-4">
-            {audience && (
-              <p className="mb-3 text-sm text-ink">
-                <strong className="text-plum">{audience.recipients.toLocaleString()}</strong> of the {countOf(audience.matching, 'filtered member', 'filtered members')} will receive this blast.
-                {audience.recipients < audience.matching && (
-                  <span className="block text-xs text-ink/50">
-                    {!content.sendEmail && !content.sendSms ? (
-                      'Tick “Send Email” or “Send SMS” to choose how it goes out.'
-                    ) : audience.leftOut.length > 0 && (
+            {content.sendSms && <SmsCredits credits={smsCredits} />}
+
+            <Card>
+              <h2 className="mb-3 text-h2-admin text-ink">Send</h2>
+              {audience ? (
+                <div className="mb-4 leading-[1.45] text-ink-soft">
+                  <p><strong className="text-violet">{audience.recipients.toLocaleString()}</strong> of the {countOf(audience.matching, 'filtered member', 'filtered members')} will receive this blast.</p>
+                  {someLeftOut && (!content.sendEmail && !content.sendSms ? (
+                    <p className="mt-1.5">Tick &ldquo;Send Email&rdquo; or &ldquo;Send SMS&rdquo; to choose how it goes out.</p>
+                  ) : audience.leftOut.length > 0 && (
+                    <p className="mt-1.5">
+                      {leftOutSentence(audience.leftOut)}{' '}
+                      <button type="button" onClick={() => setSeeWho(!seeWho)} aria-expanded={seeWho} className={linkClass}>{seeWho ? 'Hide' : 'See who'}</button>
+                    </p>
+                  ))}
+                </div>
+              ) : audienceFailed ? (
+                <div className="mb-5">
+                  <FormError className="mb-3">{NETWORK_ERROR}</FormError>
+                  <Button type="button" variant="ghost" onClick={() => setRecount((n) => n + 1)}>Try again</Button>
+                </div>
+              ) : <LoadingNote className="mb-5">Counting who it reaches…</LoadingNote>}
+
+              {/* Who's left out, under each reason. A name opens the member's
+                  page in a new tab, so this blast isn't lost. */}
+              {seeWho && someLeftOut && (content.sendEmail || content.sendSms) && (
+                <div className="mb-5 max-h-[340px] overflow-y-auto rounded-tile border border-line leading-[1.45] text-ink-soft">
+                  {leftOutError ? <FormError className="px-4 py-3">Couldn’t load the list. Please try again.</FormError>
+                    : !leftOutList ? <LoadingNote className="px-4 py-3" /> : (
                       <>
-                        {leftOutSentence(audience.leftOut)}{' '}
-                        <button type="button" onClick={() => setSeeWho(!seeWho)} className="font-bold text-plum underline">
-                          {seeWho ? 'Hide' : 'See who'}
-                        </button>
+                        <p className="px-4 py-3">A name opens the member’s page in a new tab, where you can check or change their details.</p>
+                        {leftOutList.map((g) => (
+                          <div key={g.key}>
+                            <h3 className="border-y border-line bg-lilac px-4 py-2 font-bold text-ink">{leftOutPart(g)}</h3>
+                            <ul className="divide-y divide-line">
+                              {g.members.map((m) => (
+                                <li key={m.id}>
+                                  <a href={`/admin/members/${m.id}`} target="_blank" rel="noreferrer" className="block px-4 py-2.5 [overflow-wrap:anywhere] hover:bg-mist focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-violet">
+                                    <span className="block font-bold text-ink">{m.name}</span>
+                                    {m.email}{m.mobile ? ` · ${m.mobile}` : ''}
+                                  </a>
+                                </li>
+                              ))}
+                              {g.more > 0 && <li className="px-4 py-2.5">and {g.more.toLocaleString('en-AU')} more</li>}
+                            </ul>
+                          </div>
+                        ))}
                       </>
                     )}
-                  </span>
-                )}
-              </p>
-            )}
-            {/* Who's left out, under each reason. A name opens the member's
-                page in a new tab, so this blast isn't lost. */}
-            {seeWho && audience && audience.recipients < audience.matching && (content.sendEmail || content.sendSms) && (
-              <div className="mb-3 max-h-80 overflow-y-auto rounded-lg border border-ink/10 bg-white text-xs">
-                {leftOutError ? (
-                  <p className="px-3 py-2 font-medium text-coral">Couldn’t load the list. Please try again.</p>
-                ) : !leftOutList ? (
-                  <p className="px-3 py-2 text-ink/50">Loading…</p>
-                ) : (
-                  <>
-                    <p className="px-3 py-2 text-ink/50">A name opens the member’s page in a new tab, where you can check or change their details.</p>
-                    {leftOutList.map((g) => (
-                      <div key={g.key} className="border-t border-ink/5">
-                        <div className="bg-plum/5 px-3 py-1.5 font-bold text-ink">{leftOutPart(g)}</div>
-                        {g.members.map((m) => (
-                          <a key={m.id} href={`/admin/members/${m.id}`} target="_blank" rel="noreferrer" className="block px-3 py-1.5 hover:bg-plum/5">
-                            <span className="font-bold text-ink">{m.name}</span>
-                            <span className="text-ink/50"> · {m.email}{m.mobile ? ` · ${m.mobile}` : ''}</span>
-                          </a>
-                        ))}
-                        {g.more > 0 && <p className="px-3 py-1.5 text-ink/40">and {g.more.toLocaleString('en-AU')} more</p>}
-                      </div>
-                    ))}
-                  </>
-                )}
+                </div>
+              )}
+
+              {message && (message.ok ? <FormSuccess className="mb-5">{message.text}</FormSuccess> : <FormError className="mb-5">{message.text}</FormError>)}
+              {starting && <BlastSendProgress status="STARTING" total={audience?.recipients ?? 0} />}
+              {send && !starting && (
+                <BlastSendProgress status={send.status} sentCount={send.sentCount} failedCount={send.failedCount} total={send.totalRecipients}>
+                  {campaignId && <Link href={`/admin/blasts/${campaignId}?tab=history`} className={linkClass}>View this blast&apos;s history</Link>}
+                </BlastSendProgress>
+              )}
+              <div className="flex flex-wrap gap-2.5 [&>*]:flex-1">
+                <Button type="button" variant="ghost" onClick={handleSave} disabled={saving || starting || !dirty} loading={saving && !starting}>
+                  {saving ? 'Saving…' : dirty ? 'Save blast' : 'Saved'}
+                </Button>
+                <Button type="button" onClick={() => setConfirming(true)} disabled={!canSend || starting || send?.status === 'SENDING'} loading={starting} className="!flex-[2_1_180px]">
+                  {!starting && <Icon name="send" size={19} />}Send to {reach}
+                </Button>
               </div>
-            )}
-            {message && (
-              <p role="status" className={`mb-3 rounded-lg p-3 text-sm ${message.ok ? 'bg-green/15 font-bold text-green-dark' : 'bg-coral/10 font-medium text-coral'}`}>
-                {message.text}
-              </p>
-            )}
-            {starting && <BlastSendProgress status="STARTING" total={audience?.recipients ?? 0} />}
-            {send && !starting && (
-              <BlastSendProgress status={send.status} sentCount={send.sentCount} failedCount={send.failedCount} total={send.totalRecipients}>
-                {campaignId && (
-                  <Link href={`/admin/blasts/${campaignId}?tab=history`} className="text-xs font-bold text-plum underline">
-                    View this blast&apos;s history
-                  </Link>
-                )}
-              </BlastSendProgress>
-            )}
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={handleSave} disabled={saving || starting || !dirty} loading={saving && !starting} className="flex-1">
-                {saving ? 'Saving…' : dirty ? 'Save blast' : 'Saved'}
-              </Button>
-              <Button onClick={() => setConfirming(true)} disabled={!canSend || starting || send?.status === 'SENDING'} loading={starting} className="flex-1">
-                Send to {countOf(audience?.recipients ?? 0, 'member', 'members')}
-              </Button>
-            </div>
-          </Card>
-        </>
+            </Card>
+          </div>
+        </div>
       )}
 
       {/* The last check before anything goes out. */}
       {confirming && audience && (
         <Modal title="Confirm and send" onClose={() => setConfirming(false)} wide>
-            <p className="mb-3 text-sm text-ink/60">
-              &ldquo;{title}&rdquo; will be {content.sendEmail && content.sendSms ? 'emailed and texted' : content.sendEmail ? 'emailed' : 'texted'} to{' '}
-              <b>{countOf(audience.recipients, 'member', 'members')}</b> right now.{dirty ? ' Your changes are saved to the blast first.' : ''}
-            </p>
-            {previewHtml && <EmailPreview html={previewHtml} className="mb-4 h-72 w-full rounded-lg border border-ink/10" title="Final preview" />}
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setConfirming(false)} className="flex-1">Cancel</Button>
-              <Button onClick={handleConfirmSend} className="flex-1">Confirm &amp; Send Now</Button>
+          <p className="break-words leading-[1.55] text-ink-soft">
+            &ldquo;{title}&rdquo; will be {content.sendEmail && content.sendSms ? 'emailed and texted' : content.sendEmail ? 'emailed' : 'texted'} to{' '}
+            <strong className="text-ink">{reach}</strong> right now.{dirty ? ' Your changes are saved to the blast first.' : ''}
+          </p>
+          {previewHtml && <div className="mt-4"><EmailPreview html={previewHtml} className="h-[300px]" title="Final preview" /></div>}
+          {content.sendSms && (
+            <div className="mt-4">
+              <h3 className="mb-2 font-bold text-ink">Text message</h3>
+              <TextMessage body={content.smsBody} />
             </div>
+          )}
+          <ModalActions>
+            <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button>
+            <Button type="button" onClick={handleConfirmSend}>Confirm &amp; Send Now</Button>
+          </ModalActions>
         </Modal>
       )}
     </div>

@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Button, Field, Input } from '@/components/ui';
+import { useEffect, useId, useState, type InputHTMLAttributes } from 'react';
+import { Button, Card, Input } from '@/components/ui';
+import { FormError, FormSuccess } from '@/components/site/form';
+import { NETWORK_ERROR } from '@/lib/networkError';
 
 type Content = Partial<Record<'subject' | 'heading' | 'freeText' | 'eventDetailsText' | 'bookingLink' | 'photoUrl' | 'venueLogoUrl' | 'smsBody', string>>;
 
@@ -40,38 +42,36 @@ export default function BlastTestSend({
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(null);
-    if (res?.ok) setResult({ ok: true, text: channel === 'email' ? data.email : data.sms });
+    if (!res) setResult({ ok: false, text: NETWORK_ERROR });
+    else if (res.ok) setResult({ ok: true, text: channel === 'email' ? data.email : data.sms });
     else setResult({ ok: false, text: data.errors?.join(' ') || data.error || 'The test couldn’t be sent. Please try again.' });
   }
 
   return (
-    <div>
-      {!campaignId && <p className="mb-3 text-xs text-ink/50">Save the blast first, then send yourself a test.</p>}
-      <div className="flex items-end gap-2">
-        <div className="flex-1">
-          <Field label="Send test email to">
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
-          </Field>
-        </div>
-        <Button type="button" className="mb-4" onClick={() => send('email')} disabled={!campaignId || !email.trim() || busy !== null} loading={busy === 'email'}>
-          {busy === 'email' ? 'Sending…' : 'Send test email'}
-        </Button>
+    <Card>
+      <h2 className="mb-4 text-h2-admin text-ink">Send a test</h2>
+      {!campaignId && <p className="mb-4 leading-[1.45] text-ink-soft">Save the blast first, then send yourself a test.</p>}
+      <div className="flex flex-col gap-[18px]">
+        <TestRow label="Send test email to" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com"
+          button="Send test email" sending={busy === 'email'} disabled={!campaignId || !email.trim() || busy !== null} onSend={() => send('email')} />
+        <TestRow label="Send test SMS to" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="04XX XXX XXX"
+          button="Send test SMS" sending={busy === 'sms'} disabled={!campaignId || !mobile.trim() || busy !== null} onSend={() => send('sms')} />
       </div>
-      <div className="flex items-end gap-2">
-        <div className="flex-1">
-          <Field label="Send test SMS to">
-            <Input type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="04XX XXX XXX" />
-          </Field>
-        </div>
-        <Button type="button" className="mb-4" onClick={() => send('sms')} disabled={!campaignId || !mobile.trim() || busy !== null} loading={busy === 'sms'}>
-          {busy === 'sms' ? 'Sending…' : 'Send test SMS'}
-        </Button>
+      {result && (result.ok ? <FormSuccess className="mt-5">{result.text}</FormSuccess> : <FormError className="mt-5">{result.text}</FormError>)}
+    </Card>
+  );
+}
+
+/** Where to, and its button beside it (under it on a phone). */
+function TestRow({ label, button, sending, disabled, onSend, ...box }: InputHTMLAttributes<HTMLInputElement> & { label: string; button: string; sending: boolean; onSend: () => void }) {
+  const id = useId();
+  return (
+    <div className="flex flex-wrap items-end gap-2.5">
+      <div className="flex min-w-0 flex-[1_1_230px] flex-col gap-2">
+        <label htmlFor={id} className="font-bold leading-[1.2] text-ink">{label}</label>
+        <Input id={id} {...box} />
       </div>
-      {result && (
-        <p role="status" className={`rounded-lg p-3 text-sm ${result.ok ? 'bg-green/15 font-bold text-green-dark' : 'bg-coral/10 font-medium text-coral'}`}>
-          {result.text}
-        </p>
-      )}
+      <Button type="button" onClick={onSend} disabled={disabled} loading={sending} className="max-sm:w-full">{sending ? 'Sending…' : button}</Button>
     </div>
   );
 }

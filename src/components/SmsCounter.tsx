@@ -1,5 +1,6 @@
 'use client';
 
+import { FormError } from '@/components/site/form';
 import { smsLength } from '@/lib/sms/smsLength';
 import { mentionsReplyStop } from '@/lib/sms/optOut';
 
@@ -15,17 +16,17 @@ import { mentionsReplyStop } from '@/lib/sms/optOut';
 export default function SmsCounter({ body, className = '' }: { body: string; className?: string }) {
   const sms = smsLength(body);
   return (
-    <>
-      <p className={`text-xs ${sms.messages > 1 ? 'font-bold text-coral' : 'text-ink/50'} ${className}`}>
+    <div className={`leading-[1.45] ${className}`}>
+      <p className={sms.messages > 1 ? 'font-bold text-amber' : 'text-ink-soft'}>
         {sms.characters} characters incl. the opt-out link
-        {sms.messages > 0 && <> · {sms.messages} SMS per member{sms.messages === 1 ? ` (${sms.remaining} left)` : ''}</>}
+        {sms.messages > 0 && <> · {sms.messages}&nbsp;SMS per member{sms.messages === 1 ? ` (${sms.remaining} left)` : ''}</>}
         {sms.unicode && ' · contains a special character (emoji or curly quote), so each SMS holds only 70'}
       </p>
       {mentionsReplyStop(body) && (
-        <p className="mt-1 text-xs font-bold text-coral">
+        <FormError className="mt-2">
           Members can&apos;t reply to texts from Fastmatch, so replying STOP won&apos;t work. Please take that part out: the opt-out link is added to the end of every text.
-        </p>
+        </FormError>
       )}
-    </>
+    </div>
   );
 }

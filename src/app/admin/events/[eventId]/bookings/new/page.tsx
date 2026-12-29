@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Button, Card, Field, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
-import EventGone from '@/components/admin/EventGone';
+import Gone from '@/components/admin/Gone';
 import PaidFields, { BLANK_PAID, type PaidForm } from '@/components/admin/PaidFields';
 import { useAdminEvent } from '@/components/admin/useAdminEvent';
 import { ButtonLink, linkClass } from '@/components/site/button';
@@ -131,7 +131,7 @@ export default function AddBookingPage() {
     loadBooked();
   }
 
-  if (!event) return gone ? <EventGone why={gone} /> : <Loader />;
+  if (!event) return gone ? <Gone why={gone} /> : <Loader />;
 
   const back = <BackLink href={`/admin/events/${eventId}`} className="!-mb-2.5">Back to event</BackLink>;
   // On the event city's clock, as it's advertised.

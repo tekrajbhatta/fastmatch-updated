@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Select } from '@/components/ui';
+import { Select, Tick } from '@/components/ui';
 import { timeZoneForCity } from '@/lib/timezone';
 
 interface UpcomingEvent { id: string; number: number; name: string; startsAt: string; venue: { name: string }; city: { name: string } }
@@ -29,17 +29,12 @@ export default function ExcludeBookedField({
   }, []);
 
   return (
-    <div className="mb-4 text-sm text-ink/70">
-      <label className="flex items-start gap-2">
-        <input type="checkbox" className="mt-0.5" checked={excludeBooked} onChange={(e) => onChange({ excludeBooked: e.target.checked })} />
-        <span>
-          Exclude booked members
-          <span className="block text-xs text-ink/50">Doesn&apos;t send to members who have already booked. Untick to send to everyone selected.</span>
-        </span>
-      </label>
+    <div className="min-w-0">
+      <Tick checked={excludeBooked} onChange={(e) => onChange({ excludeBooked: e.target.checked })}
+        label="Exclude booked members" hint="Doesn't send to members who have already booked. Untick to send to everyone selected." />
       {excludeBooked && (
-        <div className="ml-6 mt-2 max-w-md">
-          <Select value={eventId ?? ''} onChange={(e) => onChange({ excludeBookedEventId: e.target.value || null })}>
+        <div className="ml-8 mt-2.5">
+          <Select aria-label="Leave out members booked into" value={eventId ?? ''} onChange={(e) => onChange({ excludeBookedEventId: e.target.value || null })}>
             <option value="">Booked into any upcoming event</option>
             {events.map((e) => (
               <option key={e.id} value={e.id}>

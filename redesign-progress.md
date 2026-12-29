@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 14 are done: every page visitors and members see, and the admin's Dashboard, events and bookings. Gil's answers of 28 December are in. Next is batch 15, the blasts.
+**Now:** batches 1 to 15 are done: every page visitors and members see, and the admin's Dashboard, events, bookings and blasts. Gil's answers of 28 December are in. Next is batch 16, members and venues.
 
 ## Batches
 
@@ -30,7 +30,7 @@ Admin (Gil, and franchisees where marked F)
 - [x] **12. Dashboard** `/admin` F, and the messages for people who aren't staff. The header and menu were done in batch 1.
 - [x] **13. Events** `/admin/events` F, `/new` F, `/[event]` F, `/[event]/edit` F, `/admin/events/series/[series]` F.
 - [x] **14. Bookings** `/admin/events/[event]/bookings` F, `/bookings/new` F, `/members/new` F, `/checkin-qr` F, `/matches`.
-- [ ] **15. Blasts** `/admin/blasts`, `/new`, `/[blast]` (Preview, Send, History, Clicks), `/[blast]/edit`, `/admin/members/blast`.
+- [x] **15. Blasts** `/admin/blasts`, `/new`, `/[blast]` (Preview, Send, History, Clicks), `/[blast]/edit`, `/admin/members/blast`.
 - [ ] **16. Members, Venues** `/admin/members` F, `/admin/members/new`, `/admin/members/[member]`, `/admin/venues` F.
 - [ ] **17. Social Ads, Ad Maker** `/admin/social-ads` F, `/admin/ad-maker` F. PDF 226 to 229.
 - [ ] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
@@ -134,6 +134,12 @@ What the code does about refunds, for the wording:
 - Add a new booking and Add a new member: the kit's form panels, the people at the left and the payment at the right, or below on a phone. How full the event is reads "2 of 12 men", not "2/12".
 - The check-in QR code holds the same address as before. It's drawn sharper, in the new plum, under the new logo. Only the poster is printed, on one A4 sheet.
 - Matches and choices: the icons of My Match History beside "Date", "Friend" and "No", and the table is cards below 1024 px.
+- Blasts (batch 15): the kit's table from 1024 px, cards below. Every blast is listed, without page numbers, as `page-map.md` asks. A blast's status is beside its name, with "Retired" when it isn't re-used.
+- A blast's Preview is the kit's screen. Send, History and Clicks weren't drawn: choosing members at the left and sending at the right, and rows in one white card.
+- Create blast, Edit blast and "Blast filtered members" share one form (`BlastFields.tsx`): the email's words at the left, venue, photos and links at the right. The tick boxes are "Send Email" and "Send SMS" everywhere, the names the site's own messages use.
+- The email in the previews is the real one: old logo, old colours, red button. Emails stay as they are (`CLAUDE.md`).
+- "Stop re-using blast" asks in a pop-up, like the other questions there. In a pop-up the button that does it comes last, at the right.
+- The text editor's buttons are 44 px high with 16 px words. What it makes is unchanged.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -167,6 +173,9 @@ Small code changes the design needs. Each is reported in its batch.
 - 13, on the admin's event pages: without a connection the pages said "Loading…" for good, and so did the buttons (Create, Save, Duplicate, Close, Cancel, Delete, and the series' three). Now they say so and can be pressed again. An event that doesn't exist says so too. A photo that finishes uploading no longer undoes what was typed meanwhile on Edit event (done).
 - 13, every form in the admin: a click on a label goes to its box, screen readers can name the box, and a box with a mistake turns red ("Please check the highlighted fields" had none highlighted) (done).
 - 14: without a connection the bookings list, Add a new booking and Add a new member said "Loading…" for good, and their buttons (Save, Add, Create) turned for good. Now they say so and can be pressed again. Searching for a member without a connection said "The member is not registered yet", an invitation to add them twice. Now that shows only when the site really found nobody. Show and Hide on a new member's password (done).
+- 15, no connection: the blast pages said "Loading…" for good, and so did Save, a photo's upload and the list of blasts. Pause, Cancel, Duplicate and "Stop re-using" did nothing and said nothing. Now they say so. "Cancel this send?" stays open until it has worked (done).
+- 15, sending twice: when the connection drops just as a blast starts, the page said "could not be sent … try again", though it may be going out. Now it says that, and to check its history first. History never says "No sends yet" when it only couldn't ask (done).
+- 15, "Blast filtered members": when a blast couldn't be loaded, the last one's words stayed in the form under the new one's name, and Save or Send would have put them over it. Now the form waits for the blast. Its last check shows the text message too, as on a blast's own page (done).
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
 ## Left out, waiting for Gil
@@ -372,7 +381,7 @@ From batch 14:
 
 | Piece | Where |
 |---|---|
-| "We couldn't find that event", or no connection, on an admin page | `src/components/admin/EventGone.tsx` |
+| "We couldn't find that event" (or blast), or no connection, on an admin page | `src/components/admin/Gone.tsx` |
 | Loading the event an admin page is about | `src/components/admin/useAdminEvent.ts` |
 | How they paid, how much, checked in | `src/components/admin/PaidFields.tsx` |
 | A new member's boxes, without a card of their own | `src/components/NewMemberFields.tsx` |
@@ -381,6 +390,15 @@ From batch 14:
 | A lime pill, and a table's small button | `tone="lime"` on `Badge`, `size="sm"` on `Button`, in `ui.tsx` |
 
 Cards in a grid need `grid-cols-1` on phones, or a very long name makes the page too wide.
+
+From batch 15:
+
+| Piece | Where |
+|---|---|
+| A blast's status and "Retired" pills, its icon, its text message, SMS credits | `src/components/admin/blastLook.tsx` |
+| The status pill beside a page's title | `pills` on `TitleRow` in `src/components/ui.tsx` |
+| The answers at the bottom of a pop-up | `ModalActions` in `src/components/Modal.tsx` |
+| An email in its lilac frame | `src/components/EmailPreview.tsx` |
 
 ### Old names, to remove by batch 19
 
@@ -394,7 +412,7 @@ Cards in a grid need `grid-cols-1` on phones, or a very long name makes the page
 ### Seen on the way, to fix in their batch
 
 - 16: at 768 px the members and venues tables scroll sideways. Show cards until the table fits (`useNarrowerThan`), as on the events list.
-- 15 and 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
+- 16 and 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
 - Admin pages still have small grey text and capitals in places. The kit's smallest text is 16 px.
 - 18: Event Types' last column has no heading for screen readers. On SEO, `SeoInputs` can go in two columns (`wide`) once the page is wider.
 - 16: on a member's page, long dates wrap oddly under "Events viewed".
@@ -412,6 +430,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 15, 29 December 2026.** The blasts: the list, Create, Edit, a blast's Preview, Send, History and Clicks, and "Blast filtered members", in every state. What's saved and sent for is exactly what it was, the text editor's formatting included (the same done on the old site and the new, compared by script). Nothing was sent to anyone: sending, pausing and cancelling were checked with made-up answers. In the private database a blast was made, edited, retired, used again, counted, duplicated and set for filtered members, then removed. All 884 tests pass. Of the other pages only Reports changed: its two tabs are a little narrower on a phone. No change in the locked places.
 
 **Batch 14, 29 December 2026.** The bookings of an event, Add a new booking, Add a new member, the check-in QR code, and Matches and choices, in every state, on a table and on cards, for Gil and for a franchisee. What's saved is exactly what was saved before (the same done on the old site and the new, compared by script). In the private database someone was checked in, edited, refunded and booked in again, and a new member was added; all of it was put back. The QR code was read back from the picture square by square: it holds the check-in address. All 884 tests pass. Of the other pages only `/admin/members/new` changed: it shares the new member's boxes. No change in the locked places.
 

@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
 import EventFields, { type EventForm, type EventVenue } from '@/components/admin/EventFields';
-import EventGone from '@/components/admin/EventGone';
+import Gone from '@/components/admin/Gone';
 import { linkClass } from '@/components/site/button';
 import { FormError, Notice } from '@/components/site/form';
 import { toDateTimeLocalValue, fromDateTimeLocalValue } from '@/lib/datetime';
@@ -162,7 +162,7 @@ export default function EditEventPage() {
     router.push(`/admin/events/${eventId}`);
   }
 
-  if (missing || loadFailed) return <EventGone why={missing ? 'missing' : 'unreachable'} />;
+  if (missing || loadFailed) return <Gone why={missing ? 'missing' : 'unreachable'} />;
   if (!form) return <Loader label="Loading event…" />;
 
   return (

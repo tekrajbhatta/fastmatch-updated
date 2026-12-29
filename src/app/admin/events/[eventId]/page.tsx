@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/Icon';
 import { Button, Loader, BackLink } from '@/components/ui';
-import EventGone from '@/components/admin/EventGone';
+import Gone from '@/components/admin/Gone';
 import { Seats, VisibilityPill } from '@/components/admin/eventLook';
 import DateTile from '@/components/site/DateTile';
 import { FormError, Notice } from '@/components/site/form';
@@ -183,7 +183,7 @@ export default function AdminEventDetailPage() {
     loadCloseStatus();
   }
 
-  if (!event) return missing ? <EventGone why="missing" /> : loadFailed ? <EventGone why="unreachable" /> : <Loader label="Loading event…" />;
+  if (!event) return missing ? <Gone why="missing" /> : loadFailed ? <Gone why="unreachable" /> : <Loader label="Loading event…" />;
   // No check-in or matches (a day at the races, say).
   const noMatchesEvent = event.ratingAudience === 'NO_MATCHES';
   const clock = eventClock(event.startsAt, event.city.name);

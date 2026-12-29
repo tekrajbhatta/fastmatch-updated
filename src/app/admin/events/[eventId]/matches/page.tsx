@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card, Figure, Loader, BackLink, TableCard, TitleRow } from '@/components/ui';
-import EventGone from '@/components/admin/EventGone';
+import Gone from '@/components/admin/Gone';
 import { FormError, SearchInput } from '@/components/site/form';
 import { timeZoneForCity } from '@/lib/timezone';
 import { useNarrowerThan } from '@/lib/useMediaQuery';
@@ -46,7 +46,7 @@ export default function EventMatchesPage() {
       .catch(() => setFailed('unreachable'));
   }, [eventId]);
 
-  if (failed === 'unreachable') return <EventGone why="unreachable" />;
+  if (failed === 'unreachable') return <Gone why="unreachable" />;
   if (failed) {
     return (
       <div className="flex flex-col gap-6">

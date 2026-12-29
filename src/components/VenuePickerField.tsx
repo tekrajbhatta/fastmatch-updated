@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Field, Select, Button } from '@/components/ui';
+import { Notice } from '@/components/site/form';
 import { venueFill, venueWouldReplace } from '@/lib/campaigns/blastFill';
 
 interface Venue {
@@ -39,7 +40,8 @@ export default function VenuePickerField({
   const [pending, setPending] = useState<Venue | null>(null);
 
   useEffect(() => {
-    fetch('/api/admin/venues').then((r) => r.json()).then(setVenues);
+    // Without the list the rest of the form still works.
+    fetch('/api/admin/venues').then((r) => r.json()).then((v) => setVenues(Array.isArray(v) ? v : [])).catch(() => {});
   }, []);
 
   // The fields this venue would replace that already hold something.
@@ -68,17 +70,19 @@ export default function VenuePickerField({
       </Select>
 
       {pending ? (
-        <div className="mt-2 rounded-lg bg-cream/60 p-3 text-sm">
-          <p className="mb-2 text-ink">
-            Replace the {listOf(wouldReplace(pending))} with <strong>{pending.name}</strong>&apos;s?
-          </p>
-          <div className="flex gap-2">
-            <Button type="button" onClick={() => apply(pending)}>Replace</Button>
-            <Button type="button" variant="ghost" onClick={() => { setPending(null); setSelectedId(''); }}>Cancel</Button>
-          </div>
+        <div role="status" className="mt-2.5">
+          <Notice tone="warn">
+            <p className="mb-3">
+              Replace the {listOf(wouldReplace(pending))} with <strong>{pending.name}</strong>&apos;s?
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <Button type="button" onClick={() => apply(pending)}>Replace</Button>
+              <Button type="button" variant="ghost" onClick={() => { setPending(null); setSelectedId(''); }}>Cancel</Button>
+            </div>
+          </Notice>
         </div>
       ) : (
-        <p className="mt-1 text-xs text-ink/50">
+        <p className="mt-2 leading-[1.45] text-ink-soft">
           Copies the venue&apos;s name, address, phone and website into Event details, its description into Free text,
           and its image and logo. Edit freely afterwards. Changing the venue later won&apos;t alter this blast.
         </p>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * One event, for an admin page about it (GET /api/admin/events/:id). `event`
- * is null while it loads; `gone` then says why there's none (EventGone).
+ * is null while it loads; `gone` then says why there's none (Gone.tsx).
  * `onLoad` runs once with it, to fill in a form.
  */
 export function useAdminEvent<T>(eventId: string, onLoad?: (event: T) => void) {
