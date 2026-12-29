@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { formatPrice } from '@/lib/price';
+import { eventPrice, formatPrice } from '@/lib/price';
 import { namesCity, venueLineWithCity, venueBlock } from '@/lib/venue';
 import { eventTitle } from '@/lib/pageTitles';
 import { attendedBooking } from '@/lib/attended';
@@ -20,6 +20,9 @@ describe('formatPrice', () => {
     expect(formatPrice(-10)).toBe('−$10');
     expect(formatPrice(1234.5)).toBe('$1,234.50');
     expect(formatPrice(0.1 + 0.2)).toBe('$0.30');
+  });
+  it('an event that costs nothing is "Free"', () => {
+    expect([49, '49.50', 0, '0', '0.00'].map(eventPrice)).toEqual(['$49', '$49.50', 'Free', 'Free', 'Free']);
   });
 });
 

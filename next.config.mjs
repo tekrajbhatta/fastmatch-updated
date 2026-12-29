@@ -72,6 +72,21 @@ const nextConfig = {
       { pathname: '/photos/**', search: '' },
     ],
   },
+  // Pages of the site before this one, which Google and other sites still
+  // link to. Its other old pages have nothing like them here: not found.
+  async redirects() {
+    return Object.entries({
+      '/nextevents': '/events',
+      '/contactus': '/contact',
+      '/aboutfastmatch/fastmatchevents': '/events',
+      '/aboutfastmatch/howdoesitwork': '/how-speed-dating-works',
+      '/aboutfastmatch/commonquestions': '/how-speed-dating-works',
+      '/aboutfastmatch/:page*': '/about',
+      '/latestnews': '/',
+      '/rsvp': '/',
+      '/redhotpie': '/',
+    }).map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

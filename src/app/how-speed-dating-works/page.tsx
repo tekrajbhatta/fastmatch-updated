@@ -97,9 +97,8 @@ export default function HowSpeedDatingWorksPage() {
         title="How speed dating works at FastMatch"
         lead="You sit down with one person, talk for five minutes, then meet the next. Here's what happens, step by step."
         photo={{
-          src: '/photos/hero-speed-dating-row.jpg',
-          alt: 'A man and a woman smiling at each other across a candlelit bar table, with more pairs talking in a row behind them',
-          focus: 'object-[50%_30%]',
+          src: '/photos/event-pairs-at-tables.jpg',
+          alt: 'A woman and a man laughing across a table over a glass of wine and a beer, with more pairs talking behind them',
         }}
       />
 

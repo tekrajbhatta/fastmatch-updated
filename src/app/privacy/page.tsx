@@ -8,7 +8,7 @@ import { pageMetadata } from '@/lib/seoMetadata';
 export const generateMetadata = (): Promise<Metadata> => pageMetadata('privacy');
 
 /** When this policy last changed, shown at the top (update it with the wording). */
-const LAST_UPDATED = '29 December 2026';
+const LAST_UPDATED = '30 December 2026';
 
 export default function PrivacyPage() {
   return (

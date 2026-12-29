@@ -9,7 +9,7 @@ import ZoneNote from '@/components/site/ZoneNote';
 import { GROUP_DISCOUNT_PER_FRIEND } from '@/lib/bookingPrice';
 import { agesText, eventDateParts, ownName, suburbOf } from '@/lib/eventDisplay';
 import { eventDescription, eventPhoto } from '@/lib/eventFallbacks';
-import { formatPrice } from '@/lib/price';
+import { eventPrice } from '@/lib/price';
 import { timeZoneForCity } from '@/lib/timezone';
 import { namesCity, venueLineWithCity } from '@/lib/venue';
 
@@ -110,7 +110,7 @@ export default function EventDetails({ event, notice, children, panel, sticky = 
               </dl>
               <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                 <span className="sr-only">Ticket price </span>
-                <span className="text-[44px] font-extrabold leading-none tracking-[-0.035em] text-ink">{formatPrice(event.cost)}</span>
+                <span className="text-[44px] font-extrabold leading-none tracking-[-0.035em] text-ink">{eventPrice(event.cost)}</span>
                 {event.offering && <span className="font-semibold leading-[1.3] text-ink-soft">{event.offering}</span>}
               </p>
               {panel}

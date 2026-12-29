@@ -3,7 +3,7 @@ import EventCard, { type EventCardProps } from '@/components/site/EventCard';
 import { eventDescription, eventPhoto } from '@/lib/eventFallbacks';
 import { agesText, eventDateParts, ownName, suburbOf } from '@/lib/eventDisplay';
 import type { FilterableEvent } from '@/lib/eventFilters';
-import { formatPrice } from '@/lib/price';
+import { eventPrice } from '@/lib/price';
 import { timeZoneForCity } from '@/lib/timezone';
 import { namesCity } from '@/lib/venue';
 import { dateIn } from '@/lib/zonedTime';
@@ -54,7 +54,7 @@ export function eventCard(e: EventListItem): EventCardProps {
     suburb: suburbOf(address, e.city.name),
     photo: photo ? { src: photo, alt: `${e.theme.name}, ${e.name}` } : null,
     description: eventDescription(e),
-    price: formatPrice(Number(e.cost)),
+    price: eventPrice(Number(e.cost)),
     offering: e.offering,
     status: e.bookedByMe ? 'booked' : e.soldOut || e.fullForYou ? 'sold-out' : null,
   };

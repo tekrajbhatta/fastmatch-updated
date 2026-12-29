@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Instrument_Serif } from 'next/font/google';
 import { getCurrentMember } from '@/lib/auth';
 import { agesShort, agesText, eventDateParts, nextThemedDates, suburbOf } from '@/lib/eventDisplay';
-import { formatPrice } from '@/lib/price';
+import { eventPrice } from '@/lib/price';
 import { organizationJsonLd } from '@/lib/seo';
 import { pageMetadata } from '@/lib/seoMetadata';
 import { upcomingEvents } from '@/lib/upcomingEvents';
@@ -412,7 +412,7 @@ function NextEventTicket({ event }: { event: UpcomingEvent }) {
       <div className="flex min-w-0 flex-[1_1_136px] flex-col gap-[3px] break-words">
         <p className="font-bold leading-[1.35] text-violet">Next event · <span className="sr-only">{weekday} {day} {month}, </span>{time}<ZoneNote startsAt={startsAt} city={city} /></p>
         <p className="text-lg font-extrabold leading-[1.2] tracking-[-0.006em] text-ink">{agesText(event)}</p>
-        <p className="leading-[1.3] text-ink-soft">{where}&nbsp;· <strong className="font-bold text-ink">{formatPrice(Number(event.cost))}</strong></p>
+        <p className="leading-[1.3] text-ink-soft">{where}&nbsp;· <strong className="font-bold text-ink">{eventPrice(Number(event.cost))}</strong></p>
       </div>
       <ButtonLink href={event.path} fullLoad size="sm" className="!min-h-[46px] max-md:flex-[1_1_100%]">
         Book a seat<span className="sr-only">: {event.theme.name}, {agesText(event).toLowerCase()}</span><Icon name="arrow-right" size={18} strokeWidth={2.2} className="md:hidden" />

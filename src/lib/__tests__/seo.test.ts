@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { PAGE_KEYS, PAGE_SEO, SEO_FIELDS, SEO_MAX, autoEventSeo, autoSeoUpdates, eventJsonLd, jsonLdText, organizationJsonLd, withFallback } from '@/lib/seo';
@@ -41,6 +43,18 @@ describe('an event\'s own wording', () => {
     const at = (offering: string, cost: string) => autoEventSeo({ ...event, offering, cost, startsAt: new Date('2027-01-19T08:30:00Z'), venue: { name: 'The Nocturne', address: '557 Crown St, Surry Hills' } }).metaDescription;
     expect(at('NONE', '49.5')).toContain('7:30pm, The Nocturne, Surry Hills. $49.50. Book online.');
     expect(at('PRIZES', '49')).toContain('$49, prizes and giveaways. Book online.');
+  });
+
+  it('gives no price when the type says it\'s free: its price is only paid without the code', () => {
+    const { metaTitle, metaDescription } = autoEventSeo({ ...event, theme: { name: 'Free speed dating' } });
+    expect(metaTitle).toBe('Free Speed Dating Sydney, Ages 35–50, Tue 19 Jan | FastMatch');
+    expect(metaDescription).toBe('Free Speed Dating in Sydney for singles aged 35 to 50. Tuesday 19 January 2027, 7pm, The Nocturne, Sydney. Book online.');
+    expect(autoEventSeo({ ...event, theme: { name: 'Alcohol-free speed dating' } }).metaDescription).toContain('$49 inc one drink');
+  });
+
+  it('says "Free entry" when it costs nothing', () => {
+    for (const name of ['Speed dating', 'Free speed dating']) expect(autoEventSeo({ ...event, cost: '0', theme: { name } }).metaDescription).toContain('The Nocturne, Sydney. Free entry, inc one drink. Book online.');
+    expect(autoEventSeo({ ...event, cost: '0.00', offering: 'NONE' }).metaDescription).toContain('Free entry. Book online.');
   });
 
   it('a blank field is filled in, and the admin\'s own is kept', () => {
@@ -132,6 +146,24 @@ describe('the public pages', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await pageMetadata('home')).toMatchObject({ title: { absolute: PAGE_SEO.home.metaTitle } });
     logged.mockRestore();
+  });
+
+  it('show a picture when they\'re shared: their own, or ours', async () => {
+    const { seoMetadata, pageMetadata } = await import('@/lib/seoMetadata');
+    expect(await pageMetadata('home')).toMatchObject({ openGraph: { images: [{ url: 'https://fastmatch.com.au/photos/share.jpg', width: 1200, height: 630 }] } });
+    expect(seoMetadata(autoEventSeo(event), '/events/x', '/api/uploads/a.jpg')).toMatchObject({ openGraph: { images: ['https://fastmatch.com.au/api/uploads/a.jpg'] } });
+    expect(existsSync(path.join(process.cwd(), 'public/photos/share.jpg'))).toBe(true);
+  });
+
+  it('take over from the old site\'s pages', async () => {
+    const { default: config } = await import('../../../next.config.mjs');
+    const old = await config.redirects!();
+    expect(old.length).toBeGreaterThan(5);
+    for (const { source, destination, ...rest } of old) {
+      expect(rest).toEqual({ permanent: true });
+      expect(existsSync(path.join(process.cwd(), 'src/app', destination, 'page.tsx')), `${source} goes to ${destination}`).toBe(true);
+      expect(existsSync(path.join(process.cwd(), 'src/app', source.split('/')[1])), `${source} is a page here`).toBe(false);
+    }
   });
 
   it('are edited by Gil only, one known page at a time', async () => {

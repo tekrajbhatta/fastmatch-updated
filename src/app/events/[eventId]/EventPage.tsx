@@ -17,7 +17,7 @@ import { unfinishedSteps, type SetupStep } from '@/lib/accountSetup';
 import SetupSteps from '@/components/site/SetupSteps';
 import CheckInAction from '@/components/site/CheckInAction';
 import { checkInState, checkInWindow } from '@/lib/eventNight';
-import { formatPrice } from '@/lib/price';
+import { eventPrice, formatPrice } from '@/lib/price';
 import { calculateAge } from '@/lib/age';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import { whenShown } from '@/lib/pageShown';
@@ -506,7 +506,7 @@ function EventBar({ event, children }: { event: EventDetail; children: ReactNode
     <BottomBar>
       <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 font-medium leading-[1.35] text-ink-soft">
         <span className="whitespace-nowrap rounded-full bg-lime px-[13px] py-2 font-extrabold leading-none text-plum">
-          {weekday} {day} {month} · <span className="md:hidden">{formatPrice(event.cost)}</span>
+          {weekday} {day} {month} · <span className="md:hidden">{eventPrice(event.cost)}</span>
           <span className="max-md:hidden">{time}<ZoneNote startsAt={event.startsAt} city={event.city.name} /></span>
         </span>
         <span className="max-md:hidden">
@@ -516,7 +516,7 @@ function EventBar({ event, children }: { event: EventDetail; children: ReactNode
       </p>
       <div className="flex items-center gap-[18px]">
         <p className="flex items-baseline gap-2 max-md:hidden">
-          <span className="text-card text-ink">{formatPrice(event.cost)}</span>
+          <span className="text-card text-ink">{eventPrice(event.cost)}</span>
           {event.offering && <span className="text-sm font-semibold leading-[1.3] text-ink-soft">{event.offering}</span>}
         </p>
         {children}

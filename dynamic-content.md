@@ -4,6 +4,8 @@ Text, pictures and SEO values the new design shows but doesn't own: they come fr
 
 "PDF" is the item's number in `content-audit/fastmatch-updated-content.pdf`, which has the full new wording. "Now" is what the live data said on 27 December 2026. Gil has been editing events on the live site since, so the event rows were checked against the live pages again on 28 December. **Compare with the live value before changing anything**: a script must stop where the value isn't the one listed here.
 
+**`src/scripts/launchTexts.ts` (batch 20) makes the changes to the SEO page, the event types, the two venues and the seven listed events.** The old and the new words, exactly as they are in the live copy of 29 December, are in `src/lib/launchTexts.ts`. Not by script: the saved ads, and Gil's four events that aren't listed (47, 50, 51, 53).
+
 ## Homepage
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
@@ -28,7 +30,7 @@ The next-event ticket and the bar at the bottom of the homepage use the same fie
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
 |---|---|---|---|---|---|
-| `/`, `/events` | Event type | `EventTheme.name` (Event Types) | FREE SPEED DATING (events 41, 37, 46) | Free Speed Dating. Capitals look like shouting. Changing the letters alone doesn't change the events' addresses. | |
+| `/`, `/events` | Event type | `EventTheme.name` (Event Types) | FREE SPEED DATING (events 41, 37, 46) | Free speed dating, like "Speed dating" beside it. Changing the letters alone doesn't change the events' addresses. | |
 | `/`, `/events` | Event type | `EventTheme.name` (Event Types) | Valentines Day Speed Dating (no listed event uses it now) | Valentine's Day Speed Dating (PDF 120) | |
 | `/`, `/events` | Event type | `EventTheme.name` (Event Types) | Post Valentines Day Speed Dating (no event uses it) | Post-Valentine's Speed Dating (PDF 121) | |
 | `/`, `/events` | Ages, date, time, price | `Event.ageMin`, `ageMax`, `startsAt`, `cost` (Events) | "Ages 45 to 60", "Tue 2 Feb · 7 pm", "$49" | Fine as they are. The three FREE events say "$49" too: they're free with the code FMFEBFREE. Ask Gil whether that's what he wants people to see. | |
@@ -37,7 +39,7 @@ The next-event ticket and the bar at the bottom of the homepage use the same fie
 | `/`, `/events` | Venue name | `Venue.name` (Venues) | The Nags Head | The Nag's Head (PDF 117) | |
 | `/`, `/events` | Venue address, and the suburb on the photo | `Venue.address` (Venues) | 162 Johns St Glebe | 162 St Johns Rd, Glebe (PDF 118). The street name is wrong today. | |
 | `/`, `/events` | Venue address, and the suburb on the photo | `Venue.address` (Venues) | 557 Crown St Surry Hills | 557 Crown St, Surry Hills (PDF 115) | |
-| `/`, `/events` | Description: its first two lines | `Event.description`, or `Venue.description` when empty (Events) | Gil rewrote 41, 37, 46 and 42. 52 and 54 have the same text. | The PDF's texts (105 to 114) were written for the events as they were on 27 December: write them again for the new dates and types before using any. | |
+| `/`, `/events` | Description: its first two lines | `Event.description`, or `Venue.description` when empty (Events) | Gil rewrote 41, 37, 46 and 42. 52 and 54 have the same text. | Written again from the PDF's texts (105 to 114) for the dates, ages and types of 29 December: in `src/lib/launchTexts.ts`. The free ones begin with the code. | |
 | `/`, `/events` | Photos of the seven listed events | `Event.photoUrl`, or `Venue.imageUrl` when empty (Events) | New from Gil: wide, no words, 1040 × 690 | Fine as they are | 16:10, best at 1120 × 700 or more |
 
 The suburb is what follows the last comma of the address. The two addresses have no comma, so the photos say "Sydney" until they're corrected.

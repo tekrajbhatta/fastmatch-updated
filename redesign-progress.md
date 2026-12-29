@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** all 19 batches are done. What's left is under "Going live". On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
+**Now:** all 19 batches are done, and the batches for going live have begun (20 on). What's left is under "Going live". On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
 
 ## Batches
 
@@ -35,6 +35,11 @@ Admin (Gil, and franchisees where marked F)
 - [x] **17. Social Ads, Ad Maker** `/admin/social-ads` F, `/admin/ad-maker` F. PDF 226 to 229.
 - [x] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
 - [x] **19. Clean-up** old colours, fonts and unused styles, every page once more, the final lists.
+
+Going live (the user, 29 December: new design, content and SEO, and a clean-up of the test records. Scripts for the live database are allowed from here on: a preview first, and the user runs them)
+- [x] **20. Content and SEO.** `src/scripts/launchTexts.ts` puts the new words into the live database: see "Going live". In the code: the Privacy date, the picture shown when a page is shared, the old site's addresses, "Free" for an event that costs $0, Forgot password hidden from Google, and Gil's real photo on How speed dating works.
+- [ ] **21. The test records** behind Reports.
+- [ ] **22. A rehearsal** of the whole evening on a fresh private copy, and the last checks.
 
 ## The user's answers (28 December 2026)
 
@@ -223,7 +228,7 @@ Also left out:
 - PDF 141, "How many people will I meet?": without a number there's no answer to give, so the question is left out.
 - PDF 200 and 201, venues and franchises on Contact (Gil's answer).
 - The Ad Maker's four sample photos in the design. The page keeps its own four: the saved ads point at them, and `docs/ad-maker.md` says to keep the photo choice as it is. More photos would need a change in what an ad may save (`img` in `src/lib/socialAd.ts`). "Upload your own" takes any photo.
-- SEO jobs that aren't wording: a "Free" label, a sharing photo, the old site's links, a review link, hiding Forgot password from Google.
+- Of the SEO plan of 23 December, still to come: a review link in the results email (Gil has to choose where), when an event ends and links to Facebook and Instagram in Google's details (Gil's answers), "not found" (404) for events that don't exist, and taking the keywords boxes out of admin (the plan has these two for after the launch).
 
 ## Questions
 
@@ -231,7 +236,8 @@ For the user
 
 Later (the user, 28 December: first the design, the content and SEO)
 - Valentine's events in 2027? The user will come back to it. Until then no Valentine's page (batch 7b).
-- The FREE events show "$49", as the code FMFEBFREE makes them free. The user will ask Gil if that's what he wants people to see.
+- The free events show "$49", as the code FMFEBFREE makes them free. Asked again on 29 December, with pictures of both ways. Set to $0 in admin they say "Free" everywhere and need no code (built in batch 20, tried on a private copy). Then the code has to come out of their texts.
+- **Both free codes work on every event, the $49 ones too, until 4 February** (tried on a private copy, 29 December): FMFEBFREE and FMDCFREE have no event type set. Told the user.
 
 For Gil
 - The Ad Maker's "Start from" texts offer the codes FMOLD50, FMNEW25 and FMDC25 (his own, from November). None of them existed on 27 December. Make them, or leave the code out of such an ad.
@@ -239,28 +245,27 @@ For Gil
 
 ## Going live
 
-The steps in order. The user pushes and deploys. Nothing here changes the database's structure, the server's settings or the packages.
+The steps in order. The user pushes, deploys and runs the scripts. Nothing here changes the database's structure, the server's settings or the packages. The live copy of 29 December (its numbers match) was used for all of this. Gil isn't editing anything until it's done.
 
 **Before the deploy**
 
 1. **Gil reads the About page** (`/about`): the story, his quote, his full name, "Founder of FastMatch" and his photo. The PDF asks for his yes to every sentence.
-2. **The event photos on the homepage** (`NIGHT_PHOTOS` in `src/app/page.tsx`), if the user has Gil's new ones by then. Today's four can stay until later.
-3. **A fresh copy of the live database and its uploads, from the user** (remind them: they agreed to send it at the end). For a last look at the new design with Gil's latest events, and for the scripts of `dynamic-content.md`. Never put the local database on the live site.
-4. **The Privacy Policy's date.** It says 29 December 2026 for now. Set it to the day of the deploy: `LAST_UPDATED` in `src/app/privacy/page.tsx`, and the same date in `src/lib/__tests__/batch18.test.ts`, or the tests fail and nothing is deployed.
-5. `npx tsc --noEmit`, `npm test` and `npm run build` once more after 2 and 4.
+2. The Privacy Policy's date is set to 30 December 2026, the user's choice.
 
 **The deploy:** merge `redesign` into `master` and push. (Nothing was added to `master` since the branch began, checked 29 December.)
 
-**Right after it**
+**Right after it, on the server**
 
-6. Open the site as a visitor, a member and in the admin. A tab that was open before the deploy has to be refreshed.
-7. **Gil makes a real payment** and refunds it. The Meta Pixel's Purchase should show in Events Manager.
-8. **In admin,** by hand or by script. All of it, with the new wording, is in `dynamic-content.md`. The ones that show most:
-   - SEO: empty the three boxes of the homepage and of Upcoming Events. The new wording shows. Until then Google reads "Australia's Original Singles Events".
-   - Edit event: empty the SEO boxes of every coming event, for the same reason. On 28 December two of them had the wrong weekday: event 41 says "Tuesday 27th January" (it's a Wednesday), event 37 says "Wednesday 2nd February" (it's a Tuesday).
-   - Venues: a comma before the suburb in each address (PDF 115, 118). Until then every card says "Sydney".
-   - Social Ads: open each saved ad, look at it, and press Save. Until then its small picture shows the old design. The badge of Gil's six still says "Australia's original speed dating pioneers are back!!".
-9. **Search Console:** send `sitemap.xml` again. It has three new pages.
+3. **The new words:** `src/scripts/launchTexts.ts`, first the preview, then `--confirm`. It changes 47 boxes: Google's wording of the five pages and five events (emptied, so the site writes it), the names of five event types, both venues, and the seven listed events' descriptions. All of it is in `src/lib/launchTexts.ts`, old and new. No date, time, venue, price, photo or number of events changes. It stops if a box isn't as it was on 29 December, and `--undo` puts the old words back.
+4. **The test records:** batch 21.
+
+**Then**
+
+5. Open the site as a visitor, a member and in the admin. A tab that was open before the deploy has to be refreshed.
+6. **Gil makes a real payment** and refunds it. The Meta Pixel's Purchase should show in Events Manager.
+7. **Social Ads:** open each saved ad, look at it, and press Save. Until then its small picture shows the old design. The badge of Gil's six still says "Australia's original speed dating pioneers are back!!".
+8. **Search Console:** send `sitemap.xml` again. It has three new pages.
+9. New Valentine's events: leave their three SEO boxes empty, and write a description of their own.
 
 **Not part of this job, so still in the old look:** the emails and the SMS (PDF 223 to 225), and the logo in them.
 

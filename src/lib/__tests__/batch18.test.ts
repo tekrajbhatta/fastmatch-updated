@@ -52,8 +52,8 @@ describe('the Privacy Policy', () => {
     expect(page).not.toContain('APP_URL');
     // Updated 28 Nov for DeBounce (checking email addresses) among the service providers,
     // and 1 Dec for member activity and blast link tracking (approved by Gil).
-    // The name as "FastMatch" since 29 Dec (Gil). The date becomes the day the redesign goes live.
-    expect(page).toContain("const LAST_UPDATED = '29 December 2026';");
+    // The name as "FastMatch" since 29 Dec (Gil), live with the redesign on the 30th.
+    expect(page).toContain("const LAST_UPDATED = '30 December 2026';");
     expect(page).not.toContain('Fast Match');
     // The new homepage has no video (the user, 29 Dec).
     expect(page).not.toContain('YouTube');

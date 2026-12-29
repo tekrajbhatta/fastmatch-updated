@@ -4,7 +4,7 @@ import DateTile from '@/components/site/DateTile';
 import type { EventListItem } from '@/components/site/EventGrid';
 import ZoneNote from '@/components/site/ZoneNote';
 import { agesText, eventDateParts, ownName, suburbOf } from '@/lib/eventDisplay';
-import { formatPrice } from '@/lib/price';
+import { eventPrice } from '@/lib/price';
 
 /**
  * Events in a list, one under another in one card: Other events on a member's
@@ -56,7 +56,7 @@ export default function EventRows({ events, main = false, showCity, profileMatch
             </p>
             <div className="flex w-full items-center justify-between gap-4 md:w-auto md:flex-none md:gap-6">
               <p className="flex min-w-0 flex-col gap-px md:w-[92px]">
-                <span className="text-card text-ink">{formatPrice(Number(e.cost))}</span>
+                <span className="text-card text-ink">{eventPrice(Number(e.cost))}</span>
                 {e.offering && <span className="text-sm font-semibold leading-[1.3]">{e.offering}</span>}
               </p>
               <div className="flex flex-none justify-end md:w-[142px]">

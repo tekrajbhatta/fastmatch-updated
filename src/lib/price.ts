@@ -11,3 +11,6 @@ export function formatPrice(value: number | string): string {
   const body = (cents / 100).toLocaleString('en-AU', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   return `${n < 0 && cents > 0 ? '−' : ''}$${body}`;
 }
+
+/** An event's price, as visitors and members read it: "$49", or "Free" (not "$0"). */
+export const eventPrice = (cost: number | string) => (Number(cost) === 0 ? 'Free' : formatPrice(cost));

@@ -101,7 +101,9 @@ const TITLE_FITS = 60;
  * An event's wording when the admin hasn't written any: "Speed Dating
  * Sydney, Ages 45–60, Tue 23 Feb | FastMatch". From its type, ages and date
  * rather than its name, which is usually just the ages typed several ways.
- * No keywords: Google ignores them.
+ * No keywords: Google ignores them. A type called "Free …" with a price
+ * leaves the price out: it's free with a discount code, so they'd contradict
+ * each other.
  */
 export function autoEventSeo(e: SeoEvent): { [K in keyof SeoFields]: string } {
   const type = titleCase(e.theme.name);
@@ -110,10 +112,12 @@ export function autoEventSeo(e: SeoEvent): { [K in keyof SeoFields]: string } {
   const title = `${type} ${city}, Ages ${agesShort(e)}, ${weekday} ${day} ${month}`;
   const named = `${title} | FastMatch`;
   const extras = offeringLabel(e.offering);
-  const price = `${formatPrice(Number(e.cost))}${extras ? `${extras.startsWith('inc ') ? ' ' : ', '}${extras}` : ''}`;
+  const free = Number(e.cost) === 0;
+  const amount = `${free ? 'Free entry' : formatPrice(Number(e.cost))}${extras ? `${!free && extras.startsWith('inc ') ? ' ' : ', '}${extras}` : ''}`;
+  const price = !free && /^free\b/i.test(type) ? '' : ` ${amount}.`;
   return {
     metaTitle: named.length <= TITLE_FITS ? named : title,
-    metaDescription: `${type} in ${city} for singles aged ${e.ageMin} to ${e.ageMax}. ${fullDate(e)}, ${time.replace(' ', '')}, ${e.venue.name.trim()}, ${suburbOf(e.venue.address, city)}. ${price}. Book online.`,
+    metaDescription: `${type} in ${city} for singles aged ${e.ageMin} to ${e.ageMax}. ${fullDate(e)}, ${time.replace(' ', '')}, ${e.venue.name.trim()}, ${suburbOf(e.venue.address, city)}.${price} Book online.`,
     keywords: '',
   };
 }
