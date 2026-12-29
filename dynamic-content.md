@@ -113,7 +113,7 @@ How speed dating works and About show nothing from the database.
 | `/privacy` | Google title and description | `PageSeo.metaTitle`, `PageSeo.metaDescription`, key `privacy` (SEO) | The same as the built-in wording | Fine as they are (PDF 232) | |
 | `/privacy` | Keywords | `PageSeo.keywords`, key `privacy` (SEO) | Fastmatch privacy policy, Fastmatch Australia | Empty. The page then has no keywords tag. | |
 
-## Admin: Dashboard, events, bookings, blasts
+## Admin: Dashboard, events, bookings, blasts, members, venues
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
 |---|---|---|---|---|---|
@@ -124,6 +124,8 @@ How speed dating works and About show nothing from the database.
 | `/admin/events/[event]/matches` | What members chose, and their matches | `Rating`, `Match`, `Member`, `EventTheme` | As members chose | Nothing to type | |
 | `/admin/blasts`, `/admin/blasts/[blast]`, `/admin/members/blast` | The blasts, their words, photos and links | `Campaign`, `CampaignTemplate` | As written by Gil | Nothing to change in what was sent. New ones: "FastMatch", and no "original" or "pioneers" (the content PDF's rules). | Photo: 660 wide is enough |
 | `/admin/blasts/[blast]` | History and Clicks | `CampaignSend`, `BlastLink`, `BlastClick` | As sent and clicked | Nothing to type | |
+| `/admin/members`, `/admin/members/[member]` | The members and what they did | `Member`, `Booking`, `EventView`, `BlastClick`, `Match` | As they signed up | Nothing to type | |
+| `/admin/venues` | A venue's logo and image, its address and description | `Venue.logoUrl`, `Venue.imageUrl`, `Venue.address`, `Venue.description` (Venues) | Some have no logo or image | A logo or image for each: until then the list shows a small shop icon. Addresses with a comma before the suburb (PDF 115, 118). | Logo 320 × 320, image 1120 × 700 |
 
 ## Typed in the code, to keep in step
 

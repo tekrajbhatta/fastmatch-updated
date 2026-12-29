@@ -161,14 +161,26 @@ export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?
   return <span className={`inline-flex items-center gap-[7px] whitespace-nowrap rounded-full px-3 py-[7px] text-base font-bold leading-none ${styles[tone]}`}>{children}</span>;
 }
 
-/** A figure and what it counts, with an icon: a few side by side above a list. */
-export function Figure({ icon, value, label }: { icon: IconName; value: ReactNode; label: ReactNode }) {
+/** A number in a table's cell: green, or grey for none. */
+export function CountPill({ children }: { children: number }) {
+  return <span className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full px-2 font-bold leading-none ${children > 0 ? 'bg-lime-soft text-moss' : 'bg-ink/[.08] text-ink-soft'}`}>{children.toLocaleString('en-AU')}</span>;
+}
+
+// A list that isn't a table: rows in one white card with a line between them.
+// A row's name is a link where it opens something.
+export const ROWS = 'divide-y divide-line rounded-admin border border-line bg-white leading-[1.45] text-ink-soft shadow-flat';
+export const ROW = 'flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-5 py-3.5 sm:px-6';
+export const ROW_NAME = 'min-w-0 break-words rounded-sm font-bold text-ink underline-offset-4 hover:text-violet hover:underline focus-ring';
+
+/** A figure and what it counts, with an icon: a few side by side above a list. `children` go under it (a bar, say). */
+export function Figure({ icon, value, label, children }: { icon: IconName; value: ReactNode; label: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex min-w-0 items-center gap-4 rounded-admin border border-line bg-white px-[22px] py-[18px] shadow-flat">
       <span aria-hidden="true" className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name={icon} size={24} strokeWidth={1.9} /></span>
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-[24px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink">{value}</p>
         <p className="leading-[1.4] text-ink-soft">{label}</p>
+        {children}
       </div>
     </div>
   );

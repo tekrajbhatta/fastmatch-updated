@@ -3,7 +3,7 @@
 import { Suspense, useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { Icon } from '@/components/Icon';
-import { Field, Figure, Input, Select, Button, Card, Loader, BackLink, Tick, TitleRow } from '@/components/ui';
+import { Field, Figure, Input, Select, Button, Card, Loader, BackLink, Tick, TitleRow, ROW, ROWS, ROW_NAME } from '@/components/ui';
 import { BlastPills, SendPill, SmsCredits, TextMessage } from '@/components/admin/blastLook';
 import Gone from '@/components/admin/Gone';
 import { ButtonLink, linkClass, tabClass, wordButtonClass } from '@/components/site/button';
@@ -633,7 +633,7 @@ function ViewBlastInner() {
                       {clicks.links.length === 0 && <li className={ROW}>No tracked links yet: they&apos;re set up when the blast is next sent.</li>}
                       {clicks.links.map((l) => (
                         <li key={l.id} className={ROW}>
-                          <a href={l.url} target="_blank" rel="noopener noreferrer" className={`${NAME} flex-[1_1_200px]`}>{l.label}</a>
+                          <a href={l.url} target="_blank" rel="noopener noreferrer" className={`${ROW_NAME} flex-[1_1_200px]`}>{l.label}</a>
                           <span>{countOf(l.members, 'member', 'members')} · {countOf(l.clicks, 'click', 'clicks')}</span>
                         </li>
                       ))}
@@ -646,7 +646,7 @@ function ViewBlastInner() {
                       {clicks.people.map((p) => (
                         <li key={`${p.memberId}-${p.link}`} className={ROW}>
                           <div className="min-w-0 flex-[1_1_260px] [overflow-wrap:anywhere]">
-                            <a href={`/admin/members/${p.memberId}`} className={NAME}>{p.name}</a>
+                            <a href={`/admin/members/${p.memberId}`} className={ROW_NAME}>{p.name}</a>
                             <p>{p.email} · {p.link}</p>
                           </div>
                           <div className="sm:text-right">
@@ -732,11 +732,6 @@ function ViewBlastInner() {
     </div>
   );
 }
-
-// Rows in one white card, with a line between them.
-const ROWS = 'divide-y divide-line rounded-admin border border-line bg-white leading-[1.45] text-ink-soft shadow-flat';
-const ROW = 'flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-5 py-3.5 sm:px-6';
-const NAME = 'min-w-0 break-words rounded-sm font-bold text-ink underline-offset-4 hover:text-violet hover:underline focus-ring';
 
 /** One part of the page couldn't be loaded: just that part again. */
 function Retry({ onRetry }: { onRetry: () => void }) {

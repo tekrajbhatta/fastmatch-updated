@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Button, Card, BackLink } from '@/components/ui';
+import { Button, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
+import { ButtonLink } from '@/components/site/button';
+import { FormError, Notice } from '@/components/site/form';
+import { NETWORK_ERROR } from '@/lib/networkError';
 import NewMemberFields, { BLANK_NEW_MEMBER, type NewMemberForm } from '@/components/NewMemberFields';
 import { backToMembersList, savedMembersList, MEMBERS_LIST } from '@/lib/membersListReturn';
 
@@ -24,7 +26,7 @@ export default function AddMemberPage() {
   const [backHref, setBackHref] = useState(MEMBERS_LIST);
 
   useEffect(() => {
-    fetch('/api/cities').then((r) => r.json()).then(setCities);
+    fetch('/api/cities').then((r) => r.json()).then((c) => setCities(Array.isArray(c) ? c : [])).catch(() => {});
     setBackHref(backToMembersList(savedMembersList()));
   }, []);
 
@@ -38,9 +40,10 @@ export default function AddMemberPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form),
-    });
-    const data = await res.json().catch(() => ({}));
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
     setSaving(false);
+    if (!res) { setError(NETWORK_ERROR); return; }
     if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Please check the member details.'); return; }
     // The member IS saved; anything that couldn't be sent is for following up by hand.
     const n = data.notified ?? {};
@@ -55,32 +58,36 @@ export default function AddMemberPage() {
 
   if (added) {
     return (
-      <div className="mx-auto max-w-lg">
-        <h1 className="mb-4 text-2xl font-extrabold text-ink">Member added</h1>
-        <Card className="mb-4">
-          {added.missed.map((m) => <p key={m} className="mb-2 text-sm text-ink/70">{added.name} was added, but {m} couldn&apos;t be sent.</p>)}
-          <p className="text-sm text-ink/50">Please contact them directly.</p>
-        </Card>
-        <Link href={`/admin/members/${added.id}`} className="text-sm font-bold text-plum hover:underline">View {added.name} →</Link>
+      <div role="status" className="flex flex-col items-start gap-6">
+        <TitleRow title="Member added" />
+        <Notice tone="warn" className="flex flex-col gap-2">
+          {added.missed.map((m) => <p key={m}>{added.name} was added, but {m} couldn&apos;t be sent.</p>)}
+          <p className="font-bold">Please contact them directly.</p>
+        </Notice>
+        <ButtonLink href={`/admin/members/${added.id}`} size="card" wrap>View {added.name}</ButtonLink>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <BackLink href={backHref}>Back to members</BackLink>
-      <h1 className="mb-1 text-2xl font-extrabold text-ink">Add member</h1>
-      <p className="mb-6 text-sm text-ink/60">
-        Registers someone without booking them into an event (to add them to an event, use its &ldquo;Add a new member&rdquo;).
-        They&apos;re emailed that they&apos;ve been registered, with a link to log in or choose their own password.
-      </p>
-      <form onSubmit={handleSubmit}>
-        <Card className="mb-4">
-          <h2 className="mb-4 text-h2-admin text-ink">Member details</h2>
-          <NewMemberFields form={form} set={set} cities={cities} />
-        </Card>
-        {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
-        <Button type="submit" disabled={saving} loading={saving} className="w-full">{saving ? 'Saving…' : 'Create member'}</Button>
+    <div className="flex flex-col gap-6">
+      <BackLink href={backHref} className="!-mb-2.5">Back to members</BackLink>
+      <TitleRow
+        title="Add member"
+        help={(
+          <>
+            Registers someone without booking them into an event (to add them to an event, use its &ldquo;Add a new member&rdquo;).
+            They&apos;re emailed that they&apos;ve been registered, with a link to log in or choose their own password.
+          </>
+        )}
+      />
+      <form onSubmit={handleSubmit} aria-labelledby="member-title" className={`w-full max-w-[880px] ${FORM_PANEL}`}>
+        <h2 id="member-title" className="mb-4 text-step text-ink">Member details</h2>
+        <NewMemberFields form={form} set={set} cities={cities} />
+        {error && <FormError className="mt-5">{error}</FormError>}
+        <div className="mt-5 border-t border-line pt-5">
+          <Button type="submit" disabled={saving} loading={saving} className="max-sm:w-full">{saving ? 'Saving…' : 'Create member'}</Button>
+        </div>
       </form>
     </div>
   );

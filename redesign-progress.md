@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 15 are done: every page visitors and members see, and the admin's Dashboard, events, bookings and blasts. Gil's answers of 28 December are in. Next is batch 16, members and venues.
+**Now:** batches 1 to 16 are done: every page visitors and members see, and the admin's Dashboard, events, bookings, blasts, members and venues. Gil's answers of 28 December are in. Next is batch 17, Social Ads and the Ad Maker.
 
 ## Batches
 
@@ -31,7 +31,7 @@ Admin (Gil, and franchisees where marked F)
 - [x] **13. Events** `/admin/events` F, `/new` F, `/[event]` F, `/[event]/edit` F, `/admin/events/series/[series]` F.
 - [x] **14. Bookings** `/admin/events/[event]/bookings` F, `/bookings/new` F, `/members/new` F, `/checkin-qr` F, `/matches`.
 - [x] **15. Blasts** `/admin/blasts`, `/new`, `/[blast]` (Preview, Send, History, Clicks), `/[blast]/edit`, `/admin/members/blast`.
-- [ ] **16. Members, Venues** `/admin/members` F, `/admin/members/new`, `/admin/members/[member]`, `/admin/venues` F.
+- [x] **16. Members, Venues** `/admin/members` F, `/admin/members/new`, `/admin/members/[member]`, `/admin/venues` F.
 - [ ] **17. Social Ads, Ad Maker** `/admin/social-ads` F, `/admin/ad-maker` F. PDF 226 to 229.
 - [ ] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
 - [ ] **19. Clean-up** old colours, fonts and unused styles, every page once more, the final lists.
@@ -140,6 +140,9 @@ What the code does about refunds, for the wording:
 - The email in the previews is the real one: old logo, old colours, red button. Emails stay as they are (`CLAUDE.md`).
 - "Stop re-using blast" asks in a pop-up, like the other questions there. In a pop-up the button that does it comes last, at the right.
 - The text editor's buttons are 44 px high with 16 px words. What it makes is unchanged.
+- Members (batch 16): the kit's filters, figures, lilac strip and table, from 1280 px; cards below. The button is the kit's "Blast these filtered members". Enter applies the filters from any box. On a phone "Matching" isn't repeated: the line under the title says it.
+- A member's page wasn't drawn: "Account and contact" at the left, what they did at the right, "Edit member" and "Delete member" at the top. Deleting asks in a pop-up. Things to put right are amber, only a bounced address is red.
+- Venues: the kit's table from 1080 px, cards below, and the kit's form above the list. The kit's glass, beer and shop icons would need a kind of venue in the data, so a venue shows its own logo or picture, or the shop icon. "Create venue" hides while the form is open, as before: pressing it would empty the form.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -176,6 +179,9 @@ Small code changes the design needs. Each is reported in its batch.
 - 15, no connection: the blast pages said "Loading…" for good, and so did Save, a photo's upload and the list of blasts. Pause, Cancel, Duplicate and "Stop re-using" did nothing and said nothing. Now they say so. "Cancel this send?" stays open until it has worked (done).
 - 15, sending twice: when the connection drops just as a blast starts, the page said "could not be sent … try again", though it may be going out. Now it says that, and to check its history first. History never says "No sends yet" when it only couldn't ask (done).
 - 15, "Blast filtered members": when a blast couldn't be loaded, the last one's words stayed in the form under the new one's name, and Save or Send would have put them over it. Now the form waits for the blast. Its last check shows the text message too, as on a blast's own page (done).
+- 16, no connection: these pages said "Loading…" for good or showed an empty list, and so did their Save, Create, Delete and Duplicate buttons. Now they say so and can be tried again. When a new filter can't be loaded, the old list goes too: "Export CSV" and "Blast" already had the new filter, so they didn't match what was on screen (done).
+- 16: after deleting a member the list is loaded afresh. With `router.push` it didn't open about 1 time in 24, on the old site too, and left the page of someone who's gone. After the change it opened 24 times of 24 (done).
+- 16: a member who doesn't exist, or a franchisee's login, broke the page. Now it says so. An empty Members list on a computer says "No members match this filter" (done).
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
 ## Left out, waiting for Gil
@@ -400,6 +406,12 @@ From batch 15:
 | The answers at the bottom of a pop-up | `ModalActions` in `src/components/Modal.tsx` |
 | An email in its lilac frame | `src/components/EmailPreview.tsx` |
 
+From batch 16:
+
+| Piece | Where |
+|---|---|
+| Rows in one white card (`ROWS`, `ROW`, `ROW_NAME`), a number in a round pill (`CountPill`), something under a figure (`children` on `Figure`) | `src/components/ui.tsx` |
+
 ### Old names, to remove by batch 19
 
 - Colours: `coral`, `cream`, `green`, `green-dark`, in the admin only. The others, and `font-display`, `rounded-bubble`, `shadow-photo` and `DecorRing`, went in batch 11.
@@ -411,13 +423,12 @@ From batch 15:
 
 ### Seen on the way, to fix in their batch
 
-- 16: at 768 px the members and venues tables scroll sideways. Show cards until the table fits (`useNarrowerThan`), as on the events list.
-- 16 and 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
+- 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
 - Admin pages still have small grey text and capitals in places. The kit's smallest text is 16 px.
 - 18: Event Types' last column has no heading for screen readers. On SEO, `SeoInputs` can go in two columns (`wide`) once the page is wider.
-- 16: on a member's page, long dates wrap oddly under "Events viewed".
-- 16: "Add member" (`/admin/members/new`) has the new boxes since batch 14. The rest of the page is still the old one, and says nothing without a connection.
 - Done, 28 December, with the user's yes: someone who logged in on the way to an event's **old** address got an empty page, and the browser asked for it again and again (on the live site too). Inside the site the page now shows "Loading…" and opens the current address with one full page load (`src/components/MoveOn.tsx`). Direct visits keep their permanent redirect. Check: `node late.cjs http://localhost:3102 moves`.
+
+- 19: other admin pages open the next one with `router.push` after a save (Create and Edit event, blast and member, Add booking, Duplicate, Delete event). About 1 in 24 may not open, as measured on a member's page in batch 16. The save itself is fine. Ask the user, then load the next page afresh in all of them (`window.location.assign`).
 
 ### Later, as its own job
 
@@ -430,6 +441,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 16, 29 December 2026.** The Members list, a member's page, Add member and Venues with its form, in every state, for Gil and for a franchisee. What's asked for and saved is exactly what it was (the same done on the old site and the new, compared by script). In the private database a member was added, found, edited and deleted, and a venue created, copied, renamed and deleted; all of it was put back. All 884 tests pass. No other page changed. No change in the locked places.
 
 **Batch 15, 29 December 2026.** The blasts: the list, Create, Edit, a blast's Preview, Send, History and Clicks, and "Blast filtered members", in every state. What's saved and sent for is exactly what it was, the text editor's formatting included (the same done on the old site and the new, compared by script). Nothing was sent to anyone: sending, pausing and cancelling were checked with made-up answers. In the private database a blast was made, edited, retired, used again, counted, duplicated and set for filtered members, then removed. All 884 tests pass. Of the other pages only Reports changed: its two tabs are a little narrower on a phone. No change in the locked places.
 
