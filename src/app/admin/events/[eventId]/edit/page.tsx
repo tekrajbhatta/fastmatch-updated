@@ -3,12 +3,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button, Card, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
+import { Button, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
 import EventFields, { type EventForm, type EventVenue } from '@/components/admin/EventFields';
-import { ButtonLink, linkClass } from '@/components/site/button';
+import EventGone from '@/components/admin/EventGone';
+import { linkClass } from '@/components/site/button';
 import { FormError, Notice } from '@/components/site/form';
-import { DonePage } from '@/components/site/layout';
-import LoadFailed from '@/components/site/LoadFailed';
 import { toDateTimeLocalValue, fromDateTimeLocalValue } from '@/lib/datetime';
 import { checkInWindow } from '@/lib/eventNight';
 import { NETWORK_ERROR } from '@/lib/networkError';
@@ -163,14 +162,7 @@ export default function EditEventPage() {
     router.push(`/admin/events/${eventId}`);
   }
 
-  if (missing) {
-    return (
-      <DonePage inside problem title="We couldn't find that event" text="It may have been deleted.">
-        <ButtonLink href="/admin/events" block>Back to events</ButtonLink>
-      </DonePage>
-    );
-  }
-  if (loadFailed) return <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card>;
+  if (missing || loadFailed) return <EventGone why={missing ? 'missing' : 'unreachable'} />;
   if (!form) return <Loader label="Loading event…" />;
 
   return (

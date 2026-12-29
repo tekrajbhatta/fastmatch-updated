@@ -121,7 +121,7 @@ export default function AdminEventsPage() {
             {!asCards && key}
             <div>
               {asCards ? (
-                <ul className="grid gap-3.5 md:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
                   {visible.map((e) => (
                     <li key={e.id} className={`relative flex flex-col gap-2 rounded-admin border border-line py-4 pl-[22px] pr-4 transition-colors ${EVENT_GROUPS[group(e)].row} ${EVENT_GROUPS[group(e)].edge}`}>
                       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">

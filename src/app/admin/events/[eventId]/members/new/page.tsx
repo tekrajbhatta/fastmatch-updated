@@ -3,9 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button, Card, Field, Input, Select, Loader, BackLink } from '@/components/ui';
+import { Button, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
+import EventGone from '@/components/admin/EventGone';
+import PaidFields, { BLANK_PAID } from '@/components/admin/PaidFields';
+import { useAdminEvent } from '@/components/admin/useAdminEvent';
+import { ButtonLink, linkClass } from '@/components/site/button';
+import { FormError, Notice } from '@/components/site/form';
 import { venueLine } from '@/lib/venue';
-import { PAYMENT_METHODS } from '@/lib/paymentMethod';
+import { NETWORK_ERROR } from '@/lib/networkError';
 import { eventClock } from '@/lib/timezone';
 import NewMemberFields, { BLANK_NEW_MEMBER } from '@/components/NewMemberFields';
 
@@ -24,25 +29,15 @@ interface City { id: string; name: string; }
 export default function AddMemberPage() {
   const { eventId } = useParams<{ eventId: string }>();
   const router = useRouter();
-  const [event, setEvent] = useState<EventSummary | null>(null);
   const [cities, setCities] = useState<City[]>([]);
-  const [form, setForm] = useState({
-    ...BLANK_NEW_MEMBER,
-    // Checked in by default (Gil): most people are added at the door.
-    paymentMethod: 'CASH', paidAmount: '', checkedIn: true,
-  });
+  const [form, setForm] = useState({ ...BLANK_NEW_MEMBER, ...BLANK_PAID });
+  // Default location to the event's city and the amount to the ticket price.
+  const { event, gone } = useAdminEvent<EventSummary>(eventId, (e) => setForm((f) => ({ ...f, cityId: e.cityId, paidAmount: String(Number(e.cost)) })));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[] | null>(null);
 
-  useEffect(() => {
-    fetch('/api/cities').then((r) => r.json()).then(setCities);
-    fetch(`/api/admin/events/${eventId}`).then((r) => (r.ok ? r.json() : null)).then((e: EventSummary | null) => {
-      setEvent(e);
-      // Default location to the event's city and the amount to the ticket price.
-      if (e) setForm((f) => ({ ...f, cityId: e.cityId, paidAmount: String(Number(e.cost)) }));
-    });
-  }, [eventId]);
+  useEffect(() => { fetch('/api/cities').then((r) => r.json()).then(setCities).catch(() => {}); }, []);
 
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
 
@@ -54,9 +49,10 @@ export default function AddMemberPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...form, paidAmount: Number(form.paidAmount || 0) }),
-    });
-    const data = await res.json().catch(() => ({}));
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
     setSaving(false);
+    if (!res) { setError(NETWORK_ERROR); return; }
     if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Please check the member details.'); return; }
 
     // Anything that was meant to go out but didn't — the member and booking
@@ -73,14 +69,16 @@ export default function AddMemberPage() {
     setWarnings(missed.map((m) => `${data.member?.name ?? 'The member'} was added (badge #${data.badge}), but ${m} couldn’t be sent.`));
   }
 
-  if (!event) return <Loader />;
+  if (!event) return gone ? <EventGone why={gone} /> : <Loader />;
+
+  const back = <BackLink href={`/admin/events/${eventId}`} className="!-mb-2.5">Back to event</BackLink>;
   // Nobody can be booked into a cancelled event (the server refuses too).
   if (event.status === 'CANCELLED') {
     return (
-      <div className="mx-auto max-w-2xl">
-        <BackLink href={`/admin/events/${eventId}`}>Back to event</BackLink>
-        <h1 className="mb-1 text-2xl font-extrabold text-ink">Add a new member</h1>
-        <Card><p className="text-sm text-ink/70">This event was cancelled, so nobody can be booked into it.</p></Card>
+      <div className="flex flex-col gap-6">
+        {back}
+        <TitleRow title="Add a new member" />
+        <Notice tone="bad"><p className="font-bold">This event was cancelled, so nobody can be booked into it.</p></Notice>
       </div>
     );
   }
@@ -89,62 +87,46 @@ export default function AddMemberPage() {
 
   if (warnings) {
     return (
-      <div className="mx-auto max-w-lg">
-        <h1 className="mb-4 text-2xl font-extrabold text-ink">Member added</h1>
-        <Card className="mb-4">
-          {warnings.map((w) => <p key={w} className="mb-2 text-sm text-ink/70">{w}</p>)}
-          <p className="text-sm text-ink/50">Please contact them directly.</p>
-        </Card>
-        <Link href={`/admin/events/${eventId}/bookings`} className="text-sm font-bold text-plum hover:underline">View bookings →</Link>
+      <div role="status" className="flex flex-col items-start gap-6">
+        <TitleRow title="Member added" />
+        <Notice tone="warn" className="flex flex-col gap-2">
+          {warnings.map((w) => <p key={w}>{w}</p>)}
+          <p className="font-bold">Please contact them directly.</p>
+        </Notice>
+        <ButtonLink href={`/admin/events/${eventId}/bookings`} size="card">View bookings</ButtonLink>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <BackLink href={`/admin/events/${eventId}`}>Back to event</BackLink>
-      <h1 className="mb-1 text-2xl font-extrabold text-ink">Add a new member</h1>
-      <p className="mb-6 text-sm text-ink/60">
-        Registers them and books them into {event.name} · {venueLine(event.venue)} ·{' '}
-        {clock.date({ weekday: 'short', day: 'numeric', month: 'short' })}.{' '}
-        Already a member?{' '}
-        <Link href={`/admin/events/${eventId}/bookings/new`} className="font-bold text-plum hover:underline">Add a new booking</Link> instead.
-      </p>
+    <div className="flex flex-col gap-6">
+      {back}
+      <TitleRow
+        title="Add a new member"
+        help={(
+          <>
+            Registers them and books them into {event.name}&nbsp;· {venueLine(event.venue)}&nbsp;·{' '}
+            <span className="whitespace-nowrap">{clock.date({ weekday: 'short', day: 'numeric', month: 'short' })}.</span><br />
+            Already a member? <Link href={`/admin/events/${eventId}/bookings/new`} className={linkClass}>Add a new booking</Link> instead.
+          </>
+        )}
+      />
 
-      <form onSubmit={handleSubmit}>
-        <NewMemberFields form={form} set={set} cities={cities} confirmationNote="Either way, they’re booked into this event now." />
+      <form onSubmit={handleSubmit} className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <section aria-labelledby="member-title" className={FORM_PANEL}>
+          <h2 id="member-title" className="mb-4 text-step text-ink">Member details</h2>
+          <NewMemberFields form={form} set={set} cities={cities} confirmationNote="Either way, they’re booked into this event now." />
+        </section>
 
-        <Card className="mb-4">
-          <h2 className="mb-3 font-extrabold text-ink">Booking</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Payment status">
-              <Select value={form.paymentMethod} onChange={(e) => set({ paymentMethod: e.target.value })}>
-                {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-              </Select>
-            </Field>
-            <Field label="Paid ($)">
-              <Input type="number" step="0.01" min="0" value={form.paidAmount} onChange={(e) => set({ paidAmount: e.target.value })} />
-            </Field>
-          </div>
-          {form.paymentMethod === 'CARD' && (
-            <p className="mb-4 rounded-lg bg-cream/60 p-3 text-xs text-ink/70">
-              Card details aren&apos;t taken on this screen. Charge the card separately (e.g. in Stripe), then save.
-            </p>
-          )}
-          <label className="mb-4 flex items-start gap-2 text-sm font-semibold text-ink">
-            <input type="checkbox" className="mt-0.5" checked={form.checkedIn} onChange={(e) => set({ checkedIn: e.target.checked })} />
-            <span>
-              Checked in
-              <span className="block text-xs font-normal text-ink/50">Untick if you&apos;re booking them in ahead of the night.</span>
-            </span>
-          </label>
-          <p className="text-xs text-ink/50">
+        <section aria-labelledby="booking-title" className={FORM_PANEL}>
+          <h2 id="booking-title" className="mb-4 text-step text-ink">Booking</h2>
+          <PaidFields form={form} set={set} then="save" />
+          <p className="mb-5 leading-[1.45] text-ink-soft">
             They&apos;re booked in as paid and emailed a booking confirmation, which also says how to log in with this password or choose their own.
           </p>
-        </Card>
-
-        {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
-        <Button type="submit" disabled={saving} loading={saving} className="w-full">{saving ? 'Saving…' : 'Create member & add to event'}</Button>
+          {error && <FormError className="mb-4">{error}</FormError>}
+          <Button type="submit" disabled={saving} loading={saving} className="w-full">{saving ? 'Saving…' : 'Create member & add to event'}</Button>
+        </section>
       </form>
     </div>
   );

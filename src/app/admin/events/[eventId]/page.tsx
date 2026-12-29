@@ -4,13 +4,11 @@ import { useState, useEffect, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/Icon';
-import { Card, Button, Loader, BackLink } from '@/components/ui';
+import { Button, Loader, BackLink } from '@/components/ui';
+import EventGone from '@/components/admin/EventGone';
 import { Seats, VisibilityPill } from '@/components/admin/eventLook';
-import { ButtonLink } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
 import { FormError, Notice } from '@/components/site/form';
-import { DonePage } from '@/components/site/layout';
-import LoadFailed from '@/components/site/LoadFailed';
 import { venueLine } from '@/lib/venue';
 import { eventClock, timeZoneForCity } from '@/lib/timezone';
 import { eventDateParts } from '@/lib/eventDisplay';
@@ -185,14 +183,7 @@ export default function AdminEventDetailPage() {
     loadCloseStatus();
   }
 
-  if (!event && missing) {
-    return (
-      <DonePage inside problem title="We couldn't find that event" text="It may have been deleted.">
-        <ButtonLink href="/admin/events" block>Back to events</ButtonLink>
-      </DonePage>
-    );
-  }
-  if (!event) return loadFailed ? <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card> : <Loader label="Loading event…" />;
+  if (!event) return missing ? <EventGone why="missing" /> : loadFailed ? <EventGone why="unreachable" /> : <Loader label="Loading event…" />;
   // No check-in or matches (a day at the races, say).
   const noMatchesEvent = event.ratingAudience === 'NO_MATCHES';
   const clock = eventClock(event.startsAt, event.city.name);

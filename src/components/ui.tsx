@@ -3,7 +3,7 @@ import {
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react';
 import { CONTROL, SELECT } from '@/components/controlClass';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
 import { buttonClass } from '@/components/site/button';
 import { BackLink as SiteBackLink } from '@/components/site/layout';
@@ -16,14 +16,15 @@ import { BackLink as SiteBackLink } from '@/components/site/layout';
  * A label, its box and what's wrong with it. The box is the first one in
  * `children` (a line of help may follow it): it's given the label's id and
  * turns red with an error. Something that isn't a box, such as a picture
- * already chosen, is left as it is.
+ * already chosen, is left as it is. For a box of another kind (one with Show
+ * and Hide), give both the same id: `boxId`.
  */
-export function Field({ label, children, error, className = '' }: { label: ReactNode; children: ReactNode; error?: string | null; className?: string }) {
+export function Field({ label, children, error, className = '', boxId: given }: { label: ReactNode; children: ReactNode; error?: string | null; className?: string; boxId?: string }) {
   const id = useId();
   const parts = Children.toArray(children);
   const at = parts.findIndex((c) => isValidElement(c) && BOXES.includes(c.type));
   const box = parts[at] as ReactElement<{ id?: string; 'aria-describedby'?: string }> | undefined;
-  const boxId = box && (box.props.id ?? `${id}-box`);
+  const boxId = given ?? (box && (box.props.id ?? `${id}-box`));
   if (box) {
     parts[at] = cloneElement(box as ReactElement<Record<string, unknown>>, {
       id: boxId,
@@ -80,15 +81,16 @@ const BUTTON_VARIANT = { primary: 'primary', ghost: 'secondary', danger: 'danger
 
 export function Button({
   variant = 'primary',
+  size = 'card',
   className = '',
   loading = false,
   children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger'; loading?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger'; /** 'sm': in a table's row. */ size?: 'card' | 'sm'; loading?: boolean }) {
   // `loading` adds a spinner beside the label while the action runs.
   // Disabled-while-busy is still up to the caller, as before.
   return (
-    <button {...props} aria-busy={loading || undefined} className={`${buttonClass({ variant: BUTTON_VARIANT[variant], size: 'card', wrap: true })} ${className}`}>
+    <button {...props} aria-busy={loading || undefined} className={`${buttonClass({ variant: BUTTON_VARIANT[variant], size, wrap: true })} ${className}`}>
       {loading && <Spinner className="h-[1.15em] w-[1.15em]" />}
       {children}
     </button>
@@ -143,13 +145,27 @@ export function TableCard({ children, className = '' }: { children: ReactNode; c
   return <div className={`overflow-x-auto rounded-admin border border-line bg-white shadow-flat ${className}`}>{children}</div>;
 }
 
-export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'plum' | 'muted' | 'amber' | 'red' }) {
+export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'lime' | 'plum' | 'muted' | 'amber' | 'red' }) {
   const styles = {
     green: 'bg-lime-soft text-moss',
+    lime: 'bg-lime text-plum', // checked in
     plum: 'bg-lilac text-plum',
     muted: 'bg-ink/[.08] text-ink-soft',
-    amber: 'bg-amber-soft text-amber', // a draft
+    amber: 'bg-amber-soft text-amber', // a draft, not paid yet
     red: 'bg-error-soft text-error', // cancelled
   };
   return <span className={`inline-flex items-center gap-[7px] whitespace-nowrap rounded-full px-3 py-[7px] text-base font-bold leading-none ${styles[tone]}`}>{children}</span>;
+}
+
+/** A figure and what it counts, with an icon: a few side by side above a list. */
+export function Figure({ icon, value, label }: { icon: IconName; value: ReactNode; label: ReactNode }) {
+  return (
+    <div className="flex min-w-0 items-center gap-4 rounded-admin border border-line bg-white px-[22px] py-[18px] shadow-flat">
+      <span aria-hidden="true" className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name={icon} size={24} strokeWidth={1.9} /></span>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-[24px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink">{value}</p>
+        <p className="leading-[1.4] text-ink-soft">{label}</p>
+      </div>
+    </div>
+  );
 }

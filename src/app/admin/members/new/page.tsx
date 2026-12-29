@@ -75,7 +75,10 @@ export default function AddMemberPage() {
         They&apos;re emailed that they&apos;ve been registered, with a link to log in or choose their own password.
       </p>
       <form onSubmit={handleSubmit}>
-        <NewMemberFields form={form} set={set} cities={cities} />
+        <Card className="mb-4">
+          <h2 className="mb-4 text-h2-admin text-ink">Member details</h2>
+          <NewMemberFields form={form} set={set} cities={cities} />
+        </Card>
         {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
         <Button type="submit" disabled={saving} loading={saving} className="w-full">{saving ? 'Saving…' : 'Create member'}</Button>
       </form>

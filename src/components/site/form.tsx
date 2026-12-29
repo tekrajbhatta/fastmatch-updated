@@ -58,17 +58,17 @@ export function TextInput({ className = '', ...props }: InputHTMLAttributes<HTML
   return <input {...props} className={`${CONTROL} h-[52px] px-4 ${className}`} />;
 }
 
-/** A password box with Show / Hide inside its right-hand end, to check what was typed. */
-export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'className'>) {
+/** A password box with Show / Hide inside its right-hand end, to check what was typed. `low`: the admin's boxes are 48px high. */
+export function PasswordInput({ low = false, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'className'> & { low?: boolean }) {
   const [shown, setShown] = useState(false);
   return (
     <div className="relative">
-      <TextInput {...props} type={shown ? 'text' : 'password'} autoCapitalize="none" spellCheck={false} className="pr-[84px]" />
+      <TextInput {...props} type={shown ? 'text' : 'password'} autoCapitalize="none" spellCheck={false} className={`pr-[84px] ${low ? '!h-12' : ''}`} />
       <button
         type="button"
         onClick={() => setShown((v) => !v)}
         aria-label={shown ? 'Hide password' : 'Show password'}
-        className="absolute right-1.5 top-1 h-11 min-w-[64px] rounded-[10px] px-2.5 text-base font-bold leading-none text-violet transition-colors hover:bg-lilac focus-ring"
+        className={`absolute right-1.5 h-11 min-w-[64px] rounded-[10px] px-2.5 text-base font-bold leading-none text-violet transition-colors hover:bg-lilac focus-ring ${low ? 'top-0.5' : 'top-1'}`}
       >
         {shown ? 'Hide' : 'Show'}
       </button>
@@ -76,12 +76,12 @@ export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>,
   );
 }
 
-/** A search box, with a magnifying glass in it. */
-export function SearchInput({ className = '', ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+/** A search box, with a magnifying glass in it. `low`: 48px high, for the admin. */
+export function SearchInput({ className = '', low = false, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { low?: boolean }) {
   return (
     <div className={`relative ${className}`}>
       <Icon name="search" size={20} strokeWidth={1.75} className="pointer-events-none absolute left-[15px] top-1/2 -translate-y-1/2 text-ink-soft" />
-      <input type="search" {...props} className={`${CONTROL} h-[52px] text-ellipsis pl-[46px] pr-4`} />
+      <input type="search" {...props} className={`${CONTROL} ${low ? 'h-12' : 'h-[52px]'} text-ellipsis pl-[46px] pr-4`} />
     </div>
   );
 }

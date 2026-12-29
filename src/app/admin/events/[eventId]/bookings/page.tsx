@@ -1,16 +1,23 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { Button, Field, Input, Select, Loader, BackLink, Badge } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Button, Card, Field, Input, Select, Loader, BackLink, Badge, TableCard, Tick, TitleRow } from '@/components/ui';
+import { ButtonLink, linkClass } from '@/components/site/button';
+import { FormError, Notice, SearchInput } from '@/components/site/form';
+import { NothingHere } from '@/components/site/layout';
+import LoadFailed from '@/components/site/LoadFailed';
 import { calculateAge } from '@/lib/age';
 import { PAYMENT_METHODS, paymentMethodLabel, bookingStatusLabel } from '@/lib/paymentMethod';
 import { formatPrice } from '@/lib/price';
 import { hasStripePayment } from '@/lib/stripePayment';
 import { countOf } from '@/lib/plural';
 import { checkInState } from '@/lib/eventNight';
+import { eventLabel } from '@/lib/eventLabel';
 import { NETWORK_ERROR } from '@/lib/networkError';
-import { useIsPhone } from '@/lib/useMediaQuery';
+import { eventClock } from '@/lib/timezone';
+import { useNarrowerThan } from '@/lib/useMediaQuery';
 import { useStaff } from '@/components/StaffContext';
 
 interface Booking {
@@ -29,7 +36,11 @@ export default function EventBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   // False until the first fetch returns, so the list doesn't claim to be empty while loading.
   const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // What came of the last save, shown on the booking it's about: at the top
+  // of the page it was out of sight of someone further down the list. Bad, or
+  // something to know about a save that worked (e.g. they'd just paid online).
+  const [said, setSaid] = useState<{ id: string; text: string; bad: boolean } | null>(null);
   // Inline edit of one booking at a time — the host is standing at a door,
   // not filling in a form, so this opens in place rather than on another page.
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -38,15 +49,14 @@ export default function EventBookingsPage() {
   // if it has changed since (a card payment coming through, say).
   const [editFrom, setEditFrom] = useState<string | null>(null);
   const [savingBooking, setSavingBooking] = useState(false);
-  // Something to know about a save that worked (e.g. they'd just paid online).
-  const [notice, setNotice] = useState<string | null>(null);
   // The card payment in Stripe behind the booking being edited, looked up
   // when its Edit row opens (the booking keeps only its payment page's id).
   // The event itself, for the night's check-in window (the "Check in" buttons).
-  const [event, setEvent] = useState<{ startsAt: string; status: string; city: { name: string } | null; ratingAudience: string } | null>(null);
+  const [event, setEvent] = useState<{ number: number; name: string; theme: { name: string }; startsAt: string; status: string; city: { name: string } | null; ratingAudience: string } | null>(null);
   // The booking a "Check in" button is saving.
   const [checkingIn, setCheckingIn] = useState<string | null>(null);
-  const phone = useIsPhone();
+  // The table's seven columns fit from here on; narrower, one card per booking.
+  const asCards = useNarrowerThan(1190);
   const { isAdmin } = useStaff();
   // "Find a name or number": narrows the list as the host types, at the door.
   const [find, setFind] = useState('');
@@ -62,7 +72,7 @@ export default function EventBookingsPage() {
 
   function loadBookings() {
     // A failed refresh (no signal at the venue, say) keeps the list that's showing.
-    fetch(`/api/admin/events/${eventId}/bookings`).then((r) => r.json()).then((d) => { if (Array.isArray(d)) { setBookings(d); setLoaded(true); } }).catch(() => {});
+    fetch(`/api/admin/events/${eventId}/bookings`).then((r) => r.json()).then((d) => { if (!Array.isArray(d)) throw new Error('no list'); setBookings(d); setLoaded(true); }).catch(() => setLoadFailed(true));
   }
 
   useEffect(() => {
@@ -71,7 +81,7 @@ export default function EventBookingsPage() {
   }, [eventId]);
 
   function startEdit(b: Booking) {
-    setError(null);
+    setSaid(null);
     setEditingId(b.id);
     setEdit({ status: b.status, paidAmount: String(b.paidAmount), checkedIn: b.checkedIn, paymentMethod: b.paymentMethod ?? '' });
     setEditFrom(b.status);
@@ -87,24 +97,24 @@ export default function EventBookingsPage() {
   }
 
   async function saveBooking(id: string) {
-    setError(null);
-    setNotice(null);
+    setSaid(null);
     setSavingBooking(true);
     const res = await fetch(`/api/admin/bookings/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...edit, paidAmount: Number(edit.paidAmount || 0), paymentMethod: edit.paymentMethod || null, expectedStatus: editFrom }),
-    });
-    const data = await res.json().catch(() => ({}));
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
     setSavingBooking(false);
+    if (!res) { setSaid({ id, text: NETWORK_ERROR, bad: true }); return; }
     if (!res.ok) {
-      setError(typeof data.error === 'string' ? data.error : 'Could not save that booking.');
+      setSaid({ id, text: typeof data.error === 'string' ? data.error : 'Could not save that booking.', bad: true });
       // Changed since it was opened: show it as it is now.
       if (data.changed) { setEditingId(null); loadBookings(); }
       return;
     }
     setEditingId(null);
-    if (typeof data.notice === 'string') setNotice(data.notice);
+    if (typeof data.notice === 'string') setSaid({ id, text: data.notice, bad: false });
     loadBookings();
   }
 
@@ -112,8 +122,7 @@ export default function EventBookingsPage() {
   // until midnight, as for members): the same save as Edit with "Checked in"
   // ticked, the rest of the booking left as it is.
   async function checkIn(b: Booking) {
-    setError(null);
-    setNotice(null);
+    setSaid(null);
     setCheckingIn(b.id);
     const res = await fetch(`/api/admin/bookings/${b.id}`, {
       method: 'PATCH',
@@ -122,9 +131,9 @@ export default function EventBookingsPage() {
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     setCheckingIn(null);
-    if (!res) { setError(NETWORK_ERROR); return; }
+    if (!res) { setSaid({ id: b.id, text: NETWORK_ERROR, bad: true }); return; }
     if (!res.ok) {
-      setError(typeof data.error === 'string' ? data.error : 'Could not check them in.');
+      setSaid({ id: b.id, text: typeof data.error === 'string' ? data.error : 'Could not check them in.', bad: true });
       if (data.changed) loadBookings();
       return;
     }
@@ -161,96 +170,115 @@ export default function EventBookingsPage() {
     || b.member.email.toLowerCase().includes(q)
     || (/^\d+$/.test(q) && (String(b.badge) === String(Number(q)) || b.member.mobile.replace(/\D/g, '').includes(qDigits))));
 
+  const gender = (b: Booking) => (b.member.gender === 'MALE' ? 'Male' : 'Female');
+  const off = (b: Booking) => b.status === 'CANCELLED' || b.status === 'REFUNDED';
+  // Here already: pale green. Not coming: grey.
+  const tone = (b: Booking) => (off(b) ? 'bg-row-inactive' : b.checkedIn ? 'bg-lime-pale' : 'bg-white');
+  const number = (b: Booking) => String(b.badge).padStart(2, '0');
+
   // Tap to email or call (on a phone, straight from the door).
-  const contact = (b: Booking) => (
-    <>
-      <a href={`mailto:${b.member.email}`} className="hover:underline">{b.member.email}</a>
-      {' · '}
-      <a href={`tel:${b.member.mobile.replace(/\s+/g, '')}`} className="whitespace-nowrap hover:underline">{b.member.mobile}</a>
-    </>
+  const contact = `underline-offset-4 focus-ring rounded-sm ${asCards ? '-my-[11px] inline-flex min-h-[44px] min-w-0 items-center gap-2 font-semibold text-violet underline' : 'hover:underline'}`;
+  const email = (b: Booking) => (
+    <a href={`mailto:${b.member.email}`} className={contact}>{asCards && <Icon name="mail" size={16} className="flex-none" />}<span className="min-w-0 [overflow-wrap:anywhere]">{b.member.email}</span></a>
+  );
+  // Someone from the old site may have no mobile yet.
+  const mobile = (b: Booking) => b.member.mobile.trim() && (
+    <a href={`tel:${b.member.mobile.replace(/\s+/g, '')}`} className={`${contact} whitespace-nowrap`}>{asCards && <Icon name="phone" size={16} className="flex-none" />}{b.member.mobile}</a>
   );
 
-  const statusDetails = (b: Booking, showCheckedIn: boolean) => (
-    <>
-      {bookingStatusLabel(b.status, formatPrice(b.paidAmount))}
-      <span className="ml-1 text-xs text-ink/50">· {paymentMethodLabel(b.paymentMethod)}</span>
-      {showCheckedIn && b.checkedIn && <span className="ml-2 text-xs font-bold text-green-dark">checked in</span>}
-      {/* The card payment in Stripe (a friend's is the member's who brought them). */}
-      {isAdmin && hasStripePayment(b) && (
-        <a href={`/api/admin/bookings/${b.id}/stripe?open=1`} target="_blank" rel="noopener noreferrer" className="ml-2 whitespace-nowrap text-xs font-bold text-plum hover:underline">
-          View in Stripe
-        </a>
-      )}
-      {/* Unpaid: their friends aren't booked yet, and appear as
-          their own rows once the payment goes through. */}
-      {b.status === 'PENDING' && b.pendingFriends?.length ? (
-        <span className="block text-xs text-ink/50">
-          + {b.pendingFriends.length} friend{b.pendingFriends.length === 1 ? '' : 's'} awaiting payment ({b.pendingFriends.map((f) => f.name).join(', ')})
-        </span>
-      ) : null}
-    </>
+  const statusDetails = (b: Booking) => {
+    const label = bookingStatusLabel(b.status, formatPrice(b.paidAmount));
+    // The card payment in Stripe (a friend's is the member's who brought them).
+    const stripe = isAdmin && hasStripePayment(b) && (
+      <a href={`/api/admin/bookings/${b.id}/stripe?open=1`} target="_blank" rel="noopener noreferrer" className={linkClass}>View in Stripe</a>
+    );
+    return (
+      <div className="flex flex-col items-start gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          {b.status === 'CONFIRMED' ? <strong className="font-bold text-ink">{label}</strong>
+            : <Badge tone={b.status === 'PENDING' ? 'amber' : b.status === 'CANCELLED' ? 'red' : 'muted'}>{label}</Badge>}
+          <span>{paymentMethodLabel(b.paymentMethod)}</span>
+          {b.checkedIn && <Badge tone="lime"><Icon name="check" size={16} strokeWidth={2.6} />Checked in</Badge>}
+          {asCards && stripe}
+        </div>
+        {/* Unpaid: their friends aren't booked yet, and appear as
+            their own rows once the payment goes through. */}
+        {b.status === 'PENDING' && b.pendingFriends?.length ? (
+          <span>+ {countOf(b.pendingFriends.length, 'friend', 'friends')} awaiting payment ({b.pendingFriends.map((f) => f.name).join(', ')})</span>
+        ) : null}
+        {!asCards && stripe}
+      </div>
+    );
+  };
+
+  const message = (b: Booking) => said?.id === b.id && (
+    said.bad ? <FormError>{said.text}</FormError> : <div role="status"><Notice>{said.text}</Notice></div>
   );
 
-  // One booking's corrections. Side by side on a computer; two to a row on a phone.
+  // Both buttons of a booking: large ones on a card, for the door.
+  const buttons = (b: Booking) => {
+    const size = asCards ? 'card' : 'sm';
+    const whose = <span className="sr-only"> {b.member.name}</span>;
+    return (
+      <>
+        {canCheckIn(b) && (
+          <Button type="button" size={size} onClick={() => checkIn(b)} disabled={checkingIn === b.id} loading={checkingIn === b.id} className="flex-1">
+            {checkingIn === b.id ? 'Checking in…' : 'Check in'}{whose}
+          </Button>
+        )}
+        <Button type="button" variant="ghost" size={size} onClick={() => startEdit(b)} className={asCards ? 'flex-1' : 'bg-white/60'}>Edit{whose}</Button>
+      </>
+    );
+  };
+
+  // One booking's corrections. Side by side in the table; two to a row on a card.
   const editForm = (b: Booking) => (
     <>
-      <div className="grid grid-cols-2 gap-x-3 md:flex md:flex-wrap md:items-end md:gap-3">
-        <div className="md:w-40">
-          <Field label="Status">
-            <Select value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value })}>
-              <option value="PENDING">Pending</option>
-              <option value="CONFIRMED">Paid</option>
-              <option value="CANCELLED">Cancelled</option>
-              <option value="REFUNDED">Cancelled – refunded</option>
-            </Select>
-          </Field>
-        </div>
-        <div className="md:w-44">
-          <Field label="Payment">
-            <Select value={edit.paymentMethod} onChange={(e) => setEdit({ ...edit, paymentMethod: e.target.value })}>
-              <option value="">Online</option>
-              {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-            </Select>
-          </Field>
-        </div>
-        <div className="md:w-32">
-          <Field label="Amount ($)">
-            <Input type="number" inputMode="decimal" step="0.01" value={edit.paidAmount}
-              onChange={(e) => setEdit({ ...edit, paidAmount: e.target.value })} />
-          </Field>
-        </div>
+      <div className={asCards ? 'grid grid-cols-2 gap-x-3' : 'flex flex-wrap items-end gap-x-4'}>
+        <Field label="Status" className={asCards ? '' : 'w-[230px]'}>
+          <Select value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value })}>
+            <option value="PENDING">Pending</option>
+            <option value="CONFIRMED">Paid</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="REFUNDED">Cancelled – refunded</option>
+          </Select>
+        </Field>
+        <Field label="Payment" className={asCards ? '' : 'w-[210px]'}>
+          <Select value={edit.paymentMethod} onChange={(e) => setEdit({ ...edit, paymentMethod: e.target.value })}>
+            <option value="">Online</option>
+            {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+          </Select>
+        </Field>
+        <Field label="Amount ($)" className={asCards ? '' : 'w-[130px]'}>
+          <Input type="number" inputMode="decimal" step="0.01" value={edit.paidAmount}
+            onChange={(e) => setEdit({ ...edit, paidAmount: e.target.value })} />
+        </Field>
         {!noCheckIn && (
-          <label className="mb-4 flex min-h-[44px] items-center gap-2 text-sm font-semibold text-ink md:min-h-0">
-            <input type="checkbox" className="h-5 w-5 md:h-auto md:w-auto" checked={edit.checkedIn}
-              onChange={(e) => setEdit({ ...edit, checkedIn: e.target.checked })} />
-            Checked in
-          </label>
+          <Tick checked={edit.checkedIn} onChange={(e) => setEdit({ ...edit, checkedIn: e.target.checked })} label="Checked in" className="mb-4 min-h-[48px] self-end" />
         )}
-        <div className="col-span-2 mb-4 flex gap-2">
-          <Button onClick={() => saveBooking(b.id)} disabled={savingBooking} loading={savingBooking} className="flex-1 md:flex-none">
+        <div className="col-span-2 mb-4 flex gap-2.5">
+          <Button type="button" onClick={() => saveBooking(b.id)} disabled={savingBooking} loading={savingBooking} className={asCards ? 'flex-1' : ''}>
             {savingBooking ? 'Saving…' : 'Save'}
           </Button>
-          <Button variant="ghost" onClick={() => { setEditingId(null); setError(null); }} className="flex-1 md:flex-none">Cancel</Button>
+          <Button type="button" variant="ghost" onClick={() => { setEditingId(null); setSaid(null); }} className={asCards ? 'flex-1' : ''}>Cancel</Button>
         </div>
       </div>
       {/* Marking Paid here records that money changed hands, e.g.
           cash at the door. It does not charge a card, and
           Refunded does not send money back — both still happen
           in Stripe. */}
-      <p className="text-xs text-ink/50">
-        Records what happened. It doesn&apos;t take or refund a payment in Stripe.
-      </p>
+      <p className="leading-[1.45] text-ink-soft">Records what happened. It doesn&apos;t take or refund a payment in Stripe.</p>
       {stripePayment && (
-        <p className="mt-1 text-xs text-ink/60">
+        <p className="mt-1 leading-[1.45] text-ink-soft">
           {stripePayment.state === 'loading' && 'Looking up the payment in Stripe…'}
           {stripePayment.state === 'failed' && 'Couldn’t look up the payment in Stripe just now.'}
           {stripePayment.state === 'none' && stripePayment.reason}
           {stripePayment.state === 'found' && (
             <>
               {stripePayment.paidBy ? `Paid as part of ${stripePayment.paidBy}’s card payment: ` : 'Card payment in Stripe: '}
-              <span className="break-all font-mono font-bold text-ink">{stripePayment.reference}</span>
+              <span className="break-all font-bold text-ink">{stripePayment.reference}</span>
               {' · '}
-              <a href={stripePayment.url} target="_blank" rel="noopener noreferrer" className="font-bold text-plum hover:underline">View in Stripe</a>
+              <a href={stripePayment.url} target="_blank" rel="noopener noreferrer" className={linkClass}>View in Stripe</a>
             </>
           )}
         </p>
@@ -258,100 +286,106 @@ export default function EventBookingsPage() {
     </>
   );
 
+  const clock = event && eventClock(event.startsAt, event.city?.name ?? '');
+  const friendOf = (b: Booking) => b.bookedBy && <>Friend of {b.bookedBy.member.name}</>;
+
   return (
-    <div>
-      <BackLink href={`/admin/events/${eventId}`}>Back to event</BackLink>
-      <h1 className="mb-1 text-2xl font-extrabold text-ink">Event bookings</h1>
-      <p className="mb-4 text-sm text-ink/60">
-        {loaded ? `${countOf(men, 'man', 'men')} · ${countOf(women, 'woman', 'women')} booked` : 'Loading bookings…'}
-        {loaded && !noCheckIn && checkedInCount > 0 && <span> · {checkedInCount} checked in</span>}
-        {unpaid > 0 && <span className="text-ink/40"> · {unpaid} unpaid ({unpaid === 1 ? 'it holds' : 'each holds'} its places for 10 minutes while its payment page is open)</span>}
-      </p>
+    <div className="flex flex-col gap-6">
+      <BackLink href={`/admin/events/${eventId}`} className="!-mb-2.5">Back to event</BackLink>
+      <TitleRow
+        title="Event bookings"
+        help={(
+          <>
+            {/* Which event: two may be on at once. */}
+            {event && clock && <>#{event.number} · {eventLabel(event)}&nbsp;· <span className="whitespace-nowrap">{clock.date({ weekday: 'short', day: 'numeric', month: 'short' })}, {clock.time}</span>{clock.note && ` (${clock.note})`}<br /></>}
+            {loaded && (
+              <>
+                <strong className="font-bold text-ink">{countOf(men, 'man', 'men')} · {countOf(women, 'woman', 'women')} booked{!noCheckIn && checkedInCount > 0 && ` · ${checkedInCount} checked in`}</strong>
+                {unpaid > 0 && <> · {unpaid}&nbsp;unpaid ({unpaid === 1 ? 'it holds' : 'each holds'} its places for 10 minutes while its payment page is open)</>}
+              </>
+            )}
+          </>
+        )}
+      />
 
-      {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
-      {notice && <p role="status" className="mb-4 text-sm font-medium text-ink">{notice}</p>}
+      {!loaded ? (loadFailed ? <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card> : <Loader label="Loading bookings…" />)
+        : bookings.length === 0 ? (
+          <NothingHere title="No bookings yet." action={event && event.status !== 'CANCELLED' && <ButtonLink href={`/admin/events/${eventId}/bookings/new`} size="card">Add a new booking</ButtonLink>} />
+        ) : (
+          <>
+            <SearchInput low value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a name or number" aria-label="Find a name or number" className="-mb-2 w-full max-w-[420px]" />
+            {q && shown.length === 0 && <p role="status" className="text-ink-soft">No booking matches “{find.trim()}”.</p>}
 
-      {loaded && bookings.length > 0 && (
-        <div className="mb-4 max-w-sm">
-          <Input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a name or number" aria-label="Find a name or number" />
-        </div>
-      )}
-      {loaded && q && shown.length === 0 && <p className="mb-4 text-sm text-ink/50">No booking matches “{find.trim()}”.</p>}
-
-      {phone ? (
-        // A phone: one card per booking, everything in view, big buttons.
-        <div className="space-y-3">
-          {!loaded && <Loader label="Loading bookings…" />}
-          {loaded && bookings.length === 0 && <p className="text-sm text-ink/50">No bookings yet.</p>}
-          {shown.map((b) => (
-            <div key={b.id} className="rounded-xl border border-ink/10 bg-white p-4">
-              <div className="flex items-start gap-3">
-                <span className="pt-0.5 font-mono text-sm text-ink/40">{String(b.badge).padStart(2, '0')}</span>
-                <div className="min-w-0 flex-1">
-                  <div className="font-bold text-ink">{b.member.name}</div>
-                  <div className="text-xs text-ink/50">
-                    {b.member.gender === 'MALE' ? 'M' : 'F'} · {calculateAge(new Date(b.member.dateOfBirth))}
-                    {b.bookedBy && <> · Friend of {b.bookedBy.member.name}</>}
-                  </div>
-                </div>
-                {b.checkedIn && <Badge>Checked in</Badge>}
-              </div>
-              <div className="mt-2 break-words text-sm text-ink/60">{contact(b)}</div>
-              <div className="mt-2 text-sm">{statusDetails(b, false)}</div>
-              {editingId === b.id ? (
-                <div className="mt-3 border-t border-ink/10 pt-3">{editForm(b)}</div>
-              ) : (
-                <div className="mt-3 flex gap-2">
-                  {canCheckIn(b) && (
-                    <Button onClick={() => checkIn(b)} disabled={checkingIn === b.id} loading={checkingIn === b.id} className="flex-1">
-                      {checkingIn === b.id ? 'Checking in…' : 'Check in'}
-                    </Button>
-                  )}
-                  <Button variant="ghost" onClick={() => startEdit(b)} className="flex-1">Edit</Button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-      <div className="overflow-hidden rounded-xl border border-ink/10 bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-cream/50 text-left text-xs font-bold uppercase text-ink/50">
-            <tr><th className="px-4 py-3">#</th><th className="px-4 py-3">Name</th><th className="px-4 py-3">M/F</th><th className="px-4 py-3">Age</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">Status</th><th className="px-4 py-3"></th></tr>
-          </thead>
-          <tbody>
-            {!loaded && <tr><td colSpan={7}><Loader label="Loading bookings…" /></td></tr>}
-            {loaded && bookings.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-center text-sm text-ink/50">No bookings yet.</td></tr>}
-            {shown.flatMap((b) => [
-              <tr key={b.id} className="border-t border-ink/5">
-                <td className="px-4 py-3 text-ink/40">{String(b.badge).padStart(2, '0')}</td>
-                <td className="px-4 py-3 font-bold text-ink">
-                  {b.member.name}
-                  {b.bookedBy && <span className="block text-xs font-normal text-ink/50">Friend of {b.bookedBy.member.name}</span>}
-                </td>
-                <td className="px-4 py-3 text-ink/60">{b.member.gender === 'MALE' ? 'M' : 'F'}</td>
-                <td className="px-4 py-3 text-ink/60">{calculateAge(new Date(b.member.dateOfBirth))}</td>
-                <td className="px-4 py-3 text-ink/60">{contact(b)}</td>
-                <td className="px-4 py-3">{statusDetails(b, true)}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-right">
-                  {canCheckIn(b) && (
-                    <Button onClick={() => checkIn(b)} disabled={checkingIn === b.id} loading={checkingIn === b.id} className="mr-3 !px-3 !py-1.5">
-                      {checkingIn === b.id ? 'Checking in…' : 'Check in'}
-                    </Button>
-                  )}
-                  <button onClick={() => startEdit(b)} className="text-sm font-bold text-plum hover:underline">Edit</button>
-                </td>
-              </tr>,
-              editingId === b.id ? (
-                <tr key={`${b.id}-edit`} className="border-t border-ink/5 bg-cream/40">
-                  <td colSpan={7} className="px-4 py-4">{editForm(b)}</td>
-                </tr>
-              ) : null,
-            ])}
-          </tbody>
-        </table>
-      </div>
-      )}
+            {shown.length > 0 && (asCards ? (
+              // A phone or a tablet: one card per booking, everything in view, big buttons.
+              <ul className="grid grid-cols-1 items-start gap-3.5 md:grid-cols-2">
+                {shown.map((b) => (
+                  <li key={b.id} className={`flex flex-col gap-3 rounded-admin border border-line p-4 text-ink-soft shadow-flat ${tone(b)}`}>
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 min-w-[40px] flex-none items-center justify-center rounded-full bg-lilac px-1.5 font-extrabold leading-none text-plum">{number(b)}</span>
+                      <div className="min-w-0 flex-1 break-words leading-[1.4]">
+                        <h2 className="text-title text-ink">{b.member.name}</h2>
+                        <p className="flex flex-wrap gap-x-4">{gender(b)} · {calculateAge(new Date(b.member.dateOfBirth))}{mobile(b)}</p>
+                        {b.bookedBy && <p>{friendOf(b)}</p>}
+                      </div>
+                    </div>
+                    {statusDetails(b)}
+                    <p className="flex leading-[1.4]">{email(b)}</p>
+                    {message(b)}
+                    {editingId === b.id
+                      ? <div className="border-t border-line pt-4">{editForm(b)}</div>
+                      : <div className="flex gap-2.5">{buttons(b)}</div>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <TableCard>
+                <table className="admin-table" aria-label="Bookings">
+                  <thead>
+                    <tr>
+                      <th scope="col" className="w-[6%]">#</th>
+                      <th scope="col" className="w-[26%]">Name and email</th>
+                      <th scope="col" className="w-[12%]">Mobile</th>
+                      <th scope="col" className="w-[8%]">Gender</th>
+                      <th scope="col" className="w-[5%]">Age</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" className="w-[19%] text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map((b) => (
+                      <Fragment key={b.id}>
+                        <tr className={tone(b)}>
+                          <td>{number(b)}</td>
+                          <th scope="row">
+                            <span className="flex flex-col items-start gap-0.5 break-words">
+                              <span className="font-bold text-ink">{b.member.name}</span>
+                              {b.bookedBy && <span>{friendOf(b)}</span>}
+                              {email(b)}
+                            </span>
+                          </th>
+                          <td>{mobile(b)}</td>
+                          <td>{gender(b)}</td>
+                          <td>{calculateAge(new Date(b.member.dateOfBirth))}</td>
+                          <td>{statusDetails(b)}</td>
+                          <td><div className="flex flex-wrap justify-end gap-2.5">{editingId !== b.id && buttons(b)}</div></td>
+                        </tr>
+                        {(editingId === b.id || said?.id === b.id) && (
+                          <tr className="bg-mist">
+                            <td colSpan={7} className="!px-6 !py-5">
+                              {editingId === b.id && editForm(b)}
+                              {said?.id === b.id && <div className={editingId === b.id ? 'mt-3' : ''}>{message(b)}</div>}
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </TableCard>
+            ))}
+          </>
+        )}
     </div>
   );
 }

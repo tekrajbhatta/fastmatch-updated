@@ -1,6 +1,7 @@
 'use client';
 
-import { Card, Field, Input, Select } from '@/components/ui';
+import { Field, Input, Select, Tick } from '@/components/ui';
+import { PasswordInput } from '@/components/site/form';
 import { AU_MOBILE_MESSAGE } from '@/lib/mobile';
 
 /** A new member's details, as both of the admin's "Add member" forms collect them. */
@@ -24,8 +25,9 @@ const CONFIRMATION_HELP: Record<string, string> = {
 };
 
 /**
- * The "Member details" card of an event's "Add a new member" and the Members
- * page's "Add member" — one set of fields, so the two can't drift apart.
+ * The member's boxes of an event's "Add a new member" and the Members page's
+ * "Add member" — one set of them, so the two can't drift apart. Two to a line
+ * where the form is wide enough.
  */
 export default function NewMemberFields({ form, set, cities, confirmationNote }: {
   form: NewMemberForm;
@@ -35,19 +37,20 @@ export default function NewMemberFields({ form, set, cities, confirmationNote }:
   confirmationNote?: string;
 }) {
   return (
-    <Card className="mb-4">
-      <h2 className="mb-3 font-extrabold text-ink">Member details</h2>
-      <Field label="Full name"><Input required value={form.name} onChange={(e) => set({ name: e.target.value })} /></Field>
-      {/* autoComplete off / new-password: otherwise the browser offers the
-          ADMIN's own saved login for these two fields. */}
-      <Field label="Email"><Input type="email" required autoComplete="off" value={form.email} onChange={(e) => set({ email: e.target.value })} /></Field>
-      <Field label="Password">
-        <Input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => set({ password: e.target.value })} />
-        <p className="mt-1 text-xs text-ink/50">
+    <>
+      <div className="grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))]">
+        <Field label="Full name"><Input required value={form.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+        {/* autoComplete off / new-password: otherwise the browser offers the
+            ADMIN's own saved login for these two fields. */}
+        <Field label="Email"><Input type="email" required autoComplete="off" value={form.email} onChange={(e) => set({ email: e.target.value })} /></Field>
+      </div>
+      <Field label="Password" boxId="new-member-password">
+        <PasswordInput low id="new-member-password" required minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => set({ password: e.target.value })} />
+        <p className={HELP}>
           At least 8 characters. Give it to them yourself: it isn&apos;t emailed. They can log in with it, or choose their own (they&apos;re asked once, after logging in).
         </p>
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(min(max(180px,40%),100%),1fr))]">
         <Field label="Gender">
           <Select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>
             <option value="MALE">Male</option><option value="FEMALE">Female</option>
@@ -56,8 +59,6 @@ export default function NewMemberFields({ form, set, cities, confirmationNote }:
         <Field label="Date of birth">
           <Input type="date" required value={form.dateOfBirth} onChange={(e) => set({ dateOfBirth: e.target.value })} />
         </Field>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Mobile">
           <Input required autoComplete="off" placeholder="0412 345 678" title={AU_MOBILE_MESSAGE} value={form.mobile} onChange={(e) => set({ mobile: e.target.value })} />
         </Field>
@@ -68,32 +69,31 @@ export default function NewMemberFields({ form, set, cities, confirmationNote }:
           </Select>
         </Field>
       </div>
-      <Field label="Email/Phone confirmation">
-        <Select value={form.confirmation} onChange={(e) => set({ confirmation: e.target.value })}>
-          <option value="CONFIRMED">Confirmed</option>
-          <option value="EMAIL">Confirmed Email</option>
-          <option value="PHONE">Confirmed Phone</option>
-          <option value="UNCONFIRMED">Unconfirmed</option>
-        </Select>
-        <p className="mt-1 text-xs text-ink/50">
-          {CONFIRMATION_HELP[form.confirmation]} The terms are accepted for them.{confirmationNote ? ` ${confirmationNote}` : ''}
-        </p>
-      </Field>
-      <Field label="Preferred contact method">
-        <Select value={form.contactMethod} onChange={(e) => set({ contactMethod: e.target.value })}>
-          <option value="EMAIL_AND_SMS">Email and SMS</option>
-          <option value="EMAIL">Email</option>
-          <option value="SMS">SMS</option>
-          <option value="DO_NOT_CONTACT">Do not contact</option>
-        </Select>
-      </Field>
-      <label className="flex items-start gap-2 text-sm font-semibold text-ink">
-        <input type="checkbox" className="mt-0.5" checked={form.marketingOptIn} onChange={(e) => set({ marketingOptIn: e.target.checked })} />
-        <span>
-          Receive special offers
-          <span className="block text-xs font-normal text-ink/50">Only tick if they&apos;ve said yes. Blasts go only to members who opted in.</span>
-        </span>
-      </label>
-    </Card>
+      <div className="grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))]">
+        <Field label="Email/Phone confirmation">
+          <Select value={form.confirmation} onChange={(e) => set({ confirmation: e.target.value })}>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="EMAIL">Confirmed Email</option>
+            <option value="PHONE">Confirmed Phone</option>
+            <option value="UNCONFIRMED">Unconfirmed</option>
+          </Select>
+          <p className={HELP}>
+            {CONFIRMATION_HELP[form.confirmation]} The terms are accepted for them.{confirmationNote ? ` ${confirmationNote}` : ''}
+          </p>
+        </Field>
+        <Field label="Preferred contact method">
+          <Select value={form.contactMethod} onChange={(e) => set({ contactMethod: e.target.value })}>
+            <option value="EMAIL_AND_SMS">Email and SMS</option>
+            <option value="EMAIL">Email</option>
+            <option value="SMS">SMS</option>
+            <option value="DO_NOT_CONTACT">Do not contact</option>
+          </Select>
+        </Field>
+      </div>
+      <Tick checked={form.marketingOptIn} onChange={(e) => set({ marketingOptIn: e.target.checked })}
+        label="Receive special offers" hint="Only tick if they've said yes. Blasts go only to members who opted in." />
+    </>
   );
 }
+
+const HELP = 'mt-2 leading-[1.45] text-ink-soft';

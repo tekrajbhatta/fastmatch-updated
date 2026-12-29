@@ -3,12 +3,18 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button, Card, Field, Input, Select, Loader, BackLink } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Button, Card, Field, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
+import EventGone from '@/components/admin/EventGone';
+import PaidFields, { BLANK_PAID, type PaidForm } from '@/components/admin/PaidFields';
+import { useAdminEvent } from '@/components/admin/useAdminEvent';
+import { ButtonLink, linkClass } from '@/components/site/button';
+import { FormError, Notice, SearchInput } from '@/components/site/form';
+import { LoadingNote } from '@/components/site/layout';
 import { calculateAge } from '@/lib/age';
 import { venueLineWithCity } from '@/lib/venue';
+import { NETWORK_ERROR } from '@/lib/networkError';
 import { eventClock } from '@/lib/timezone';
-import { PAYMENT_METHODS } from '@/lib/paymentMethod';
-import { Spinner } from '@/components/Spinner';
 
 interface EventSummary {
   id: string; name: string; startsAt: string; cost: string;
@@ -33,20 +39,20 @@ interface AddResult {
 export default function AddBookingPage() {
   const { eventId } = useParams<{ eventId: string }>();
   const router = useRouter();
-  const [event, setEvent] = useState<EventSummary | null>(null);
+  // Same default as the old admin: the ticket price, before any discount.
+  const { event, gone } = useAdminEvent<EventSummary>(eventId, (e) => setPaid((p) => ({ ...p, paidAmount: String(Number(e.cost)) })));
   const [bookedIds, setBookedIds] = useState<Set<string>>(new Set());
   const [otherStatus, setOtherStatus] = useState<Map<string, string>>(new Map());
 
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<MemberHit[]>([]);
   const [searching, setSearching] = useState(false);
+  // No answer: not the same as nobody by that name.
+  const [searchFailed, setSearchFailed] = useState(false);
   const latestQuery = useRef('');
 
   const [selected, setSelected] = useState<MemberHit[]>([]);
-  const [paymentMethod, setPaymentMethod] = useState<string>('CASH');
-  const [paidAmount, setPaidAmount] = useState('');
-  // On by default (Gil): most people are added at the door.
-  const [checkedIn, setCheckedIn] = useState(true);
+  const [paid, setPaid] = useState<PaidForm>(BLANK_PAID);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AddResult | null>(null);
@@ -57,34 +63,36 @@ export default function AddBookingPage() {
       // booking confirms that one; a cancelled or refunded one is reopened.
       setBookedIds(new Set(rows.filter((b) => b.status === 'CONFIRMED').map((b) => b.memberId)));
       setOtherStatus(new Map(rows.filter((b) => b.status !== 'CONFIRMED').map((b) => [b.memberId, b.status])));
-    });
+    }).catch(() => {});
   }
 
-  useEffect(() => {
-    fetch(`/api/admin/events/${eventId}`).then((r) => (r.ok ? r.json() : null)).then((e: EventSummary | null) => {
-      setEvent(e);
-      // Same default as the old admin: the ticket price, before any discount.
-      if (e) setPaidAmount(String(Number(e.cost)));
-    });
-    loadBooked();
-  }, [eventId]);
+  useEffect(() => { loadBooked(); }, [eventId]);
+
+  // All at once: left to the effect below, "not registered yet" could show
+  // for a moment before the search had even started.
+  function type(value: string) {
+    const enough = value.trim().length >= 2;
+    setQuery(value);
+    setSearchFailed(false);
+    setSearching(enough);
+    if (!enough) setHits([]);
+  }
 
   // Debounced search. Anything older than the latest keystroke is dropped
   // when it lands, so a slow early request can't overwrite newer results.
   useEffect(() => {
     const q = query.trim();
     latestQuery.current = q;
-    if (q.length < 2) { setHits([]); setSearching(false); return; }
-    setSearching(true);
+    if (q.length < 2) return;
     const timer = setTimeout(() => {
       fetch(`/api/admin/members?search=${encodeURIComponent(q)}`)
-        .then((r) => r.json())
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then((data) => {
           if (latestQuery.current !== q) return;
           setHits(Array.isArray(data.members) ? data.members : []);
           setSearching(false);
         })
-        .catch(() => { if (latestQuery.current === q) setSearching(false); });
+        .catch(() => { if (latestQuery.current === q) { setSearching(false); setSearchFailed(true); } });
     }, 300);
     return () => clearTimeout(timer);
   }, [query]);
@@ -102,10 +110,11 @@ export default function AddBookingPage() {
     const res = await fetch(`/api/admin/events/${eventId}/bookings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ memberIds: selected.map((m) => m.id), paymentMethod, paidAmount: Number(paidAmount || 0), checkedIn }),
-    });
-    const data = await res.json().catch(() => ({}));
+      body: JSON.stringify({ memberIds: selected.map((m) => m.id), paymentMethod: paid.paymentMethod, paidAmount: Number(paid.paidAmount || 0), checkedIn: paid.checkedIn }),
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
     setSubmitting(false);
+    if (!res) { setError(NETWORK_ERROR); return; }
     if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Could not add those bookings.'); return; }
 
     const r = data as AddResult;
@@ -122,171 +131,148 @@ export default function AddBookingPage() {
     loadBooked();
   }
 
-  if (!event) return <Loader />;
+  if (!event) return gone ? <EventGone why={gone} /> : <Loader />;
+
+  const back = <BackLink href={`/admin/events/${eventId}`} className="!-mb-2.5">Back to event</BackLink>;
+  // On the event city's clock, as it's advertised.
+  const clock = eventClock(event.startsAt, event.city.name);
+  const which = (
+    <>
+      {event.name}&nbsp;· {venueLineWithCity(event.venue, event.city.name)}&nbsp;·{' '}
+      <span className="whitespace-nowrap">{clock.date({ weekday: 'short', day: 'numeric', month: 'short' })}, {clock.time}</span>{clock.note && ` (${clock.note})`}
+    </>
+  );
   // Nobody can be booked into a cancelled event (the server refuses too).
   if (event.status === 'CANCELLED') {
     return (
-      <div className="mx-auto max-w-2xl">
-        <BackLink href={`/admin/events/${eventId}`}>Back to event</BackLink>
-        <h1 className="mb-1 text-2xl font-extrabold text-ink">Add a new booking</h1>
-        <Card><p className="text-sm text-ink/70">This event was cancelled, so nobody can be booked into it.</p></Card>
+      <div className="flex flex-col gap-6">
+        {back}
+        <TitleRow title="Add a new booking" help={which} />
+        <Notice tone="bad"><p className="font-bold">This event was cancelled, so nobody can be booked into it.</p></Notice>
       </div>
     );
   }
 
-  // On the event city's clock, as it's advertised.
-  const clock = eventClock(event.startsAt, event.city.name);
   const selMen = selected.filter((m) => m.gender === 'MALE').length;
   const selWomen = selected.length - selMen;
+  const q = query.trim();
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <BackLink href={`/admin/events/${eventId}`}>Back to event</BackLink>
-      <h1 className="mb-1 text-2xl font-extrabold text-ink">Add a new booking</h1>
-      <p className="mb-1 text-sm text-ink/60">
-        {event.name} · {venueLineWithCity(event.venue, event.city.name)} ·{' '}
-        {clock.date({ weekday: 'short', day: 'numeric', month: 'short' })}, {clock.time}{clock.note && ` (${clock.note})`}
-      </p>
-      <p className="mb-6 text-sm text-ink/50">
-        Booked so far: {event.menBooked}/{event.maxMen} men · {event.womenBooked}/{event.maxWomen} women
-      </p>
+    <div className="flex flex-col gap-6">
+      {back}
+      <TitleRow
+        title="Add a new booking"
+        help={<>{which}<br />Booked so far: <strong className="font-bold text-ink">{event.menBooked} of {event.maxMen} men · {event.womenBooked} of {event.maxWomen} women</strong></>}
+      />
 
-      <Card className="mb-4">
-        <Field label="Find registered members">
-          <Input
-            autoFocus
-            autoComplete="off"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, email or mobile"
-          />
-        </Field>
+      <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
+        <section aria-label="Find members" className={FORM_PANEL}>
+          <Field label="Find registered members" boxId="find-members">
+            <SearchInput low id="find-members" autoFocus autoComplete="off" value={query} onChange={(e) => type(e.target.value)} placeholder="Name, email or mobile" />
+          </Field>
 
-        {query.trim().length > 0 && query.trim().length < 2 && (
-          <p className="text-sm text-ink/50">Keep typing…</p>
-        )}
-        {searching && <p role="status" className="flex items-center gap-2 text-sm text-ink/50"><Spinner className="h-4 w-4 text-plum" />Searching…</p>}
+          {q.length === 1 && <p className="text-ink-soft">Keep typing…</p>}
+          {searching && <LoadingNote>Searching…</LoadingNote>}
+          {searchFailed && <FormError>{NETWORK_ERROR}</FormError>}
 
-        {!searching && query.trim().length >= 2 && hits.length === 0 && (
-          <div className="rounded-lg bg-cream/60 p-3 text-sm">
-            <p className="font-bold text-ink">The member is not registered yet.</p>
-            <p className="mt-1 text-ink/60">
-              Nobody matches &ldquo;{query.trim()}&rdquo;.{' '}
-              <Link href={`/admin/events/${eventId}/members/new`} className="font-bold text-plum hover:underline">
-                Add them as a new member
-              </Link>{' '}
-              to register and book them in one step.
-            </p>
-          </div>
-        )}
+          {!searching && !searchFailed && q.length >= 2 && hits.length === 0 && (
+            <Notice>
+              <p className="font-bold text-ink">The member is not registered yet.</p>
+              <p className="mt-1">
+                Nobody matches &ldquo;{q}&rdquo;.{' '}
+                <Link href={`/admin/events/${eventId}/members/new`} className={linkClass}>Add them as a new member</Link>{' '}
+                to register and book them in one step.
+              </p>
+            </Notice>
+          )}
 
-        {!searching && hits.length > 0 && (
-          <ul className="max-h-80 divide-y divide-ink/5 overflow-y-auto rounded-lg border border-ink/10">
-            {hits.map((m) => {
-              const already = bookedIds.has(m.id);
-              return (
-                <li key={m.id}>
-                  <label className={`flex items-center gap-3 px-3 py-2.5 text-sm ${already ? 'cursor-not-allowed bg-ink/5 opacity-60' : 'cursor-pointer hover:bg-cream/40'}`}>
-                    <input type="checkbox" disabled={already} checked={already || isSelected(m.id)} onChange={() => toggle(m)} />
-                    <span className="min-w-0 flex-1">
-                      <span className="font-bold text-ink">{m.name}</span>
-                      <span className="ml-2 text-ink/50">
-                        {m.gender === 'MALE' ? 'M' : 'F'} · {calculateAge(new Date(m.dateOfBirth))}
-                        {m.city ? ` · ${m.city.name}` : ''}
+          {!searching && !searchFailed && hits.length > 0 && (
+            <ul className="max-h-[440px] overflow-y-auto rounded-tile border border-line">
+              {hits.map((m) => {
+                const already = bookedIds.has(m.id);
+                const other = otherStatus.get(m.id);
+                return (
+                  <li key={m.id} className="border-b border-line last:border-b-0">
+                    <label className={`flex min-h-[64px] items-center gap-3.5 px-4 py-3 leading-[1.4] text-ink-soft transition-colors ${already ? 'cursor-not-allowed bg-row-inactive' : 'cursor-pointer hover:bg-mist has-[:checked]:bg-lilac'}`}>
+                      <input type="checkbox" disabled={already} checked={already || isSelected(m.id)} onChange={() => toggle(m)} className="h-5 w-5 flex-none rounded focus-ring" />
+                      <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                        <span className="min-w-0 flex-[1_1_220px] [overflow-wrap:anywhere]">
+                          <span className="block"><span className="font-bold text-ink">{m.name}</span> · {m.gender === 'MALE' ? 'Male' : 'Female'} · {calculateAge(new Date(m.dateOfBirth))}{m.city ? ` · ${m.city.name}` : ''}</span>
+                          <span className="block">{m.email}</span>
+                          {m.mobile.trim() && <span className="block whitespace-nowrap">{m.mobile}</span>}
+                        </span>
+                        {already && <span className="font-bold">Already booked</span>}
+                        {!already && other === 'PENDING' && <span>Unpaid online booking: adding confirms it</span>}
+                        {!already && (other === 'CANCELLED' || other === 'REFUNDED') && <span>{other === 'CANCELLED' ? 'Cancelled' : 'Cancelled – refunded'}: adding reopens it</span>}
                       </span>
-                      <span className="block truncate text-xs text-ink/50">{m.email} · {m.mobile}</span>
-                    </span>
-                    {already && <span className="text-xs font-bold text-ink/50">Already booked</span>}
-                    {!already && otherStatus.get(m.id) === 'PENDING' && (
-                      <span className="text-right text-xs text-ink/50">Unpaid online booking:<br />adding confirms it</span>
-                    )}
-                    {!already && (otherStatus.get(m.id) === 'CANCELLED' || otherStatus.get(m.id) === 'REFUNDED') && (
-                      <span className="text-right text-xs text-ink/50">{otherStatus.get(m.id) === 'CANCELLED' ? 'Cancelled' : 'Cancelled – refunded'}:<br />adding reopens it</span>
-                    )}
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-      <Card className="mb-4">
-        <h2 className="mb-3 font-extrabold text-ink">
-          Selected{selected.length > 0 && <span className="font-semibold text-ink/50">: {selected.length} ({selMen} {selMen === 1 ? 'man' : 'men'}, {selWomen} {selWomen === 1 ? 'woman' : 'women'})</span>}
-        </h2>
-        {selected.length === 0 ? (
-          <p className="mb-4 text-sm text-ink/40">Nobody yet. Tick members in the search results above.</p>
-        ) : (
-          <div className="mb-4 flex flex-wrap gap-2">
-            {selected.map((m) => (
-              <span key={m.id} className="inline-flex items-center gap-1.5 rounded-full bg-plum/10 py-1 pl-3 pr-1.5 text-sm font-bold text-plum">
-                {m.name}
-                <button type="button" onClick={() => toggle(m)} aria-label={`Remove ${m.name}`} className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-plum/20">×</button>
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Payment status">
-            <Select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-              {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-            </Select>
-          </Field>
-          <Field label="Paid ($)">
-            <Input type="number" step="0.01" min="0" value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} />
-          </Field>
-        </div>
-        {paymentMethod === 'CARD' && (
-          <p className="mb-4 rounded-lg bg-cream/60 p-3 text-xs text-ink/70">
-            Card details aren&apos;t taken on this screen. Charge the card separately (e.g. in Stripe), then add the booking here.
-          </p>
-        )}
-        <label className="mb-4 flex items-start gap-2 text-sm font-semibold text-ink">
-          <input type="checkbox" className="mt-0.5" checked={checkedIn} onChange={(e) => setCheckedIn(e.target.checked)} />
-          <span>
-            Checked in
-            <span className="block text-xs font-normal text-ink/50">Untick if you&apos;re booking them in ahead of the night.</span>
-          </span>
-        </label>
-        <p className="mb-4 text-xs text-ink/50">
-          Applies to everyone selected. Each person is booked in as paid, emailed a booking confirmation, and can be
-          adjusted individually on the bookings page afterwards.
-        </p>
-
-        {error && <p className="mb-4 text-sm font-medium text-coral">{error}</p>}
-        <Button onClick={handleAdd} disabled={submitting || selected.length === 0} loading={submitting} className="w-full">
-          {submitting ? 'Adding…' : selected.length <= 1 ? 'Add booking' : `Add ${selected.length} bookings`}
-        </Button>
-      </Card>
-
-      {result && (
-        <Card className="mb-4">
-          {result.added.length > 0 && (
-            <div className="mb-3">
-              <p className="font-bold text-green-dark">Added {result.added.length}:</p>
-              <ul className="mt-1 list-inside list-disc text-sm text-ink/70">
-                {result.added.map((a) => (
-                  <li key={a.memberId}>
-                    {a.name} (badge #{a.badge})
-                    {!a.notified && <span className="text-coral">: confirmation email couldn&apos;t be sent, so let them know directly</span>}
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="selected-title" className={FORM_PANEL}>
+            <h2 id="selected-title" className="mb-3 text-h2-admin text-ink">
+              Selected{selected.length > 0 && <span className="font-semibold text-ink-soft">: {selected.length} ({selMen} {selMen === 1 ? 'man' : 'men'}, {selWomen} {selWomen === 1 ? 'woman' : 'women'})</span>}
+            </h2>
+            {selected.length === 0 ? (
+              <p className="mb-5 text-ink-soft">Nobody yet. Tick members in the search results.</p>
+            ) : (
+              <ul className="mb-5 flex flex-wrap gap-2">
+                {selected.map((m) => (
+                  <li key={m.id} className="inline-flex min-h-[44px] max-w-full items-center rounded-full bg-lilac pl-4 font-bold text-plum">
+                    <span className="min-w-0 break-words py-1.5 leading-tight">{m.name}</span>
+                    <button type="button" onClick={() => toggle(m)} aria-label={`Remove ${m.name}`} className="flex h-11 w-11 flex-none items-center justify-center rounded-full transition-colors hover:bg-lilac-deep focus-ring"><Icon name="close" size={16} strokeWidth={2.4} /></button>
                   </li>
                 ))}
               </ul>
+            )}
+
+            <PaidFields form={paid} set={(patch) => setPaid((p) => ({ ...p, ...patch }))} then="add the booking here" />
+            <p className="mb-5 leading-[1.45] text-ink-soft">
+              Applies to everyone selected. Each person is booked in as paid, emailed a booking confirmation, and can be
+              adjusted individually on the bookings page afterwards.
+            </p>
+
+            {error && <FormError className="mb-4">{error}</FormError>}
+            <Button type="button" onClick={handleAdd} disabled={submitting || selected.length === 0} loading={submitting} className="w-full">
+              {submitting ? 'Adding…' : selected.length <= 1 ? 'Add booking' : `Add ${selected.length} bookings`}
+            </Button>
+          </section>
+
+          {result && (
+            <div role="status">
+              <Card className="flex flex-col gap-4">
+                {result.added.length > 0 && (
+                  <div>
+                    <p className="font-bold text-moss">Added {result.added.length}:</p>
+                    <ul className="mt-1 list-outside list-disc space-y-1 break-words pl-5 leading-[1.45] text-ink-soft">
+                      {result.added.map((a) => (
+                        <li key={a.memberId}>
+                          {a.name} (badge #{a.badge})
+                          {!a.notified && <span className="font-semibold text-error">: confirmation email couldn&apos;t be sent, so let them know directly</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {result.skipped.length > 0 && (
+                  <div>
+                    <p className="font-bold text-error">Not added {result.skipped.length}:</p>
+                    <ul className="mt-1 list-outside list-disc space-y-1 break-words pl-5 leading-[1.45] text-ink-soft">
+                      {result.skipped.map((x) => <li key={x.memberId}>{x.name ?? 'Unknown member'}: {x.reason}</li>)}
+                    </ul>
+                  </div>
+                )}
+                <ButtonLink href={`/admin/events/${eventId}/bookings`} variant="secondary" size="card" className="self-start">View bookings</ButtonLink>
+              </Card>
             </div>
           )}
-          {result.skipped.length > 0 && (
-            <div className="mb-3">
-              <p className="font-bold text-coral">Not added {result.skipped.length}:</p>
-              <ul className="mt-1 list-inside list-disc text-sm text-ink/70">
-                {result.skipped.map((s) => <li key={s.memberId}>{s.name ?? 'Unknown member'}: {s.reason}</li>)}
-              </ul>
-            </div>
-          )}
-          <Link href={`/admin/events/${eventId}/bookings`} className="text-sm font-bold text-plum hover:underline">View bookings →</Link>
-        </Card>
-      )}
+        </div>
+      </div>
     </div>
   );
 }

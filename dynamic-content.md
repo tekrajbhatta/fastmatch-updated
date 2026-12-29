@@ -113,12 +113,15 @@ How speed dating works and About show nothing from the database.
 | `/privacy` | Google title and description | `PageSeo.metaTitle`, `PageSeo.metaDescription`, key `privacy` (SEO) | The same as the built-in wording | Fine as they are (PDF 232) | |
 | `/privacy` | Keywords | `PageSeo.keywords`, key `privacy` (SEO) | Fastmatch privacy policy, Fastmatch Australia | Empty. The page then has no keywords tag. | |
 
-## Admin: Dashboard, events
+## Admin: Dashboard, events, bookings
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
 |---|---|---|---|---|---|
 | `/admin/events`, `/admin/events/[event]` and its forms | The events themselves, their venue's photo and description | `Event`, `Venue`, `EventTheme`, `City` | As typed by Gil | See "Event cards" above. The three SEO boxes on Edit event: empty them, and the code's wording shows in grey. | |
 | `/admin` | "Coming up": the events of the next two days | `Event.number`, `Event.name`, `EventTheme.name`, `Event.startsAt`, `Venue.name`, `City.name`, and the bookings counted | "Speed dating, 28 to 48 years" | Nothing to type | |
+| `/admin/events/[event]/bookings`, `/bookings/new`, `/members/new` | Who's booked, how they paid, and the event's name, venue, price and places | `Booking`, `Member`, `Event`, `Venue`, `City` | As booked, or typed by staff | Nothing to type | |
+| `/admin/events/[event]/checkin-qr` | The event's name on the poster | `Event.name` | "28 to 48 years" | Nothing to type. The poster doesn't say what kind of event it is, as before. | |
+| `/admin/events/[event]/matches` | What members chose, and their matches | `Rating`, `Match`, `Member`, `EventTheme` | As members chose | Nothing to type | |
 
 ## Typed in the code, to keep in step
 
