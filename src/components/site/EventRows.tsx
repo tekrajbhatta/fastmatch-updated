@@ -38,7 +38,7 @@ export default function EventRows({ events, main = false, showCity, profileMatch
               <DateTile weekday={weekday} day={day} month={month} tone={e.bookedByMe ? 'lime' : 'lilac'} />
               <div className="flex min-w-0 flex-col gap-0.5 break-words">
                 <h3 className="text-card text-ink">
-                  <a href={e.path} aria-label={`View event: ${which}`} className="rounded-sm underline-offset-4 hover:underline focus-ring">{ages}</a>
+                  <a href={e.path} aria-label={`View event: ${which}`} className="tap-room rounded-sm underline-offset-4 hover:underline focus-ring">{ages}</a>
                 </h3>
                 <p className="leading-[1.4]">{type}<span className="max-lg:hidden"> · {clock}</span></p>
                 <p className="flex items-start gap-2 leading-[1.45] lg:hidden">

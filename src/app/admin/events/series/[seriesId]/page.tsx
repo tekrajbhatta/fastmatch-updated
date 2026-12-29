@@ -136,7 +136,7 @@ export default function SeriesPage() {
               {!loaded && <tr><td colSpan={5}><Loader label="Loading the series…" /></td></tr>}
               {events.map((e) => (
                 <tr key={e.id} className={checked.has(e.id) ? 'bg-row-confirmed' : ''}>
-                  <td className="!py-0 max-sm:!pl-4"><Tick checked={checked.has(e.id)} onChange={() => toggle(e.id)} label={<span className="sr-only">Event #{e.number}</span>} /></td>
+                  <td className="!py-0 max-sm:!pl-4"><Tick checked={checked.has(e.id)} onChange={() => toggle(e.id)} label={<span className="sr-only">Event #{e.number}</span>} className="min-w-[44px]" /></td>
                   <td className="max-sm:hidden">#{e.number}</td>
                   <th scope="row">
                     <span className="font-bold text-ink"><EventWhen startsAt={e.startsAt} city={e.city?.name} /></span>

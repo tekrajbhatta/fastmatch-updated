@@ -94,7 +94,7 @@ export default function EditProfilePage() {
           {/* Side by side when there's room, as on sign up. */}
           <div className="flex flex-wrap gap-x-4 gap-y-[22px]">
             <Field label="Mobile" className="flex-[1_1_200px]">
-              <TextInput required autoComplete="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+              <TextInput required autoComplete="tel" inputMode="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
             </Field>
             {/* Your age on the site — for suggested events and age ranges — is
                 worked out from this, so it's always current. */}

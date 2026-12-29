@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <DonePage problem title="We couldn't find that page" text="The link may be old, or the page may have moved.">
       <ButtonLink href="/events" block>See all events</ButtonLink>
-      <Link href="/" className={`${linkClass} self-center text-base`}>Go to the home page</Link>
+      <Link href="/" className={`${linkClass} tap-room self-center text-base`}>Go to the home page</Link>
     </DonePage>
   );
 }

@@ -143,7 +143,7 @@ function CompleteSignupInner() {
         ) : (
           <>
             <ButtonLink href="/register" block>Sign up for free</ButtonLink>
-            <Link href="/login" className={`${linkClass} self-center text-base`}>Already a member? Log in</Link>
+            <Link href="/login" className={`${linkClass} tap-room self-center text-base`}>Already a member? Log in</Link>
           </>
         )}
       </DonePage>

@@ -62,8 +62,8 @@ export default function MemberFeedbackPage() {
                 <Card>
                   <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 leading-[1.45] text-ink-soft">
                     <div className="min-w-0">
-                      <h2 className="break-words text-title"><Link href={`/admin/members/${f.member.id}`} className={linkClass}>{f.member.name}</Link></h2>
-                      <p className="mt-1 [overflow-wrap:anywhere]"><a href={`mailto:${f.member.email}`} className="rounded-sm underline-offset-4 hover:text-violet hover:underline focus-ring">{f.member.email}</a>{f.member.mobile && <> · <span className="whitespace-nowrap">{f.member.mobile}</span></>}</p>
+                      <h2 className="break-words text-title"><Link href={`/admin/members/${f.member.id}`} className={`${linkClass} tap-room [--tap-down:0px] [--tap-up:16px]`}>{f.member.name}</Link></h2>
+                      <p className="mt-1 [overflow-wrap:anywhere]"><a href={`mailto:${f.member.email}`} className="tap-room rounded-sm underline-offset-4 [--tap-down:14px] [--tap-up:2px] hover:text-violet hover:underline focus-ring">{f.member.email}</a>{f.member.mobile && <> · <span className="whitespace-nowrap">{f.member.mobile}</span></>}</p>
                     </div>
                     <p className="whitespace-nowrap">
                       {new Date(f.createdAt).toLocaleString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}

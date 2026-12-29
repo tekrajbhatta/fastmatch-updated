@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { FormCard, FormTitle, SentCard, SplitLayout } from '@/components/site/layout';
 import { Button, ButtonLink } from '@/components/site/button';
+import EmailText from '@/components/site/EmailText';
 import { Field, FormError, RadioCards, TextInput } from '@/components/site/form';
 import { FRIENDS_PHOTO } from '@/components/site/photos';
 import SessionExpired from '@/components/site/SessionExpired';
@@ -101,7 +102,7 @@ export default function TellAFriendPage() {
         // Never "Invitation sent": someone who's a member already gets none, and that's not ours to tell.
         <SentCard id="sent" title="Thanks!">
           <p>
-            If {sent.name} (<span className="[overflow-wrap:anywhere]">{sent.email}</span>) isn&apos;t with FastMatch yet, we&apos;ve emailed them an invitation to join.
+            If {sent.name} (<EmailText>{sent.email}</EmailText>) isn&apos;t with FastMatch yet, we&apos;ve emailed them an invitation to join.
           </p>
           <Button type="button" variant="secondary" size="section" onClick={() => setSent(null)}>Tell another friend</Button>
         </SentCard>

@@ -8,6 +8,7 @@ import Modal from '@/components/Modal';
 import { Container, DetailRow, DonePage, FormCard, MessagePage, PageLoader, SplitLayout } from '@/components/site/layout';
 import { FormError, Notice } from '@/components/site/form';
 import { Button, ButtonLink, linkClass, wordButtonClass } from '@/components/site/button';
+import EmailText from '@/components/site/EmailText';
 import LoadFailed from '@/components/site/LoadFailed';
 import { LOGIN_PHOTO } from '@/components/site/photos';
 import { eventClock } from '@/lib/timezone';
@@ -310,7 +311,7 @@ export default function CheckinPage() {
               {error !== NETWORK_ERROR && (
                 <p className="mt-1 font-normal leading-[1.45] text-ink-soft">
                   Checking in needs a confirmed booking on the account you&apos;re signed in as
-                  (<span className="[overflow-wrap:anywhere]">{me.email}</span>). If that isn&apos;t you,{' '}
+                  (<EmailText>{me.email}</EmailText>). If that isn&apos;t you,{' '}
                   <Link href={`/login?next=${encodeURIComponent(`/events/${eventId}/checkin`)}`} className={linkClass}>
                     log in as the right member
                   </Link>.

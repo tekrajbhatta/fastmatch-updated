@@ -398,7 +398,7 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
               <div role="status" className="flex flex-col gap-1.5 rounded-tile bg-lilac px-5 py-4 text-center text-ink-soft">
                 <p className="text-[19px] font-extrabold text-ink">Not your age group</p>
                 <p className="leading-normal">This event is for ages {event.ageMin} to {event.ageMax}. Here are the events for your age group.</p>
-                <Link href="/events" className={`${linkClass} mt-1 leading-normal`}>See events for your age group</Link>
+                <Link href="/events" className={`${linkClass} tap-room mt-1 leading-normal`}>See events for your age group</Link>
               </div>
             ) : (
               <Button onClick={handleBook} disabled={booking || soldOut || checkingCode} loading={booking} block wrap>

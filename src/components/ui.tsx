@@ -175,7 +175,7 @@ export function CountPill({ children }: { children: number }) {
 // A row's name is a link where it opens something.
 export const ROWS = 'divide-y divide-line rounded-admin border border-line bg-white leading-[1.45] text-ink-soft shadow-flat';
 export const ROW = 'flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-5 py-3.5 sm:px-6';
-export const ROW_NAME = 'min-w-0 break-words rounded-sm font-bold text-ink underline-offset-4 hover:text-violet hover:underline focus-ring';
+export const ROW_NAME = 'tap-room min-w-0 break-words rounded-sm font-bold text-ink underline-offset-4 hover:text-violet hover:underline focus-ring';
 
 /** A figure and what it counts, with an icon: a few side by side above a list. `children` go under it (a bar, say). */
 export function Figure({ icon, value, label, children }: { icon: IconName; value: ReactNode; label: ReactNode; children?: ReactNode }) {

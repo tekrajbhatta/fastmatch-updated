@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
   // address must match EMAIL_FROM_ADDRESS on the server.
   const senderNote = (
     <Notice>
-      The email comes from FastMatch <span className="inline-block max-w-full [overflow-wrap:anywhere]">(no-reply@mg.fastmatch.com.au).</span>{' '}
+      The email comes from FastMatch <span className="inline-block max-w-full"><span className="whitespace-nowrap">(no-reply@</span><wbr />mg.fastmatch.com.au).</span>{' '}
       <strong className="text-ink">We never ask for your password by email.</strong>
     </Notice>
   );

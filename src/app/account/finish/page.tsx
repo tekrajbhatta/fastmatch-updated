@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { DonePage, SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
+import EmailText from '@/components/site/EmailText';
 import { FormError, Notice } from '@/components/site/form';
 import ResendConfirmation from '@/components/ResendConfirmation';
 import LoadFailed from '@/components/site/LoadFailed';
@@ -102,7 +103,7 @@ function FinishSetupInner() {
         )}
         {steps.includes('email') && (
           <Step title="Confirm your email address">
-            <p>Click the link in the email we sent to <span className="[overflow-wrap:anywhere]">{me.email}</span>, or get a new one:</p>
+            <p>Click the link in the email we sent to <EmailText>{me.email}</EmailText>, or get a new one:</p>
             <ResendConfirmation />
           </Step>
         )}
@@ -129,7 +130,7 @@ function FinishSetupInner() {
             <Button onClick={acceptTerms} disabled={accepting} loading={accepting} block wrap>I agree to the Terms &amp; Privacy Policy</Button>
           </Step>
         )}
-        <a href={next} className={`${linkClass} self-center text-base`}>Skip for now</a>
+        <a href={next} className={`${linkClass} tap-room self-center text-base`}>Skip for now</a>
       </FormCard>
     </SplitLayout>
   );

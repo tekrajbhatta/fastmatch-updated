@@ -55,6 +55,19 @@
     outline-offset: 2px;
   }
 
+  /* Room for a finger (44px) round a link on a line of its own. Nothing
+     moves. --tap-up and --tap-down: less of it where another link is near. */
+  @media (pointer: coarse) {
+    .tap-room {
+      position: relative;
+    }
+    .tap-room::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--tap-up, 11px)) -8px calc(-1 * var(--tap-down, 11px));
+    }
+  }
+
   /* A card or choice that can be clicked: a violet edge with a soft halo. */
   .hover-card {
     transition: border-color 150ms, box-shadow 150ms;

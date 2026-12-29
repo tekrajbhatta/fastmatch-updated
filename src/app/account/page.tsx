@@ -7,6 +7,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import ResendConfirmation from '@/components/ResendConfirmation';
 import BookedTicket, { type BookedEvent } from '@/components/site/BookedTicket';
 import { Button, ButtonLink } from '@/components/site/button';
+import EmailText from '@/components/site/EmailText';
 import { AllEventsLink } from '@/components/site/EventGrid';
 import { FormError, Notice } from '@/components/site/form';
 import KeepPlace from '@/components/site/KeepPlace';
@@ -98,7 +99,7 @@ export default function AccountPage() {
               </span>
               <div className="min-w-0">
                 <p className="break-words text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink">{me.name}</p>
-                <p className="leading-[1.55] text-ink-soft [overflow-wrap:anywhere]">{me.email}</p>
+                <p className="leading-[1.55] text-ink-soft"><EmailText>{me.email}</EmailText></p>
               </div>
             </div>
             {/* Confirmation status at a glance; what isn't confirmed is explained beside it. */}

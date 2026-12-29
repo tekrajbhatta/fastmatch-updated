@@ -12,7 +12,7 @@ export default function ErrorPage() {
     <DonePage problem title="Something went wrong" text="Sorry, this page didn't load properly. Please try again in a moment.">
       <Button type="button" onClick={() => window.location.reload()} block>Try again</Button>
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/" className={`${linkClass} self-center text-base`}>Go to the home page</a>
+      <a href="/" className={`${linkClass} tap-room self-center text-base`}>Go to the home page</a>
     </DonePage>
   );
 }

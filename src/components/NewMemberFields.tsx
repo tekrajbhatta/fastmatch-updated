@@ -60,7 +60,7 @@ export default function NewMemberFields({ form, set, cities, confirmationNote }:
           <Input type="date" required value={form.dateOfBirth} onChange={(e) => set({ dateOfBirth: e.target.value })} />
         </Field>
         <Field label="Mobile">
-          <Input required autoComplete="off" placeholder="0412 345 678" title={AU_MOBILE_MESSAGE} value={form.mobile} onChange={(e) => set({ mobile: e.target.value })} />
+          <Input required autoComplete="off" inputMode="tel" placeholder="0412 345 678" title={AU_MOBILE_MESSAGE} value={form.mobile} onChange={(e) => set({ mobile: e.target.value })} />
         </Field>
         <Field label="Location">
           <Select required value={form.cityId} onChange={(e) => set({ cityId: e.target.value })}>

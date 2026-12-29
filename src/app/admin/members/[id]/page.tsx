@@ -188,7 +188,7 @@ export default function MemberDetailPage() {
               <Field label="Email"><Input type="email" required value={form.email} onChange={(e) => set({ email: e.target.value })} /></Field>
               <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                 {/* Required, unless the member has none yet (imported from the old site). */}
-                <Field label="Mobile"><Input required={!!member.mobile} title={AU_MOBILE_MESSAGE} value={form.mobile} onChange={(e) => set({ mobile: e.target.value })} /></Field>
+                <Field label="Mobile"><Input required={!!member.mobile} inputMode="tel" title={AU_MOBILE_MESSAGE} value={form.mobile} onChange={(e) => set({ mobile: e.target.value })} /></Field>
                 <Field label="City">
                   <Select value={form.cityId} onChange={(e) => set({ cityId: e.target.value })}>
                     {!form.cityId && <option value="">No city</option>}

@@ -46,7 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         text={<>You&apos;re logged in as {member.name}, and this page is only for the people who run FastMatch.</>}
       >
         <ButtonLink href="/events" block>See all events</ButtonLink>
-        <Link href="/account" className={`${linkClass} self-center text-base`}>My account</Link>
+        <Link href="/account" className={`${linkClass} tap-room self-center text-base`}>My account</Link>
       </DonePage>
     );
   }

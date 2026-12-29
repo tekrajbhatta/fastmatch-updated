@@ -20,7 +20,7 @@ export default async function GilOnly({ children }: { children: React.ReactNode 
       text="It isn't part of the franchise admin. Everything for your locations is in the menu above."
     >
       <ButtonLink href="/admin" block>Dashboard</ButtonLink>
-      <Link href="/admin/events" className={`${linkClass} self-center text-base`}>Events</Link>
+      <Link href="/admin/events" className={`${linkClass} tap-room self-center text-base`}>Events</Link>
     </DonePage>
   );
 }
