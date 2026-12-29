@@ -70,6 +70,15 @@ It uses the event card's fields above, and these:
 | `/account` | "Your next event" | The member's first coming booking, with the same fields as the ticket on Upcoming Events | | The addresses need their comma (PDF 115, 118) | |
 | `/account/edit-profile` | The list of cities | `City.name` | 18 cities | Fine as they are | |
 
+## Members: booking and check-in
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/events/…/checkin` | The event's name: over the title, on the number ticket, and when choosing is over | `EventTheme.name` and `Event.name`, as in the emails | "Speed dating, 29 to 45 years" | Nothing to type. "FREE SPEED DATING" shows in capitals on the ticket: see the event types above. | |
+| `/events/…/checkin` | Their number, and the names to choose from | `Booking.badge`, `Member.name` (first name and one letter) | "07", "Olivia B." | Nothing to type | |
+
+The booked page shows nothing from the database but the number of friends booked in.
+
 ## Members: Feedback
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |

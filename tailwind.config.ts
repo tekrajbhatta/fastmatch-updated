@@ -19,10 +19,6 @@ const config: Config = {
         // (redesign-progress.md); until a page's turn, its old classes show
         // the nearest new colour. Don't use these in new work. Each goes once
         // a search shows nothing uses it (batch 19 at the latest).
-        plum: { DEFAULT: C.plum, 50: C.mist, 100: C.lilac.DEFAULT, 200: C['on-plum'].DEFAULT, 700: C.violet.DEFAULT, 900: C.plum, 950: C.plum },
-        ink: { ...C.ink, 500: C.ink.soft, 600: C.ink.soft, 900: C.ink.DEFAULT },
-        error: { ...C.error, 100: C.error.soft, 700: C.error.DEFAULT },
-        match: { 300: C.lime.DEFAULT, 400: C.lime.DEFAULT },
         coral: { DEFAULT: C.error.DEFAULT, 600: C.violet.DEFAULT, 700: C.violet.hover },
         cream: { DEFAULT: C.lilac.DEFAULT, 50: '#FFFFFF', 100: C.mist },
         green: C.lime.DEFAULT,
@@ -31,8 +27,6 @@ const config: Config = {
       fontFamily: {
         // Plus Jakarta Sans, loaded with next/font in the root layout.
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        // The old headings' font: the same family now. Goes with the old names above.
-        display: ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
       // The design's type scale. Sizes with vw grow with the screen between
       // the phone and desktop designs. Nothing on the site is smaller than
@@ -60,13 +54,11 @@ const config: Config = {
         card: '24px',
         panel: '28px', // form panels, step cards, the booked-in ticket
         hero: '34px',
-        bubble: '28px', // old name for panel
       },
       boxShadow: {
         card: '0 1px 2px rgba(62, 10, 99, 0.12), 0 14px 36px rgba(62, 10, 99, 0.12)',
         flat: '0 1px 2px rgba(62, 10, 99, 0.12)', // the admin's cards
         float: '0 18px 44px rgba(22, 10, 36, 0.28)', // over a photo or the page
-        photo: '0 1px 2px rgba(62, 10, 99, 0.12), 0 14px 36px rgba(62, 10, 99, 0.12)', // old name for card
       },
       // Soft light in a page's top corner, over the colour set with it.
       backgroundImage: {

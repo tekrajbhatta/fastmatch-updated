@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 10 are done, and Gil's answers of 28 December are in. Next is batch 11.
+**Now:** batches 1 to 11 are done: every page visitors and members see. Gil's answers of 28 December are in. Next is batch 12, the first of the admin.
 
 ## Batches
 
@@ -24,7 +24,7 @@ Members
 - [x] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 74, 75, and 231 for My Match History.
 - [x] **9. Feedback, Tell A Friend** `/feedback`, `/tell-a-friend`. PDF 231.
 - [x] **10. My Account** `/account`, `/account/edit-profile`, `/account/change-password`, `/account/finish`, `/account/unsubscribe`.
-- [ ] **11. Booking and the night** the booking part of the event page, `/events/[event]/booked`, `/events/[event]/checkin` (check-in, rating, results). Looks and text only: no payment testing (answer 8).
+- [x] **11. Booking and the night** the booking part of the event page, `/events/[event]/booked`, `/events/[event]/checkin` (check-in, rating, results). Looks and text only: no payment testing (answer 8).
 
 Admin (Gil, and franchisees where marked F)
 - [ ] **12. Dashboard** `/admin` F, and the message for people who aren't staff. The header and menu were done in batch 1.
@@ -115,6 +115,11 @@ What the code does about refunds, for the wording:
 - My Account (batch 10): "Your next event", not the kit's "Your next night". The kit's "Unsubscribe" row switches at once; ours still opens the page with Gil's question (his Q16). What a member still has to do is a card of its own, "Before you can book events" (our words), above Settings. "Not confirmed" is amber, as red is for errors. Staff see the same page without the offers, and a franchisee without Edit profile, so batch 18 has nothing left to do there.
 - Someone imported without a mobile number is asked to add one on My Account, in the words of "Finish setting up your account". It said "We text a 6-digit code to ." before.
 - Edit profile, Change password, Event news and offers, and Finish setting up weren't drawn: the form at the right and a photo at the left, like Log in. "You're all set" is the one-message page.
+- After booking (batch 11): the kit's one-message page, for every answer the payment can give. It doesn't repeat the event's date and place, as before: the email and Upcoming Events have them.
+- Check-in and choosing (batch 11) weren't drawn. Before and while checking in it looks like Log in, with the event's name in the small words over the title. The list is headed "Choose your matches", the words on the button that leads there. The number is a plum ticket with a lime tile, as for a booked event.
+- The three answers in the pop-up look like radio buttons, as the kit asks, but are buttons: one tap answers and closes it, as before. With real radio buttons the arrow keys would answer at once. In the list they have My Match History's icons, and "Date" instead of "DATE".
+- Gil's words there are untouched, "tonight" and "Click" included.
+- "Upcoming events" as a button there is "See all events", the kit's name for that link.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -142,6 +147,9 @@ Small code changes the design needs. Each is reported in its batch.
 - After 7b: event cards load their page afresh, and `KeepPlace.tsx` keeps the place in the list (done).
 - 8: the member's first name in the greeting, from their own account. A member's bookings are asked for together with the events, not after them, so the page doesn't jump. `KeepPlace.tsx` keeps the place for every link on the page, and holds back Safari's own late scroll (done).
 - 10: the next booking on My Account, from the existing `/api/account/bookings`. Show and Hide on the password boxes, and `autoComplete` hints. With no connection, My Account and Event news and offers say so and offer Try again, where they said "Your session has expired"; Log out says so too, where it turned for good (done).
+- 11, the event's page: correcting the discount code or a friend's details takes the last refusal away. Without a connection the code's "Checking…" stayed for good, and nobody could book: now it says so and tries again by itself (done).
+- 11, check-in: without a connection the page said "Please log in", and "Checking in…" and "Submitting…" turned for good. Now it says so and can be tried again; what was chosen is kept in the phone, as before. "Your matches could not be submitted" stays on screen: the list refreshes itself every 25 seconds, and that used to clear it. Each step opens from its top (done).
+- 11, pop-ups: Tab stays inside every pop-up, as the kit asks. The rating pop-up is the shared `Modal.tsx` now, and its Tab rule came with it (done).
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
 ## Left out, waiting for Gil
@@ -259,7 +267,7 @@ From batch 6:
 
 | Piece | Where |
 |---|---|
-| A page that only tells you something: heart, title, a line, one button | `DonePage` in `src/components/site/layout.tsx`. `problem` for bad news. Use it for the booking confirmation (11), 404 and the error page (7). |
+| A page that only tells you something: heart, title, a line, one button | `DonePage` in `src/components/site/layout.tsx`. `problem` for bad news, `busy` for a spinner while something is checked. `text` can be several `<p>`. |
 | The photos beside the forms | `src/components/site/photos.ts` |
 
 From batch 7:
@@ -295,7 +303,7 @@ From batch 8:
 
 | Piece | Where |
 |---|---|
-| The plum ticket of an event the member is booked into, with check-in | `src/components/site/BookedTicket.tsx`. Use it on My Account (10) and after booking (11). |
+| The plum ticket of an event the member is booked into, with check-in | `src/components/site/BookedTicket.tsx` |
 | Events in rows | `src/components/site/EventRows.tsx` |
 | A card with two links (view, and book) | `bookHref` on `EventCard` |
 | A member's events, split by age, and their bookings | `src/components/site/useMemberEvents.ts` |
@@ -318,10 +326,16 @@ From batch 10:
 | The title's side as tall as the form's, without a photo | `fillIntro` on `SplitLayout` |
 | A status pill: lime, amber or lilac | `Status` in `src/app/account/page.tsx` |
 
+From batch 11:
+
+| Piece | Where |
+|---|---|
+| Someone's details in rows: "Mobile", and their number | `DetailRow` in `src/components/site/layout.tsx` |
+| A pop-up, for members too | `src/components/Modal.tsx` |
+
 ### Old names, to remove by batch 19
 
-- Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
-- `font-display`, `rounded-bubble`, `shadow-photo`, `DecorRing` (batch 11).
+- Colours: `coral`, `cream`, `green`, `green-dark`, in the admin only. The others, and `font-display`, `rounded-bubble`, `shadow-photo` and `DecorRing`, went in batch 11.
 - Photos `p2_couple_table.jpg` and `p3_greens_omar.jpg` in `public/photos`: no page uses them now, but look for them in the database (`Event.photoUrl`, blasts, ads) before deleting.
 
 ### Colours still typed in the code
@@ -335,8 +349,6 @@ From batch 10:
 - 13 and 16: at 768 px the events, members and venues tables scroll sideways.
 - 15 and 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
 - Admin pages still have small grey text and capitals in places. The kit's smallest text is 16 px.
-- 11: on an event's page, a booking error stays on screen after the member has corrected the discount code, until they press the button again. As on the old site.
-- 11: the check-in page where members choose has no main heading.
 - 16: on a member's page, long dates wrap oddly under "Events viewed".
 - Done, 28 December, with the user's yes: someone who logged in on the way to an event's **old** address got an empty page, and the browser asked for it again and again (on the live site too). Inside the site the page now shows "Loading…" and opens the current address with one full page load (`src/components/MoveOn.tsx`). Direct visits keep their permanent redirect. Check: `node late.cjs http://localhost:3102 moves`.
 
@@ -351,6 +363,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 11, 29 December 2026.** The booked page and check-in, in every state, and the last details of the booking panel. Every word of the old pages is still there (compared by script), except the names of two buttons. In the private database a made-up member checked in, chose, sent, changed their mind and sent again, and met midnight and results worked out early: saved as before. No payment was tested, and nothing in the payment, booking or check-in code on the server changed. The Meta Pixel says the same after a booking as the old site, word for word, and stays silent on check-in. All 884 tests pass. No change in the locked places.
 
 **Batch 10, 29 December 2026.** My Account, Edit profile, Change password, Event news and offers, and Finish setting up your account, in every state, for members and staff. A made-up member changed everything for real in the private database, and it was saved as before. All 884 tests pass. The Meta Pixel stays silent on all of them. No change in the locked places.
 

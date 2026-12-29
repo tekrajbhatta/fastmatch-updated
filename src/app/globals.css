@@ -51,7 +51,7 @@
     outline-offset: 2px;
   }
   .focus-ring-on-lime:focus-visible {
-    outline: 3px solid theme('colors.plum.DEFAULT');
+    outline: 3px solid theme('colors.plum');
     outline-offset: 2px;
   }
 

@@ -34,12 +34,6 @@ export function Container({ children, className = '' }: { children: ReactNode; c
   return <div className={`mx-auto w-full max-w-[1440px] px-[clamp(20px,5.5vw,80px)] ${className}`}>{children}</div>;
 }
 
-/** Decorative outline circle for the old plum panels (gone once the booking
-    and check-in pages are rebuilt: batch 11). */
-export function DecorRing({ className = '' }: { className?: string }) {
-  return <div aria-hidden="true" className={`pointer-events-none absolute aspect-square rounded-full border-2 border-match-400 ${className}`} />;
-}
-
 /** The small violet words in capitals above a heading. */
 export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <p className={`text-base font-extrabold uppercase leading-tight tracking-[0.07em] text-violet ${className}`}>{children}</p>;
@@ -126,8 +120,8 @@ export function SplitLayout({
         <div className="flex min-w-0 flex-[1_1_440px] flex-col">
           <div className={`flex flex-col gap-5 ${photo || fillIntro ? 'flex-1' : ''} ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
             {back && <BackLink {...back} />}
-            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-            <h1 className={`${largeTitle ? 'text-h1-lg' : 'text-h1'} text-balance text-ink`}>{title}</h1>
+            {eyebrow && <Eyebrow className="break-words">{eyebrow}</Eyebrow>}
+            <h1 className={`${largeTitle ? 'text-h1-lg' : 'text-h1'} text-balance break-words text-ink`}>{title}</h1>
             {lead && <p className="max-w-[28em] text-intro text-ink-soft">{lead}</p>}
             {intro}
             {photo && (
@@ -149,6 +143,16 @@ export function FormCard({ children, className = '' }: { children: ReactNode; cl
   return (
     <div className={`flex w-full flex-col gap-[22px] rounded-panel border border-line bg-white p-[clamp(24px,3vw,40px)] shadow-card ${className}`}>
       {children}
+    </div>
+  );
+}
+
+/** One of a member's details, in a <dl className="divide-y divide-line">: "Mobile", and their number at the right. */
+export function DetailRow({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4 py-2.5 leading-[1.45]">
+      <dt className="flex-none text-ink-soft">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-bold text-ink">{value}</dd>
     </div>
   );
 }
@@ -190,17 +194,20 @@ export function MessagePage({ children }: { children: ReactNode }) {
 
 /**
  * MessagePage with the heart, for the end of something: an email confirmed, a
- * mobile confirmed, a link that didn't work. `title` and `text` say what
- * happened (read out at once when it's a `problem`), and `children` is the one
- * button, with a smaller link under it at most.
+ * booking confirmed, a link that didn't work. `title` and `text` say what
+ * happened (read out at once when it's a `problem`); `text` is a sentence or
+ * two, or several <p>. `children` is the one button, with a smaller link under
+ * it at most. `busy`: still being checked, so a spinner in the heart's place.
  */
-export function DonePage({ title, text, problem = false, children }: { title: ReactNode; text?: ReactNode; problem?: boolean; children?: ReactNode }) {
+export function DonePage({ title, text, problem = false, busy = false, children }: {
+  title: ReactNode; text?: ReactNode; problem?: boolean; busy?: boolean; children?: ReactNode;
+}) {
   return (
     <MessagePage>
       <div role={problem ? 'alert' : 'status'} className="flex flex-col items-center gap-4">
-        <Image src="/brand/fastmatch-heart.svg" alt="" width={46} height={54} />
+        {busy ? <Spinner className="h-[54px] w-[54px] text-violet" /> : <Image src="/brand/fastmatch-heart.svg" alt="" width={46} height={54} />}
         <h1 className="text-panel text-balance text-ink [overflow-wrap:anywhere]">{title}</h1>
-        {text && <p className="text-balance text-[17px] leading-[1.55] text-ink-soft">{text}</p>}
+        {text && <div className="space-y-3 text-balance text-[17px] leading-[1.55] text-ink-soft">{text}</div>}
       </div>
       {children}
     </MessagePage>

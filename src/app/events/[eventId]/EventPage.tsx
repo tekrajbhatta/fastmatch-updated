@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BottomBar, Card, Container, MessagePage, PageLoader } from '@/components/site/layout';
+import { BottomBar, Card, Container, DetailRow, MessagePage, PageLoader } from '@/components/site/layout';
 import { Field, FieldError, FormError, FormSuccess, Notice, SelectInput, TextInput } from '@/components/site/form';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
 import EventDetails, { VisitorNotes } from '@/components/site/EventDetails';
@@ -90,7 +90,6 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [checkingCode, setCheckingCode] = useState(false);
-  const latestCode = useRef('');
 
   // Friends are kept per gender so changing one count never wipes what was
   // typed for the other; they're flattened men-first for checks and the API.
@@ -152,22 +151,27 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
   // summary shows the discount — or "promotion already used" — before they pay.
   useEffect(() => {
     const code = discountCode.trim();
-    latestCode.current = code;
     setCoupon(null);
     setCouponError(null);
     if (!code || !me || !event?.fastmatchDiscounts) { setCheckingCode(false); return; }
-    setCheckingCode(true);
-    const timer = setTimeout(async () => {
+    let stopped = false;
+    async function check() {
       const res = await fetch(`/api/events/${eventId}/discount`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (latestCode.current !== code) return;
+      }).catch(() => null);
+      const data = await res?.json().catch(() => ({}));
+      if (stopped) return;
       setCheckingCode(false);
+      // Without a connection it said "Checking…" for good, and nobody could
+      // book. Now it says so, and tries again until there's an answer.
+      if (!res) { setCouponError(NETWORK_ERROR); timer = setTimeout(check, 3000); return; }
+      setError((e) => (e === NETWORK_ERROR ? null : e));
+      setCouponError(res.ok ? null : typeof data.error === 'string' ? data.error : 'This discount code could not be checked.');
       if (res.ok) setCoupon(data);
-      else setCouponError(typeof data.error === 'string' ? data.error : 'This discount code could not be checked.');
-    }, 500);
-    return () => clearTimeout(timer);
+    }
+    setCheckingCode(true);
+    let timer = setTimeout(check, 500);
+    return () => { stopped = true; clearTimeout(timer); };
   }, [discountCode, me, event, eventId]);
 
   if (notFound) {
@@ -242,15 +246,19 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
       })
     : null;
 
+  // Correcting the code or a friend's details also clears why the last try
+  // was refused, which used to stay there until the button was pressed again.
   function setCount(g: FriendGender, n: number) {
     const resize = (prev: FriendForm[]) => (n > prev.length ? [...prev, ...Array.from({ length: n - prev.length }, blankFriend)] : prev.slice(0, n));
     if (g === 'MALE') setMales(resize); else setFemales(resize);
     setServerErrors([]);
+    setError(null);
   }
   function editFriend(g: FriendGender, i: number, patch: Partial<FriendForm>) {
     const apply = (prev: FriendForm[]) => prev.map((f, j) => (j === i ? { ...f, ...patch } : f));
     if (g === 'MALE') setMales(apply); else setFemales(apply);
     setServerErrors((errs) => errs.filter((e) => e.index !== flatIndex(g, i)));
+    setError(null);
   }
   const touch = (g: FriendGender, i: number, field: string) =>
     setTouched((t) => new Set(t).add(`${flatIndex(g, i)}-${field}`));
@@ -329,10 +337,10 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
                 <TextInput
                   id="discount-code"
                   value={discountCode}
-                  onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
+                  onChange={(e) => { setDiscountCode(e.target.value.toUpperCase()); setError(null); }}
                   autoComplete="off"
                   aria-describedby="discount-status"
-                  aria-invalid={couponError || coupon?.alreadyUsed ? true : undefined}
+                  aria-invalid={(couponError && couponError !== NETWORK_ERROR) || coupon?.alreadyUsed ? true : undefined}
                 />
                 {/* Room for one line, so the button below doesn't move. */}
                 <div id="discount-status" aria-live="polite" className={visitor ? 'min-h-[25px]' : ''}>
@@ -375,7 +383,7 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
               <div className="flex flex-col gap-3">
                 <FormSuccess>You&apos;re booked in for this event.</FormSuccess>
                 <CheckInAction eventId={event.id} cityName={event.city.name} state={nightState} opensAt={checkInWindow(event).opens}
-                  checkedIn={event.checkedIn} noMatches={event.noMatches} block />
+                  checkedIn={event.checkedIn} noMatches={event.noMatches} />
               </div>
             ) : closed ? (
               <p role="status" className="rounded-tile bg-lilac px-5 py-4 text-center text-[17px] font-bold leading-normal text-ink">
@@ -416,11 +424,11 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
               <h2 className={CARD_TITLE}>Please confirm your details</h2>
               <p className="mt-1 text-ink-soft">This is who we&apos;re booking in.</p>
               <dl className="mt-3 divide-y divide-line">
-                <Row label="Name" value={me.name} />
-                <Row label="Email" value={me.email} />
-                <Row label="Mobile" value={me.mobile} />
-                <Row label="Date of birth" value={new Date(me.dateOfBirth).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })} />
-                <Row label="Gender" value={me.gender === 'MALE' ? 'Male' : 'Female'} />
+                <DetailRow label="Name" value={me.name} />
+                <DetailRow label="Email" value={me.email} />
+                <DetailRow label="Mobile" value={me.mobile} />
+                <DetailRow label="Date of birth" value={new Date(me.dateOfBirth).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })} />
+                <DetailRow label="Gender" value={me.gender === 'MALE' ? 'Male' : 'Female'} />
               </dl>
               <p className="mt-3 leading-[1.55] text-ink-soft">
                 Something wrong? <Link href="/account/edit-profile" className={linkClass}>Update your details</Link> before booking.
@@ -536,12 +544,3 @@ const CLOSED_MESSAGE = {
 } as const;
 
 const CARD_TITLE = 'text-step text-balance text-ink';
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-4 py-2.5 leading-[1.45]">
-      <dt className="flex-none text-ink-soft">{label}</dt>
-      <dd className="min-w-0 break-words text-right font-bold text-ink">{value}</dd>
-    </div>
-  );
-}

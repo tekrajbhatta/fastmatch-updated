@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Container, DecorRing, BackLink, PageLoader } from '@/components/site/layout';
-import { Button, ButtonLink } from '@/components/site/button';
+import { DonePage } from '@/components/site/layout';
+import { Button, ButtonLink, linkClass } from '@/components/site/button';
 import { reportBookingPurchase } from '@/lib/metaPixel';
 
 /**
@@ -83,67 +83,79 @@ export default function BookedPage() {
     reportBookingPurchase(eventId).catch(() => {});
   }, [state, eventId]);
 
-  if (state === 'loading') return <Container><PageLoader>Checking your booking…</PageLoader></Container>;
+  // The panel stays where it is from one state to the next: only what it says changes.
+  if (state === 'loading') return <DonePage busy title="Checking your booking…" />;
 
-  return (
-    <Container className="py-[clamp(40px,6vw,88px)]">
-      <div className="mx-auto max-w-[640px]">
-        <BackLink href={`/events/${eventId}`} label="Back to event" className="mb-3" />
-      </div>
-      {/* The home page's closing panel, as a celebration. */}
-      <div className="relative mx-auto flex max-w-[640px] flex-col items-center gap-4 overflow-hidden rounded-[clamp(28px,3.3vw,48px)_clamp(28px,3.3vw,48px)_clamp(28px,3.3vw,48px)_10px] bg-plum-900 px-[clamp(24px,4.4vw,64px)] py-[clamp(40px,5vw,72px)] text-center">
-        <DecorRing className="-right-16 -top-20 w-[clamp(160px,20vw,240px)] opacity-60" />
-        {state === 'confirmed' && (
+  const eventHref = `/events/${eventId}`;
+  const backToEvent = <a href={eventHref} className={`${linkClass} self-center text-base`}>Back to event</a>;
+
+  if (state === 'waiting') {
+    return (
+      <DonePage busy title="Confirming your payment…" text="This usually takes a few seconds. Please keep this page open.">
+        {backToEvent}
+      </DonePage>
+    );
+  }
+
+  if (state === 'confirmed') {
+    return (
+      <DonePage
+        title="You're booked in!"
+        text={(
           <>
-            <span aria-hidden="true" className="relative flex h-16 w-16 items-center justify-center rounded-[32px_32px_32px_8px] bg-match-400 font-display text-3xl font-extrabold text-plum-900">✓</span>
-            <h1 className="relative font-display text-[clamp(34px,4vw,52px)] font-extrabold leading-[1.05] tracking-[-0.03em] text-white">You&apos;re booked in!</h1>
-            <p className="relative max-w-[460px] text-[17px] leading-normal text-plum-200 text-pretty">
+            <p>
+              A confirmation email is on its way.{' '}
               {noMatches
-                ? 'A confirmation email is on its way. See you at the event!'
-                : 'A confirmation email is on its way. On the day of the event, check in from an hour before the start: open the check-in link in that email, or scan the QR code at the venue.'}
+                ? 'See you at the event!'
+                : <>On the day of the event, check in from an hour before the start: open the <span className="whitespace-nowrap">check-in link</span> in that email, or scan the QR code at the venue.</>}
             </p>
             {friends && <FriendsNote {...friends} />}
           </>
         )}
-        {state === 'waiting' && (
-          <div role="status" className="relative flex flex-col items-center gap-4">
-            <span aria-hidden="true" className="h-12 w-12 animate-spin rounded-full border-4 border-plum-200/30 border-t-match-400" />
-            <h1 className="font-display text-[clamp(28px,3.4vw,44px)] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">Confirming your payment…</h1>
-            <p className="max-w-[460px] text-[17px] leading-normal text-plum-200 text-pretty">This usually takes a few seconds. Please keep this page open.</p>
-          </div>
+      >
+        <ButtonLink href={eventHref} fullLoad block>Back to event</ButtonLink>
+      </DonePage>
+    );
+  }
+
+  if (state === 'refunded' && refunded) {
+    return (
+      <DonePage
+        problem
+        title={refunded.reason === 'full' ? 'Sorry, this event filled up' : 'This event has been cancelled'}
+        text={(
+          <>
+            {refunded.reason === 'full'
+              ? 'Someone else took the last place while you were paying, so you haven’t been booked in.'
+              : 'It was cancelled as you were paying, so you haven’t been booked in.'}{' '}
+            {refunded.refunded
+              ? 'Your payment has been refunded to your card: depending on your bank, it can take 5 to 10 business days to show.'
+              : 'Your payment will be refunded to your card in full.'}{' '}
+            We&apos;ve emailed you the details.
+          </>
         )}
-        {state === 'refunded' && refunded && (
-          <div role="status" className="relative flex flex-col items-center gap-4">
-            <h1 className="font-display text-[clamp(28px,3.4vw,44px)] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">
-              {refunded.reason === 'full' ? 'Sorry, this event filled up' : 'This event has been cancelled'}
-            </h1>
-            <p className="max-w-[460px] text-[17px] leading-normal text-plum-200 text-pretty">
-              {refunded.reason === 'full'
-                ? 'Someone else took the last place while you were paying, so you haven’t been booked in.'
-                : 'It was cancelled as you were paying, so you haven’t been booked in.'}{' '}
-              {refunded.refunded
-                ? 'Your payment has been refunded to your card: depending on your bank, it can take 5 to 10 business days to show.'
-                : 'Your payment will be refunded to your card in full.'}{' '}
-              We&apos;ve emailed you the details.
-            </p>
-            <ButtonLink href="/events" onDark className="mt-2">See upcoming events</ButtonLink>
-          </div>
-        )}
-        {state === 'not-confirmed' && (
-          <div role="status" className="relative flex flex-col items-center gap-4">
-            <h1 className="font-display text-[clamp(28px,3.4vw,44px)] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">Your payment isn&apos;t confirmed yet</h1>
-            <p className="max-w-[460px] text-[17px] leading-normal text-plum-200 text-pretty">
-              If you completed the payment, please don&apos;t pay again: we&apos;ll email your confirmation as soon as it comes
-              through. If you didn&apos;t finish paying, you can book again from the event page. Questions? Email gil@fastmatch.com.au.
-            </p>
-            <div className="mt-2 flex flex-wrap justify-center gap-3">
-              <Button onClick={() => { setState('waiting'); setRound((n) => n + 1); }} onDark>Check again</Button>
-              <ButtonLink href={`/events/${eventId}`} onDark>Back to event</ButtonLink>
-            </div>
-          </div>
-        )}
-      </div>
-    </Container>
+      >
+        <ButtonLink href="/events" block>See all events</ButtonLink>
+        {backToEvent}
+      </DonePage>
+    );
+  }
+
+  return (
+    <DonePage
+      problem
+      title="Your payment isn't confirmed yet"
+      text={(
+        <>
+          If you completed the payment, please don&apos;t pay again: we&apos;ll email your confirmation as soon as it comes
+          through. If you didn&apos;t finish paying, you can book again from the event page. Questions? Email{' '}
+          <a href="mailto:gil@fastmatch.com.au" className={linkClass}>gil@fastmatch.com.au</a>.
+        </>
+      )}
+    >
+      <Button type="button" onClick={() => { setState('waiting'); setRound((n) => n + 1); }} block>Check again</Button>
+      {backToEvent}
+    </DonePage>
   );
 }
 
@@ -157,7 +169,7 @@ function FriendsNote({ booked, brought }: Friends) {
   const notAdded = brought != null ? Math.max(0, brought - booked) : 0;
   if (booked === 0 && notAdded === 0) return null;
   return (
-    <p className="relative max-w-[460px] text-[17px] leading-normal text-plum-200 text-pretty">
+    <p>
       {booked > 0 && bookedWho(booked, notAdded > 0)}
       {booked > 0 && notAdded > 0 && ' '}
       {notAdded > 0 && `We couldn’t add ${notAddedWho(notAdded, brought!)} to this booking: we’ve emailed you the details.`}
