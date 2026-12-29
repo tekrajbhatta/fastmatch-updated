@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FormCard, SplitLayout } from '@/components/site/layout';
-import { Button } from '@/components/site/button';
-import { Field, FormError, FormSuccess, SelectInput, TextArea } from '@/components/site/form';
+import Link from 'next/link';
+import { Icon } from '@/components/Icon';
+import { FormCard, FormTitle, SentCard, SplitLayout } from '@/components/site/layout';
+import { Button, linkClass } from '@/components/site/button';
+import { Field, FormError, Notice, SelectInput, TextArea } from '@/components/site/form';
+import { FEEDBACK_PHOTO } from '@/components/site/photos';
 import { formatEventForViewer } from '@/lib/timezone';
 import SessionExpired from '@/components/site/SessionExpired';
 
@@ -21,6 +24,11 @@ export default function FeedbackPage() {
   useEffect(() => {
     fetch('/api/feedback').then((r) => r.json()).then((d) => setEvents(Array.isArray(d) ? d : [])).catch(() => {});
   }, []);
+
+  // Once sent, the page is shorter: on a phone the thanks could be left above the screen.
+  useEffect(() => {
+    if (status === 'sent') document.getElementById('sent')?.scrollIntoView({ block: 'nearest' });
+  }, [status]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -45,19 +53,26 @@ export default function FeedbackPage() {
 
   return (
     <SplitLayout
+      eyebrow="We're listening"
       title="Feedback"
-      lead={<>At Fast Match we want to give you the best event experience possible, so we&apos;re always keen to hear your feedback.</>}
+      lead={<>At FastMatch we want to give you the best event experience possible, so we&apos;re always keen to hear your feedback.</>}
+      intro={(
+        <Notice icon="mail">
+          <strong className="text-ink">Need a reply?</strong> <Link href="/contact" className={linkClass}>Contact us</Link> and we&apos;ll get back to you.
+        </Notice>
+      )}
+      photo={FEEDBACK_PHOTO}
     >
-      <FormCard>
-        {needsLogin ? (
-          <SessionExpired next="/feedback" />
-        ) : status === 'sent' ? (
-          <>
-            <FormSuccess>Thanks, your feedback has been sent to the Fast Match team.</FormSuccess>
-            <Button variant="secondary" block onClick={() => { setMessage(''); setEventId(''); setStatus('idle'); }}>Send more feedback</Button>
-          </>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      {needsLogin ? (
+        <FormCard><SessionExpired next="/feedback" /></FormCard>
+      ) : status === 'sent' ? (
+        <SentCard id="sent" title="Thanks, your feedback has been sent to the FastMatch team.">
+          <Button type="button" variant="secondary" size="section" onClick={() => { setMessage(''); setEventId(''); setStatus('idle'); }}>Send more feedback</Button>
+        </SentCard>
+      ) : (
+        <FormCard className="flex-1">
+          <FormTitle>Tell us what you think</FormTitle>
+          <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-[22px]">
             <Field label="My feedback is about the event">
               <SelectInput value={eventId} onChange={(e) => setEventId(e.target.value)}>
                 <option value="">None (general comment)</option>
@@ -68,22 +83,23 @@ export default function FeedbackPage() {
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Your feedback">
+            <Field label="Your feedback" className="flex-1">
               <TextArea
                 required
-                rows={6}
+                rows={8}
                 maxLength={5000}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
+                className="min-h-[220px] flex-1"
               />
             </Field>
             {error && <FormError>{error}</FormError>}
-            <Button type="submit" disabled={status === 'sending' || !message.trim()} loading={status === 'sending'} block className="mt-1">
-              {status === 'sending' ? 'Sending…' : 'Submit my feedback'}
+            <Button type="submit" disabled={status === 'sending' || !message.trim()} loading={status === 'sending'} block>
+              {status === 'sending' ? 'Sending…' : <>Send feedback<Icon name="arrow-right" size={20} strokeWidth={2.2} /></>}
             </Button>
           </form>
-        )}
-      </FormCard>
+        </FormCard>
+      )}
     </SplitLayout>
   );
 }

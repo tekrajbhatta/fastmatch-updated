@@ -5,7 +5,7 @@ import {
   type InputHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react';
 import { CONTROL, SELECT } from '@/components/controlClass';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { useKeepTyped } from '@/components/site/useKeepTyped';
 
 // Form controls for the member-facing site. Admin has its own, a little
@@ -181,10 +181,10 @@ export function FormSuccess({ children, className = '' }: { children: ReactNode;
 
 /** A neutral heads-up box (e.g. "please accept the terms"). Put the words
     that matter most in bold ink. `className` lays out what's inside. */
-export function Notice({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Notice({ children, icon = 'info', className = '' }: { children: ReactNode; icon?: IconName; className?: string }) {
   return (
     <div className="flex items-start gap-2.5 rounded-tile bg-lilac px-4 py-3.5 text-base text-ink-soft">
-      <Icon name="info" className="mt-0.5 text-violet" />
+      <Icon name={icon} className="mt-0.5 text-violet" />
       <div className={`min-w-0 flex-1 ${className}`}>{children}</div>
     </div>
   );

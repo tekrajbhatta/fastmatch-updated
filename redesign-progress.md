@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 8 are done, and Gil's answers of 28 December are in. Next is batch 9.
+**Now:** batches 1 to 9 are done, and Gil's answers of 28 December are in. Next is batch 10.
 
 ## Batches
 
@@ -22,7 +22,7 @@ Visitors
 
 Members
 - [x] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 74, 75, and 231 for My Match History.
-- [ ] **9. Feedback, Tell A Friend** `/feedback`, `/tell-a-friend`. PDF 231.
+- [x] **9. Feedback, Tell A Friend** `/feedback`, `/tell-a-friend`. PDF 231.
 - [ ] **10. My Account** `/account`, `/account/edit-profile`, `/account/change-password`, `/account/finish`, `/account/unsubscribe`.
 - [ ] **11. Booking and the night** the booking part of the event page, `/events/[event]/booked`, `/events/[event]/checkin` (check-in, rating, results). Needs a Stripe test key (answer 8).
 
@@ -45,7 +45,7 @@ Admin (Gil, and franchisees where marked F)
 5. New pages are fine. Never create an event.
 6. Leave out anything that waits for Gil, and list it after the batch.
 7. New pages such as "How speed dating works" are fine, new events never. Whether they go on the Meta Pixel's list (`PIXEL_PAGES` in `src/lib/metaPixel.ts`) is ours to decide in batch 7b: read that file first.
-8. For batch 11 the user adds Stripe test keys to the local `.env` and says so. If they aren't there when the batch starts, ask. Never print a key, and use it only in the scratch copy.
+8. For batch 11 the user added Stripe test keys to the local `.env` on 29 December. Checked the same day: Stripe accepts the key, it's a test one, and its account is Australian. Never print a key, and use it only in the scratch copy. That test account sends its messages to the live site (`fastmatch.com.au/api/stripe/webhook`), so in batch 11 sign our own with the `.env` secret, and expect Stripe to report the others as refused.
 9. The explainer video stays out for now. The user will say if it should come back.
 10. The homepage's guest quotes: replaced on 28 December with the real couples' letters.
 11. Our own wording on the homepage is fine: the three step titles, "Built on trust" and the two number tiles.
@@ -111,6 +111,7 @@ What the code does about refunds, for the wording:
 - Members' Upcoming Events (batch 8): the tables are gone, as in the kit. What they're booked into is a plum ticket, events for their age are cards, other events are rows. "View" is the title, "Book" is "Book a seat". The heading "Events you are currently booked into" stays (PDF 74), though the kit has none. The page title stays "Upcoming Events", not "Upcoming nights".
 - The link under the lists says "Show events in other cities" (PDF 75), not the kit's "See events in other locations". It's on My Match History too, as before.
 - My Match History (batch 8): the sentence "Here are your matches for the past 6 months:" became the kit's small line "Your last 6 months". "Date Matches" is "Date matches", as in the kit. An event without results yet says "Today", not the kit's "Tonight", as some events are in the day. Only the latest event without matches has the kit's "See all events", so the link doesn't repeat.
+- Feedback and Tell A Friend (batch 9): the kit's button names, "Send feedback" and "Send invitation" (they were "Submit my feedback" and "Register friend"). The thanks take the form's place, in the site's own words. **Not** the kit's "Invitation sent. We've emailed Sam…": someone who is a member already gets no email, and the site never says who is one. The word "below" is out of Tell A Friend's first sentence, as the form is beside it.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -160,7 +161,6 @@ Also left out:
 ## Questions
 
 For the user
-- 11: Stripe test keys (see answer 8).
 
 Later (the user, 28 December: first the design, the content and SEO)
 - Valentine's events in 2027? The user will come back to it. Until then no Valentine's page (batch 7b).
@@ -301,6 +301,13 @@ From batch 8:
 | The date tile in lilac, or larger | `tone`, `large` on `DateTile.tsx` |
 | Pale greens: a friend match, a row you're booked into | `lime-tint`, `lime-pale` |
 
+From batch 9:
+
+| Piece | Where |
+|---|---|
+| A notice with another icon | `icon` on `Notice` in `form.tsx` |
+| A lower photo beside a form, where there's more above it | `low` in `photos.ts` |
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -334,6 +341,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 9, 29 December 2026.** Feedback and Tell A Friend, in every state. The forms send what they sent before; a real message and a real invitation went through in the private database. All 884 tests pass. The Meta Pixel stays silent on both. No change in the locked places.
 
 **Batch 8, 29 December 2026.** Upcoming Events for members, and My Match History, in every state: check-in, sold out, other cities, nothing on, no connection, matches of every kind. Everything the site's API gives a member is on the page (compared by script). All 884 tests pass. The Meta Pixel says the same as before. No change in the locked places.
 

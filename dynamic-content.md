@@ -63,6 +63,14 @@ It uses the event card's fields above, and these:
 | `/matches` | The title of a past event | `Event.name`, with `EventTheme.name` under it | "45 to 60 years", "30-45 years" | Fine as they are | |
 | `/matches` | The offer for someone who hasn't been to an event | `DiscountCode`, code `FMDC10` (Discount codes): shows only while it's current | "$10 OFF" | Fine as it is | |
 
+## Members: Feedback
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/feedback` | The choices under "My feedback is about the event" | The member's bookings: `Event.startsAt`, `Event.name`, `Venue.name` | "Wed, 9 Dec 2026: 45 to 60 years at The Nocturne" | Nothing to type | |
+
+Tell A Friend shows nothing from the database.
+
 ## Over 40s & 50s
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |

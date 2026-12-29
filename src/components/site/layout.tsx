@@ -111,8 +111,8 @@ export function SplitLayout({
   stickyIntro?: boolean;
   /** The small words above the title. */
   eyebrow?: ReactNode;
-  /** `children` lie over its lower edge. `focus` is an object-position class. */
-  photo?: { src: string; alt: string; focus?: string; children?: ReactNode };
+  /** `children` lie over its lower edge. `focus` is an object-position class. `low`: it may be lower, where there's more above it. */
+  photo?: { src: string; alt: string; focus?: string; low?: boolean; children?: ReactNode };
   /** The title in the larger size (Contact). */
   largeTitle?: boolean;
   /** The soft light in the top corner. */
@@ -129,7 +129,7 @@ export function SplitLayout({
             {lead && <p className="max-w-[28em] text-intro text-ink-soft">{lead}</p>}
             {intro}
             {photo && (
-              <div className="relative mt-2 hidden min-h-[300px] flex-auto overflow-hidden rounded-panel bg-plum min-[1090px]:block">
+              <div className={`relative mt-2 hidden flex-auto overflow-hidden rounded-panel bg-plum min-[1090px]:block ${photo.low ? 'min-h-[210px]' : 'min-h-[300px]'}`}>
                 <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1440px) 595px, 42vw" className={`object-cover ${photo.focus ?? ''}`} />
                 {photo.children}
               </div>
