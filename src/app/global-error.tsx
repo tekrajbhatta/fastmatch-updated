@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import ErrorPage from '@/components/site/ErrorPage';
+import HeaderLogo from '@/components/site/HeaderLogo';
 import { Container } from '@/components/site/layout';
 import { jakarta } from './font';
 import './globals.css';
@@ -20,7 +20,7 @@ export default function GlobalError() {
           <Container className="flex h-[78px] items-center">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/" aria-label="FastMatch: home page" className="flex min-h-[44px] items-center rounded-md focus-ring">
-              <Image src="/brand/fastmatch-logo.svg" alt="" width={532} height={153} priority className="mt-1 h-auto w-[min(191.5px,calc(44.2vw-1px))]" />
+              <HeaderLogo />
             </a>
           </Container>
         </header>

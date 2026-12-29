@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { BRAND_TAGLINE } from '@/lib/brand';
 import { Icon } from '@/components/Icon';
 import PageErrorBoundary from '@/components/PageErrorBoundary';
+import HeaderLogo from '@/components/site/HeaderLogo';
 import { siteHeaderLayout } from '@/components/siteHeaderLayout';
 import { ADMIN_MENU, FRANCHISEE_MENU, LEGAL_LINKS } from '@/components/staffMenu';
 
@@ -145,7 +146,7 @@ export default function SiteChrome({
               aria-label={`FastMatch, ${BRAND_TAGLINE}: ${isStaff ? 'admin dashboard' : 'home page'}`}
               className="flex min-h-[44px] items-center rounded-md focus-ring"
             >
-              <Image src="/brand/fastmatch-logo.svg" alt="" width={532} height={153} priority className="mt-1 h-auto w-[min(191.5px,calc(44.2vw-1px))]" />
+              <HeaderLogo />
             </Link>
             {isStaff && (
               <span className="hidden rounded-full bg-lilac px-[13px] py-2 text-base font-extrabold leading-none text-plum sm:block">Admin</span>
@@ -314,7 +315,7 @@ function SiteFooter({
       <div className={`mx-auto flex flex-col gap-7 pb-10 pt-14 ${container}`}>
         <div className="flex flex-wrap items-center justify-between gap-5">
           <Link href="/" aria-label="FastMatch: home page" className="inline-flex min-h-[44px] items-center rounded-md focus-ring-on-dark">
-            <Image src="/brand/fastmatch-logo-no-tagline-on-dark.svg" alt="" width={532} height={90} className="h-auto w-[149px]" />
+            <Image src="/brand/fastmatch-logo-no-tagline-on-dark.svg" alt="" width={416} height={80} className="h-auto w-[149px]" />
           </Link>
           {nav}
         </div>

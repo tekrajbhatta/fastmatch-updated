@@ -49,7 +49,7 @@ function header(isAdmin: boolean) {
   const menu = isAdmin ? ADMIN_MENU : FRANCHISEE_MENU;
   return `<header class="site">
 <div class="in row">
-<div class="left"><a class="logo" href="/admin" aria-label="FastMatch, ${BRAND_TAGLINE}: admin dashboard"><img src="/brand/fastmatch-logo.svg" alt="" width="532" height="153"></a><span class="tag">Admin</span></div>
+<div class="left"><a class="logo" href="/admin" aria-label="FastMatch, ${BRAND_TAGLINE}: admin dashboard"><picture><source media="(max-width:344px)" srcset="/brand/fastmatch-logo-no-tagline.svg" width="416" height="80"><img src="/brand/fastmatch-logo.svg" alt="" width="416" height="128"></picture></a><span class="tag">Admin</span></div>
 <a class="account" href="/account"><span class="disc" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24">${PERSON}</span>My Account</a>
 <div class="small"><a class="disc" href="/account" aria-label="My Account"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${PERSON}</a><button class="burger" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:1.75"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 </div>
