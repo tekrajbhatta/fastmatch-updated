@@ -1,9 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Field, Input, Button, Card, TableCard, Badge, Loader } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Field, Input, Button, Card, CountPill, TableCard, Loader, TitleRow, FORM_PANEL } from '@/components/ui';
+import { EDITING, EditingPill } from '@/components/admin/listLook';
 import { wordButtonClass } from '@/components/site/button';
-import Modal from '@/components/Modal';
+import { FormError } from '@/components/site/form';
+import { NothingHere } from '@/components/site/layout';
+import LoadFailed from '@/components/site/LoadFailed';
+import Modal, { ModalActions } from '@/components/Modal';
+import { NETWORK_ERROR } from '@/lib/networkError';
 
 // The event types offered by the "Event type" dropdown on the event forms
 // (the old admin's Setup > Event Types). One field each: the name.
@@ -13,16 +19,22 @@ export default function AdminEventTypesPage() {
   const [types, setTypes] = useState<EventType[]>([]);
   // False until the first fetch returns, so the list doesn't claim to be empty while loading.
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
+  // In the form, or in the question about deleting.
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<EventType | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   function load() {
-    fetch('/api/admin/event-types').then((r) => r.json()).then((d) => { setTypes(d); setLoaded(true); });
+    fetch('/api/admin/event-types').then(async (r) => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      setTypes(await r.json());
+      setLoaded(true);
+    }).catch(() => setLoadFailed(true));
   }
   useEffect(() => { load(); }, []);
 
@@ -59,8 +71,9 @@ export default function AdminEventTypesPage() {
       body: JSON.stringify({ name }),
     }).catch(() => null);
     setSaving(false);
-    const data = res ? await res.json().catch(() => ({})) : {};
-    if (!res || !res.ok) { setError(typeof data.error === 'string' ? data.error : 'Could not save the event type.'); return; }
+    if (!res) { setError(NETWORK_ERROR); return; }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Could not save the event type.'); return; }
     close();
     load();
   }
@@ -70,87 +83,85 @@ export default function AdminEventTypesPage() {
     setDeleting(true);
     const res = await fetch(`/api/admin/event-types/${t.id}`, { method: 'DELETE' }).catch(() => null);
     setDeleting(false);
+    if (!res) { setError(NETWORK_ERROR); return; }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Could not delete that event type.'); return; }
     setConfirmDelete(null);
-    const data = res ? await res.json().catch(() => ({})) : {};
-    if (!res || !res.ok) { setError(typeof data.error === 'string' ? data.error : 'Could not delete that event type.'); return; }
+    // The one being edited is gone.
+    if (editingId === t.id) close();
     load();
   }
 
-  return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0 flex-1 basis-64">
-          <h1 className="mb-1 text-2xl font-extrabold text-ink">Event Types</h1>
-          <p className="text-sm text-ink/60">Add an event type here, then pick it as the &quot;Event type&quot; when creating or editing an event.</p>
-          <p className="text-sm text-ink/60">An event type already used by an event can&apos;t be deleted, but it can be renamed.</p>
-        </div>
-        {!open && <Button onClick={startCreate} className="shrink-0 whitespace-nowrap">+ New event type</Button>}
-      </div>
+  const isEditing = (t: EventType) => open && editingId === t.id;
+  const stopAsking = () => { setConfirmDelete(null); setError(null); };
 
-      {error && !open && <p role="alert" className="mb-4 text-sm font-medium text-coral">{error}</p>}
+  return (
+    <div className="flex flex-col gap-6">
+      <TitleRow
+        title="Event Types"
+        help={<>Add an event type here, then pick it as the “Event type” when creating or editing an event. An event type already used by an event can’t be deleted, but it can be renamed.</>}
+      >
+        {!open && <Button type="button" onClick={startCreate}><Icon name="plus" size={19} strokeWidth={2.3} />New event type</Button>}
+      </TitleRow>
 
       {open && (
-        <Card className="mb-6">
-          <h2 className="mb-3 font-extrabold text-ink">{editingId ? 'Edit event type' : 'New event type'}</h2>
-          <form onSubmit={handleSave}>
-            <Field label="Event type">
-              <Input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder="Professionals speed dating" autoFocus />
-            </Field>
-            {editingId && (
-              <p className="-mt-2 mb-4 text-xs text-ink/50">Renaming changes the name on every event of this type, past and upcoming.</p>
-            )}
-            {error && <p role="alert" className="mb-4 text-sm font-medium text-coral">{error}</p>}
-            <div className="flex gap-2">
-              <Button type="submit" disabled={saving} loading={saving}>{saving ? 'Saving…' : editingId ? 'Save changes' : 'Create event type'}</Button>
-              <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
-            </div>
-          </form>
-        </Card>
+        <form onSubmit={handleSave} aria-labelledby="type-title" className={FORM_PANEL}>
+          <h2 id="type-title" className="mb-4 text-step text-ink">{editingId ? 'Edit event type' : 'New event type'}</h2>
+          <Field label="Event type" className="max-w-[560px]">
+            <Input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder="Professionals speed dating" autoFocus />
+            {editingId && <p className="mt-2 leading-[1.45] text-ink-soft">Renaming changes the name on every event of this type, past and upcoming.</p>}
+          </Field>
+          {error && !confirmDelete && <FormError className="mb-5">{error}</FormError>}
+          <div className="flex flex-wrap gap-2.5 border-t border-line pt-5 max-sm:[&>*]:flex-1">
+            <Button type="submit" disabled={saving} loading={saving}>{saving ? 'Saving…' : editingId ? 'Save changes' : 'Create event type'}</Button>
+            <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
+          </div>
+        </form>
       )}
 
       {/* Over the page, so it shows beside the Delete that was pressed, however far down the list. */}
       {confirmDelete && (
-        <Modal title="Delete this event type?" onClose={() => setConfirmDelete(null)} busy={deleting}>
-          <p className="mb-4 text-sm text-ink/70">
-            Delete <strong>{confirmDelete.name}</strong>? This can&apos;t be undone.
-          </p>
-          <div className="flex gap-2">
-            <Button variant="danger" onClick={() => handleDelete(confirmDelete)} disabled={deleting} loading={deleting} className="flex-1 sm:flex-none">Yes, delete</Button>
-            <Button variant="ghost" onClick={() => setConfirmDelete(null)} disabled={deleting} className="flex-1 sm:flex-none">Cancel</Button>
-          </div>
+        <Modal title="Delete this event type?" onClose={stopAsking} busy={deleting}>
+          <p className="break-words leading-[1.55] text-ink-soft">Delete <strong className="text-ink">{confirmDelete.name}</strong>? This can’t be undone.</p>
+          {error && <FormError className="mt-4">{error}</FormError>}
+          <ModalActions>
+            <Button type="button" variant="ghost" onClick={stopAsking} disabled={deleting}>Cancel</Button>
+            <Button type="button" variant="danger" onClick={() => handleDelete(confirmDelete)} disabled={deleting} loading={deleting}>Yes, delete</Button>
+          </ModalActions>
         </Modal>
       )}
 
-      {!loaded ? (
-        <Loader label="Loading event types…" />
-      ) : types.length === 0 ? (
-        <Card><p className="text-sm text-ink/50">No event types yet. Create one to start adding events.</p></Card>
-      ) : (
-        <TableCard>
-          <table className="admin-table">
-            <thead>
-              <tr><th>Event type</th><th>Events</th><th></th></tr>
-            </thead>
-            <tbody>
-              {types.map((t) => (
-                <tr key={t.id}>
-                  <td className="font-bold text-ink">{t.name}</td>
-                  <td><Badge tone={t._count.events > 0 ? 'green' : 'muted'}>{t._count.events}</Badge></td>
-                  <td className="whitespace-nowrap text-right">
-                    <button onClick={() => startEdit(t)} className={wordButtonClass()}>Edit</button>
-                    {/* A type an event uses can't be deleted (the API refuses);
-                        hiding the button avoids offering an action that can
-                        only fail, as on Venues. */}
-                    {t._count.events === 0 && (
-                      <button onClick={() => { setConfirmDelete(t); setError(null); }} className={wordButtonClass(true)}>Delete</button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableCard>
-      )}
+      {loadFailed ? <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card>
+        : !loaded ? <Loader label="Loading event types…" />
+        : types.length === 0 ? <NothingHere title="No event types yet">Create one to start adding events.</NothingHere>
+        : (
+          <TableCard>
+            <table className="admin-table" aria-label="Event types">
+              <thead>
+                <tr><th scope="col">Event type</th><th scope="col" className="w-[15%]">Events</th><th scope="col" className="w-[30%] text-right">Actions</th></tr>
+              </thead>
+              <tbody>
+                {types.map((t) => (
+                  <tr key={t.id} className={isEditing(t) ? 'bg-row-confirmed' : ''}>
+                    <th scope="row" className={isEditing(t) ? EDITING : ''}><span className="break-words font-bold text-ink [overflow-wrap:anywhere]">{t.name}</span></th>
+                    <td><CountPill>{t._count.events}</CountPill></td>
+                    <td>
+                      <span className="flex flex-wrap items-center justify-end gap-x-1.5">
+                        {isEditing(t) ? <EditingPill /> : <button type="button" onClick={() => startEdit(t)} className={wordButtonClass()}>Edit<span className="sr-only"> {t.name}</span></button>}
+                        {/* A type an event uses can't be deleted (the API refuses);
+                            hiding the button avoids offering an action that can
+                            only fail, as on Venues. */}
+                        {t._count.events === 0 && (
+                          <button type="button" onClick={() => { setConfirmDelete(t); setError(null); }} className={wordButtonClass(true)}>Delete<span className="sr-only"> {t.name}</span></button>
+                        )}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableCard>
+        )}
     </div>
   );
 }

@@ -164,8 +164,10 @@ export default function RichTextEditor({ value, onChange, kind, label }: {
   const setSize = (px: number) => {
     restore();
     // The browser's own sizes are 1 to 7: mark the selection with 7, then
-    // replace the mark with the size in pixels.
-    document.execCommand('styleWithCSS', false, 'false');
+    // replace the mark with the size in pixels. As a style, which takes the
+    // place of the size the words had: a <font> went around it, and the old
+    // size stayed (in Chrome).
+    document.execCommand('styleWithCSS', false, 'true');
     document.execCommand('fontSize', false, '7');
     ref.current?.querySelectorAll('font[size="7"]').forEach((f) => {
       const span = document.createElement('span');

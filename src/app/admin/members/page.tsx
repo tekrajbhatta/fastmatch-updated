@@ -17,6 +17,7 @@ import { useStaff, useCityChoices } from '@/components/StaffContext';
 import { memberSortFromParams, withMemberSort, nextMemberSort, activityTime, MEMBER_SORT_KEYS, MEMBER_SORT_LABELS, type MemberSort, type MemberSortKey } from '@/lib/memberSort';
 import { EVENT_TIME_ZONE } from '@/lib/datetime';
 import Pagination from '@/components/Pagination';
+import GenderFigure from '@/components/admin/GenderFigure';
 import { rememberMembersList, MEMBERS_LIST } from '@/lib/membersListReturn';
 
 interface Member {
@@ -177,7 +178,6 @@ export default function AdminMembersPage() {
   const applyFilters = () => loadMembers(1, withMemberSort(filterParams().toString(), appliedSort));
   const href = (m: Member) => `/admin/members/${m.id}`;
   const gender = (m: Member) => (m.gender === 'MALE' ? 'Male' : 'Female');
-  const men = totals && totals.male + totals.female > 0 ? (100 * totals.male) / (totals.male + totals.female) : 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -270,20 +270,7 @@ export default function AdminMembersPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_1.5fr_1fr] xl:grid-cols-3">
             {/* On a phone the line under the title says it, and the list starts sooner. */}
             <div className="contents max-md:hidden"><Figure icon="users" value={totals.count.toLocaleString('en-AU')} label="Matching" /></div>
-            <Figure
-              icon="user"
-              value={(
-                <span className="flex flex-wrap gap-x-4 text-[20px] leading-[1.44]">
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap"><span aria-hidden="true" className="h-3 w-3 rounded-full bg-violet" />{countOf(totals.male, 'man', 'men')}</span>
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap"><span aria-hidden="true" className="h-3 w-3 rounded-full bg-lime" />{countOf(totals.female, 'woman', 'women')}</span>
-                </span>
-              )}
-              label="Gender split"
-            >
-              {totals.male + totals.female > 0 && (
-                <span aria-hidden="true" className="mt-[7px] flex h-[7px] overflow-hidden rounded-full"><span className="bg-violet" style={{ width: `${men}%` }} /><span className="flex-1 bg-lime" /></span>
-              )}
-            </Figure>
+            <GenderFigure men={totals.male} women={totals.female} />
             <Figure icon="heart" value={totals.totalMatches.toLocaleString('en-AU')} label="Total matches" />
           </div>
 

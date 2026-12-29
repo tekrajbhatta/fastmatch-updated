@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 17 are done: every page visitors and members see, and the admin's Dashboard, events, bookings, blasts, members, venues, Social Ads and the Ad Maker. Gil's answers of 28 December are in. Next is batch 18, the rest of the admin.
+**Now:** batches 1 to 18 are done: every page of the site and of the admin has the new design. Gil's answers of 28 December are in. Next is batch 19, the clean-up.
 
 ## Batches
 
@@ -33,7 +33,7 @@ Admin (Gil, and franchisees where marked F)
 - [x] **15. Blasts** `/admin/blasts`, `/new`, `/[blast]` (Preview, Send, History, Clicks), `/[blast]/edit`, `/admin/members/blast`.
 - [x] **16. Members, Venues** `/admin/members` F, `/admin/members/new`, `/admin/members/[member]`, `/admin/venues` F.
 - [x] **17. Social Ads, Ad Maker** `/admin/social-ads` F, `/admin/ad-maker` F. PDF 226 to 229.
-- [ ] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
+- [x] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
 - [ ] **19. Clean-up** old colours, fonts and unused styles, every page once more, the final lists.
 
 ## The user's answers (28 December 2026)
@@ -154,6 +154,12 @@ What the code does about refunds, for the wording:
 - The Ad Maker's fonts are the site's own (`public/fonts`), not Google's. It draws nothing, and downloads nothing, until they and the logo have come.
 - While the card with Save is out of sight, a bar at the bottom has it. The kit doesn't have one, but until now Save stayed in reach.
 - The tools of a text box show while it's the one in use. Its colours are the kit's seven, then the older ones that aren't nearly the same. A saved ad keeps any colour it has.
+- Batch 18: none of these pages were drawn. Discount codes, Affiliates and Franchises follow Venues: a table from 1080 px, cards below, the form above the list, and "Editing" on the one in the form. A click anywhere on a row still opens it. Event Types is a table at every width.
+- Deleting a promotion or a franchisee asks in a pop-up, not in the browser's own box, and what goes wrong is said there.
+- An affiliate's code on Discount codes has a link, "Affiliates", in place of Edit.
+- Member Feedback has the same page numbers as Members, in place of "Page 1 of 3".
+- Reports: the figures and the lilac strip of Members, then the table. On a phone a table scrolls sideways and its first column stays. Both charts are violet: lime can't be seen well on white. The months under them are short ("Sep 2026").
+- On Reports, red is only for a loss. Commissions and expenses have their minus sign, in ink.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -195,6 +201,9 @@ Small code changes the design needs. Each is reported in its batch.
 - 16: a member who doesn't exist, or a franchisee's login, broke the page. Now it says so. An empty Members list on a computer says "No members match this filter" (done).
 - 17, the Ad Maker: its drawing code is new. `route.ts` puts in the header, menu and footer. The staff's menus moved out of `SiteChrome.tsx` into `src/components/staffMenu.ts`, for both. `newEventDesign` in `src/lib/socialAd.ts` starts with "Established 1999" (PDF 226) (done).
 - 17, no connection: Social Ads and the Ad Maker say so and can be tried again. An ad that couldn't be opened left a form that couldn't be used, with one small line. The upload box can be reached with the keyboard (done).
+- 18, no connection: these seven pages said "Loading…" for good, and so did Generate report and an event's report. Now they say so and can be tried again. The Save buttons wait while they save (on Discount codes a second press sent it again). An old error no longer shows in the next code's form (done).
+- 18, Reports: choosing another event quickly could show the first one's report. Printed on upright paper, "Commissions due to affiliates" lost its last column, "Commission due". Both corrected. Enter in a filter's box generates the report (done).
+- 18, the blast editor, with the user's yes: a text size can be changed again. In Chrome the first one stayed (done).
 - 17, two old faults in the Ad Maker: in Chrome a text size couldn't be changed a second time, and the zip's files came in any order. Both corrected (done).
 
 ## Left out, waiting for Gil
@@ -222,8 +231,6 @@ For the user
 Later (the user, 28 December: first the design, the content and SEO)
 - Valentine's events in 2027? The user will come back to it. Until then no Valentine's page (batch 7b).
 - The FREE events show "$49", as the code FMFEBFREE makes them free. The user will ask Gil if that's what he wants people to see.
-
-- The blast editor's text size has the fault corrected in the Ad Maker in batch 17: in Chrome, once words have a size, choosing another does nothing (`setSize` in `RichTextEditor.tsx`, on the live site too). Asked after batch 17.
 
 For Gil
 - The Ad Maker's "Start from" texts offer the codes FMOLD50, FMNEW25 and FMDC25 (his own, from November). None of them existed on 27 December. Make them, or leave the code out of such an ad.
@@ -437,20 +444,26 @@ From batch 17:
 | The admin's menu for Gil and for a franchisee, and the footer's links | `src/components/staffMenu.ts` |
 | The Ad Maker's copy of the header, buttons, boxes and notices | the styles at the top of `src/app/admin/ad-maker/ad-maker.html`: change them there too when the site's look changes |
 
+From batch 18:
+
+| Piece | Where |
+|---|---|
+| A list with its form above: "Editing", a click on the row, Active / Starts / Ended, the locations' tick boxes | `src/components/admin/listLook.tsx` |
+| Men and women, with the bar | `src/components/admin/GenderFigure.tsx` |
+| A table that scrolls and has nothing to press in it | `label` on `TableCard` in `src/components/ui.tsx` |
+| Tables on paper | the end of `.admin-table` in `src/app/globals.css` |
+
 ### Old names, to remove by batch 19
 
-- Colours: `coral`, `cream`, `green`, `green-dark`, in the admin only. The others, and `font-display`, `rounded-bubble`, `shadow-photo` and `DecorRing`, went in batch 11.
+- Colours: `coral`, `cream`, `green`, `green-dark`. Nothing uses them since batch 18 (searched): take them out of `tailwind.config.ts`. The others, and `font-display`, `rounded-bubble`, `shadow-photo` and `DecorRing`, went in batch 11.
 - Photos `p2_couple_table.jpg` and `p3_greens_omar.jpg` in `public/photos`: no page uses them now, but look for them in the database (`Event.photoUrl`, blasts, ads) before deleting.
 
 ### Colours still typed in the code
 
-`admin/reports/page.tsx`. The colours in `RichTextEditor.tsx` belong to the emails: leave them.
+None in the admin. The colours in `RichTextEditor.tsx` belong to the emails, and those in `ad-maker.html` to the pictures: leave them.
 
 ### Seen on the way, to fix in their batch
 
-- 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
-- Admin pages still have small grey text and capitals in places. The kit's smallest text is 16 px.
-- 18: Event Types' last column has no heading for screen readers. On SEO, `SeoInputs` can go in two columns (`wide`) once the page is wider.
 - Done, 28 December, with the user's yes: someone who logged in on the way to an event's **old** address got an empty page, and the browser asked for it again and again (on the live site too). Inside the site the page now shows "Loading…" and opens the current address with one full page load (`src/components/MoveOn.tsx`). Direct visits keep their permanent redirect. Check: `node late.cjs http://localhost:3102 moves`.
 
 - 19, **the user said yes (29 December):** other admin pages open the next one with `router.push` after a save (Create and Edit event, blast and member, Add booking, Duplicate, Delete event). About 1 in 24 may not open, as measured on a member's page in batch 16. The save itself is fine. Load the next page afresh in all of them (`window.location.assign`).
@@ -466,6 +479,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 18, 29 December 2026.** Discount codes, Affiliates, Franchises, Event Types, SEO, Member Feedback and Reports, in every state, for Gil and, where they may see them, for a franchisee. What's asked for and saved is exactly what it was, and the reports' figures and printed words are the same (the same done on the old site and the new, compared by script). In the private database a code, a promotion, a franchisee, an event type and SEO wording were made, changed and deleted, and put back. The blast editor's text size is corrected; what the blast forms save is otherwise the same as on the old site. All 884 tests pass. No other page changed. No change in the locked places.
 
 **Batch 17, 29 December 2026.** Social Ads and the Ad Maker, in every state, for Gil and for a franchisee. The files it downloads were compared with the design's finished pictures by script, in all four sizes and both templates, in Chrome's and Safari's engines. Also tried: every line empty, very long texts, styled words, tall and wide photos, and the slider at both ends. What the editors save is exactly what they saved before (the same done on the old site and the new, compared by script). Copies of Gil's six saved ads open in both templates, and saving one without a change saves what it was. In the private database an ad was made, saved, opened, duplicated, given a photo and deleted. All 884 tests pass. No other page changed. No change in the locked places.
 

@@ -8,6 +8,7 @@ import { FormError, FormSuccess } from '@/components/site/form';
 import { NothingHere } from '@/components/site/layout';
 import LoadFailed from '@/components/site/LoadFailed';
 import PhotoUploadField from '@/components/PhotoUploadField';
+import { EDITING, EditingPill } from '@/components/admin/listLook';
 import { Spinner } from '@/components/Spinner';
 import Modal, { ModalActions } from '@/components/Modal';
 import { NETWORK_ERROR } from '@/lib/networkError';
@@ -152,7 +153,7 @@ export default function AdminVenuesPage() {
     return (
       <>
         {isEditing(v)
-          ? <span className="inline-flex items-center rounded-full bg-plum px-[13px] py-2 font-bold leading-none text-white">Editing</span>
+          ? <EditingPill />
           : <button type="button" onClick={() => startEdit(v)} className={wordButtonClass()}>Edit{which}</button>}
         {/* Deleting a venue an event uses is refused by the API;
             hiding the button avoids offering an action that can
@@ -312,6 +313,3 @@ export default function AdminVenuesPage() {
     </div>
   );
 }
-
-/** The card of the venue in the form above. */
-const EDITING = 'bg-row-confirmed shadow-[inset_6px_0_0_theme(colors.violet.DEFAULT)]';

@@ -143,10 +143,15 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 /**
  * The white card a table sits in, scrolling sideways by itself when the
  * screen is narrower than the table. Give the table the class `admin-table`
- * (globals.css): it draws the heading row, the padding and the lines.
+ * (globals.css): it draws the heading row, the padding and the lines. A table
+ * with nothing to press in it needs a `label`: the keyboard can then scroll it.
  */
-export function TableCard({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`overflow-x-auto rounded-admin border border-line bg-white shadow-flat ${className}`}>{children}</div>;
+export function TableCard({ children, label, className = '' }: { children: ReactNode; label?: string; className?: string }) {
+  return (
+    <div {...(label ? { role: 'region', 'aria-label': label, tabIndex: 0 } : {})} className={`overflow-x-auto rounded-admin border border-line bg-white shadow-flat ${label ? 'focus-ring' : ''} ${className}`}>
+      {children}
+    </div>
+  );
 }
 
 export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'lime' | 'plum' | 'muted' | 'amber' | 'red' }) {

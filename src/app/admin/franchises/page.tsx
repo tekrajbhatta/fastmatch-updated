@@ -1,7 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Field, Input, Button, Card, Badge, Loader } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Field, Input, Button, Card, Loader, TableCard, TitleRow, FORM_PANEL } from '@/components/ui';
+import { CityTicks, DatedBadge, EDITING, EditingPill, openRow } from '@/components/admin/listLook';
+import { wordButtonClass } from '@/components/site/button';
+import { FormError, FormSuccess } from '@/components/site/form';
+import { NothingHere } from '@/components/site/layout';
+import LoadFailed from '@/components/site/LoadFailed';
+import Modal, { ModalActions } from '@/components/Modal';
+import { NETWORK_ERROR } from '@/lib/networkError';
+import { useNarrowerThan } from '@/lib/useMediaQuery';
 
 /**
  * Franchises (Gil, Nov): franchisees' logins. Each franchisee runs one or
@@ -39,12 +48,20 @@ export default function AdminFranchisesPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // "Delete franchisee" asks first; what goes wrong is said there.
+  const [asking, setAsking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const asCards = useNarrowerThan(1080);
 
   function load() {
-    fetch('/api/admin/franchises').then((r) => r.json()).then((d) => {
+    fetch('/api/admin/franchises').then(async (r) => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      const d = await r.json();
       setFranchisees(Array.isArray(d) ? d : []);
       setLoaded(true);
-    });
+    }).catch(() => setLoadFailed(true));
   }
   useEffect(() => {
     load();
@@ -72,7 +89,7 @@ export default function AdminFranchisesPage() {
       : await fetch('/api/admin/franchises', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     setSaving(false);
-    if (!res) { setError('Could not reach the site. Please check your connection and try again.'); return; }
+    if (!res) { setError(NETWORK_ERROR); return; }
     if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Please check the franchisee’s details.'); return; }
     setShowForm(false);
     setNotice(editing
@@ -81,101 +98,136 @@ export default function AdminFranchisesPage() {
     load();
   }
 
+  const current = franchisees.find((f) => f.id === editing);
+
   async function remove() {
-    if (!editing || !confirm(`Delete ${form.name}'s franchise login? Their locations' events, venues and discount codes stay. This can't be undone.`)) return;
-    setError(null);
+    if (!current) return;
+    setDeleteError(null);
+    setDeleting(true);
     const res = await fetch(`/api/admin/franchises/${editing}`, { method: 'DELETE' }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
-    if (!res?.ok) { setError(typeof data.error === 'string' ? data.error : 'Could not delete this franchisee.'); return; }
+    setDeleting(false);
+    if (!res) { setDeleteError(NETWORK_ERROR); return; }
+    if (!res.ok) { setDeleteError(typeof data.error === 'string' ? data.error : 'Could not delete this franchisee.'); return; }
+    setAsking(false);
     setShowForm(false);
-    setNotice(`${form.name}'s login is deleted. Their locations' events, venues and discount codes are still there.`);
+    setNotice(`${current.name}’s login is deleted. Their locations’ events, venues and discount codes are still there.`);
     load();
   }
 
-  return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink">Franchises</h1>
-          <p className="max-w-2xl text-sm text-ink/60">
-            Franchisees log in with their email and password to the admin for their own locations only: Events (with bookings), Members
-            (search), Venues, Discount codes, Reports and My account. Their login works only between the agreement&apos;s dates, and
-            their reports cover only those dates.
-          </p>
-        </div>
-        <Button onClick={() => open(emptyForm, null)} className="whitespace-nowrap">+ New franchisee</Button>
-      </div>
+  const isEditing = (f: Franchisee) => showForm && editing === f.id;
+  const where = (f: Franchisee) => f.cities.map((c) => c.name).join(', ');
+  const days = (f: Franchisee) => `${day(f.agreementFrom)} to ${day(f.agreementTill)}`;
+  const status = (f: Franchisee) => <DatedBadge status={f.status} from={day(f.agreementFrom)} ended="Ended" />;
+  const action = (f: Franchisee) => (isEditing(f) ? <EditingPill />
+    : <button type="button" onClick={() => open(formOf(f), f.id)} className={wordButtonClass()}>Edit<span className="sr-only"> {f.name}</span></button>);
 
-      {notice && <p role="status" className="mb-4 rounded-lg bg-green/15 p-3 text-sm font-bold text-green-dark">{notice}</p>}
+  return (
+    <div className="flex flex-col gap-6">
+      <TitleRow
+        title="Franchises"
+        help={<>Franchisees log in with their email and password to the admin for their own locations only: Events (with bookings), Members (search), Venues, Discount codes, Reports and My account. Their login works only between the agreement’s dates, and their reports cover only those dates.</>}
+      >
+        <Button type="button" onClick={() => open(emptyForm, null)}><Icon name="plus" size={19} strokeWidth={2.3} />New franchisee</Button>
+      </TitleRow>
+
+      {notice && <FormSuccess>{notice}</FormSuccess>}
 
       {showForm && (
-        <Card className="mb-6">
-          <h2 className="mb-3 font-extrabold text-ink">{editing ? form.name || 'Franchisee' : 'New franchisee'}</h2>
-          <form onSubmit={save}>
-            <div className="grid gap-x-3 sm:grid-cols-2">
-              <Field label="Full name"><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-              <Field label="Mobile"><Input required type="tel" value={form.mobile} placeholder="0412 345 678" onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></Field>
-              <Field label="Email (their login)"><Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
-              <Field label={editing ? 'New password (leave empty to keep theirs)' : 'Password'}>
-                <Input type="text" autoComplete="new-password" required={!editing} minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-              </Field>
-              <p className="-mt-2 mb-3 text-xs text-ink/50 sm:col-span-2">
-                At least 8 characters. Give it to them yourself: it isn&apos;t emailed. They can change it on My account. The email can&apos;t be
-                one a member already uses: a franchisee&apos;s login is an account of its own.
-              </p>
-              <Field label="Agreement from"><Input type="date" required value={form.agreementFrom} onChange={(e) => setForm({ ...form, agreementFrom: e.target.value })} /></Field>
-              <Field label="Agreement till"><Input type="date" required value={form.agreementTill} onChange={(e) => setForm({ ...form, agreementTill: e.target.value })} /></Field>
-              <p className="-mt-2 mb-3 text-xs text-ink/50 sm:col-span-2">From 12:00 am on the first day to 11:59 pm on the last, Sydney time. Outside these dates they can&apos;t log in.</p>
-            </div>
-            <div className="mb-3">
-              <p className="mb-1 text-sm font-bold text-ink">Locations</p>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
-                {cities.map((c) => (
-                  <label key={c.id} className="flex min-h-[32px] items-center gap-2 text-sm text-ink">
-                    <input type="checkbox" checked={form.cityIds.includes(c.id)} onChange={(e) => toggleCity(c.id, e.target.checked)} />
-                    {c.name}
-                  </label>
-                ))}
-              </div>
-              <p className="mt-1 text-xs text-ink/50">
-                They see and manage everything in these locations, what&apos;s there already included. A location has one franchisee at a time.
-                Member emails about their events give their email address to write to.
-              </p>
-            </div>
-            {error && <p role="alert" className="mb-3 text-sm font-medium text-coral">{error}</p>}
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={saving} loading={saving}>{editing ? 'Save changes' : 'Create franchisee'}</Button>
-              {editing && <Button type="button" variant="ghost" onClick={remove}>Delete franchisee</Button>}
-              <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
-            </div>
-            {editing && (
-              <p className="mt-3 text-xs text-ink/50">Deleting removes their login only: their locations&apos; events, venues and discount codes stay.</p>
-            )}
-          </form>
-        </Card>
+        <form onSubmit={save} aria-labelledby="franchisee-title" className={FORM_PANEL}>
+          <h2 id="franchisee-title" className="mb-4 break-words text-step text-ink">{editing ? form.name || 'Franchisee' : 'New franchisee'}</h2>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <Field label="Full name"><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+            <Field label="Mobile"><Input required type="tel" value={form.mobile} placeholder="0412 345 678" onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></Field>
+            <Field label="Email (their login)"><Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
+            <Field label={editing ? 'New password (leave empty to keep theirs)' : 'Password'}>
+              <Input type="text" autoComplete="new-password" required={!editing} minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            </Field>
+          </div>
+          <p className="-mt-1.5 mb-4 max-w-[70em] leading-[1.45] text-ink-soft">
+            At least 8 characters. Give it to them yourself: it isn’t emailed. They can change it on My account. The email can’t be
+            one a member already uses: a franchisee’s login is an account of its own.
+          </p>
+          <div className="grid grid-cols-1 gap-x-4 min-[375px]:grid-cols-2">
+            <Field label="Agreement from"><Input type="date" required className="max-sm:!px-2.5" value={form.agreementFrom} onChange={(e) => setForm({ ...form, agreementFrom: e.target.value })} /></Field>
+            <Field label="Agreement till"><Input type="date" required className="max-sm:!px-2.5" value={form.agreementTill} onChange={(e) => setForm({ ...form, agreementTill: e.target.value })} /></Field>
+          </div>
+          <p className="-mt-1.5 mb-4 leading-[1.45] text-ink-soft">From 12:00 am on the first day to 11:59 pm on the last, Sydney time. Outside these dates they can’t log in.</p>
+          <CityTicks cities={cities} ticked={form.cityIds} onTick={toggleCity}
+            help="They see and manage everything in these locations, what’s there already included. A location has one franchisee at a time. Member emails about their events give their email address to write to." />
+
+          {error && <FormError className="mb-5">{error}</FormError>}
+          <div className="flex flex-wrap gap-2.5 border-t border-line pt-5 max-sm:[&>*]:flex-auto">
+            <Button type="submit" disabled={saving} loading={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Create franchisee'}</Button>
+            <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+            {editing && <Button type="button" variant="danger" onClick={() => { setDeleteError(null); setAsking(true); }} className="sm:ml-auto">Delete franchisee</Button>}
+          </div>
+          {editing && (
+            <p className="mt-4 leading-[1.45] text-ink-soft">Deleting removes their login only: their locations’ events, venues and discount codes stay.</p>
+          )}
+        </form>
       )}
 
-      {!loaded && <Loader label="Loading franchisees…" />}
-      {loaded && franchisees.length === 0 && !showForm && (
-        <p className="rounded-lg border border-ink/10 bg-white p-4 text-sm text-ink/60">No franchisees yet. Press &ldquo;+ New franchisee&rdquo; to add one.</p>
+      {asking && current && (
+        <Modal title="Delete this franchisee?" onClose={() => setAsking(false)} busy={deleting}>
+          <p className="break-words leading-[1.55] text-ink-soft">
+            Delete <strong className="text-ink">{current.name}</strong>’s franchise login? Their locations’ events, venues and discount codes stay. This can’t be undone.
+          </p>
+          {deleteError && <FormError className="mt-4">{deleteError}</FormError>}
+          <ModalActions>
+            <Button type="button" variant="ghost" onClick={() => setAsking(false)} disabled={deleting}>Cancel</Button>
+            <Button type="button" variant="danger" onClick={remove} disabled={deleting} loading={deleting}>Yes, delete</Button>
+          </ModalActions>
+        </Modal>
       )}
-      <div className="space-y-2">
-        {franchisees.map((f) => (
-          <button key={f.id} onClick={() => open(formOf(f), f.id)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-ink/10 bg-white p-3 text-left hover:border-plum">
-            <div className="min-w-0">
-              <div className="font-extrabold text-ink">{f.name}</div>
-              <div className="break-words text-xs text-ink/60">
-                {f.cities.map((c) => c.name).join(', ')}
-                <br /><span className="[overflow-wrap:anywhere]">{f.email}</span> · {f.mobile}
-                <br />Agreement {day(f.agreementFrom)} to {day(f.agreementTill)}
-              </div>
-            </div>
-            {f.status === 'ended' ? <Badge tone="muted">Ended</Badge>
-              : f.status === 'not-started' ? <Badge tone="plum">Starts {day(f.agreementFrom)}</Badge>
-                : <Badge tone="green">Active</Badge>}
-          </button>
-        ))}
-      </div>
+
+      {loadFailed ? <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card>
+        : !loaded ? <Loader label="Loading franchisees…" />
+        : franchisees.length === 0 ? !showForm && <NothingHere title="No franchisees yet">Press “New franchisee” to add one.</NothingHere>
+        : asCards ? (
+          <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            {franchisees.map((f) => (
+              <li key={f.id} onClick={openRow} className={`flex cursor-pointer flex-col gap-1 rounded-admin border border-line p-4 leading-[1.45] text-ink-soft shadow-flat transition-colors hover:bg-mist ${isEditing(f) ? EDITING : 'bg-white'}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="min-w-0 break-words text-title text-ink">{f.name}</h2>
+                  {status(f)}
+                </div>
+                <p>{where(f)}</p>
+                <p className="[overflow-wrap:anywhere]">{f.email}</p>
+                <p>{f.mobile}</p>
+                <p>Agreement {days(f)}</p>
+                <div className="-ml-2 mt-auto flex pt-1">{action(f)}</div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <TableCard>
+            <table className="admin-table" aria-label="Franchisees">
+              <thead>
+                <tr>
+                  <th scope="col" className="w-[18%]">Name</th>
+                  <th scope="col" className="w-[17%]">Locations</th>
+                  <th scope="col">Contact</th>
+                  <th scope="col" className="w-[17%]">Agreement</th>
+                  <th scope="col" className="w-[14%]">Status</th>
+                  <th scope="col" className="w-[8%] text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {franchisees.map((f) => (
+                  <tr key={f.id} onClick={openRow} className={`cursor-pointer transition-colors hover:bg-mist ${isEditing(f) ? 'bg-row-confirmed' : ''}`}>
+                    <th scope="row" className={isEditing(f) ? EDITING : ''}><span className="font-bold text-ink [overflow-wrap:anywhere]">{f.name}</span></th>
+                    <td>{where(f)}</td>
+                    <td className="[overflow-wrap:anywhere]"><span className="block">{f.email}</span><span className="block">{f.mobile}</span></td>
+                    <td>{days(f)}</td>
+                    <td>{status(f)}</td>
+                    <td className="text-right">{action(f)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableCard>
+        )}
     </div>
   );
 }

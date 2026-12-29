@@ -113,7 +113,7 @@ How speed dating works and About show nothing from the database.
 | `/privacy` | Google title and description | `PageSeo.metaTitle`, `PageSeo.metaDescription`, key `privacy` (SEO) | The same as the built-in wording | Fine as they are (PDF 232) | |
 | `/privacy` | Keywords | `PageSeo.keywords`, key `privacy` (SEO) | Fastmatch privacy policy, Fastmatch Australia | Empty. The page then has no keywords tag. | |
 
-## Admin: Dashboard, events, bookings, blasts, members, venues, ads
+## Admin
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
 |---|---|---|---|---|---|
@@ -128,6 +128,12 @@ How speed dating works and About show nothing from the database.
 | `/admin/venues` | A venue's logo and image, its address and description | `Venue.logoUrl`, `Venue.imageUrl`, `Venue.address`, `Venue.description` (Venues) | Some have no logo or image | A logo or image for each: until then the list shows a small shop icon. Addresses with a comma before the suburb (PDF 115, 118). | Logo 320 × 320, image 1120 × 700 |
 | `/admin/social-ads`, `/admin/ad-maker` | The saved ads: name, words, colours, photo | `SocialAd.name`, `SocialAd.design` | Six, by Gil. Badge: "Australia's original speed dating pioneers are back!!" | Badge: "Established 1999" (PDF 226). "Fastmatch" in their words: "FastMatch". | Photo: 1080 wide or more |
 | `/admin/social-ads` | Each ad's small picture | `SocialAd.picture` | In the old design | Open each ad and press Save: it's drawn again | Made by the Ad Maker, 560 × 280 |
+| `/admin/discounts`, `/admin/affiliates` | The codes, what they're for, and the affiliates | `DiscountCode`, `Affiliate` | As typed by Gil or a franchisee | Nothing to change for the design | |
+| `/admin/franchises` | The franchisees, their locations and dates | `Member` (`isFranchisee`), `City` | As typed by Gil | Nothing to type | |
+| `/admin/event-types` | The event types' names, on every event's page and card | `EventTheme.name` | As typed by Gil | Nothing to change for the design | |
+| `/admin/seo` | Google's wording for five public pages | `PageSeo` | See the rows of those pages above | See the rows of those pages above | |
+| `/admin/feedback` | What members wrote | `Feedback` | As written | Nothing to type | |
+| `/admin/reports` | Every figure | `Event`, `Booking`, `Member`, `Match`, `DiscountCode` | Counted | Nothing to type | |
 
 ## Typed in the code, to keep in step
 

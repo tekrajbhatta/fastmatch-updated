@@ -91,6 +91,18 @@
   :where(.admin-table tbody tr:last-child > *) {
     @apply border-b-0;
   }
+  /* On paper (Reports) nothing scrolls: the whole table fits across the page. */
+  @media print {
+    .admin-table {
+      @apply text-[12.5px];
+    }
+    :where(.admin-table th, .admin-table td):where(:nth-child(n)) {
+      @apply px-1.5 py-1.5;
+    }
+    .admin-table :is(th, td, th > span) {
+      @apply !static !min-w-0 !max-w-none;
+    }
+  }
 }
 
 /* The words the blast editor's link box is about, while the box has the

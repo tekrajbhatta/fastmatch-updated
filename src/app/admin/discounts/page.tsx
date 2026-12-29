@@ -1,7 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Field, Input, Select, Button, Card, Badge, Loader } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Field, Input, Select, Button, Card, Badge, Loader, TableCard, TitleRow, FORM_PANEL } from '@/components/ui';
+import { CityTicks, DatedBadge, EDITING, EditingPill, openRow } from '@/components/admin/listLook';
+import { wordButtonClass } from '@/components/site/button';
+import { FormError } from '@/components/site/form';
+import { NothingHere } from '@/components/site/layout';
+import LoadFailed from '@/components/site/LoadFailed';
+import { NETWORK_ERROR } from '@/lib/networkError';
+import { countOf } from '@/lib/plural';
+import { useNarrowerThan } from '@/lib/useMediaQuery';
 import { discountDay, formatDiscountDay, discountStatus } from '@/lib/discountDates';
 import { timeZoneForCity } from '@/lib/timezone';
 import { formatPrice } from '@/lib/price';
@@ -45,10 +54,13 @@ export default function AdminDiscountsPage() {
   const [codes, setCodes] = useState<DiscountCode[]>([]);
   // False until the first fetch returns, so the list doesn't claim to be empty while loading.
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const asCards = useNarrowerThan(1080);
   // Every event, for the "Event" dropdown: upcoming soonest first, then past
   // ones most recent first.
   const [events, setEvents] = useState<EventOption[]>([]);
@@ -60,11 +72,15 @@ export default function AdminDiscountsPage() {
   const cityChoices = useCityChoices(cities);
 
   function loadCodes() {
-    fetch('/api/admin/discount-codes').then((r) => r.json()).then((d) => { setCodes(d); setLoaded(true); });
+    fetch('/api/admin/discount-codes').then(async (r) => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      setCodes(await r.json());
+      setLoaded(true);
+    }).catch(() => setLoadFailed(true));
   }
   useEffect(() => {
     loadCodes();
-    fetch('/api/admin/events').then((r) => r.json()).then((all: EventOption[]) => setEvents(all)).catch(() => {});
+    fetch('/api/admin/events').then((r) => r.json()).then((all: EventOption[]) => setEvents(Array.isArray(all) ? all : [])).catch(() => {});
     fetch('/api/event-themes').then((r) => r.json()).then((all: EventType[]) => setEventTypes(Array.isArray(all) ? all : [])).catch(() => {});
     fetch('/api/cities').then((r) => r.json()).then((all: City[]) => setCities(Array.isArray(all) ? all : [])).catch(() => {});
   }, []);
@@ -81,6 +97,7 @@ export default function AdminDiscountsPage() {
 
   function openNew() {
     setEditing(null);
+    setError(null);
     // Gil's start working everywhere; a franchisee's in all their locations.
     setForm({ ...emptyForm, cityIds: myCities ? myCities.map((c) => c.id) : [] });
     setShowForm(true);
@@ -92,6 +109,7 @@ export default function AdminDiscountsPage() {
 
   function openEdit(c: DiscountCode) {
     setEditing(c.id);
+    setError(null);
     setForm({ code: c.code, type: c.type, amount: c.amount ?? '', validFrom: discountDay(c.validFrom), validTo: discountDay(c.validTo), scopeEventId: c.scopeEventId ?? '', scopeThemeId: c.scopeThemeId ?? '', cityIds: (c.scopeCities ?? []).map((city) => city.id) });
     setShowForm(true);
     // The form opens above the list: bring it into view (on a phone it was off the screen).
@@ -110,165 +128,182 @@ export default function AdminDiscountsPage() {
       // A code for one event needs no event type (the server clears it too).
       scopeThemeId: form.scopeEventId ? null : form.scopeThemeId || null,
     };
-    const res = editing
-      ? await fetch(`/api/admin/discount-codes/${editing}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      : await fetch('/api/admin/discount-codes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    const data = await res.json();
+    setSaving(true);
+    const res = await fetch(editing ? `/api/admin/discount-codes/${editing}` : '/api/admin/discount-codes', {
+      method: editing ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
+    setSaving(false);
+    if (!res) { setError(NETWORK_ERROR); return; }
     if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Please check your details.'); return; }
     setShowForm(false);
     loadCodes();
   }
 
+  const isEditing = (c: DiscountCode) => showForm && editing === c.id;
+  const off = (c: DiscountCode) => (c.type === 'PERCENT_OFF' ? `${c.amount}% off` : c.type === 'FIXED_REDUCTION' ? `${formatPrice(c.amount ?? 0)} off` : 'Free');
+  const days = (c: DiscountCode) => `${formatDiscountDay(c.validFrom)} to ${formatDiscountDay(c.validTo)}`;
+  const worksFor = (c: DiscountCode) => (
+    <>
+      {c.affiliate ? <span className="block">Affiliate: {c.affiliate.name} · changed on the Affiliates page</span>
+        : c.scopeEvent ? <span className="block">Only for {'deleted' in c.scopeEvent ? 'an event that has been deleted' : eventLabel(c.scopeEvent)}</span>
+          : c.scopeTheme ? <span className="block">Only for {'deleted' in c.scopeTheme ? 'an event type that has been deleted' : `${c.scopeTheme.name} events`}</span>
+            : <span className="block">Every event</span>}
+      {!c.affiliate && c.scopeCities?.length > 0 && <span className="block">Locations: {c.scopeCities.map((city) => city.name).join(', ')}</span>}
+    </>
+  );
+  const status = (c: DiscountCode) => {
+    const now = discountStatus(c);
+    // Limited to an event, or an event type, that has since been deleted: it works nowhere.
+    const noEvent = !c.affiliate && ((!!c.scopeEvent && 'deleted' in c.scopeEvent) || (!!c.scopeTheme && 'deleted' in c.scopeTheme));
+    if (noEvent && now !== 'expired') return <Badge tone="muted">No event</Badge>;
+    return <DatedBadge status={now} from={formatDiscountDay(c.validFrom)} ended="Expired" />;
+  };
+  const action = (c: DiscountCode) => {
+    const which = <span className="sr-only"> {c.code}</span>;
+    // An affiliate's promotion opens the Affiliates page, where it's changed with its commission.
+    if (c.affiliate) return <Link href="/admin/affiliates" className={wordButtonClass()}>Affiliates{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} /></Link>;
+    return isEditing(c) ? <EditingPill /> : <button type="button" onClick={() => openEdit(c)} className={wordButtonClass()}>Edit{which}</button>;
+  };
+
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink">Discount codes</h1>
-          <p className="text-sm text-ink/60">
-            {isAdmin
-              ? 'Percent off, fixed reduction, or free.'
-              : 'Percent off, fixed reduction, or free, for your locations’ events. FastMatch’s own codes work on your events too.'}
-          </p>
-        </div>
-        <Button onClick={openNew} className="whitespace-nowrap">+ New code</Button>
-      </div>
+    <div className="flex flex-col gap-6">
+      <TitleRow
+        title="Discount codes"
+        help={isAdmin
+          ? 'Percent off, fixed reduction, or free.'
+          : 'Percent off, fixed reduction, or free, for your locations’ events. FastMatch’s own codes work on your events too.'}
+      >
+        <Button type="button" onClick={openNew}><Icon name="plus" size={19} strokeWidth={2.3} />New code</Button>
+      </TitleRow>
 
       {showForm && (
-        <Card className="mb-6">
-          <h2 className="mb-3 font-extrabold text-ink">{editing ? `Edit ${form.code}` : 'New discount code'}</h2>
-          <form onSubmit={handleSave}>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Code"><Input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} /></Field>
-              <Field label="Type">
-                <Select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-                  <option value="PERCENT_OFF">Percent off</option>
-                  <option value="FIXED_REDUCTION">Fixed reduction</option>
-                  <option value="FREE">Free</option>
-                </Select>
-              </Field>
-              {form.type === 'FREE' ? <div /> : (
-                <Field label={form.type === 'PERCENT_OFF' ? 'Amount (% off, 1 to 100)' : 'Amount ($ off)'}>
+        <form onSubmit={handleSave} aria-labelledby="code-title" className={FORM_PANEL}>
+          <h2 id="code-title" className="mb-4 break-words text-step text-ink">{editing ? `Edit ${editingCode?.code ?? form.code}` : 'New discount code'}</h2>
+          <div className="grid grid-cols-1 gap-x-11 lg:grid-cols-2">
+            <div className="min-w-0">
+              <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                <Field label="Code"><Input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} /></Field>
+                <Field label="Type">
+                  <Select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+                    <option value="PERCENT_OFF">Percent off</option>
+                    <option value="FIXED_REDUCTION">Fixed reduction</option>
+                    <option value="FREE">Free</option>
+                  </Select>
+                </Field>
+              </div>
+              {form.type !== 'FREE' && (
+                <Field label={form.type === 'PERCENT_OFF' ? 'Amount (% off, 1 to 100)' : 'Amount ($ off)'} className="sm:max-w-[calc(50%-8px)]">
                   <Input type="number" required min={form.type === 'PERCENT_OFF' ? 1 : 0.01} max={form.type === 'PERCENT_OFF' ? 100 : undefined} step="any"
                     value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
                 </Field>
               )}
-              <div />
-              <Field label="Valid from"><Input type="date" required value={form.validFrom} onChange={(e) => setForm({ ...form, validFrom: e.target.value })} /></Field>
-              <Field label="Valid to"><Input type="date" required value={form.validTo} onChange={(e) => setForm({ ...form, validTo: e.target.value })} /></Field>
-              <p className="col-span-2 -mt-2 mb-3 text-xs text-ink/50">From 12:00 am on the first day to 11:59 pm on the last, Sydney time.</p>
-              <div className="col-span-2">
-                <Field label="Event type">
-                  <Select value={form.scopeEventId ? '' : form.scopeThemeId} disabled={!!form.scopeEventId} onChange={(e) => setForm({ ...form, scopeThemeId: e.target.value })}>
-                    <option value="">All</option>
-                    {scopeThemeGone && <option value={form.scopeThemeId}>(an event type that has been deleted)</option>}
-                    {eventTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                  </Select>
-                  <p className="mt-1 text-xs text-ink/50">
-                    {form.scopeEventId
-                      ? 'Not needed: the code is for the one event chosen below.'
-                      : '"All" works for every type of event. Choose one to make the code work only for events of that type.'}
-                  </p>
-                </Field>
+              <div className="grid grid-cols-1 gap-x-4 min-[375px]:grid-cols-2">
+                <Field label="Valid from"><Input type="date" required className="max-sm:!px-2.5" value={form.validFrom} onChange={(e) => setForm({ ...form, validFrom: e.target.value })} /></Field>
+                <Field label="Valid to"><Input type="date" required className="max-sm:!px-2.5" value={form.validTo} onChange={(e) => setForm({ ...form, validTo: e.target.value })} /></Field>
               </div>
-              <div className="col-span-2">
-                <Field label="Event">
-                  <Select value={form.scopeEventId} onChange={(e) => setForm({ ...form, scopeEventId: e.target.value })}>
-                    <option value="">All</option>
-                    {scopeEventGone && <option value={form.scopeEventId}>(an event that has been deleted)</option>}
-                    {upcomingEvents.length > 0 && (
-                      <optgroup label="Upcoming events">
-                        {upcomingEvents.map((e) => <option key={e.id} value={e.id}>{optionLabel(e)}</option>)}
-                      </optgroup>
-                    )}
-                    {pastEvents.length > 0 && (
-                      <optgroup label="Past events">
-                        {pastEvents.map((e) => <option key={e.id} value={e.id}>{optionLabel(e)}</option>)}
-                      </optgroup>
-                    )}
-                  </Select>
-                  <p className="mt-1 text-xs text-ink/50">&quot;All&quot; works for every event. Choose one event to make the code work for that event only.</p>
-                </Field>
-              </div>
-              <div className="col-span-2 mb-3">
-                <p className="mb-1 text-sm font-bold text-ink">Locations</p>
-                {myCities && myCities.length === 1 ? (
-                  <p className="text-sm text-ink/70">Works for events in {myCities[0].name} only.</p>
-                ) : (
-                  <>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
-                      {cityChoices.map((city) => (
-                        <label key={city.id} className="flex min-h-[32px] items-center gap-2 text-sm text-ink">
-                          <input type="checkbox" checked={form.cityIds.includes(city.id)} onChange={(e) => toggleCity(city.id, e.target.checked)} />
-                          {city.name}
-                        </label>
-                      ))}
-                    </div>
-                    <p className="mt-1 text-xs text-ink/50">
-                      {isAdmin && form.cityIds.length === 0
-                        ? 'None ticked: the code works in every location, franchisees’ included.'
-                        : 'The code works only for events in the locations ticked.'}
-                    </p>
-                  </>
-                )}
-              </div>
+              <p className="-mt-1.5 mb-4 leading-[1.45] text-ink-soft">From 12:00 am on the first day to 11:59 pm on the last, Sydney time.</p>
             </div>
-            {error && <p className="mb-3 text-sm font-medium text-coral">{error}</p>}
-            <Button type="submit">{editing ? 'Save changes' : 'Create code'}</Button>
-            <Button type="button" variant="ghost" className="ml-2" onClick={() => setShowForm(false)}>Cancel</Button>
-          </form>
-        </Card>
+            <div className="min-w-0">
+              <Field label="Event type">
+                <Select value={form.scopeEventId ? '' : form.scopeThemeId} disabled={!!form.scopeEventId} onChange={(e) => setForm({ ...form, scopeThemeId: e.target.value })}>
+                  <option value="">All</option>
+                  {scopeThemeGone && <option value={form.scopeThemeId}>(an event type that has been deleted)</option>}
+                  {eventTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </Select>
+                <p className="mt-2 leading-[1.45] text-ink-soft">
+                  {form.scopeEventId
+                    ? 'Not needed: the code is for the one event chosen below.'
+                    : '“All” works for every type of event. Choose one to make the code work only for events of that type.'}
+                </p>
+              </Field>
+              <Field label="Event">
+                <Select value={form.scopeEventId} onChange={(e) => setForm({ ...form, scopeEventId: e.target.value })}>
+                  <option value="">All</option>
+                  {scopeEventGone && <option value={form.scopeEventId}>(an event that has been deleted)</option>}
+                  {upcomingEvents.length > 0 && (
+                    <optgroup label="Upcoming events">
+                      {upcomingEvents.map((e) => <option key={e.id} value={e.id}>{optionLabel(e)}</option>)}
+                    </optgroup>
+                  )}
+                  {pastEvents.length > 0 && (
+                    <optgroup label="Past events">
+                      {pastEvents.map((e) => <option key={e.id} value={e.id}>{optionLabel(e)}</option>)}
+                    </optgroup>
+                  )}
+                </Select>
+                <p className="mt-2 leading-[1.45] text-ink-soft">“All” works for every event. Choose one event to make the code work for that event only.</p>
+              </Field>
+            </div>
+          </div>
+          {myCities && myCities.length === 1 ? (
+            <div className="mb-4">
+              <p className="mb-1 font-bold leading-[1.2] text-ink">Locations</p>
+              <p className="leading-[1.45] text-ink-soft">Works for events in {myCities[0].name} only.</p>
+            </div>
+          ) : (
+            <CityTicks cities={cityChoices} ticked={form.cityIds} onTick={toggleCity}
+              help={isAdmin && form.cityIds.length === 0
+                ? 'None ticked: the code works in every location, franchisees’ included.'
+                : 'The code works only for events in the locations ticked.'} />
+          )}
+
+          {error && <FormError className="mb-5">{error}</FormError>}
+          <div className="flex flex-wrap gap-2.5 border-t border-line pt-5 max-sm:[&>*]:flex-1">
+            <Button type="submit" disabled={saving} loading={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Create code'}</Button>
+            <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+          </div>
+        </form>
       )}
 
-      {!loaded && <Loader label="Loading discount codes…" />}
-      <div className="space-y-2">
-        {codes.map((c) => {
-          const status = discountStatus(c);
-          // An affiliate's promotion opens the Affiliates page, where it's changed with its commission.
-          if (c.affiliate) {
-            return (
-              <Link key={c.id} href="/admin/affiliates" className="flex w-full items-center justify-between rounded-lg border border-ink/10 bg-white p-3 text-left hover:border-plum">
-                <div>
-                  <div className="font-mono font-extrabold text-ink">{c.code}</div>
-                  <div className="text-xs text-ink/50">
-                    {c.type === 'PERCENT_OFF' ? `${c.amount}% off` : `${formatPrice(c.amount ?? 0)} off`} · Used {c.usedCount} {c.usedCount === 1 ? 'time' : 'times'}
-                    <br />{formatDiscountDay(c.validFrom)} to {formatDiscountDay(c.validTo)}
-                    <br />Affiliate: {c.affiliate.name} · changed on the Affiliates page
-                  </div>
+      {loadFailed ? <Card className="mx-auto w-full max-w-md"><LoadFailed /></Card>
+        : !loaded ? <Loader label="Loading discount codes…" />
+        : codes.length === 0 ? <NothingHere title="No discount codes yet">Press “New code” to add one.</NothingHere>
+        : asCards ? (
+          <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            {codes.map((c) => (
+              <li key={c.id} onClick={openRow} className={`flex cursor-pointer flex-col gap-1 rounded-admin border border-line p-4 leading-[1.45] text-ink-soft shadow-flat transition-colors hover:bg-mist ${isEditing(c) ? EDITING : 'bg-white'}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="min-w-0 break-words text-title text-ink">{c.code}</h2>
+                  {status(c)}
                 </div>
-                {status === 'expired' ? <Badge tone="muted">Expired</Badge>
-                  : status === 'not-started' ? <Badge tone="plum">Starts {formatDiscountDay(c.validFrom)}</Badge>
-                    : <Badge tone="green">Active</Badge>}
-              </Link>
-            );
-          }
-          // Limited to an event, or an event type, that has since been deleted: it works nowhere.
-          const noEvent = (!!c.scopeEvent && 'deleted' in c.scopeEvent) || (!!c.scopeTheme && 'deleted' in c.scopeTheme);
-          return (
-            <button key={c.id} onClick={() => openEdit(c)} className="flex w-full items-center justify-between rounded-lg border border-ink/10 bg-white p-3 text-left hover:border-plum">
-              <div>
-                <div className="font-mono font-extrabold text-ink">{c.code}</div>
-                <div className="text-xs text-ink/50">
-                  {c.type === 'PERCENT_OFF' ? `${c.amount}% off` : c.type === 'FIXED_REDUCTION' ? `${formatPrice(c.amount ?? 0)} off` : 'Free'} · Used {c.usedCount} {c.usedCount === 1 ? 'time' : 'times'}
-                  <br />{formatDiscountDay(c.validFrom)} to {formatDiscountDay(c.validTo)}
-                  {c.scopeEvent && (
-                    <><br />Only for {'deleted' in c.scopeEvent ? 'an event that has been deleted' : eventLabel(c.scopeEvent)}</>
-                  )}
-                  {!c.scopeEvent && c.scopeTheme && (
-                    <><br />Only for {'deleted' in c.scopeTheme ? 'an event type that has been deleted' : `${c.scopeTheme.name} events`}</>
-                  )}
-                  {c.scopeCities?.length > 0 && (
-                    <><br />Locations: {c.scopeCities.map((city) => city.name).join(', ')}</>
-                  )}
-                </div>
-              </div>
-              {status === 'expired' ? <Badge tone="muted">Expired</Badge>
-                : noEvent ? <Badge tone="muted">No event</Badge>
-                  : status === 'not-started' ? <Badge tone="plum">Starts {formatDiscountDay(c.validFrom)}</Badge>
-                    : <Badge tone="green">Active</Badge>}
-            </button>
-          );
-        })}
-      </div>
+                <p>{off(c)} · Used {countOf(c.usedCount, 'time', 'times')}</p>
+                <p>{days(c)}</p>
+                <div className="[overflow-wrap:anywhere]">{worksFor(c)}</div>
+                <div className="-ml-2 mt-auto flex pt-1">{action(c)}</div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <TableCard>
+            <table className="admin-table" aria-label="Discount codes">
+              <thead>
+                <tr>
+                  <th scope="col" className="w-[17%]">Code</th>
+                  <th scope="col" className="w-[11%]">Discount</th>
+                  <th scope="col" className="w-[17%]">Valid</th>
+                  <th scope="col">Works for</th>
+                  <th scope="col" className="w-[8%]">Used</th>
+                  <th scope="col" className="w-[13%]">Status</th>
+                  <th scope="col" className="w-[11%] text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {codes.map((c) => (
+                  <tr key={c.id} onClick={openRow} className={`cursor-pointer transition-colors hover:bg-mist ${isEditing(c) ? 'bg-row-confirmed' : ''}`}>
+                    <th scope="row" className={isEditing(c) ? EDITING : ''}><span className="font-bold text-ink [overflow-wrap:anywhere]">{c.code}</span></th>
+                    <td>{off(c)}</td>
+                    <td>{days(c)}</td>
+                    <td className="[overflow-wrap:anywhere]">{worksFor(c)}</td>
+                    <td className="whitespace-nowrap">{countOf(c.usedCount, 'time', 'times')}</td>
+                    <td>{status(c)}</td>
+                    <td className="text-right">{action(c)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableCard>
+        )}
     </div>
   );
 }
