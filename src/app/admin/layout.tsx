@@ -10,7 +10,7 @@ import { formatDiscountDay } from '@/lib/discountDates';
 import { PATH_HEADER } from '@/lib/pathHeader';
 import { isAdminPath } from '@/lib/accountSetup';
 import { adminTitle } from '@/lib/pageTitles';
-import { MessagePage } from '@/components/site/layout';
+import { DonePage } from '@/components/site/layout';
 import { ButtonLink, linkClass } from '@/components/site/button';
 
 // Admin tabs read "Events | FastMatch admin", so they stand apart from the
@@ -41,14 +41,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const staff = await getCurrentStaff();
   if (!staff) {
     return (
-      <MessagePage>
-        <h1 className="text-panel text-balance text-ink">This area is for FastMatch staff</h1>
-        <p className="text-base text-ink-soft">
-          You&apos;re logged in as {member.name}, and this page is only for the people who run FastMatch.
-        </p>
-        <ButtonLink href="/events" block>Browse events</ButtonLink>
+      <DonePage
+        title="This area is for FastMatch staff"
+        text={<>You&apos;re logged in as {member.name}, and this page is only for the people who run FastMatch.</>}
+      >
+        <ButtonLink href="/events" block>See all events</ButtonLink>
         <Link href="/account" className={`${linkClass} self-center text-base`}>My account</Link>
-      </MessagePage>
+      </DonePage>
     );
   }
 

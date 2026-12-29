@@ -113,6 +113,12 @@ How speed dating works and About show nothing from the database.
 | `/privacy` | Google title and description | `PageSeo.metaTitle`, `PageSeo.metaDescription`, key `privacy` (SEO) | The same as the built-in wording | Fine as they are (PDF 232) | |
 | `/privacy` | Keywords | `PageSeo.keywords`, key `privacy` (SEO) | Fastmatch privacy policy, Fastmatch Australia | Empty. The page then has no keywords tag. | |
 
+## Admin: Dashboard
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/admin` | "Coming up": the events of the next two days | `Event.number`, `Event.name`, `EventTheme.name`, `Event.startsAt`, `Venue.name`, `City.name`, and the bookings counted | "Speed dating, 28 to 48 years" | Nothing to type | |
+
 ## Typed in the code, to keep in step
 
 These name facts that otherwise come from admin. Change them in the code when the facts change.

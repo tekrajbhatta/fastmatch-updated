@@ -60,6 +60,23 @@ export function Button({
   );
 }
 
+/**
+ * The top of an admin page: its title, a line of help, and at the right what
+ * can be started here ("New event"): size "card" buttons with an icon first.
+ * On a phone they go underneath, as wide as the screen between them.
+ */
+export function TitleRow({ title, help, children }: { title: ReactNode; help?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <div className="flex min-w-0 flex-[1_1_20rem] flex-col gap-1.5">
+        <h1 className="text-h1-admin text-balance break-words text-ink">{title}</h1>
+        {help && <p className="max-w-[52em] leading-normal text-ink-soft">{help}</p>}
+      </div>
+      {children && <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:[&>*]:flex-1">{children}</div>}
+    </div>
+  );
+}
+
 /** "← Back to …" at the top of an admin page, to the page it sits under. */
 export function BackLink({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
   return <SiteBackLink href={href} label={children} className={`mb-2 ${className}`} />;

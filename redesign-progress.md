@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 11 are done: every page visitors and members see. Gil's answers of 28 December are in. Next is batch 12, the first of the admin.
+**Now:** batches 1 to 12 are done: every page visitors and members see, and the admin's Dashboard. Gil's answers of 28 December are in. Next is batch 13, the admin's events.
 
 ## Batches
 
@@ -27,7 +27,7 @@ Members
 - [x] **11. Booking and the night** the booking part of the event page, `/events/[event]/booked`, `/events/[event]/checkin` (check-in, rating, results). Looks and text only: no payment testing (answer 8).
 
 Admin (Gil, and franchisees where marked F)
-- [ ] **12. Dashboard** `/admin` F, and the message for people who aren't staff. The header and menu were done in batch 1.
+- [x] **12. Dashboard** `/admin` F, and the messages for people who aren't staff. The header and menu were done in batch 1.
 - [ ] **13. Events** `/admin/events` F, `/new` F, `/[event]` F, `/[event]/edit` F, `/admin/events/series/[series]` F.
 - [ ] **14. Bookings** `/admin/events/[event]/bookings` F, `/bookings/new` F, `/members/new` F, `/checkin-qr` F, `/matches`.
 - [ ] **15. Blasts** `/admin/blasts`, `/new`, `/[blast]` (Preview, Send, History, Clicks), `/[blast]/edit`, `/admin/members/blast`.
@@ -120,6 +120,9 @@ What the code does about refunds, for the wording:
 - The three answers in the pop-up look like radio buttons, as the kit asks, but are buttons: one tap answers and closes it, as before. With real radio buttons the arrow keys would answer at once. In the list they have My Match History's icons, and "Date" instead of "DATE".
 - Gil's words there are untouched, "tonight" and "Click" included.
 - "Upcoming events" as a button there is "See all events", the kit's name for that link.
+- Dashboard (batch 12): the links are in the kit's four groups, not in the menu's order. "Create a new blast" and "New event" are links to pages that exist. A franchisee has the same page with only their own links, in the same groups, and no blasts.
+- "Coming up" isn't drawn: a white card for each event with the lime date tile, the pill and the three links, "Bookings" first and full width on a phone. It says "Events today", not "tonight", as some events are in the day.
+- The messages for people who may not see a page are the kit's one-message panel. "Browse events" there is "See all events".
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -333,6 +336,13 @@ From batch 11:
 | Someone's details in rows: "Mobile", and their number | `DetailRow` in `src/components/site/layout.tsx` |
 | A pop-up, for members too | `src/components/Modal.tsx` |
 
+From batch 12:
+
+| Piece | Where |
+|---|---|
+| The top of an admin page: title, a line of help, buttons at the right | `TitleRow` in `src/components/ui.tsx`. Use it on every admin page (13 to 18). |
+| A one-message panel inside the admin's frame | `inside` on `DonePage` and `MessagePage` in `src/components/site/layout.tsx` |
+
 ### Old names, to remove by batch 19
 
 - Colours: `coral`, `cream`, `green`, `green-dark`, in the admin only. The others, and `font-display`, `rounded-bubble`, `shadow-photo` and `DecorRing`, went in batch 11.
@@ -344,7 +354,6 @@ From batch 11:
 
 ### Seen on the way, to fix in their batch
 
-- 12: "Check-in QR" wraps onto two lines on the dashboard cards.
 - 13: the events list has its own page numbers. Use `Pagination.tsx`.
 - 13 and 16: at 768 px the events, members and venues tables scroll sideways.
 - 15 and 18: on the narrowest phones (320 px) the date boxes that sit side by side cut the year off in Chrome, as on the old site. Stack them there.
@@ -363,6 +372,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 12, 29 December 2026.** The admin's Dashboard, for Gil and for a franchisee, with "Coming up" in every state, and the messages for people who may not see a page. The database query is the same; it only passes on the date for the tile. Every link was followed, for both. All 884 tests pass. The Meta Pixel stays silent there. Every other visitor and member page looks the same as after batch 11 (compared by script). No change in the locked places.
 
 **Batch 11, 29 December 2026.** The booked page and check-in, in every state, and the last details of the booking panel. Every word of the old pages is still there (compared by script), except the names of two buttons. In the private database a made-up member checked in, chose, sent, changed their mind and sent again, and met midnight and results worked out early: saved as before. No payment was tested, and nothing in the payment, booking or check-in code on the server changed. The Meta Pixel says the same after a booking as the old site, word for word, and stays silent on check-in. All 884 tests pass. No change in the locked places.
 

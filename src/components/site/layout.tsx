@@ -183,10 +183,11 @@ export function SentCard({ title, id, children }: { title: ReactNode; id?: strin
 /**
  * One short message in the middle of a page of its own: page not found, staff
  * only, a session that has ended. A title, a line about it and one button.
+ * `inside` a page that has its own edges and background already (the admin's).
  */
-export function MessagePage({ children }: { children: ReactNode }) {
+export function MessagePage({ children, inside = false }: { children: ReactNode; inside?: boolean }) {
   return (
-    <div className="flex flex-1 items-start justify-center bg-mist bg-glow-form px-5 py-[clamp(36px,5vw,72px)]">
+    <div className={`flex flex-1 items-start justify-center ${inside ? '' : 'bg-mist bg-glow-form px-5 py-[clamp(36px,5vw,72px)]'}`}>
       <FormCard className="max-w-[520px] text-center">{children}</FormCard>
     </div>
   );
@@ -199,11 +200,11 @@ export function MessagePage({ children }: { children: ReactNode }) {
  * two, or several <p>. `children` is the one button, with a smaller link under
  * it at most. `busy`: still being checked, so a spinner in the heart's place.
  */
-export function DonePage({ title, text, problem = false, busy = false, children }: {
-  title: ReactNode; text?: ReactNode; problem?: boolean; busy?: boolean; children?: ReactNode;
+export function DonePage({ title, text, problem = false, busy = false, inside, children }: {
+  title: ReactNode; text?: ReactNode; problem?: boolean; busy?: boolean; inside?: boolean; children?: ReactNode;
 }) {
   return (
-    <MessagePage>
+    <MessagePage inside={inside}>
       <div role={problem ? 'alert' : 'status'} className="flex flex-col items-center gap-4">
         {busy ? <Spinner className="h-[54px] w-[54px] text-violet" /> : <Image src="/brand/fastmatch-heart.svg" alt="" width={46} height={54} />}
         <h1 className="text-panel text-balance text-ink [overflow-wrap:anywhere]">{title}</h1>

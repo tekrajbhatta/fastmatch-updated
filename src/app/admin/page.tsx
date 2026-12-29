@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { Icon, type IconName } from '@/components/Icon';
+import { ButtonLink } from '@/components/site/button';
+import DateTile from '@/components/site/DateTile';
+import { Badge, TitleRow } from '@/components/ui';
 import { prisma } from '@/lib/prisma';
 import { getCurrentStaff, eventScope, type Staff } from '@/lib/staff';
+import { eventDateParts } from '@/lib/eventDisplay';
 import { eventLabel } from '@/lib/eventLabel';
 import { formatEventWhen, EVENT_TIME_ZONE } from '@/lib/datetime';
 import { timeZoneForCity, zoneNote } from '@/lib/timezone';
@@ -11,6 +16,68 @@ import { resultsState, RESULTS_SENT_MESSAGE, RESULTS_NOT_ALL_EMAILED_MESSAGE } f
 import { noMatches } from '@/lib/ratingAudience';
 
 export const metadata: Metadata = { title: 'Dashboard' };
+
+interface LinkGroup { title: string; links: { href: string; icon: IconName; title: string; desc: string }[] }
+
+/** Gil's links. Social Ads isn't in the menu: that one is full. */
+const GIL_LINKS: LinkGroup[] = [
+  {
+    title: 'Events',
+    links: [
+      { href: '/admin/events', icon: 'calendar', title: 'Events', desc: 'Create and manage events' },
+      { href: '/admin/event-types', icon: 'list', title: 'Event Types', desc: 'The event types offered when creating an event' },
+      { href: '/admin/venues', icon: 'store', title: 'Venues', desc: 'The venue directory used by events and blasts' },
+      { href: '/admin/reports', icon: 'chart', title: 'Reports', desc: 'Attendance, revenue, and matches' },
+    ],
+  },
+  {
+    title: 'Members',
+    links: [
+      { href: '/admin/members', icon: 'users', title: 'Members', desc: 'Search, add, and export members' },
+      { href: '/admin/blasts', icon: 'send', title: 'Blasts', desc: 'Newsletters and SMS campaigns' },
+      { href: '/admin/feedback', icon: 'chat', title: 'Member Feedback', desc: 'Everything members have sent from the Feedback page' },
+    ],
+  },
+  {
+    title: 'Promotion',
+    links: [
+      { href: '/admin/social-ads', icon: 'image', title: 'Social Ads', desc: 'Pictures for Facebook, Instagram, Eventbrite and Meetup' },
+      { href: '/admin/discounts', icon: 'tag', title: 'Discount codes', desc: 'Create and edit promo codes' },
+      { href: '/admin/seo', icon: 'search', title: 'SEO', desc: 'How the public pages show in Google' },
+    ],
+  },
+  {
+    title: 'Partners and account',
+    links: [
+      { href: '/admin/affiliates', icon: 'link', title: 'Affiliates', desc: 'Partners’ promotion codes and their commission' },
+      { href: '/admin/franchises', icon: 'globe', title: 'Franchises', desc: 'Franchisees’ logins, locations and agreement dates' },
+      { href: '/account', icon: 'user', title: 'My Account', desc: 'Your profile and password' },
+    ],
+  },
+];
+
+/** A franchisee's: their part of the admin (src/lib/staff.ts), in the same groups. */
+const FRANCHISEE_LINKS: LinkGroup[] = [
+  {
+    title: 'Events',
+    links: [
+      { href: '/admin/events', icon: 'calendar', title: 'Events', desc: 'Create and manage your events, and their bookings' },
+      { href: '/admin/venues', icon: 'store', title: 'Venues', desc: 'The venues in your locations' },
+      { href: '/admin/reports', icon: 'chart', title: 'Reports', desc: 'Attendance, revenue, and matches for your locations' },
+    ],
+  },
+  { title: 'Members', links: [{ href: '/admin/members', icon: 'users', title: 'Members', desc: 'Search the members in your locations' }] },
+  {
+    title: 'Promotion',
+    links: [
+      { href: '/admin/social-ads', icon: 'image', title: 'Social Ads', desc: 'Pictures for Facebook, Instagram, Eventbrite and Meetup' },
+      { href: '/admin/discounts', icon: 'tag', title: 'Discount codes', desc: 'Promo codes for your locations’ events' },
+    ],
+  },
+  { title: 'Account', links: [{ href: '/account', icon: 'user', title: 'My Account', desc: 'Your password' }] },
+];
+
+const GROUP_TITLE = 'font-extrabold uppercase leading-tight tracking-[0.07em] text-violet';
 
 export default async function AdminDashboard() {
   // The admin layout shows anyone who isn't an admin the staff card instead,
@@ -23,85 +90,100 @@ export default async function AdminDashboard() {
   const franchisee = !!staff && !staff.isAdmin;
 
   return (
-    <div>
-      <h1 className="mb-1 text-2xl font-extrabold text-ink">{franchisee ? 'Franchise dashboard' : 'Admin dashboard'}</h1>
-      <p className="mb-6 text-sm text-ink/60">
-        {franchisee
+    <div className="flex flex-col gap-6">
+      <TitleRow
+        title={franchisee ? 'Franchise dashboard' : 'Admin dashboard'}
+        help={franchisee
           ? 'Manage your locations’ events, bookings, venues, discount codes and reports.'
-          : 'Manage events, blasts, members, venues, discounts, affiliates, franchises, event types, and reports.'}
-      </p>
+          : 'Manage events, members, promotions, partners and reports.'}
+      >
+        {/* Blasts are Gil's alone. */}
+        {!franchisee && (
+          <ButtonLink href="/admin/blasts/new" variant="secondary" size="card"><Icon name="send" size={19} className="max-sm:hidden" />Create a new blast</ButtonLink>
+        )}
+        <ButtonLink href="/admin/events/new" size="card"><Icon name="plus" size={19} strokeWidth={2.3} className="max-sm:hidden" />New event</ButtonLink>
+      </TitleRow>
 
       {/* At the venue, on a phone: tonight's bookings in one tap, not three. */}
       {comingUp.length > 0 && (
-        <section className="mb-8">
-          <h2 className="text-lg font-extrabold text-ink">Coming up</h2>
-          <p className="mb-3 text-sm text-ink/60">Events tonight and in the next two days, with the pages you need at the door.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {comingUp.map((e) => (
-              <div key={e.id} className="rounded-xl border border-ink/10 bg-white p-4">
-                <div className="flex flex-wrap items-center gap-x-2 text-xs text-ink/50">
-                  <span>#{e.number}</span>
-                  {/* Results worked out (closed early, on the night): "Closed"
-                      rather than "Check-in is open", which stays true until
-                      midnight but no longer matters (Gil, 7 Nov). */}
-                  {e.noMatches ? (
-                    // A day at the races, say: nobody checks in, so no check-in tag.
-                    <span className="rounded-full bg-ink/5 px-2 py-0.5 font-bold text-ink/60">No check-in or matches</span>
-                  ) : e.results !== 'open' ? (
-                    <span className="rounded-full bg-plum/10 px-2 py-0.5 font-bold text-plum">Closed</span>
-                  ) : e.checkInOpen && <span className="rounded-full bg-green/15 px-2 py-0.5 font-bold text-green-dark">Check-in is open</span>}
-                </div>
-                <div className="mt-1 font-bold text-ink">{e.label}</div>
-                <div className="text-sm text-ink/60">{e.when} · {e.venue}, {e.city}</div>
-                <div className="mt-1 text-sm text-ink">
-                  {countOf(e.booked, 'person', 'people')} booked{!e.noMatches && (e.checkInOpen || e.checkedIn > 0) ? ` · ${e.checkedIn} checked in` : ''}
-                </div>
-                {e.results === 'sent' && <p className="mt-1 text-sm font-bold text-green-dark">{RESULTS_SENT_MESSAGE}</p>}
-                {e.results === 'not-all-emailed' && <p className="mt-1 text-sm font-bold text-coral">{RESULTS_NOT_ALL_EMAILED_MESSAGE}</p>}
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Link href={`/admin/events/${e.id}/bookings`} className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg bg-violet px-3 text-sm font-bold text-white hover:bg-violet-hover">Bookings</Link>
-                  {!e.noMatches && (
-                    <Link href={`/admin/events/${e.id}/checkin-qr`} className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg border border-plum px-3 text-sm font-bold text-plum hover:bg-plum/5">Check-in QR</Link>
-                  )}
-                  <Link href={`/admin/events/${e.id}`} className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg border border-plum px-3 text-sm font-bold text-plum hover:bg-plum/5">Event page</Link>
-                </div>
-              </div>
-            ))}
+        <section aria-labelledby="coming-up" className="flex flex-col gap-3.5 pb-2">
+          <div className="flex flex-col gap-1">
+            <h2 id="coming-up" className={GROUP_TITLE}>Coming up</h2>
+            <p className="leading-normal text-ink-soft">Events today and in the next two days, with the pages you need at the door.</p>
           </div>
+          <ul className="flex flex-col gap-3.5">
+            {comingUp.map((e) => <ComingUp key={e.id} event={e} />)}
+          </ul>
         </section>
       )}
 
-      {franchisee ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {/* Same order as their menu (src/components/SiteChrome.tsx). */}
-          <DashCard href="/admin/events" title="Events" desc="Create and manage your events, and their bookings" />
-          <DashCard href="/admin/social-ads" title="Social Ads" desc="Pictures for Facebook, Instagram, Eventbrite and Meetup" />
-          <DashCard href="/admin/members" title="Members" desc="Search the members in your locations" />
-          <DashCard href="/admin/venues" title="Venues" desc="The venues in your locations" />
-          <DashCard href="/admin/discounts" title="Discount codes" desc="Promo codes for your locations’ events" />
-          <DashCard href="/admin/reports" title="Reports" desc="Attendance, revenue, and matches for your locations" />
-          <DashCard href="/account" title="My Account" desc="Your password" />
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {/* Same order as the admin menu (Social Ads isn't in it: the menu is full). */}
-          <DashCard href="/admin/events" title="Events" desc="Create and manage events" />
-          <DashCard href="/admin/social-ads" title="Social Ads" desc="Pictures for Facebook, Instagram, Eventbrite and Meetup" />
-          <DashCard href="/admin/blasts" title="Blasts" desc="Newsletters and SMS campaigns" />
-          <DashCard href="/admin/members" title="Members" desc="Search, add, and export members" />
-          <DashCard href="/admin/venues" title="Venues" desc="The venue directory used by events and blasts" />
-          <DashCard href="/admin/discounts" title="Discount codes" desc="Create and edit promo codes" />
-          <DashCard href="/admin/affiliates" title="Affiliates" desc="Partners' promotion codes and their commission" />
-          <DashCard href="/admin/franchises" title="Franchises" desc="Franchisees' logins, locations and agreement dates" />
-          <DashCard href="/admin/event-types" title="Event Types" desc="The event types offered when creating an event" />
-          <DashCard href="/admin/seo" title="SEO" desc="How the public pages show in Google" />
-          <DashCard href="/admin/feedback" title="Member Feedback" desc="Everything members have sent from the Feedback page" />
-          <DashCard href="/admin/reports" title="Reports" desc="Attendance, revenue, and matches" />
-          <DashCard href="/account" title="My Account" desc="Your profile and password" />
-        </div>
-      )}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-start gap-6">
+        {(franchisee ? FRANCHISEE_LINKS : GIL_LINKS).map((group) => (
+          <section key={group.title} className="flex flex-col gap-3.5">
+            <h2 className={GROUP_TITLE}>{group.title}</h2>
+            <ul className="flex flex-col gap-3.5">
+              {group.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="hover-card flex items-start gap-4 rounded-admin border border-line bg-white p-5 shadow-flat focus-ring sm:min-h-[126px]">
+                    <span aria-hidden="true" className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-lilac text-violet"><Icon name={l.icon} size={24} strokeWidth={1.9} /></span>
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="text-[19px] font-extrabold leading-[1.3] tracking-[-0.006em] text-ink">{l.title}</span>
+                      <span className="leading-[1.45] text-ink-soft">{l.desc}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
   );
+}
+
+/** One event on now or soon: how it stands, who's booked, and the pages needed at the door. */
+function ComingUp({ event: e }: { event: Awaited<ReturnType<typeof comingUpEvents>>[number] }) {
+  // The same three links for every event: whose they are, for a screen reader.
+  const whose = <span className="sr-only">, event #{e.number}</span>;
+  return (
+    <li className="flex flex-col gap-x-6 gap-y-4 rounded-admin border border-line bg-white p-5 shadow-flat lg:flex-row lg:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-5">
+        <div className="max-sm:hidden"><DateTile {...e.date} /></div>
+        <div className="flex min-w-0 flex-col gap-1 break-words">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h3 className="min-w-0 text-h2-admin text-ink">{e.label}</h3>
+            {/* Results worked out (closed early, on the night): "Closed"
+                rather than "Check-in is open", which stays true until
+                midnight but no longer matters (Gil, 7 Nov). */}
+            {e.noMatches ? (
+              // A day at the races, say: nobody checks in, so no check-in tag.
+              <Badge tone="muted">No check-in or matches</Badge>
+            ) : e.results !== 'open' ? (
+              <Badge tone="plum"><Icon name="lock" size={16} strokeWidth={2.2} />Closed</Badge>
+            ) : e.checkInOpen && <Badge><Icon name="check" size={16} strokeWidth={2.6} />Check-in is open</Badge>}
+          </div>
+          <p className="leading-[1.45] text-ink-soft">
+            #{e.number} · {e.when}<span className="max-sm:hidden"> · </span><br className="sm:hidden" />{e.venue}, {e.city}
+          </p>
+          <p className="font-bold leading-[1.45] text-ink">
+            {countOf(e.booked, 'person', 'people')} booked{!e.noMatches && (e.checkInOpen || e.checkedIn > 0) ? ` · ${e.checkedIn} checked in` : ''}
+          </p>
+          {e.results === 'sent' && <Outcome icon="check" className="text-moss">{RESULTS_SENT_MESSAGE}</Outcome>}
+          {e.results === 'not-all-emailed' && <Outcome icon="alert" className="text-error">{RESULTS_NOT_ALL_EMAILED_MESSAGE}</Outcome>}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 max-sm:[&>*]:!px-2 sm:flex sm:flex-none sm:max-lg:pl-[86px]">
+        <ButtonLink href={`/admin/events/${e.id}/bookings`} size="card" className={e.noMatches ? '' : 'max-sm:col-span-2'}>Bookings{whose}</ButtonLink>
+        {!e.noMatches && <ButtonLink href={`/admin/events/${e.id}/checkin-qr`} variant="secondary" size="card">Check-in QR{whose}</ButtonLink>}
+        <ButtonLink href={`/admin/events/${e.id}`} variant="secondary" size="card">Event page{whose}</ButtonLink>
+      </div>
+    </li>
+  );
+}
+
+/** How its results stand, once it's closed. */
+function Outcome({ icon, className, children }: { icon: IconName; className: string; children: string }) {
+  return <p className={`flex items-start gap-1.5 font-bold leading-[1.45] ${className}`}><Icon name={icon} size={18} strokeWidth={2.4} className="mt-0.5" />{children}</p>;
 }
 
 /**
@@ -137,6 +219,7 @@ async function comingUpEvents(staff: Staff) {
       id: e.id,
       number: e.number,
       label: eventLabel(e),
+      date: eventDateParts(e.startsAt, e.city.name),
       when: `${formatEventWhen(e.startsAt, tz)}${note ? ` (${note})` : ''}`,
       venue: e.venue.name,
       city: e.city.name,
@@ -147,13 +230,4 @@ async function comingUpEvents(staff: Staff) {
       noMatches: noMatches(e),
     };
   });
-}
-
-function DashCard({ href, title, desc }: { href: string; title: string; desc: string }) {
-  return (
-    <Link href={href} className="block rounded-xl border border-ink/10 bg-white p-5 hover:border-green">
-      <h2 className="font-extrabold text-plum">{title}</h2>
-      <p className="mt-1 text-sm text-ink/60">{desc}</p>
-    </Link>
-  );
 }

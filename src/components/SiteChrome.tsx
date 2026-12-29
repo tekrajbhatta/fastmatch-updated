@@ -84,7 +84,7 @@ export default function SiteChrome({
   // closes the list in the phone menu.
   const navLinks: NavLink[] = isAdmin
     ? [
-        // Gil's order. The dashboard's cards follow it too.
+        // Gil's order. (The dashboard has them in the design's groups.)
         { href: '/admin', label: 'Dashboard' },
         { href: '/admin/events', label: 'Events' },
         { href: '/admin/blasts', label: 'Blasts' },

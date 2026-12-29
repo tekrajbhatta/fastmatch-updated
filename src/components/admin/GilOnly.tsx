@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getCurrentStaff } from '@/lib/staff';
-import { MessagePage } from '@/components/site/layout';
+import { DonePage } from '@/components/site/layout';
 import { ButtonLink, linkClass } from '@/components/site/button';
 
 /**
@@ -14,11 +14,13 @@ export default async function GilOnly({ children }: { children: React.ReactNode 
   const staff = await getCurrentStaff();
   if (!staff || staff.isAdmin) return children;
   return (
-    <MessagePage>
-      <h1 className="text-panel text-balance text-ink">This page is for FastMatch head office</h1>
-      <p className="text-base text-ink-soft">It isn&apos;t part of the franchise admin. Everything for your locations is in the menu above.</p>
+    <DonePage
+      inside
+      title="This page is for FastMatch head office"
+      text="It isn't part of the franchise admin. Everything for your locations is in the menu above."
+    >
       <ButtonLink href="/admin" block>Dashboard</ButtonLink>
       <Link href="/admin/events" className={`${linkClass} self-center text-base`}>Events</Link>
-    </MessagePage>
+    </DonePage>
   );
 }
