@@ -34,14 +34,20 @@ export const EMAIL_FRAME = `border:2px solid ${C.plum};`;
 
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
-/** The white card with its frame, on the site's pale background. `rows`: its <tr>s. */
+/**
+ * The white card with its frame, on the site's pale background. `rows`: its
+ * <tr>s. Outlook on Windows knows no max-width: the lines only it reads
+ * (mso) keep the card 600px wide there.
+ */
 export function emailCard(rows: string): string {
   return `
 <table ${TABLE} width="100%" bgcolor="${C.mist}" style="width:100%;background-color:${C.mist};">
   <tr><td align="center" style="padding:20px 8px;">
+    <!--[if mso]><table ${TABLE} width="600" align="center"><tr><td><![endif]-->
     <table ${TABLE} width="600" bgcolor="#ffffff" style="width:100%;max-width:600px;margin:0 auto;text-align:left;background-color:#ffffff;border-collapse:separate;border-radius:24px;${EMAIL_FRAME}">
       ${rows}
     </table>
+    <!--[if mso]></td></tr></table><![endif]-->
   </td></tr>
 </table>`;
 }
@@ -66,13 +72,13 @@ export function emailLogo(center = false): string {
 
 /** The plum foot of the card. Links in it need EMAIL_FOOTER_LINK. */
 export function emailFooter(html: string): string {
-  return `<tr><td align="center" bgcolor="${C.plum}" style="background-color:${C.plum};border-radius:0 0 21px 21px;padding:22px 24px;text-align:center;font-family:${EMAIL_FONT};font-size:16px;line-height:1.6;color:${C['on-plum'].faint};">${html}</td></tr>`;
+  return `<tr><td align="center" bgcolor="${C.plum}" style="background-color:${C.plum};border-radius:0 0 21px 21px;padding:22px 24px;text-align:center;font-family:${EMAIL_FONT};font-size:16px;line-height:1.6;color:${C['on-plum'].faint};word-break:break-word;">${html}</td></tr>`;
 }
 export const EMAIL_FOOTER_LINK = 'color:#ffffff;text-decoration:underline;';
 
-/** The main button: a violet pill, as on the site. `label` is HTML. */
+/** The main button: a violet pill, as on the site. `label` is HTML. (mso-padding-alt: Outlook on Windows gives a link no padding.) */
 export function emailButton(href: string, label: string, center = false): string {
-  return `<table ${TABLE}${center ? ' align="center"' : ''} style="margin:${center ? '0 auto 24px' : '0 0 24px'};border-collapse:separate;"><tr><td bgcolor="${C.violet.DEFAULT}" style="background-color:${C.violet.DEFAULT};border-radius:999px;"><a href="${href}" style="display:inline-block;padding:17px 28px;font-family:${EMAIL_FONT};font-size:17px;line-height:1.1;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">${label}</a></td></tr></table>`;
+  return `<table ${TABLE}${center ? ' align="center"' : ''} style="margin:${center ? '0 auto 24px' : '0 0 24px'};border-collapse:separate;"><tr><td bgcolor="${C.violet.DEFAULT}" style="background-color:${C.violet.DEFAULT};border-radius:999px;mso-padding-alt:17px 28px;"><a href="${href}" style="display:inline-block;padding:17px 28px;font-family:${EMAIL_FONT};font-size:17px;line-height:1.1;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">${label}</a></td></tr></table>`;
 }
 
 const PANELS = {

@@ -41,7 +41,7 @@ describe('the look of the emails', () => {
 
   it('a link without a colour of its own is violet, a button is a violet pill, and both keep their address', () => {
     expect(emails[0]).toContain('<a href="https://x.test" style="color:#5B1A99;text-decoration:underline;">two</a>');
-    expect(emails[0]).toMatch(/background-color:#5B1A99;border-radius:999px;"><a href="https:\/\/x\.test\/b" style="[^"]*color:#ffffff;text-decoration:none;[^"]*">Four<\/a>/);
+    expect(emails[0]).toMatch(/background-color:#5B1A99;border-radius:999px;[^"]*"><a href="https:\/\/x\.test\/b" style="[^"]*color:#ffffff;text-decoration:none;[^"]*">Four<\/a>/);
     expect(emails[1]).toMatch(/background-color:#5B1A99;[^"]*"><a href="[^"]*\/events" style="[^"]*">Book Now<\/a>/);
   });
 

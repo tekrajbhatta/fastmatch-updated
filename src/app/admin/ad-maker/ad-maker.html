@@ -618,12 +618,12 @@ const THEMES={
   brand:{logo:0,bg:'#F7F3FB',glow:['217,194,255,0.85','194,235,75,0.34'],on:'#F7F3FB',
     ink:'#1D1428',accent:'#5B1A99',soft:'#5A4F66',swash:LIME,badge:'#FFFFFF',badgeInk:PLUM,book:'#5B1A99',bookInk:'#FFFFFF',
     card:['#3E0A63','#4F1289','#6421A8'],strip:['#4A0F7A','#5B1A99','#7230B8'],cardInk:'#FFFFFF',cardSoft:'#E3D6F2',tear:'rgba(255,255,255,0.45)',
-    code:LIME,codeInk:PLUM,codeLine:'rgba(62,10,99,0.55)',fade:'62,10,99,0.62',near:'rgba(62,10,99,0.16)',far:'rgba(62,10,99,0.26)',mark:'rgba(255,255,255,0.07)'},
+    code:LIME,codeInk:PLUM,codeLine:'rgba(62,10,99,0.55)',fade:'62,10,99,0.62',near:'rgba(62,10,99,0.16)',far:'rgba(62,10,99,0.26)'},
   /* "Dark mode". It took the place of "Classic black & red", and keeps its name in the saved ads. */
   classic:{logo:1,bg:'#160A24',glow:['91,26,153,0.95','91,26,153,0.55'],on:'#160A24',
     ink:'#F6F1FB',accent:LIME,soft:'#BFB3CC',swash:'#7A28BD',badge:'#2E1B44',badgeInk:'#F6F1FB',book:LIME,bookInk:PLUM,
     card:['#2E1B44','#38225A','#46296B'],strip:['#221333','#2A1840','#35204F'],cardInk:'#F6F1FB',cardSoft:'#D3C6E2',tear:'rgba(246,241,251,0.36)',
-    code:'rgba(194,235,75,0.10)',codeInk:LIME,codeLine:LIME,fade:'22,10,36,0.66',near:'rgba(0,0,0,0.36)',far:'rgba(0,0,0,0.46)',mark:'rgba(246,241,251,0.05)'}
+    code:'rgba(194,235,75,0.10)',codeInk:LIME,codeLine:LIME,fade:'22,10,36,0.66',near:'rgba(0,0,0,0.36)',far:'rgba(0,0,0,0.46)'}
 };
 function theme(){return THEMES[state.tpl]||THEMES.brand}
 const ICON={
@@ -633,8 +633,6 @@ const ICON={
   timer:'M4.5 13a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M12 13V9M9.5 2.5h5'
 };
 const SWASH='M5 26C215 8 560 1 989 13.5c8 .3 8 7.5 0 7.3C580 11.5 240 18 9 33.5c-9 .6-11-6.5-4-7.5Z';
-/* The logo's letters (public/brand/fastmatch-icon.svg). */
-const LETTERS=['M22.83 418.07Q18.6 418.07 16.64 415.53Q14.72 413.03 15.68 408.9L58.64 225.12Q60.26 218.47 58.41 215.61Q56.73 213.04 51.33 213.04L42.4 213.04Q32.62 213.04 32.62 204.1Q32.62 195.17 43.25 195.17Q55.71 195.17 61.67 192.1Q67 189.35 68.84 180.52Q74.48 155.79 85.55 136.47Q96.71 116.99 112.55 105.55Q128.64 93.93 147.9 93.93Q163.8 93.93 173.74 101.56Q184.05 109.47 184.05 123.28Q184.05 133.73 178.45 140.31Q172.67 147.1 164.06 147.1Q153.35 147.1 149.74 140.44Q146.69 134.8 146 127.39Q145.4 121.03 143.45 116.34Q142.08 113.07 136.41 113.07Q128.08 113.07 121.53 121.49Q114.5 130.54 108.69 156.26L100.18 193.28Q99.87 194.6 100.08 194.84Q100.36 195.17 101.95 195.17L135.99 195.17Q141.2 195.17 143.65 197.46Q146.55 200.16 145.26 204.82Q143.45 213.04 134.71 213.04L97.7 213.04Q95.7 213.04 95.05 215.09L49.54 411.14L49.53 411.2Q47.65 418.07 40.7 418.07L22.83 418.07Z','M157.79 195.17L214.95 195.17L214.95 222.1Q221.22 209.88 232.5 202.52Q251.28 190.27 277.41 190.27Q305.17 190.27 326.2 204.35Q338.46 212.57 345.37 224.04Q354.21 211.14 366.41 203.33Q386.82 190.27 414.17 190.27Q438.26 190.27 456.84 200.88Q475.41 211.5 486.03 230.48Q496.64 249.47 496.64 274.78L496.64 418.07L435.4 418.07L435.4 287.84Q435.4 274.78 430.71 265.39Q426.01 256 417.44 250.69Q408.87 245.38 396.62 245.38Q384.78 245.38 376 250.69Q367.23 256 362.53 265.39Q357.84 274.78 357.84 287.84L357.84 418.07L296.6 418.07L296.6 287.84Q296.6 274.78 291.9 265.39Q287.21 256 278.64 250.69Q270.06 245.38 257.81 245.38Q245.98 245.38 237.2 250.69Q228.42 256 223.73 265.39Q219.03 274.78 219.03 287.84L219.03 418.07L157.79 418.07L157.79 195.17Z'];
 
 /* A picture being drawn: c, its canvas; k, how many pixels a unit is. */
 function icon(g,name,x,y,size,color,width){
@@ -919,10 +917,6 @@ function heading(c,a,col,max1,max2,T){
     if(!boxed){c.save();c.translate(x,y+drop);c.scale(w/1000,26/40);c.fillStyle=T.swash;c.fill(new Path2D(SWASH));c.restore()}
   }};
 }
-function markIn(g,x,y,w,t,T){
-  const c=g.c,mw=430*t,mh=290*t;c.save();c.translate(x+w+34*t-mw/2,y-26*t+mh/2);c.rotate(-8*Math.PI/180);c.scale(mw/482,mh/325);c.translate(-256,-256);
-  c.fillStyle=T.mark;LETTERS.forEach(d=>c.fill(new Path2D(d)));c.restore();
-}
 /* The ticket's two shadows, from its whole shape. */
 function lift(g,shape,T,color){const c=g.c;c.fillStyle=color;shadow(g,34,108,T.far);shape();c.fill();shadow(g,10,32,T.near);shape();c.fill();noShadow(g)}
 /* 416 × 128, like its files. */
@@ -951,8 +945,7 @@ function wide(g,W,H,photo,T){
     c.arcTo(x+tw,bottom,x,bottom,r);c.arcTo(x,bottom,x,top,r);if(nr){c.lineTo(x,seam+nr);c.arc(x,seam,nr,Math.PI/2,-Math.PI/2,true)}c.arcTo(x,top,x+tw,top,r);c.closePath()};
   lift(g,shape,T,T.card[1]);
   c.save();shape();c.clip();
-  if(card){c.fillStyle=slope(g,x,seam-card,tw,card,T.card);c.fillRect(x,seam-card-1,tw,card+1);
-    c.save();c.beginPath();c.rect(x,seam-card,tw,card);c.clip();markIn(g,x,seam-card,tw,t,T);c.restore()}
+  if(card){c.fillStyle=slope(g,x,seam-card,tw,card,T.card);c.fillRect(x,seam-card-1,tw,card+1)}
   if(strip){c.fillStyle=slope(g,x,seam,tw,strip,T.strip);c.fillRect(x,seam,tw,strip)}
   c.save();c.beginPath();c.rect(x,top,tw,photoH);c.clip();photograph(g,photo,x,top,tw,photoH,0.26,T);c.restore();
   c.restore();

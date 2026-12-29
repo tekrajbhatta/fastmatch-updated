@@ -12,7 +12,8 @@ The site is being rebuilt to match a finished design, in batches, on the branch 
 
 Paths are from the folder above this one.
 
-- Design kit: `fastmatch-redesign/final-design/fastmatch-handoff`. Read `docs/design-system.md` and `docs/page-map.md` before each batch, and `docs/ad-maker.md` before the Ad Maker. `pages/` has the code of every screen, `screens/` the pictures, `assets/` the logo, favicon, photos, icons and fonts.
+- Design kit: `fastmatch-redesign/final-design/fastmatch-handoff`. Read `docs/design-system.md` and `docs/page-map.md` before each batch, and `docs/ad-maker.md` before the Ad Maker. `pages/` has the code of every screen, `screens/` the pictures, `assets/` the photos, icons and fonts.
+- Logo and favicon: `fastmatch-redesign/logo-final/fastmatch-logo-kit` (the user, 30 December 2026). Its `README.md` replaces "Logo and favicon" in the design kit's `docs/design-system.md`, and its files the ones in the design kit's `assets/`.
 - Website text: `content-audit/fastmatch-updated-content.pdf`. Its items are numbered.
 - SEO: `seo-audit/FastMatch SEO Plan for Gil.pdf`.
 - The old website's pages, and what they do and don't prove: `old-site-content/what-we-can-use.md`. Read it before the About page. Nothing on the site may be a guess.
@@ -24,9 +25,9 @@ If they disagree: the kit decides looks and button names. The content PDF decide
 - Business logic, server actions, API routes, queries, database, migrations, login, roles, booking, payments, discount codes, matching, check-in, email and SMS sending, scheduled jobs, redirects, URLs, environment variables.
 - Form field names, ids, types, values, hidden fields, validation rules. Query parameters and test ids.
 - The Meta Pixel and other tracking: same events, same places.
-- Email and SMS templates. They read `BRAND_COLORS`, `BRAND_NAME` and `BRAND_TAGLINE` in `src/lib/brand.ts` and use `public/logo.png`, so those stay as they are too.
+- The words of the emails and the SMS. The emails have the site's look since 30 December 2026 (the user asked): `src/lib/emails/layout.ts` has their colours, buttons and boxes. Emails sent before that day still ask for `public/logo.png`, so that file stays.
 - Anything stored in the database or edited in admin, including the SEO page's values. List it in `dynamic-content.md` instead. The user updates it later with scripts.
-- These places must show no change in Git: `src/app/api`, `src/app/r`, `src/lib/campaigns`, `src/lib/emails`, `src/lib/reports`, `src/lib/sms`, `src/scripts`, `src/middleware.ts`, `prisma`, `members-import`, `.github`, `.env*`, `next.config.mjs`, `package*.json`.
+- These places must show no change in Git: `src/app/api`, `src/app/r`, `src/lib/campaigns`, `src/lib/reports`, `src/lib/sms`, `src/scripts`, `src/middleware.ts`, `prisma`, `members-import`, `.github`, `.env*`, `next.config.mjs`, `package*.json`.
 
 Use this codebase's own components and conventions. Ask before adding a package. If the design needs new logic or data, follow `docs/page-map.md`. If that doesn't cover it, leave it out and list it.
 

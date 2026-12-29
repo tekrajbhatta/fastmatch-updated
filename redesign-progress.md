@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** all 19 batches are done, and the batches for going live have begun (20 on). What's left is under "Going live". On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
+**Now:** everything is done and checked (batches 1 to 27), and nothing is live yet. The steps are under "Going live". On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
 
 ## Batches
 
@@ -40,6 +40,13 @@ Going live (the user, 29 December: new design, content and SEO, and a clean-up o
 - [x] **20. Content and SEO.** `src/scripts/launchTexts.ts` puts the new words into the live database: see "Going live". In the code: the Privacy date, the picture shown when a page is shared, the old site's addresses, "Free" for an event that costs $0, Forgot password hidden from Google, and Gil's real photo on How speed dating works.
 - [x] **21. The test records** behind Reports: `src/scripts/deleteTestEvents.ts`. And the three free events cost $0, without a code box (`launchTexts.ts`; the user's yes, 29 December).
 - [x] **22. A rehearsal** of both scripts, in order, on a fresh private copy of the live database, and every page once more. No changes to the site.
+
+Changes the user asked for before going live (30 December)
+- [x] **23. The new logo and favicon** from `fastmatch-redesign/logo-final/fastmatch-logo-kit`: header, footer, error page, check-in poster, the Ad Maker's pictures, browser tabs and phones. Where the old heart stood above a message, the logo's two letters. The faint heart on the ads' ticket is gone.
+- [x] **24. The emails and blasts** in the site's look, with the new logo. Not a word, link or subject changed.
+- [x] **25. Photos on the homepage:** the user's banner, and three real event photos under Why FastMatch. The plus and minus of the questions sit in the middle of their circles.
+- [x] **26. Phones:** every page looked at and measured for visitors, new users, members, Gil and franchisees.
+- [x] **27. The last QA**, and the steps below brought up to date.
 
 ## The user's answers (28 December 2026)
 
@@ -221,7 +228,7 @@ The questions are on the last page of the content PDF.
 
 Also left out:
 
-- PDF 223 to 225: emails and SMS, which this job doesn't touch. 219's idea of changing `src/lib/brand.ts` for the emails too.
+- PDF 223 to 225: the words of the emails and SMS, which this job doesn't touch.
 - PDF 100 and 101: these messages are inside the booking logic.
 - Group sizes such as "up to 12 people" (6, 84, 126, 141, 164). The site keeps maximums private, and one event has 15 places. The homepage leaves the number out. Do the same in batches 4 and 7b.
 - PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video (answer 2). 32, 33 and 36: the age buttons do that job.
@@ -264,13 +271,24 @@ The steps in order. The user pushes, deploys and runs the scripts. Nothing here 
 
 **Then**
 
-7. Open the site as a visitor, a member and in the admin. A tab that was open before the deploy has to be refreshed.
+7. Open the site as a visitor, a member and in the admin. A tab that was open before the deploy has to be refreshed. The old icon can stay in a browser's tab for up to four hours (Cloudflare tells browsers to keep it that long): a private window shows the new one. Send a test of any blast to yourself, to see the new email in a real inbox.
 8. **Gil makes a real payment** on a $49 event and refunds it. The Meta Pixel's Purchase should show in Events Manager.
 9. **Social Ads:** open each saved ad, look at it, and press Save. Until then its small picture shows the old design. The badge of Gil's six still says "Australia's original speed dating pioneers are back!!".
 10. **Search Console:** send `sitemap.xml` again. It has three new pages.
 11. New Valentine's events: leave their three SEO boxes empty, and write a description of their own.
 
-**Not part of this job, so still in the old look:** the emails and the SMS (PDF 223 to 225), and the logo in them.
+12. **The new logo on other sites**, once the site is live. The files are in `fastmatch-redesign/logo-final/for-other-sites`: `fastmatch-profile-picture-1080.png` (square, made from the kit's icon, with room for a round crop) and `fastmatch-logo-on-white.png` (wide).
+
+    | Where | What to do |
+    |---|---|
+    | Stripe | Settings > Business > Branding. Icon: the square picture. Logo: the wide one. Brand colour #5B1A99, accent colour #F7F3FB. Look at its preview, then save. It shows on the payment page, receipts and invoices. |
+    | Google Search | It takes the favicon from the homepage by itself. To hurry it: Search Console, inspect `https://fastmatch.com.au/`, Request indexing. It can take days or weeks. |
+    | Google Business Profile, if Gil has one | Photos, Change logo: the square picture. (Google wants 10 KB or more, so not the kit's 512 px icon.) A new cover photo too, if the old one has the old logo. |
+    | Gil's email account | Its profile picture, and the logo in his signature. |
+    | Facebook page, Instagram, Eventbrite, Meetup | Profile picture: the square one. Cover pictures and old posts with the old logo: new ones from Social Ads. |
+    | Social Ads | Step 9: a saved ad gets the new logo when it's opened and saved. |
+
+**The words in the emails are as they were** (PDF 223 to 225; the user, 30 December: no content changes). The invitation from Tell A Friend still says "Australia's original speed dating organiser, connecting people face to face since 1999", a claim the site no longer makes. Two of Gil's blasts that haven't been sent say "Australia's original speed dating pioneers" too.
 
 Seen on the way, left as it is: a link that brings a discount code (`?code=`) to an event without the code box can't be booked from ("Discount codes can't be used for this event"), as before the redesign. None of the sent emails has such a link.
 
@@ -278,11 +296,14 @@ Seen on the way, left as it is: a link that brings a discount code (`?code=`) to
 
 | Piece | Where |
 |---|---|
-| Colours | `SITE_PALETTE` in `src/lib/brand.ts`. `BRAND_*` in the same file belong to the emails: never change them. |
+| Colours | `SITE_PALETTE` in `src/lib/brand.ts`, for the site and the emails |
+| Emails and blasts: the card, logo, button, boxes, footer | `src/lib/emails/layout.ts`. The blast editor shows a heading and links the way the email does (`RichTextEditor.tsx`): change both together. |
 | Sizes, corners, shadows, soft light | `tailwind.config.ts`: `text-h1`, `text-h2-admin`, `rounded-card`, `shadow-card`, `bg-glow` and so on |
 | Focus rings, card hover, `.admin-table` | `src/app/globals.css` |
 | Icons | `<Icon name size />` in `src/components/Icon.tsx` |
-| Logo files | `public/brand/`. Emails, blasts and ads keep `public/logo.png`. |
+| Logo files | `public/brand/`. In a header: `HeaderLogo` in `src/components/site/HeaderLogo.tsx`. Emails have a PNG on white, `fastmatch-logo-email.png`. `public/logo.png` is only for emails sent before 30 December 2026: keep it. |
+| Room for a finger round a small link | `tap-room` in `src/app/globals.css` |
+| An email address that wraps after the @ | `src/components/site/EmailText.tsx` |
 | Buttons, chips, tabs, links, word buttons in tables | `src/components/site/button.tsx` |
 | Fields, tick boxes, radio cards, errors, notices | `src/components/site/form.tsx` |
 | Page heading, two columns, form panel, one-message page, eyebrow, loading | `src/components/site/layout.tsx` |
@@ -497,9 +518,11 @@ None in the admin. The colours in `RichTextEditor.tsx` belong to the emails, and
 
 The tools and their steps are in `fastmatch-redesign/test-tools`, beside this project: read its `README.md`. They copy the project to a scratch folder and run it there with a private MySQL server that has no real members and no email, SMS or Stripe keys. Never test on `fastmatch_dev`: it holds real members.
 
-Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
+Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through. `phone.cjs` measures every page for use with a finger.
 
 ## Log
+
+**Batches 23 to 27, 30 December 2026.** The user's list before going live. The emails: all 52 the site can send, and Gil's 21 saved blasts, made with the old and the new code and compared by script: the same words, links and subjects, and nothing too wide from 320 px. Phones: `phone.cjs` measures every page for every kind of user in both browser engines; it found some links too low for a finger, three mobile boxes with the wrong keyboard and a thin slider, now put right. Then every check of all the batches once more, on this version: each page, form, link and state for visitors, new users, members, Gil and franchisees, in Chrome's engine, the main ones in Safari's, and signing up, booking, checking in, choosing, matches and the admin's saves for real in the private database. All pass, with 901 unit tests. No payment was tested. No change in the locked places. Pictures: `fastmatch-redesign/screenshots/batch-27/index.html`. The checks' events now come from a file (`events-27dec.json`), so a newer copy of the live site doesn't upset them.
 
 **Batch 19, 29 December 2026.** The clean-up, and every page once more. The old colours, two photos and a few unused names are out; nothing that was drawn changed (279 pictures compared). The admin opens the next page with a full load after a save. Then every check of all the batches ran again on this version, in Chrome's engine, and the pages in Safari's at iPhone and iPad size: all pass. New: `every-page.cjs` opens every page as each kind of visitor and follows each of their links; all lead somewhere, every picture shows, and no page is too wide from 320 to 1920 px. All 884 tests pass. Compared with the live version, no file in the locked places changed in the whole branch.
 

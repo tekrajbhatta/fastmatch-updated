@@ -27,7 +27,7 @@ export function matchResultsEmail(opts: {
   // and this email goes to someone else — escaped, so nobody can plant a
   // link or an image in another member's results.
   const listItem = (m: { name: string; email: string; mobile: string }) =>
-    `<li>${escapeHtml(m.name)}, ${escapeHtml(m.email)}, ${escapeHtml(m.mobile)}</li>`;
+    `<li>${escapeHtml(m.name)}, ${escapeHtml(m.email)}, <span style="white-space:nowrap;">${escapeHtml(m.mobile)}</span></li>`;
 
   const LIST = 'margin:0;padding-left:20px;';
   const html = emailLayout(`
