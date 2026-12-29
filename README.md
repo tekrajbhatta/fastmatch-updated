@@ -163,7 +163,9 @@ patterns as the FastmatchLive codebase.
   one for another event always makes a copy: ages, venue and date change, the
   headline and "Meet up to…" only while they're still the event's own words
   (`designForEvent`). Unsaved changes are also kept in the browser until Save.
-  A franchisee sees only their own ads.
+  A franchisee sees only their own ads. The Ad Maker is one HTML page that
+  draws on a canvas, with the fonts in `public/fonts`; its route puts in the
+  admin's header and footer.
 - **Bounce handling**: `src/app/api/webhooks/email-bounce/route.ts` — instead
   of routing bounces to a separate inbox for a human to read (the old
   system's approach), the email provider posts bounce events here

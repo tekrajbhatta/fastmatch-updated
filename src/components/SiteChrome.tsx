@@ -8,6 +8,7 @@ import { BRAND_TAGLINE } from '@/lib/brand';
 import { Icon } from '@/components/Icon';
 import PageErrorBoundary from '@/components/PageErrorBoundary';
 import { siteHeaderLayout } from '@/components/siteHeaderLayout';
+import { ADMIN_MENU, FRANCHISEE_MENU, LEGAL_LINKS } from '@/components/staffMenu';
 
 // Header, footer and page frame for every route.
 //
@@ -82,33 +83,7 @@ export default function SiteChrome({
   //
   // My Account isn't in these lists: it has its own button at the right, and
   // closes the list in the phone menu.
-  const navLinks: NavLink[] = isAdmin
-    ? [
-        // Gil's order. (The dashboard has them in the design's groups.)
-        { href: '/admin', label: 'Dashboard' },
-        { href: '/admin/events', label: 'Events' },
-        { href: '/admin/blasts', label: 'Blasts' },
-        { href: '/admin/members', label: 'Members' },
-        { href: '/admin/venues', label: 'Venues' },
-        { href: '/admin/discounts', label: 'Discount codes' },
-        { href: '/admin/affiliates', label: 'Affiliates' },
-        { href: '/admin/franchises', label: 'Franchises' },
-        { href: '/admin/event-types', label: 'Event Types' },
-        { href: '/admin/seo', label: 'SEO' },
-        { href: '/admin/feedback', label: 'Member Feedback' },
-        { href: '/admin/reports', label: 'Reports' },
-      ]
-    : isFranchisee
-      ? [
-          // Gil's list for franchisees (Nov), in his menu's order, plus
-          // Members to search (his answer 3).
-          { href: '/admin', label: 'Dashboard' },
-          { href: '/admin/events', label: 'Events' },
-          { href: '/admin/members', label: 'Members' },
-          { href: '/admin/venues', label: 'Venues' },
-          { href: '/admin/discounts', label: 'Discount codes' },
-          { href: '/admin/reports', label: 'Reports' },
-        ]
+  const navLinks: NavLink[] = isAdmin ? ADMIN_MENU : isFranchisee ? FRANCHISEE_MENU
     : isLoggedIn
       ? [
           // Gil's names, from the old site's "My FastMatch" menu.
@@ -310,9 +285,7 @@ function SiteFooter({
       { href: '/speed-dating-over-40s-sydney', label: 'Over 40s & 50s' },
       { href: '/about', label: 'About' },
     ]),
-    { href: '/contact', label: 'Contact' },
-    { href: '/terms', label: 'Terms & Conditions' },
-    { href: '/privacy', label: 'Privacy Policy' },
+    ...LEGAL_LINKS,
   ];
   const nav = (
     <nav aria-label="Footer" className="flex flex-wrap gap-1">

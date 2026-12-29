@@ -113,7 +113,7 @@ How speed dating works and About show nothing from the database.
 | `/privacy` | Google title and description | `PageSeo.metaTitle`, `PageSeo.metaDescription`, key `privacy` (SEO) | The same as the built-in wording | Fine as they are (PDF 232) | |
 | `/privacy` | Keywords | `PageSeo.keywords`, key `privacy` (SEO) | Fastmatch privacy policy, Fastmatch Australia | Empty. The page then has no keywords tag. | |
 
-## Admin: Dashboard, events, bookings, blasts, members, venues
+## Admin: Dashboard, events, bookings, blasts, members, venues, ads
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
 |---|---|---|---|---|---|
@@ -126,6 +126,8 @@ How speed dating works and About show nothing from the database.
 | `/admin/blasts/[blast]` | History and Clicks | `CampaignSend`, `BlastLink`, `BlastClick` | As sent and clicked | Nothing to type | |
 | `/admin/members`, `/admin/members/[member]` | The members and what they did | `Member`, `Booking`, `EventView`, `BlastClick`, `Match` | As they signed up | Nothing to type | |
 | `/admin/venues` | A venue's logo and image, its address and description | `Venue.logoUrl`, `Venue.imageUrl`, `Venue.address`, `Venue.description` (Venues) | Some have no logo or image | A logo or image for each: until then the list shows a small shop icon. Addresses with a comma before the suburb (PDF 115, 118). | Logo 320 × 320, image 1120 × 700 |
+| `/admin/social-ads`, `/admin/ad-maker` | The saved ads: name, words, colours, photo | `SocialAd.name`, `SocialAd.design` | Six, by Gil. Badge: "Australia's original speed dating pioneers are back!!" | Badge: "Established 1999" (PDF 226). "Fastmatch" in their words: "FastMatch". | Photo: 1080 wide or more |
+| `/admin/social-ads` | Each ad's small picture | `SocialAd.picture` | In the old design | Open each ad and press Save: it's drawn again | Made by the Ad Maker, 560 × 280 |
 
 ## Typed in the code, to keep in step
 
@@ -139,3 +141,4 @@ These name facts that otherwise come from admin. Change them in the code when th
 - About (`src/app/about/page.tsx`): the story, how the events are run, and Gil's name, photo (`public/photos/gil-avenaim.jpg`, 344 × 386: a larger one can be shown larger) and words.
 - The Google wording of these two pages and of Over 40s & 50s: at the top of each page's file.
 - Homepage (`src/app/page.tsx`), "Couples who met at FastMatch": three real letters from the old site. Keep the words exactly as they are.
+- Ad Maker (`src/app/admin/ad-maker/ad-maker.html`, `PRESETS`): the four starting texts, with their offers and the codes FMOLD50, FMNEW25 and FMDC25. None of those three codes was in admin, Discount codes, in the copy of the live database of 27 December: they have to be made before such an ad goes out.

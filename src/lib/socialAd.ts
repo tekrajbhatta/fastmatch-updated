@@ -87,7 +87,7 @@ export function newEventDesign(e: AdEvent): AdDesign {
   const auto = eventAdWords(e);
   return {
     ...auto, auto,
-    badge: "Australia's original speed dating pioneers", offerLabel: 'Limited spots available', offerText: 'Reserve your place now', code: '', book: 'Book now at fastmatch.com.au',
+    badge: 'Established 1999', offerLabel: 'Limited spots available', offerText: 'Reserve your place now', code: '', book: 'Book now at fastmatch.com.au',
     tpl: 'brand', img: 2, photo: null, focus: 50, boxes: { badge: null, code: null, book: null },
   };
 }

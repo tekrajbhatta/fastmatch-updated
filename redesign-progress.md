@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 16 are done: every page visitors and members see, and the admin's Dashboard, events, bookings, blasts, members and venues. Gil's answers of 28 December are in. Next is batch 17, Social Ads and the Ad Maker.
+**Now:** batches 1 to 17 are done: every page visitors and members see, and the admin's Dashboard, events, bookings, blasts, members, venues, Social Ads and the Ad Maker. Gil's answers of 28 December are in. Next is batch 18, the rest of the admin.
 
 ## Batches
 
@@ -32,7 +32,7 @@ Admin (Gil, and franchisees where marked F)
 - [x] **14. Bookings** `/admin/events/[event]/bookings` F, `/bookings/new` F, `/members/new` F, `/checkin-qr` F, `/matches`.
 - [x] **15. Blasts** `/admin/blasts`, `/new`, `/[blast]` (Preview, Send, History, Clicks), `/[blast]/edit`, `/admin/members/blast`.
 - [x] **16. Members, Venues** `/admin/members` F, `/admin/members/new`, `/admin/members/[member]`, `/admin/venues` F.
-- [ ] **17. Social Ads, Ad Maker** `/admin/social-ads` F, `/admin/ad-maker` F. PDF 226 to 229.
+- [x] **17. Social Ads, Ad Maker** `/admin/social-ads` F, `/admin/ad-maker` F. PDF 226 to 229.
 - [ ] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
 - [ ] **19. Clean-up** old colours, fonts and unused styles, every page once more, the final lists.
 
@@ -143,6 +143,17 @@ What the code does about refunds, for the wording:
 - Members (batch 16): the kit's filters, figures, lilac strip and table, from 1280 px; cards below. The button is the kit's "Blast these filtered members". Enter applies the filters from any box. On a phone "Matching" isn't repeated: the line under the title says it.
 - A member's page wasn't drawn: "Account and contact" at the left, what they did at the right, "Edit member" and "Delete member" at the top. Deleting asks in a pop-up. Things to put right are amber, only a bounced address is red.
 - Venues: the kit's table from 1080 px, cards below, and the kit's form above the list. The kit's glass, beer and shop icons would need a kind of venue in the data, so a venue shows its own logo or picture, or the shop icon. "Create venue" hides while the form is open, as before: pressing it would empty the form.
+- Social Ads (batch 17): the kit's cards, three across from 1280 px, two on a tablet. A problem with copying or deleting is said in the box that asked, or at that ad.
+- The Ad Maker stays a page of its own (`ad-maker.html`, served by `ad-maker/route.ts`), so leaving it with unsaved changes always asks first. The route puts in the admin's header, menu and footer: Gil's twelve links or a franchisee's six.
+- "Classic black & red" is "Dark mode" on screen. It's still `classic` in the saved ads and in the names of the downloaded files.
+- The pictures follow the kit's (`ads/`) in all four sizes and both templates, drawn on a canvas as before, with every colour, highlight, size and box colour picked by hand. What the kit doesn't say:
+  - A colour picked by hand that can't be read on the new background (Gil's yellow, on the light template) is kept, in a plum box. On the dark template a dark colour gets a white box. The editors do the same for light words, as they're white now.
+  - A headline of one very long line, as in Gil's six ads, is set as two: where its style changes, or in the middle. The second is the accent line. An accent line underlined by hand gets the brush stroke as its underline.
+  - No ages, venue or date: on the post the offer goes in the ticket, beside the code. The offer's label is small and bold, lime on the ticket and violet on the light background.
+  - Very long texts get smaller, to 14 px, before anything is cut off.
+- The Ad Maker's fonts are the site's own (`public/fonts`), not Google's. It draws nothing, and downloads nothing, until they and the logo have come.
+- While the card with Save is out of sight, a bar at the bottom has it. The kit doesn't have one, but until now Save stayed in reach.
+- The tools of a text box show while it's the one in use. Its colours are the kit's seven, then the older ones that aren't nearly the same. A saved ad keeps any colour it has.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -182,7 +193,9 @@ Small code changes the design needs. Each is reported in its batch.
 - 16, no connection: these pages said "Loading…" for good or showed an empty list, and so did their Save, Create, Delete and Duplicate buttons. Now they say so and can be tried again. When a new filter can't be loaded, the old list goes too: "Export CSV" and "Blast" already had the new filter, so they didn't match what was on screen (done).
 - 16: after deleting a member the list is loaded afresh. With `router.push` it didn't open about 1 time in 24, on the old site too, and left the page of someone who's gone. After the change it opened 24 times of 24 (done).
 - 16: a member who doesn't exist, or a franchisee's login, broke the page. Now it says so. An empty Members list on a computer says "No members match this filter" (done).
-- 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
+- 17, the Ad Maker: its drawing code is new. `route.ts` puts in the header, menu and footer. The staff's menus moved out of `SiteChrome.tsx` into `src/components/staffMenu.ts`, for both. `newEventDesign` in `src/lib/socialAd.ts` starts with "Established 1999" (PDF 226) (done).
+- 17, no connection: Social Ads and the Ad Maker say so and can be tried again. An ad that couldn't be opened left a form that couldn't be used, with one small line. The upload box can be reached with the keyboard (done).
+- 17, two old faults in the Ad Maker: in Chrome a text size couldn't be changed a second time, and the zip's files came in any order. Both corrected (done).
 
 ## Left out, waiting for Gil
 
@@ -199,6 +212,7 @@ Also left out:
 - PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video (answer 2). 32, 33 and 36: the age buttons do that job.
 - PDF 141, "How many people will I meet?": without a number there's no answer to give, so the question is left out.
 - PDF 200 and 201, venues and franchises on Contact (Gil's answer).
+- The Ad Maker's four sample photos in the design. The page keeps its own four: the saved ads point at them, and `docs/ad-maker.md` says to keep the photo choice as it is. More photos would need a change in what an ad may save (`img` in `src/lib/socialAd.ts`). "Upload your own" takes any photo.
 - SEO jobs that aren't wording: a "Free" label, a sharing photo, the old site's links, a review link, hiding Forgot password from Google.
 
 ## Questions
@@ -209,7 +223,10 @@ Later (the user, 28 December: first the design, the content and SEO)
 - Valentine's events in 2027? The user will come back to it. Until then no Valentine's page (batch 7b).
 - The FREE events show "$49", as the code FMFEBFREE makes them free. The user will ask Gil if that's what he wants people to see.
 
+- The blast editor's text size has the fault corrected in the Ad Maker in batch 17: in Chrome, once words have a size, choosing another does nothing (`setSize` in `RichTextEditor.tsx`, on the live site too). Asked after batch 17.
+
 For Gil
+- The Ad Maker's "Start from" texts offer the codes FMOLD50, FMNEW25 and FMDC25 (his own, from November). None of them existed on 27 December. Make them, or leave the code out of such an ad.
 - Still open in the content PDF: 1 (finish time, coming late), 2 (hosts), 3 (same number of places every time), 4 (the venues), 8, 9. They only add detail. 5, 6, 7, 11 and 13 are answered. 10 is about an email, not this job.
 
 ## To do before going live
@@ -225,6 +242,7 @@ For Gil
 
 **In admin:** the full list, with the new wording, is `dynamic-content.md`. The ones that show most:
 
+- The saved ads (batch 17): the small pictures on Social Ads show the old design until an ad is saved again. Open each one in the Ad Maker, look at it, and press Save. Their badge still says "Australia's original speed dating pioneers are back!!": the new ads say "Established 1999" (PDF 226).
 - Addresses with a comma before the suburb (PDF 115, 118). Until then every card says "Sydney".
 - The three SEO boxes of the homepage and of Upcoming Events: empty them, and the new wording shows.
 - Empty SEO boxes on every coming event, for the same reason (batch 4). On 28 December two of them had the wrong weekday: event 41 says "Tuesday 27th January" (it's a Wednesday), event 37 says "Wednesday 2nd February" (it's a Tuesday).
@@ -412,6 +430,13 @@ From batch 16:
 |---|---|
 | Rows in one white card (`ROWS`, `ROW`, `ROW_NAME`), a number in a round pill (`CountPill`), something under a figure (`children` on `Figure`) | `src/components/ui.tsx` |
 
+From batch 17:
+
+| Piece | Where |
+|---|---|
+| The admin's menu for Gil and for a franchisee, and the footer's links | `src/components/staffMenu.ts` |
+| The Ad Maker's copy of the header, buttons, boxes and notices | the styles at the top of `src/app/admin/ad-maker/ad-maker.html`: change them there too when the site's look changes |
+
 ### Old names, to remove by batch 19
 
 - Colours: `coral`, `cream`, `green`, `green-dark`, in the admin only. The others, and `font-display`, `rounded-bubble`, `shadow-photo` and `DecorRing`, went in batch 11.
@@ -428,7 +453,7 @@ From batch 16:
 - 18: Event Types' last column has no heading for screen readers. On SEO, `SeoInputs` can go in two columns (`wide`) once the page is wider.
 - Done, 28 December, with the user's yes: someone who logged in on the way to an event's **old** address got an empty page, and the browser asked for it again and again (on the live site too). Inside the site the page now shows "Loading…" and opens the current address with one full page load (`src/components/MoveOn.tsx`). Direct visits keep their permanent redirect. Check: `node late.cjs http://localhost:3102 moves`.
 
-- 19: other admin pages open the next one with `router.push` after a save (Create and Edit event, blast and member, Add booking, Duplicate, Delete event). About 1 in 24 may not open, as measured on a member's page in batch 16. The save itself is fine. Ask the user, then load the next page afresh in all of them (`window.location.assign`).
+- 19, **the user said yes (29 December):** other admin pages open the next one with `router.push` after a save (Create and Edit event, blast and member, Add booking, Duplicate, Delete event). About 1 in 24 may not open, as measured on a member's page in batch 16. The save itself is fine. Load the next page afresh in all of them (`window.location.assign`).
 
 ### Later, as its own job
 
@@ -441,6 +466,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 17, 29 December 2026.** Social Ads and the Ad Maker, in every state, for Gil and for a franchisee. The files it downloads were compared with the design's finished pictures by script, in all four sizes and both templates, in Chrome's and Safari's engines. Also tried: every line empty, very long texts, styled words, tall and wide photos, and the slider at both ends. What the editors save is exactly what they saved before (the same done on the old site and the new, compared by script). Copies of Gil's six saved ads open in both templates, and saving one without a change saves what it was. In the private database an ad was made, saved, opened, duplicated, given a photo and deleted. All 884 tests pass. No other page changed. No change in the locked places.
 
 **Batch 16, 29 December 2026.** The Members list, a member's page, Add member and Venues with its form, in every state, for Gil and for a franchisee. What's asked for and saved is exactly what it was (the same done on the old site and the new, compared by script). In the private database a member was added, found, edited and deleted, and a venue created, copied, renamed and deleted; all of it was put back. All 884 tests pass. No other page changed. No change in the locked places.
 
