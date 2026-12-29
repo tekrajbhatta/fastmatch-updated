@@ -3,7 +3,7 @@ import { prisma } from './prisma';
 import { PAGE_SEO, siteUrl, withFallback, type PageKey, type SeoFields } from './seo';
 
 /** Shown when a page without a picture of its own is shared (WhatsApp, Facebook): part of the homepage's banner. */
-const SHARE_PICTURE = { url: '/photos/share.jpg', width: 1200, height: 630, alt: 'Pairs of singles talking and laughing across a row of candlelit bar tables' };
+const SHARE_PICTURE = { url: '/photos/share.jpg', width: 1200, height: 630, alt: 'Pairs of singles talking and smiling across long white tables at a FastMatch event' };
 
 /** Next's metadata from a page's wording: the tab and Google title, description, keywords, its one true address, and the card shown when it's shared. */
 export function seoMetadata(seo: { [K in keyof SeoFields]: string }, path: string, image?: string | null): Metadata {

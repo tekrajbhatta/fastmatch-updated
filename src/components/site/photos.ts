@@ -1,7 +1,7 @@
 /** The photos beside the forms (SplitLayout's `photo`). One for members logging in, one for people joining. */
 export const LOGIN_PHOTO = {
-  src: '/photos/hero-speed-dating-row.jpg',
-  alt: 'A man and a woman smiling at each other across a candlelit bar table, with more pairs talking in a row behind them',
+  src: '/photos/hero-pairs-at-long-tables.jpg',
+  alt: 'A man and a woman smiling at each other across a white table, with more pairs talking in rows behind them',
   focus: 'object-[50%_30%]',
 };
 export const JOIN_PHOTO = {

@@ -57,7 +57,7 @@ const STEPS: { icon: IconName; title: string; body: string; corner: string }[] =
 const NIGHT_PHOTOS = [
   { photo: 'p6_greens_floral', alt: 'Couple chatting across a table at a FastMatch night', width: 900, height: 675, focus: 'object-[60%_50%]' },
   { photo: 'p1_white_dress', alt: 'Woman laughing during a speed date', width: 900, height: 596, focus: 'object-[45%_50%]' },
-  { photo: 'p7_formal_event', alt: 'Pairs talking at long tables', width: 900, height: 596, focus: 'object-[62%_50%]' },
+  { photo: 'night-two-pairs-candlelight', alt: 'Two pairs talking beside a long table lit by candles', width: 900, height: 900, focus: 'object-center' },
   { photo: 'p4_pink_shirt', alt: 'Woman smiling at her date', width: 900, height: 596, focus: 'object-[85%_50%]' },
 ];
 
@@ -79,9 +79,9 @@ const LETTERS = [
 
 const GALLERY = [
   { photo: 'gallery-woman-laughing', alt: 'A blonde woman laughing in conversation at a bar', width: 880, height: 1100 },
-  { photo: 'gallery-friends-laughing', alt: 'A woman and a man laughing over drinks and a candle', width: 880, height: 1100 },
-  { photo: 'gallery-clinking-glasses', alt: 'People clinking glasses across a bar table, a woman smiling in the middle', width: 717, height: 896 },
-  { photo: 'gallery-couple-white-wine', alt: 'A man and a woman talking over white wine at a small round table', width: 717, height: 896 },
+  { photo: 'gallery-pair-laughing', alt: 'A man and a woman laughing together across a table', width: 720, height: 900 },
+  { photo: 'gallery-pair-orange-chairs', alt: 'A woman and a man talking in orange armchairs, with drinks and a candle on the table between them', width: 880, height: 1100 },
+  { photo: 'gallery-row-at-the-table', alt: 'Men and women talking across a long table in front of a red wall', width: 880, height: 1100 },
 ];
 
 const REASONS: { icon: IconName; title: string; body: string }[] = [
@@ -341,9 +341,9 @@ function TopBar({ events }: { events: UpcomingEvent[] }) {
  */
 function Hero({ next }: { next: UpcomingEvent | undefined }) {
   // One photo in two crops: a phone never downloads the taller one.
-  const alt = 'A man and a woman smiling at each other across a candlelit bar table, with more pairs talking in a row behind them';
-  const { props: { srcSet: tall } } = getImageProps({ src: '/photos/hero-speed-dating-row.jpg', alt, width: 1344, height: 1200, sizes: '100vw' });
-  const { props: photo } = getImageProps({ src: '/photos/hero-speed-dating-row-mobile.jpg', alt, width: 1050, height: 720, sizes: '89vw', priority: true });
+  const alt = 'A man and a woman smiling at each other across a white table, with more pairs talking in rows behind them';
+  const { props: { srcSet: tall } } = getImageProps({ src: '/photos/hero-pairs-at-long-tables.jpg', alt, width: 1344, height: 1200, sizes: '100vw' });
+  const { props: photo } = getImageProps({ src: '/photos/hero-pairs-at-long-tables-mobile.jpg', alt, width: 1050, height: 720, sizes: '89vw', priority: true });
 
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden bg-white bg-glow-hero">
@@ -377,15 +377,18 @@ function Hero({ next }: { next: UpcomingEvent | undefined }) {
         </div>
 
         <div className="relative min-w-0 max-md:order-1 desk:flex-[1_1_400px]">
-          <picture>
-            <source media="(min-width: 1200px)" srcSet={tall} sizes="(min-width: 1440px) 511px, 36vw" />
-            <source media="(min-width: 768px)" srcSet={tall} sizes="89vw" />
-            {/* eslint-disable-next-line jsx-a11y/alt-text */}
-            <img {...photo} className="block aspect-[35/24] w-full rounded-hero object-cover md:aspect-auto md:h-[480px] md:object-[50%_18%] desk:aspect-[28/25] desk:h-auto" />
-          </picture>
-          <p className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-night/[.86] px-[15px] py-2.5 font-extrabold leading-none text-lime">
-            <Icon name="timer" size={18} strokeWidth={2.2} />5-minute dates
-          </p>
+          <div className="relative">
+            <picture>
+              <source media="(min-width: 1200px)" srcSet={tall} sizes="(min-width: 1440px) 511px, 36vw" />
+              <source media="(min-width: 768px)" srcSet={tall} sizes="89vw" />
+              {/* eslint-disable-next-line jsx-a11y/alt-text */}
+              <img {...photo} className="block aspect-[35/24] w-full rounded-hero object-cover md:aspect-auto md:h-[480px] md:object-[50%_18%] desk:aspect-[28/25] desk:h-auto" />
+            </picture>
+            {/* On a phone it's right above the ticket: at the top it covered two faces. */}
+            <p className={`absolute inline-flex items-center gap-2 rounded-full bg-night/[.86] px-[15px] py-2.5 font-extrabold leading-none text-lime md:right-4 md:top-4 ${next ? 'max-md:bottom-[52px] max-md:right-3' : 'max-md:bottom-4 max-md:right-4'}`}>
+              <Icon name="timer" size={18} strokeWidth={2.2} />5-minute dates
+            </p>
+          </div>
           {next && <NextEventTicket event={next} />}
         </div>
       </Container>

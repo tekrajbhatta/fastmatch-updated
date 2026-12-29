@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Icon } from '@/components/Icon';
 
 /**
  * Questions with their answers folded away, one open at a time. The
@@ -19,9 +20,10 @@ export default function Questions({ name, items, heading: Heading = 'h3' }: {
         <details key={question} id={id} name={name} className="group rounded-photo border border-line bg-white px-[22px]">
           <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 rounded-md py-3.5 text-ink transition-colors hover:text-violet focus-ring [&::-webkit-details-marker]:hidden">
             <Heading className="text-[19px] font-extrabold leading-[1.3] tracking-[-0.006em]">{question}</Heading>
-            <span aria-hidden="true" className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-lilac text-[20px] font-extrabold leading-none text-plum">
-              <span className="group-open:hidden">+</span>
-              <span className="hidden group-open:block">−</span>
+            {/* Plus, or minus when it's open: drawn, as a typed + sits a little low in its circle. */}
+            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-lilac text-plum">
+              <Icon name="plus" size={18} strokeWidth={3.6} className="group-open:hidden" />
+              <Icon name="minus" size={18} strokeWidth={3.6} className="hidden group-open:block" />
             </span>
           </summary>
           <p className="pb-[22px] pr-[52px] text-base leading-[1.65] text-ink-soft">{answer}</p>
