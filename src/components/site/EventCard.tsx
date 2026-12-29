@@ -7,6 +7,8 @@ import ZoneNote from '@/components/site/ZoneNote';
 
 export interface EventCardProps {
   href: string;
+  /** Where "Book a seat" goes, when that isn't `href`: the title then opens the event, and the button its price panel (members). */
+  bookHref?: string;
   /** "Speed dating" */
   type: string;
   /** The event's own name, when it says more than its ages. */
@@ -39,7 +41,8 @@ export interface EventCardProps {
  * One event, on the homepage and Upcoming Events: its photo with the date
  * and suburb on it, its type and ages, venue, the opening of its description
  * and its price. "Book a seat" is the card's one link, stretched over all of
- * it, so a tap anywhere opens the event. The bottom row is pushed down, so
+ * it, so a tap anywhere opens the event. (With `bookHref` the title is that
+ * link, and the button one of its own.) The bottom row is pushed down, so
  * cards in a row line up.
  */
 export default function EventCard({ event: e, heading: Heading = 'h2', eager = false }: {
@@ -62,6 +65,8 @@ export default function EventCard({ event: e, heading: Heading = 'h2', eager = f
   }, [src]);
   // For screen readers and search engines, which event the link is for.
   const which = <span className="sr-only">: {e.type}, {e.ages.toLowerCase()}, {e.date}, {e.venue}</span>;
+
+  const twoLinks = !!e.bookHref && !e.status;
 
   return (
     <article className="hover-card relative flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card">
@@ -94,7 +99,11 @@ export default function EventCard({ event: e, heading: Heading = 'h2', eager = f
       <div className="flex flex-1 flex-col gap-2.5 px-[22px] pb-[22px] pt-5 text-ink-soft">
         <div className="break-words">
           <p className="font-bold leading-[1.35] text-violet">{e.type}</p>
-          <Heading className="mt-0.5 text-card text-ink">{e.ages}</Heading>
+          <Heading className="mt-0.5 text-card text-ink">
+            {twoLinks ? (
+              <a href={e.href} aria-label={`View event: ${e.ages.toLowerCase()}, ${e.date}, ${e.venue}`} className="rounded-sm underline-offset-4 after:absolute after:inset-0 hover:underline focus-ring">{e.ages}</a>
+            ) : e.ages}
+          </Heading>
           {e.name && <p className="mt-1 font-bold leading-[1.35] text-ink">{e.name}</p>}
         </div>
         {/* text-wrap: Safari's "pretty" lines would put a short address on two. */}
@@ -117,11 +126,11 @@ export default function EventCard({ event: e, heading: Heading = 'h2', eager = f
             </p>
           )}
           <ButtonLink
-            href={e.href}
+            href={twoLinks ? e.bookHref! : e.href}
             fullLoad
             size="card"
             variant={e.status ? 'secondary' : 'primary'}
-            className="!px-[clamp(13px,calc(25vw-70px),20px)] after:absolute after:inset-0"
+            className={`!px-[clamp(13px,calc(25vw-70px),20px)] ${twoLinks ? 'relative z-[1]' : 'after:absolute after:inset-0'}`}
           >
             {e.status ? <>View event{which}</> : <>Book a seat{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-[339px]:hidden" /></>}
           </ButtonLink>

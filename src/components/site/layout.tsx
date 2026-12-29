@@ -48,18 +48,20 @@ export function Eyebrow({ children, className = '' }: { children: ReactNode; cla
 /**
  * What a page opens with (Upcoming Events, an event's page, …), over a soft
  * lilac glow: optional small words above, the page's <h1>, a lead line.
- * `aside` sits to the right of the text (an event's venue logo), and so does
- * `photo`, which goes under the text where there isn't room for both.
- * `children` go under the lead.
+ * `aside` sits at the right of the words (My Match History's counts), and so
+ * does `photo`; each goes under them where there isn't room for both.
+ * `children` come below, as wide as the page (the booked-in tickets).
  */
 export function PageHero({
-  eyebrow, title, lead, aside, children, back, photo,
+  eyebrow, title, lead, wideLead = false, aside, children, back, photo,
 }: {
   /** "← Back to …" above the title. */
   back?: BackTo;
   eyebrow?: ReactNode;
   title: ReactNode;
   lead?: ReactNode;
+  /** A longer lead gets longer lines. */
+  wideLead?: boolean;
   aside?: ReactNode;
   children?: ReactNode;
   /** `focus` is an object-position class. */
@@ -67,20 +69,22 @@ export function PageHero({
 }) {
   return (
     <section className="bg-white bg-glow">
-      <Container className={`flex py-[clamp(36px,4.4vw,64px)] ${photo ? 'flex-col gap-7 lg:flex-row lg:items-center lg:gap-[clamp(32px,4.5vw,72px)]' : 'items-start justify-between gap-6'}`}>
-        <div className={`flex min-w-0 flex-col gap-3.5 ${photo ? 'lg:flex-[1.3_1_0]' : ''}`}>
-          {back && <BackLink {...back} />}
-          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="text-h1 text-balance text-ink">{title}</h1>
-          {lead && <p className="max-w-[28em] text-intro text-ink-soft">{lead}</p>}
-          {children}
-        </div>
-        {aside}
-        {photo && (
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-hero bg-plum md:max-lg:aspect-[2/1] lg:aspect-[4/3] lg:flex-[1_1_0]">
-            <Image src={photo.src} alt={photo.alt} fill priority sizes="(min-width: 1440px) 525px, (min-width: 1024px) 37vw, 89vw" className={`object-cover ${photo.focus ?? ''}`} />
+      <Container className="flex flex-col gap-7 py-[clamp(36px,4.4vw,64px)] md:gap-9">
+        <div className={photo ? 'flex flex-col gap-7 lg:flex-row lg:items-center lg:gap-[clamp(32px,4.5vw,72px)]' : 'flex flex-wrap items-end justify-between gap-x-12 gap-y-6'}>
+          <div className={`flex min-w-0 flex-col gap-3.5 ${photo ? 'lg:flex-[1.3_1_0]' : aside ? 'flex-[1_1_560px] max-md:basis-full' : ''}`}>
+            {back && <BackLink {...back} />}
+            {eyebrow && <Eyebrow className="break-words">{eyebrow}</Eyebrow>}
+            <h1 className="text-h1 text-balance text-ink">{title}</h1>
+            {lead && <p className={`${wideLead ? 'max-w-[38em]' : 'max-w-[28em]'} text-intro text-ink-soft`}>{lead}</p>}
           </div>
-        )}
+          {aside}
+          {photo && (
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-hero bg-plum md:max-lg:aspect-[2/1] lg:aspect-[4/3] lg:flex-[1_1_0]">
+              <Image src={photo.src} alt={photo.alt} fill priority sizes="(min-width: 1440px) 525px, (min-width: 1024px) 37vw, 89vw" className={`object-cover ${photo.focus ?? ''}`} />
+            </div>
+          )}
+        </div>
+        {children}
       </Container>
     </section>
   );

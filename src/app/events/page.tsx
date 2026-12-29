@@ -10,7 +10,8 @@ export const generateMetadata = (): Promise<Metadata> => pageMetadata('events');
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ city?: string | string[] }> }) {
   // Members' lists depend on their age and bookings, so they load as before.
-  if (await getCurrentMember()) return <EventsPage />;
+  const member = await getCurrentMember();
+  if (member) return <EventsPage memberName={member.name} />;
   const { city } = await searchParams;
   return <EventsPage visitorEvents={(await upcomingEvents(null)).map(listedEvent)} city={typeof city === 'string' ? city : undefined} />;
 }

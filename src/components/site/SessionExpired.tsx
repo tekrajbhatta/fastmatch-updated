@@ -11,7 +11,7 @@ import { ButtonLink } from '@/components/site/button';
 export default function SessionExpired({ next }: { next: string }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base leading-relaxed text-ink-600">Your session has expired. Please log in again.</p>
+      <p className="text-[17px] leading-[1.55] text-ink-soft">Your session has expired. Please log in again.</p>
       <ButtonLink href={`/login?next=${encodeURIComponent(next)}`} block>Log in</ButtonLink>
     </div>
   );

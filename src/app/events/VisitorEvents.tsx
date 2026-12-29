@@ -17,7 +17,7 @@ import { filterChoices, filterEvents, filtersOn, NO_FILTERS, usableFilters, type
 const KEPT = 'eventFilters';
 interface Kept { wanted: EventFilters; open: boolean }
 
-/** Upcoming Events for someone who isn't logged in: every event, with filters. Members see their own lists (MemberEventsBrowser). */
+/** Upcoming Events for someone who isn't logged in: every event, with filters. Members have their own page (MemberEvents.tsx). */
 export default function VisitorEvents({ events, city = '', visit }: {
   events: ListedEvent[];
   /** From a link to /events?city=… */

@@ -55,6 +55,14 @@ It uses the event card's fields above, and these:
 | `/events/…` | The large photo | `Event.photoUrl`, or `Venue.imageUrl` when empty (Events) | Gil's new photos | Fine as they are. Without a photo the page has none; a photo that fails to load leaves a plum panel. | 16:10 on phones, a little taller on computers. Best at 1600 × 1000, with nothing important at the edges. |
 | `/events/…` | Venue logo, beside its name and address | `Venue.logoUrl` (Venues) | The Nags Head has one, The Nocturne doesn't (a small icon shows) | Fine as they are | Square is best, 200 × 200 or more |
 
+## Members: Upcoming Events, My Match History
+
+| Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
+|---|---|---|---|---|---|
+| `/events`, `/matches` | The cards, rows and tickets of events | The same fields as the event cards above. The tickets and rows show the venue's address too. | As above | The addresses need their comma (PDF 115, 118): without it a row says "Sydney" in place of the suburb | As above |
+| `/matches` | The title of a past event | `Event.name`, with `EventTheme.name` under it | "45 to 60 years", "30-45 years" | Fine as they are | |
+| `/matches` | The offer for someone who hasn't been to an event | `DiscountCode`, code `FMDC10` (Discount codes): shows only while it's current | "$10 OFF" | Fine as it is | |
+
 ## Over 40s & 50s
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |

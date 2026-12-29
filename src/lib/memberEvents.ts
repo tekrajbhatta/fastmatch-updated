@@ -1,7 +1,7 @@
 /**
- * Shared by the member events table on Upcoming Events and My Match History,
- * both laid out like the old site's: the events you're booked into first,
- * then everything else coming up.
+ * The member's events on Upcoming Events and My Match History, in the old
+ * site's order: the ones you're booked into first, then everything else
+ * coming up.
  */
 export interface TableEvent {
   id: string;
@@ -22,7 +22,7 @@ export function isProfileMatch(event: { ageMin: number; ageMax: number }, age: n
 }
 
 /**
- * Upcoming Events in two tables (Gil, item 16): "Events suitable for you",
+ * Upcoming Events in two lists (Gil, item 16): "Events suitable for you",
  * whose age range includes the member's age, then "Other events" — all the
  * rest. Each keeps the order it's given (orderForMember).
  */

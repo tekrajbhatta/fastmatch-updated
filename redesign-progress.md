@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 7b are done, and Gil's answers of 28 December are in. Next is batch 8, the first of the members' pages.
+**Now:** batches 1 to 8 are done, and Gil's answers of 28 December are in. Next is batch 9.
 
 ## Batches
 
@@ -21,7 +21,7 @@ Visitors
 - [x] **7b. New pages** `/how-speed-dating-works` (PDF 123 to 156, except 141), `/speed-dating-over-40s-sydney` (167 to 183), `/about` (184 to 190), the links to them (26, 34, 53, 62, 89, 214, 218), `src/app/sitemap.ts` and the Meta Pixel's list. **On hold:** `/valentines-day-speed-dating-sydney` (157 to 166), its links (35, 62, 218) and its bar (220): ask the user before building it.
 
 Members
-- [ ] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 74, 75, 231.
+- [x] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 74, 75, and 231 for My Match History.
 - [ ] **9. Feedback, Tell A Friend** `/feedback`, `/tell-a-friend`. PDF 231.
 - [ ] **10. My Account** `/account`, `/account/edit-profile`, `/account/change-password`, `/account/finish`, `/account/unsubscribe`.
 - [ ] **11. Booking and the night** the booking part of the event page, `/events/[event]/booked`, `/events/[event]/checkin` (check-in, rating, results). Needs a Stripe test key (answer 8).
@@ -108,6 +108,9 @@ What the code does about refunds, for the wording:
 - About: Gil's quote is word for word from his signed page on the old site, without its claims about numbers. "..." marks what's left out. He's called "Founder of FastMatch" (his page says "CEO and Founder").
 - Over 40s & 50s lists every upcoming Sydney event that takes someone of 50 (PDF 171).
 - The new pages' Google wording is in their own files, not on the SEO page in admin: the PDF has it "in the code".
+- Members' Upcoming Events (batch 8): the tables are gone, as in the kit. What they're booked into is a plum ticket, events for their age are cards, other events are rows. "View" is the title, "Book" is "Book a seat". The heading "Events you are currently booked into" stays (PDF 74), though the kit has none. The page title stays "Upcoming Events", not "Upcoming nights".
+- The link under the lists says "Show events in other cities" (PDF 75), not the kit's "See events in other locations". It's on My Match History too, as before.
+- My Match History (batch 8): the sentence "Here are your matches for the past 6 months:" became the kit's small line "Your last 6 months". "Date Matches" is "Date matches", as in the kit. An event without results yet says "Today", not the kit's "Tonight", as some events are in the day. Only the latest event without matches has the kit's "See all events", so the link doesn't repeat.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -133,6 +136,7 @@ Small code changes the design needs. Each is reported in its batch.
 - After 7: forms keep what was typed before the page had started. Until then a blank email could be sent, or "Male" for someone who chose Female. An old fault, corrected with the user's yes (done).
 - 7b: Over 40s & 50s reads the upcoming events with the homepage's function (read only), and picks them with `forOver40sInSydney` (done).
 - After 7b: event cards load their page afresh, and `KeepPlace.tsx` keeps the place in the list (done).
+- 8: the member's first name in the greeting, from their own account. A member's bookings are asked for together with the events, not after them, so the page doesn't jump. `KeepPlace.tsx` keeps the place for every link on the page, and holds back Safari's own late scroll (done).
 - 10: the next booking on My Account, from the existing `/api/account/bookings`.
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
@@ -284,6 +288,19 @@ From batch 7b:
 
 `src/lib/__tests__/publicPages.test.ts` fails when a typed fact stops matching the code or the Terms ($10 off, five friends, 6 months, the refund rules).
 
+From batch 8:
+
+| Piece | Where |
+|---|---|
+| The plum ticket of an event the member is booked into, with check-in | `src/components/site/BookedTicket.tsx`. Use it on My Account (10) and after booking (11). |
+| Events in rows | `src/components/site/EventRows.tsx` |
+| A card with two links (view, and book) | `bookHref` on `EventCard` |
+| A member's events, split by age, and their bookings | `src/components/site/useMemberEvents.ts` |
+| "Show events in other cities" | `src/components/site/OtherCities.tsx` |
+| A page's title with something at the right, or under it across the page | `aside`, `children` and `wideLead` on `PageHero` |
+| The date tile in lilac, or larger | `tone`, `large` on `DateTile.tsx` |
+| Pale greens: a friend match, a row you're booked into | `lime-tint`, `lime-pale` |
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -292,11 +309,10 @@ From batch 7b:
 
 ### Colours still typed in the code
 
-`admin/events/page.tsx`, `admin/reports/page.tsx`, `checkin-qr/page.tsx`, `matches/page.tsx`, `MemberEventsTable.tsx`. The colours in `RichTextEditor.tsx` belong to the emails: leave them.
+`admin/events/page.tsx`, `admin/reports/page.tsx`, `checkin-qr/page.tsx`, `matches/page.tsx` (the admin's). The colours in `RichTextEditor.tsx` belong to the emails: leave them.
 
 ### Seen on the way, to fix in their batch
 
-- 8: at 768 px the events table scrolls sideways and hides the Book buttons.
 - 12: "Check-in QR" wraps onto two lines on the dashboard cards.
 - 13: the events list has its own page numbers. Use `Pagination.tsx`.
 - 13 and 16: at 768 px the events, members and venues tables scroll sideways.
@@ -318,6 +334,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 8, 29 December 2026.** Upcoming Events for members, and My Match History, in every state: check-in, sold out, other cities, nothing on, no connection, matches of every kind. Everything the site's API gives a member is on the page (compared by script). All 884 tests pass. The Meta Pixel says the same as before. No change in the locked places.
 
 **Event cards, 29 December 2026** (their own commit, before batch 8, with the user's yes). Ordinary links on every event card, the homepage's ticket and its bottom bar, and Back to the same place in the list. Checked in both browser engines. One run of `events-use.cjs D` stopped without a reason we could find; it didn't happen again in eight runs.
 

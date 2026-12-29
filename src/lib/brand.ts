@@ -33,7 +33,7 @@ export const BRAND_COLORS = {
 export const SITE_PALETTE = {
   plum: "#3E0A63", // plum band, footer, admin menu, selected chips, text on lime
   violet: { DEFAULT: "#5B1A99", hover: "#4A0F7A", press: "#3E0A63" },
-  lime: { DEFAULT: "#C2EB4B", hover: "#D4F27A", press: "#A9D12F", soft: "#E8F7C2" },
+  lime: { DEFAULT: "#C2EB4B", hover: "#D4F27A", press: "#A9D12F", soft: "#E8F7C2", tint: "#EFF8D6", pale: "#F6FBE7" }, // tint: a friend match, pale: a row you're booked into
   lilac: { DEFAULT: "#EFE6FA", deep: "#D9C2FF" }, // soft panels, chips, table headings
   mist: "#F7F3FB", // alternate sections, the admin's background
   night: "#160A24", // badges on photos, behind pop-ups
