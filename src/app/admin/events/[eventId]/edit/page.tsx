@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
 import EventFields, { type EventForm, type EventVenue } from '@/components/admin/EventFields';
@@ -13,6 +13,7 @@ import { checkInWindow } from '@/lib/eventNight';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import { timeZoneForCity } from '@/lib/timezone';
 import { checkEventFields, eventNumbers, EVENT_NUMBER_FIELDS, CHECK_FIELDS, type EventFieldErrors } from '@/lib/eventInput';
+import { openAfresh } from '@/lib/openAfresh';
 import { useCityChoices } from '@/components/StaffContext';
 
 interface City { id: string; name: string; }
@@ -20,7 +21,6 @@ interface Theme { id: string; name: string; }
 
 export default function EditEventPage() {
   const { eventId } = useParams<{ eventId: string }>();
-  const router = useRouter();
   const [cities, setCities] = useState<City[]>([]);
   // A franchisee's events stay in their own locations (src/lib/staff.ts).
   const cityChoices = useCityChoices(cities);
@@ -144,9 +144,9 @@ export default function EditEventPage() {
     }).catch(() => null);
     // No answer, or not the site's own (it's restarting): it turned for good.
     const data = await res?.json().catch(() => null);
-    setSaving(false);
-    if (!res || !data) { setPendingNotice(null); setError(NETWORK_ERROR); return; }
+    if (!res || !data) { setSaving(false); setPendingNotice(null); setError(NETWORK_ERROR); return; }
     if (!res.ok) {
+      setSaving(false);
       setFieldErrors(data.fieldErrors ?? {});
       setPendingNotice(null);
       setError(typeof data.error === 'string' ? data.error : 'Please check your details.');
@@ -155,11 +155,12 @@ export default function EditEventPage() {
     // The event IS saved either way — stay on the page only to show who
     // didn't get their notification.
     if (Array.isArray(data.notifyFailures) && data.notifyFailures.length > 0) {
+      setSaving(false);
       setNotifyFailures(data.notifyFailures);
       setNotifiedAbout(data.notifiedAbout ?? null);
       return;
     }
-    router.push(`/admin/events/${eventId}`);
+    openAfresh(`/admin/events/${eventId}`);
   }
 
   if (missing || loadFailed) return <Gone why={missing ? 'missing' : 'unreachable'} />;

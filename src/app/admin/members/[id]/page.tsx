@@ -21,6 +21,7 @@ import { hasStripePayment } from '@/lib/stripePayment';
 import { activityTime } from '@/lib/memberSort';
 import { EVENT_TIME_ZONE } from '@/lib/datetime';
 import { backToMembersList, savedMembersList, MEMBERS_LIST } from '@/lib/membersListReturn';
+import { openAfresh } from '@/lib/openAfresh';
 
 interface Booking {
   id: string; badge: number; status: string; paidAmount: string; checkedIn: boolean;
@@ -150,9 +151,7 @@ export default function MemberDetailPage() {
       setError(!res ? NETWORK_ERROR : typeof data.error === 'string' ? data.error : 'Could not delete this member.');
       return;
     }
-    // Loaded afresh: router.push left about 1 in 24 here, on the page of
-    // someone who's gone (a fault of React 19.2, as on the event cards).
-    window.location.assign(backHref);
+    openAfresh(backHref);
   }
 
   if (!member) return gone ? <Gone what="member" why={gone.why} text={gone.text} /> : <Loader label="Loading member…" />;

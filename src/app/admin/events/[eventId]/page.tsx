@@ -22,6 +22,7 @@ import CancelSummary, { type CancelResult } from '@/components/CancelSummary';
 import { countOf } from '@/lib/plural';
 import { resultsState, RESULTS_SENT_MESSAGE, RESULTS_NOT_ALL_EMAILED_MESSAGE } from '@/lib/eventResults';
 import { NO_MATCHES_ADMIN_NOTE } from '@/lib/ratingAudience';
+import { openAfresh } from '@/lib/openAfresh';
 import { useStaff } from '@/components/StaffContext';
 
 interface EventDetail {
@@ -119,7 +120,7 @@ export default function AdminEventDetailPage() {
       // Only for the blast form's "← Back to event" link.
       fromEvent: event.id,
     });
-    router.push(`/admin/blasts/new?${params.toString()}`);
+    openAfresh(`/admin/blasts/new?${params.toString()}`);
   }
 
   // Copies the event and drops the admin straight into editing the copy —
@@ -135,7 +136,7 @@ export default function AdminEventDetailPage() {
       setDuplicateError(typeof data.error === 'string' ? data.error : 'Could not duplicate this event.');
       return;
     }
-    router.push(`/admin/events/${data.id}/edit?copiedFrom=${data.copiedFrom}`);
+    openAfresh(`/admin/events/${data.id}/edit?copiedFrom=${data.copiedFrom}`);
   }
 
   async function handleDelete() {
@@ -144,9 +145,8 @@ export default function AdminEventDetailPage() {
     const res = await fetch(`/api/admin/events/${eventId}`, { method: 'DELETE' }).catch(() => null);
     if (!res) { setDeleting(false); setDeleteError(NETWORK_ERROR); return; }
     const data = await res.json().catch(() => ({}));
-    setDeleting(false);
-    if (!res.ok) { setDeleteError(typeof data.error === 'string' ? data.error : 'Could not delete this event.'); return; }
-    router.push('/admin/events');
+    if (!res.ok) { setDeleting(false); setDeleteError(typeof data.error === 'string' ? data.error : 'Could not delete this event.'); return; }
+    openAfresh('/admin/events');
   }
 
   async function askToCancel() {

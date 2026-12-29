@@ -23,7 +23,7 @@ export interface FilterableEvent {
 export interface EventFilters { search: string; city: string; age: string; month: string; type: string }
 export const NO_FILTERS: EventFilters = { search: '', city: '', age: '', month: '', type: '' };
 
-export type FilterChoices = ReturnType<typeof filterChoices>;
+type FilterChoices = ReturnType<typeof filterChoices>;
 
 /** What there is to choose from. The months in order, with their year only when the list has the same month twice. */
 export function filterChoices(events: FilterableEvent[]) {

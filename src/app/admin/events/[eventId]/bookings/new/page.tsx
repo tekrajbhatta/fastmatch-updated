@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Button, Card, Field, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
@@ -15,6 +15,7 @@ import { calculateAge } from '@/lib/age';
 import { venueLineWithCity } from '@/lib/venue';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import { eventClock } from '@/lib/timezone';
+import { openAfresh } from '@/lib/openAfresh';
 
 interface EventSummary {
   id: string; name: string; startsAt: string; cost: string;
@@ -38,7 +39,6 @@ interface AddResult {
  */
 export default function AddBookingPage() {
   const { eventId } = useParams<{ eventId: string }>();
-  const router = useRouter();
   // Same default as the old admin: the ticket price, before any discount.
   const { event, gone } = useAdminEvent<EventSummary>(eventId, (e) => setPaid((p) => ({ ...p, paidAmount: String(Number(e.cost)) })));
   const [bookedIds, setBookedIds] = useState<Set<string>>(new Set());
@@ -113,16 +113,16 @@ export default function AddBookingPage() {
       body: JSON.stringify({ memberIds: selected.map((m) => m.id), paymentMethod: paid.paymentMethod, paidAmount: Number(paid.paidAmount || 0), checkedIn: paid.checkedIn }),
     }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
-    setSubmitting(false);
-    if (!res) { setError(NETWORK_ERROR); return; }
-    if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Could not add those bookings.'); return; }
+    if (!res) { setSubmitting(false); setError(NETWORK_ERROR); return; }
+    if (!res.ok) { setSubmitting(false); setError(typeof data.error === 'string' ? data.error : 'Could not add those bookings.'); return; }
 
     const r = data as AddResult;
     // Everyone in and everyone emailed: straight to the list, where they now appear.
     if (r.skipped.length === 0 && r.added.every((a) => a.notified)) {
-      router.push(`/admin/events/${eventId}/bookings`);
+      openAfresh(`/admin/events/${eventId}/bookings`);
       return;
     }
+    setSubmitting(false);
     // Otherwise stay, say exactly what happened, and keep only the people who
     // weren't added selected, so the admin can deal with them.
     setResult(r);

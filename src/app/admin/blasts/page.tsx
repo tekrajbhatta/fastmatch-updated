@@ -13,6 +13,7 @@ import LoadFailed from '@/components/site/LoadFailed';
 import { Spinner } from '@/components/Spinner';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import { useNarrowerThan } from '@/lib/useMediaQuery';
+import { openAfresh } from '@/lib/openAfresh';
 
 interface Campaign { id: string; title: string; hasBeenSent: boolean; blastStatus: string; sendEmail: boolean; sendSms: boolean; reusable: boolean; }
 
@@ -41,10 +42,9 @@ export default function BlastsListPage() {
     setError(null);
     const res = await fetch(`/api/admin/campaigns/${id}/duplicate`, { method: 'POST' }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
+    if (res?.ok) { openAfresh(`/admin/blasts/${data.id}/edit`); return; }
     setDuplicating(null);
-    if (!res) { setError({ id, text: NETWORK_ERROR }); return; }
-    if (!res.ok) { setError({ id, text: typeof data.error === 'string' ? data.error : 'Could not duplicate that blast.' }); return; }
-    router.push(`/admin/blasts/${data.id}/edit`);
+    setError({ id, text: !res ? NETWORK_ERROR : typeof data.error === 'string' ? data.error : 'Could not duplicate that blast.' });
   }
 
   const href = (b: Campaign) => `/admin/blasts/${b.id}`;

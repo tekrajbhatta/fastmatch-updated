@@ -9,7 +9,7 @@ import { withOptOut } from '@/lib/sms/optOut';
  * the list, a blast's own page and its History.
  */
 
-export interface BlastSummary { sendEmail: boolean; sendSms: boolean }
+interface BlastSummary { sendEmail: boolean; sendSms: boolean }
 
 export const blastType = (b: BlastSummary) => (b.sendEmail && b.sendSms ? 'Email + SMS' : b.sendEmail ? 'Email' : 'SMS');
 

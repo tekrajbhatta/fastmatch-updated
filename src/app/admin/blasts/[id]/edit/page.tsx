@@ -1,16 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { Field, Input, Button, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
 import Gone from '@/components/admin/Gone';
 import BlastFields, { blastContentFrom, type BlastContent } from '@/components/BlastFields';
 import { FormError, Notice } from '@/components/site/form';
 import { NETWORK_ERROR } from '@/lib/networkError';
+import { openAfresh } from '@/lib/openAfresh';
 
 export default function EditBlastPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState<BlastContent | null>(null);
   const [hasBeenSent, setHasBeenSent] = useState(false);
@@ -38,10 +38,9 @@ export default function EditBlastPage() {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, ...content }),
     }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
-    setSaving(false);
-    if (!res) { setError(NETWORK_ERROR); return; }
-    if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Please check the blast details.'); return; }
-    router.push(`/admin/blasts/${id}`);
+    if (!res) { setSaving(false); setError(NETWORK_ERROR); return; }
+    if (!res.ok) { setSaving(false); setError(typeof data.error === 'string' ? data.error : 'Please check the blast details.'); return; }
+    openAfresh(`/admin/blasts/${id}`);
   }
 
   if (!content) return gone ? <Gone what="blast" why={gone} /> : <Loader label="Loading blast…" />;

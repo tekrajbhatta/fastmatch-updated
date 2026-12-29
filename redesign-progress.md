@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 18 are done: every page of the site and of the admin has the new design. Gil's answers of 28 December are in. Next is batch 19, the clean-up.
+**Now:** all 19 batches are done. What's left is under "Going live". On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
 
 ## Batches
 
@@ -34,7 +34,7 @@ Admin (Gil, and franchisees where marked F)
 - [x] **16. Members, Venues** `/admin/members` F, `/admin/members/new`, `/admin/members/[member]`, `/admin/venues` F.
 - [x] **17. Social Ads, Ad Maker** `/admin/social-ads` F, `/admin/ad-maker` F. PDF 226 to 229.
 - [x] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
-- [ ] **19. Clean-up** old colours, fonts and unused styles, every page once more, the final lists.
+- [x] **19. Clean-up** old colours, fonts and unused styles, every page once more, the final lists.
 
 ## The user's answers (28 December 2026)
 
@@ -204,6 +204,7 @@ Small code changes the design needs. Each is reported in its batch.
 - 18, no connection: these seven pages said "Loading…" for good, and so did Generate report and an event's report. Now they say so and can be tried again. The Save buttons wait while they save (on Discount codes a second press sent it again). An old error no longer shows in the next code's form (done).
 - 18, Reports: choosing another event quickly could show the first one's report. Printed on upright paper, "Commissions due to affiliates" lost its last column, "Commission due". Both corrected. Enter in a filter's box generates the report (done).
 - 18, the blast editor, with the user's yes: a text size can be changed again. In Chrome the first one stayed (done).
+- 19: the next page after a save in the admin, see "Seen on the way" (done).
 - 17, two old faults in the Ad Maker: in Chrome a text size couldn't be changed a second time, and the zip's files came in any order. Both corrected (done).
 
 ## Left out, waiting for Gil
@@ -236,23 +237,32 @@ For Gil
 - The Ad Maker's "Start from" texts offer the codes FMOLD50, FMNEW25 and FMDC25 (his own, from November). None of them existed on 27 December. Make them, or leave the code out of such an ad.
 - Still open in the content PDF: 1 (finish time, coming late), 2 (hosts), 3 (same number of places every time), 4 (the venues), 8, 9. They only add detail. 5, 6, 7, 11 and 13 are answered. 10 is about an email, not this job.
 
-## To do before going live
+## Going live
 
-**Gil reads the About page** (`/about`): the story, his quote, his full name, "Founder of FastMatch" and his photo. The PDF asks for his yes to every sentence.
+The steps in order. The user pushes and deploys. Nothing here changes the database's structure, the server's settings or the packages.
 
-**Remind the user: a fresh copy of the live database and its uploads.** They agreed to send it at the end, just before the content scripts and the last check. Gil keeps editing events on the live site, and they show in the new design by themselves. Never put the local database on the live site.
+**Before the deploy**
 
-**In the code:**
+1. **Gil reads the About page** (`/about`): the story, his quote, his full name, "Founder of FastMatch" and his photo. The PDF asks for his yes to every sentence.
+2. **The event photos on the homepage** (`NIGHT_PHOTOS` in `src/app/page.tsx`), if the user has Gil's new ones by then. Today's four can stay until later.
+3. **A fresh copy of the live database and its uploads, from the user** (remind them: they agreed to send it at the end). For a last look at the new design with Gil's latest events, and for the scripts of `dynamic-content.md`. Never put the local database on the live site.
+4. **The Privacy Policy's date.** It says 29 December 2026 for now. Set it to the day of the deploy: `LAST_UPDATED` in `src/app/privacy/page.tsx`, and the same date in `src/lib/__tests__/batch18.test.ts`, or the tests fail and nothing is deployed.
+5. `npx tsc --noEmit`, `npm test` and `npm run build` once more after 2 and 4.
 
-- **The Privacy Policy's date.** It says 29 December 2026 for now (the user, 29 December). Set it to the day the redesign goes live: `LAST_UPDATED` in `src/app/privacy/page.tsx`, and the same date in `src/lib/__tests__/batch18.test.ts`, or the tests fail and nothing is deployed.
-- The new event photos on the homepage (`NIGHT_PHOTOS` in `src/app/page.tsx`), from the user.
+**The deploy:** merge `redesign` into `master` and push. (Nothing was added to `master` since the branch began, checked 29 December.)
 
-**In admin:** the full list, with the new wording, is `dynamic-content.md`. The ones that show most:
+**Right after it**
 
-- The saved ads (batch 17): the small pictures on Social Ads show the old design until an ad is saved again. Open each one in the Ad Maker, look at it, and press Save. Their badge still says "Australia's original speed dating pioneers are back!!": the new ads say "Established 1999" (PDF 226).
-- Addresses with a comma before the suburb (PDF 115, 118). Until then every card says "Sydney".
-- The three SEO boxes of the homepage and of Upcoming Events: empty them, and the new wording shows.
-- Empty SEO boxes on every coming event, for the same reason (batch 4). On 28 December two of them had the wrong weekday: event 41 says "Tuesday 27th January" (it's a Wednesday), event 37 says "Wednesday 2nd February" (it's a Tuesday).
+6. Open the site as a visitor, a member and in the admin. A tab that was open before the deploy has to be refreshed.
+7. **Gil makes a real payment** and refunds it. The Meta Pixel's Purchase should show in Events Manager.
+8. **In admin,** by hand or by script. All of it, with the new wording, is in `dynamic-content.md`. The ones that show most:
+   - SEO: empty the three boxes of the homepage and of Upcoming Events. The new wording shows. Until then Google reads "Australia's Original Singles Events".
+   - Edit event: empty the SEO boxes of every coming event, for the same reason. On 28 December two of them had the wrong weekday: event 41 says "Tuesday 27th January" (it's a Wednesday), event 37 says "Wednesday 2nd February" (it's a Tuesday).
+   - Venues: a comma before the suburb in each address (PDF 115, 118). Until then every card says "Sydney".
+   - Social Ads: open each saved ad, look at it, and press Save. Until then its small picture shows the old design. The badge of Gil's six still says "Australia's original speed dating pioneers are back!!".
+9. **Search Console:** send `sitemap.xml` again. It has three new pages.
+
+**Not part of this job, so still in the old look:** the emails and the SMS (PDF 223 to 225), and the logo in them.
 
 ## Shared pieces, from batch 1
 
@@ -444,6 +454,8 @@ From batch 17:
 | The admin's menu for Gil and for a franchisee, and the footer's links | `src/components/staffMenu.ts` |
 | The Ad Maker's copy of the header, buttons, boxes and notices | the styles at the top of `src/app/admin/ad-maker/ad-maker.html`: change them there too when the site's look changes |
 
+From batch 19: `openAfresh` in `src/lib/openAfresh.ts`, for the next page after a save in the admin.
+
 From batch 18:
 
 | Piece | Where |
@@ -453,20 +465,19 @@ From batch 18:
 | A table that scrolls and has nothing to press in it | `label` on `TableCard` in `src/components/ui.tsx` |
 | Tables on paper | the end of `.admin-table` in `src/app/globals.css` |
 
-### Old names, to remove by batch 19
+### Old names
 
-- Colours: `coral`, `cream`, `green`, `green-dark`. Nothing uses them since batch 18 (searched): take them out of `tailwind.config.ts`. The others, and `font-display`, `rounded-bubble`, `shadow-photo` and `DecorRing`, went in batch 11.
-- Photos `p2_couple_table.jpg` and `p3_greens_omar.jpg` in `public/photos`: no page uses them now, but look for them in the database (`Event.photoUrl`, blasts, ads) before deleting.
+All gone in batch 19: the colours `coral`, `cream`, `green` and `green-dark`, and the photos `p2_couple_table.jpg` and `p3_greens_omar.jpg` (no page used them, nor anything in the copy of the live database of 27 December).
 
 ### Colours still typed in the code
 
 None in the admin. The colours in `RichTextEditor.tsx` belong to the emails, and those in `ad-maker.html` to the pictures: leave them.
 
-### Seen on the way, to fix in their batch
+### Seen on the way
 
 - Done, 28 December, with the user's yes: someone who logged in on the way to an event's **old** address got an empty page, and the browser asked for it again and again (on the live site too). Inside the site the page now shows "Loading…" and opens the current address with one full page load (`src/components/MoveOn.tsx`). Direct visits keep their permanent redirect. Check: `node late.cjs http://localhost:3102 moves`.
 
-- 19, **the user said yes (29 December):** other admin pages open the next one with `router.push` after a save (Create and Edit event, blast and member, Add booking, Duplicate, Delete event). About 1 in 24 may not open, as measured on a member's page in batch 16. The save itself is fine. Load the next page afresh in all of them (`window.location.assign`).
+- Done in batch 19, with the user's yes: after a save, a copy or a delete the admin opens the next page with a full load (`src/lib/openAfresh.ts`), and the button stays busy until then. Measured 24 times each on 12 kinds of saves: 288 of 288 opened. With `router.push` 264 of 264 did too, so the fault is much rarer there than the 1 in 24 seen after deleting a member. But a quick second press on Save saved twice (two events, for a new one), and now it can't.
 
 ### Later, as its own job
 
@@ -479,6 +490,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 19, 29 December 2026.** The clean-up, and every page once more. The old colours, two photos and a few unused names are out; nothing that was drawn changed (279 pictures compared). The admin opens the next page with a full load after a save. Then every check of all the batches ran again on this version, in Chrome's engine, and the pages in Safari's at iPhone and iPad size: all pass. New: `every-page.cjs` opens every page as each kind of visitor and follows each of their links; all lead somewhere, every picture shows, and no page is too wide from 320 to 1920 px. All 884 tests pass. Compared with the live version, no file in the locked places changed in the whole branch.
 
 **Batch 18, 29 December 2026.** Discount codes, Affiliates, Franchises, Event Types, SEO, Member Feedback and Reports, in every state, for Gil and, where they may see them, for a franchisee. What's asked for and saved is exactly what it was, and the reports' figures and printed words are the same (the same done on the old site and the new, compared by script). In the private database a code, a promotion, a franchisee, an event type and SEO wording were made, changed and deleted, and put back. The blast editor's text size is corrected; what the blast forms save is otherwise the same as on the old site. All 884 tests pass. No other page changed. No change in the locked places.
 

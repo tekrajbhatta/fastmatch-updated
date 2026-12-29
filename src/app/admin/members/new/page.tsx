@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Button, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
 import { ButtonLink } from '@/components/site/button';
 import { FormError, Notice } from '@/components/site/form';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import NewMemberFields, { BLANK_NEW_MEMBER, type NewMemberForm } from '@/components/NewMemberFields';
 import { backToMembersList, savedMembersList, MEMBERS_LIST } from '@/lib/membersListReturn';
+import { openAfresh } from '@/lib/openAfresh';
 
 /**
  * The Members page's "Add member" (Gil, Q30: "you should be able to add
@@ -16,7 +16,6 @@ import { backToMembersList, savedMembersList, MEMBERS_LIST } from '@/lib/members
  * registered, with a link to log in or choose their own password.
  */
 export default function AddMemberPage() {
-  const router = useRouter();
   const [cities, setCities] = useState<{ id: string; name: string }[]>([]);
   const [form, setForm] = useState<NewMemberForm>(BLANK_NEW_MEMBER);
   const [saving, setSaving] = useState(false);
@@ -42,9 +41,8 @@ export default function AddMemberPage() {
       body: JSON.stringify(form),
     }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
-    setSaving(false);
-    if (!res) { setError(NETWORK_ERROR); return; }
-    if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Please check the member details.'); return; }
+    if (!res) { setSaving(false); setError(NETWORK_ERROR); return; }
+    if (!res.ok) { setSaving(false); setError(typeof data.error === 'string' ? data.error : 'Please check the member details.'); return; }
     // The member IS saved; anything that couldn't be sent is for following up by hand.
     const n = data.notified ?? {};
     const missed = [
@@ -52,7 +50,8 @@ export default function AddMemberPage() {
       n.verificationEmail === false && 'the email confirmation link',
       n.verificationSms === false && 'the mobile confirmation code',
     ].filter(Boolean) as string[];
-    if (missed.length === 0) { router.push(`/admin/members/${data.member.id}`); return; }
+    if (missed.length === 0) { openAfresh(`/admin/members/${data.member.id}`); return; }
+    setSaving(false);
     setAdded({ id: data.member.id, name: data.member.name, missed });
   }
 

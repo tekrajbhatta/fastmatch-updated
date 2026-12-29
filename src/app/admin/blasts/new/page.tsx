@@ -1,11 +1,12 @@
 'use client';
 
 import { Suspense, useState, useEffect } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Field, Input, Select, Button, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
 import { FormError } from '@/components/site/form';
 import BlastFields from '@/components/BlastFields';
 import { NETWORK_ERROR } from '@/lib/networkError';
+import { openAfresh } from '@/lib/openAfresh';
 
 interface Template {
   id: string; title: string; subject: string | null; heading: string | null;
@@ -15,7 +16,6 @@ interface Template {
 
 function NewBlastInner() {
   const params = useSearchParams();
-  const router = useRouter();
 
   const [templates, setTemplates] = useState<Template[]>([]);
   const [templateId, setTemplateId] = useState('');
@@ -80,16 +80,16 @@ function NewBlastInner() {
       body: JSON.stringify({ ...form, templateId: templateId || undefined, filter: {} }),
     }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
-    setSaving(false);
-    if (!res) { setError(NETWORK_ERROR); return; }
+    if (!res) { setSaving(false); setError(NETWORK_ERROR); return; }
     if (!res.ok) {
+      setSaving(false);
       setError(typeof data.error === 'string' ? data.error : 'Please check the required fields.');
       return;
     }
     // Saving lands on the Preview tab, not straight into member selection —
     // matches the requested flow: create -> save -> preview -> edit as
     // needed -> filter members -> preview final time -> send.
-    router.push(`/admin/blasts/${data.id}`);
+    openAfresh(`/admin/blasts/${data.id}`);
   }
 
   const from = params.get('fromEvent');

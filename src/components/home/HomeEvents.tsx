@@ -6,7 +6,7 @@ import EventCard, { type EventCardProps } from '@/components/site/EventCard';
 import { EVENT_CARDS } from '@/components/site/EventGrid';
 import { AGE_GROUPS, inAgeGroup, type AgeGroup } from '@/lib/eventDisplay';
 
-export interface HomeEvent { id: string; ageMin: number; ageMax: number; card: EventCardProps }
+interface HomeEvent { id: string; ageMin: number; ageMax: number; card: EventCardProps }
 
 /**
  * The homepage's next three events, and the buttons that show an age group's

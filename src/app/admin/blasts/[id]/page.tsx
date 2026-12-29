@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState, useEffect, useRef } from 'react';
-import { useParams, useSearchParams, useRouter } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { Icon } from '@/components/Icon';
 import { Field, Figure, Input, Select, Button, Card, Loader, BackLink, Tick, TitleRow, ROW, ROWS, ROW_NAME } from '@/components/ui';
 import { BlastPills, SendPill, SmsCredits, TextMessage } from '@/components/admin/blastLook';
@@ -18,6 +18,7 @@ import { countOf } from '@/lib/plural';
 import { activityTime } from '@/lib/memberSort';
 import { EVENT_TIME_ZONE } from '@/lib/datetime';
 import { NETWORK_ERROR } from '@/lib/networkError';
+import { openAfresh } from '@/lib/openAfresh';
 import {
   boxesFromSavedFilter, filterWithBoxes, otherSavedFilterParts,
   CONTACT_METHODS, CONTACT_METHOD_LABELS, type SendTabBoxes,
@@ -55,7 +56,6 @@ type Tab = keyof typeof TABS;
 function ViewBlastInner() {
   const { id } = useParams<{ id: string }>();
   const search = useSearchParams();
-  const router = useRouter();
   const asked = search.get('tab');
   const [tab, setTab] = useState<Tab>(asked && asked in TABS ? (asked as Tab) : 'details');
   // The Clicks tab (src/lib/blastLinks.ts): loaded when it's opened.
@@ -311,10 +311,9 @@ function ViewBlastInner() {
     setDuplicating(true);
     const res = await fetch(`/api/admin/campaigns/${id}/duplicate`, { method: 'POST' }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
+    if (res?.ok) { openAfresh(`/admin/blasts/${data.id}/edit`); return; }
     setDuplicating(false);
-    if (!res) setHeadError(NETWORK_ERROR);
-    else if (!res.ok) setHeadError(typeof data.error === 'string' ? data.error : 'Could not duplicate that blast.');
-    else router.push(`/admin/blasts/${data.id}/edit`);
+    setHeadError(!res ? NETWORK_ERROR : typeof data.error === 'string' ? data.error : 'Could not duplicate that blast.');
   }
 
   // "Stop re-using blast" (after confirming) and its undo, "Use again".

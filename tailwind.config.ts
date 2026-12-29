@@ -12,18 +12,7 @@ const config: Config = {
     // Tailwind's own, and `desk`: from there the homepage's words and photo sit side by side.
     screens: { sm: '640px', md: '768px', lg: '1024px', desk: '1200px', xl: '1280px', '2xl': '1536px' },
     extend: {
-      colors: {
-        ...C,
-
-        // OLD NAMES, on the way out. The pages are being rebuilt in batches
-        // (redesign-progress.md); until a page's turn, its old classes show
-        // the nearest new colour. Don't use these in new work. Each goes once
-        // a search shows nothing uses it (batch 19 at the latest).
-        coral: { DEFAULT: C.error.DEFAULT, 600: C.violet.DEFAULT, 700: C.violet.hover },
-        cream: { DEFAULT: C.lilac.DEFAULT, 50: '#FFFFFF', 100: C.mist },
-        green: C.lime.DEFAULT,
-        'green-dark': C.moss,
-      },
+      colors: C,
       fontFamily: {
         // Plus Jakarta Sans, loaded with next/font in the root layout.
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],

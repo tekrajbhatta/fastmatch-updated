@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Loader, BackLink, TitleRow, FORM_PANEL } from '@/components/ui';
 import Gone from '@/components/admin/Gone';
@@ -12,6 +12,7 @@ import { FormError, Notice } from '@/components/site/form';
 import { venueLine } from '@/lib/venue';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import { eventClock } from '@/lib/timezone';
+import { openAfresh } from '@/lib/openAfresh';
 import NewMemberFields, { BLANK_NEW_MEMBER } from '@/components/NewMemberFields';
 
 interface EventSummary {
@@ -28,7 +29,6 @@ interface City { id: string; name: string; }
  */
 export default function AddMemberPage() {
   const { eventId } = useParams<{ eventId: string }>();
-  const router = useRouter();
   const [cities, setCities] = useState<City[]>([]);
   const [form, setForm] = useState({ ...BLANK_NEW_MEMBER, ...BLANK_PAID });
   // Default location to the event's city and the amount to the ticket price.
@@ -51,9 +51,8 @@ export default function AddMemberPage() {
       body: JSON.stringify({ ...form, paidAmount: Number(form.paidAmount || 0) }),
     }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
-    setSaving(false);
-    if (!res) { setError(NETWORK_ERROR); return; }
-    if (!res.ok) { setError(typeof data.error === 'string' ? data.error : 'Please check the member details.'); return; }
+    if (!res) { setSaving(false); setError(NETWORK_ERROR); return; }
+    if (!res.ok) { setSaving(false); setError(typeof data.error === 'string' ? data.error : 'Please check the member details.'); return; }
 
     // Anything that was meant to go out but didn't — the member and booking
     // ARE saved; this is only who to follow up with by hand.
@@ -63,9 +62,10 @@ export default function AddMemberPage() {
     if (n.verificationEmail === false) missed.push('the email confirmation link');
     if (n.verificationSms === false) missed.push('the mobile confirmation code');
     if (missed.length === 0) {
-      router.push(`/admin/events/${eventId}/bookings`);
+      openAfresh(`/admin/events/${eventId}/bookings`);
       return;
     }
+    setSaving(false);
     setWarnings(missed.map((m) => `${data.member?.name ?? 'The member'} was added (badge #${data.badge}), but ${m} couldn’t be sent.`));
   }
 

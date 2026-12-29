@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Field, Input, Select, Button, Card, BackLink, Tick, TitleRow, FORM_PANEL } from '@/components/ui';
 import EventFields, { type EventForm, type EventVenue } from '@/components/admin/EventFields';
@@ -12,13 +11,13 @@ import { fromDateTimeLocalValue } from '@/lib/datetime';
 import { timeZoneForCity } from '@/lib/timezone';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import { checkNewEvent, eventNumbers, EVENT_NUMBER_FIELDS, CHECK_FIELDS, type EventFieldErrors } from '@/lib/eventInput';
+import { openAfresh } from '@/lib/openAfresh';
 import { useStaff, onlyMine } from '@/components/StaffContext';
 
 interface City { id: string; name: string; }
 interface Theme { id: string; name: string; }
 
 export default function NewEventPage() {
-  const router = useRouter();
   // A franchisee's events are in their own locations (src/lib/staff.ts).
   const { cities: myCities } = useStaff();
   const [cities, setCities] = useState<City[]>([]);
@@ -94,16 +93,16 @@ export default function NewEventPage() {
     }).catch(() => null);
     // No answer, or not the site's own (it's restarting): it turned for good.
     const data = await res?.json().catch(() => null);
-    setSaving(false);
-    if (!res || !data) { setError(NETWORK_ERROR); return; }
+    if (!res || !data) { setSaving(false); setError(NETWORK_ERROR); return; }
     if (!res.ok) {
+      setSaving(false);
       setFieldErrors(data.fieldErrors ?? {});
       setError(typeof data.error === 'string' ? data.error : 'Please check your details.');
       return;
     }
     // The events list then offers the Ad Maker for it (the first, for a series).
     const first = Array.isArray(data.events) ? data.events[0]?.id : null;
-    router.push(first ? `/admin/events?made=${encodeURIComponent(first)}` : '/admin/events');
+    openAfresh(first ? `/admin/events?made=${encodeURIComponent(first)}` : '/admin/events');
   }
   const unit = { DAILY: 'days', WEEKLY: 'weeks', MONTHLY: 'months' }[repeat.frequency];
 
