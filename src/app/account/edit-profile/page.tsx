@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FormCard, LoadingNote, SplitLayout } from '@/components/site/layout';
 import { Button, linkClass } from '@/components/site/button';
-import { Field, FormError, FormSuccess, SelectInput, TextInput } from '@/components/site/form';
+import { Field, FormError, FormSuccess, PasswordInput, SelectInput, TextInput } from '@/components/site/form';
+import { JOIN_PHOTO_LOW } from '@/components/site/photos';
 import { latestAdultDateOfBirth } from '@/lib/age';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import SessionExpired from '@/components/site/SessionExpired';
@@ -79,26 +80,26 @@ export default function EditProfilePage() {
   const maxDob = latestAdultDateOfBirth();
 
   return (
-    <SplitLayout title="Edit profile" back={{ href: '/account', label: 'Back to my account' }}>
+    <SplitLayout title="Edit profile" lead="Keep your details up to date." back={{ href: '/account', label: 'Back to my account' }} photo={JOIN_PHOTO_LOW}>
       <FormCard>
         {needsLogin ? <SessionExpired next="/account/edit-profile" /> : loadFailed ? <LoadFailed /> : !loaded ? <LoadingNote>Loading your details…</LoadingNote> : (
-        <form onSubmit={handleSave} className="flex flex-col gap-5">
-          <Field label="Full name"><TextInput required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-          <Field label="Email"><TextInput type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
+        <form onSubmit={handleSave} className="flex flex-col gap-[22px]">
+          <Field label="Full name"><TextInput required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+          <Field label="Email"><TextInput type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
           {emailChanging && (
             <Field label="Current password" hint="To change your email address, please enter your password.">
-              <TextInput type="password" required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+              <PasswordInput required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
             </Field>
           )}
           {/* Side by side when there's room, as on sign up. */}
-          <div className="flex flex-wrap gap-x-3.5 gap-y-5">
-            <Field label="Mobile" className="flex-[1_1_150px]">
-              <TextInput required value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+          <div className="flex flex-wrap gap-x-4 gap-y-[22px]">
+            <Field label="Mobile" className="flex-[1_1_200px]">
+              <TextInput required autoComplete="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
             </Field>
             {/* Your age on the site — for suggested events and age ranges — is
                 worked out from this, so it's always current. */}
-            <Field label="Date of birth" className="flex-[1_1_150px]">
-              <TextInput type="date" required max={maxDob} value={form.dateOfBirth} onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })} />
+            <Field label="Date of birth" className="flex-[1_1_200px]">
+              <TextInput type="date" required autoComplete="bday" max={maxDob} value={form.dateOfBirth} onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })} />
             </Field>
           </div>
           <Field label="City">
@@ -113,7 +114,10 @@ export default function EditProfilePage() {
             <FormSuccess>
               Profile updated.
               {emailChangePending && (
-                <> We&apos;ve sent a link to {emailChangePending}. Your email address changes when you click it; until then it stays {currentEmail}.</>
+                <>
+                  {' '}We&apos;ve sent a link to <span className="[overflow-wrap:anywhere]">{emailChangePending}</span>. Your email address changes when you click it; until then it
+                  stays <span className="[overflow-wrap:anywhere]">{currentEmail}</span>.
+                </>
               )}
               {mobileChange && (
                 <>
@@ -123,7 +127,7 @@ export default function EditProfilePage() {
               )}
             </FormSuccess>
           )}
-          <Button type="submit" disabled={saving} loading={saving} block className="mt-1">{saving ? 'Saving…' : 'Save changes'}</Button>
+          <Button type="submit" disabled={saving} loading={saving} block>{saving ? 'Saving…' : 'Save changes'}</Button>
         </form>
         )}
         <Button variant="secondary" onClick={() => router.push('/account')} block>Back to account</Button>

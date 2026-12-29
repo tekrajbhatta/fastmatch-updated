@@ -1,13 +1,15 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
+import { DonePage, SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
 import { FormError, Notice } from '@/components/site/form';
 import ResendConfirmation from '@/components/ResendConfirmation';
 import LoadFailed from '@/components/site/LoadFailed';
+import { JOIN_PHOTO_LOW } from '@/components/site/photos';
+import SessionExpired from '@/components/site/SessionExpired';
 import { safeNext } from '@/lib/safeNext';
 import { unfinishedSteps, finishSetupHref, verifyMobileHref } from '@/lib/accountSetup';
 
@@ -59,27 +61,10 @@ function FinishSetupInner() {
     setMe((m) => (m ? { ...m, passwordSetByAdmin: false } : m));
   }
 
-  if (!loaded) {
-    return (
-      <SplitLayout title="Finish setting up your account">
-        <FormCard><LoadingNote>Loading…</LoadingNote></FormCard>
-      </SplitLayout>
-    );
-  }
-  if (loadFailed) {
-    return (
-      <SplitLayout title="Finish setting up your account">
-        <FormCard><LoadFailed /></FormCard>
-      </SplitLayout>
-    );
-  }
   if (!me) {
     return (
-      <SplitLayout title="Finish setting up your account">
-        <FormCard>
-          <p className="text-[15px] leading-normal text-ink-600">Your session has expired. Please log in again.</p>
-          <ButtonLink href={`/login?next=${encodeURIComponent(finishSetupHref(next))}`} block>Log in</ButtonLink>
-        </FormCard>
+      <SplitLayout title="Finish setting up your account" photo={JOIN_PHOTO_LOW}>
+        <FormCard>{!loaded ? <LoadingNote>Loading…</LoadingNote> : loadFailed ? <LoadFailed /> : <SessionExpired next={finishSetupHref(next)} />}</FormCard>
       </SplitLayout>
     );
   }
@@ -92,72 +77,71 @@ function FinishSetupInner() {
   const afterMobile = steps.some((s) => s !== 'mobile') || askPassword ? finishSetupHref(next) : next;
   const allDone = steps.length === 0 && !askPassword;
 
+  if (allDone) {
+    return (
+      <DonePage title="You're all set" text="Your account is ready. You can book events now.">
+        <ButtonLink href={next} fullLoad block>Continue</ButtonLink>
+      </DonePage>
+    );
+  }
+
   return (
     <SplitLayout
-      title={allDone ? 'You’re all set' : 'Finish setting up your account'}
-      lead={steps.length ? 'A few things to do before you can book events.' : allDone ? 'Your account is ready. You can book events now.' : 'One last thing.'}
+      title="Finish setting up your account"
+      lead={steps.length ? 'A few things to do before you can book events.' : 'One last thing.'}
+      photo={JOIN_PHOTO_LOW}
     >
       <FormCard>
         {askPassword && (
-          <Notice className="flex flex-col gap-3">
-            <p className="font-bold">Your password</p>
-            <p className="text-ink-600">
-              FastMatch set a password for you when you were added. You can keep using it, or choose your own.
-            </p>
-            <ButtonLink href={`/account/change-password?next=${encodeURIComponent(finishSetupHref(next))}`} block>Choose my own password</ButtonLink>
+          <Step title="Your password">
+            <p>FastMatch set a password for you when you were added. You can keep using it, or choose your own.</p>
+            <ButtonLink href={`/account/change-password?next=${encodeURIComponent(finishSetupHref(next))}`} block wrap>Choose my own password</ButtonLink>
             {passwordError && <FormError>{passwordError}</FormError>}
             <Button variant="secondary" onClick={keepPassword} disabled={keeping} loading={keeping} block>Keep this password</Button>
-          </Notice>
+          </Step>
         )}
         {steps.includes('email') && (
-          <Notice className="flex flex-col gap-3">
-            <p className="font-bold">Confirm your email address</p>
-            <p className="text-ink-600">
-              Click the link in the email we sent to <span className="[overflow-wrap:anywhere]">{me.email}</span>, or get a new one:
-            </p>
+          <Step title="Confirm your email address">
+            <p>Click the link in the email we sent to <span className="[overflow-wrap:anywhere]">{me.email}</span>, or get a new one:</p>
             <ResendConfirmation />
-          </Notice>
+          </Step>
         )}
-        {steps.includes('mobile') && (
-          <Notice className="flex flex-col gap-3">
-            {me.mobile.trim() ? (
-              <>
-                <p className="font-bold">Confirm your mobile number</p>
-                <p className="text-ink-600">We text a 6-digit code to {me.mobile}.</p>
-                <ButtonLink href={verifyMobileHref(afterMobile)} block>Confirm your mobile</ButtonLink>
-              </>
-            ) : (
-              // Imported from the old site without one: added in the profile,
-              // which then texts the code.
-              <>
-                <p className="font-bold">Add your mobile number</p>
-                <p className="text-ink-600">Your account doesn&apos;t have a mobile number yet. Add one in your profile, and we&apos;ll text you a code to confirm it.</p>
-                <ButtonLink href="/account/edit-profile" block>Add your mobile number</ButtonLink>
-              </>
-            )}
-          </Notice>
-        )}
+        {steps.includes('mobile') && (me.mobile.trim() ? (
+          <Step title="Confirm your mobile number">
+            <p>We text a 6-digit code to <span className="whitespace-nowrap">{me.mobile}</span>.</p>
+            <ButtonLink href={verifyMobileHref(afterMobile)} block>Confirm your mobile</ButtonLink>
+          </Step>
+        ) : (
+          // Imported from the old site without one: added in the profile,
+          // which then texts the code.
+          <Step title="Add your mobile number">
+            <p>Your account doesn&apos;t have a mobile number yet. Add one in your profile, and we&apos;ll text you a code to confirm it.</p>
+            <ButtonLink href="/account/edit-profile" block wrap>Add your mobile number</ButtonLink>
+          </Step>
+        ))}
         {steps.includes('terms') && (
-          <Notice className="flex flex-col gap-3">
-            <p className="font-bold">Accept our Terms &amp; Conditions</p>
-            <p className="text-ink-600">
+          <Step title={<>Accept our Terms &amp; Conditions</>}>
+            <p>
               Please read our <Link href="/terms" className={linkClass}>Terms &amp; Conditions</Link> and{' '}
               <Link href="/privacy" className={linkClass}>Privacy Policy</Link>.
             </p>
             {termsError && <FormError>{termsError}</FormError>}
-            <Button onClick={acceptTerms} disabled={accepting} loading={accepting} block className="!h-auto min-h-[54px] !whitespace-normal py-3 leading-snug">
-              I agree to the Terms &amp; Privacy Policy
-            </Button>
-          </Notice>
+            <Button onClick={acceptTerms} disabled={accepting} loading={accepting} block wrap>I agree to the Terms &amp; Privacy Policy</Button>
+          </Step>
         )}
-
-        {allDone ? (
-          <ButtonLink href={next} block>Continue</ButtonLink>
-        ) : (
-          <Link href={next} className={`${linkClass} self-center text-[15px]`}>Skip for now</Link>
-        )}
+        <a href={next} className={`${linkClass} self-center text-base`}>Skip for now</a>
       </FormCard>
     </SplitLayout>
+  );
+}
+
+/** One thing to do, with what sorts it out. */
+function Step({ title, children }: { title: ReactNode; children: ReactNode }) {
+  return (
+    <Notice className="flex flex-col gap-3">
+      <h2 className="text-title text-ink">{title}</h2>
+      {children}
+    </Notice>
   );
 }
 

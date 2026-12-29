@@ -97,7 +97,7 @@ export function PageHero({
  * room left under the title; it isn't shown (or loaded) once they stack.
  */
 export function SplitLayout({
-  title, lead, intro, children, stickyIntro = false, back, eyebrow, photo, largeTitle = false, glow = true,
+  title, lead, intro, children, stickyIntro = false, fillIntro = false, back, eyebrow, photo, largeTitle = false, glow = true,
 }: {
   /** "← Back to …" above the title. */
   back?: BackTo;
@@ -109,6 +109,8 @@ export function SplitLayout({
   children: ReactNode;
   /** Keep the title in view beside a long form. */
   stickyIntro?: boolean;
+  /** The title's side is as tall as the form's (My account: `intro` is a card that fills it). */
+  fillIntro?: boolean;
   /** The small words above the title. */
   eyebrow?: ReactNode;
   /** `children` lie over its lower edge. `focus` is an object-position class. `low`: it may be lower, where there's more above it. */
@@ -122,7 +124,7 @@ export function SplitLayout({
     <div className={`flex-1 bg-mist ${glow ? 'bg-glow-form' : ''}`}>
       <Container className="flex flex-wrap gap-x-[clamp(32px,5vw,72px)] gap-y-8 py-[clamp(36px,5vw,72px)]">
         <div className="flex min-w-0 flex-[1_1_440px] flex-col">
-          <div className={`flex flex-col gap-5 ${photo ? 'flex-1' : ''} ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
+          <div className={`flex flex-col gap-5 ${photo || fillIntro ? 'flex-1' : ''} ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
             {back && <BackLink {...back} />}
             {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
             <h1 className={`${largeTitle ? 'text-h1-lg' : 'text-h1'} text-balance text-ink`}>{title}</h1>

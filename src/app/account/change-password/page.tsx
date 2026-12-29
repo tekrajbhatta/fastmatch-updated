@@ -2,9 +2,11 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { FormCard, SplitLayout } from '@/components/site/layout';
+import { Icon } from '@/components/Icon';
+import { FormCard, SentCard, SplitLayout } from '@/components/site/layout';
 import { Button, ButtonLink } from '@/components/site/button';
-import { Field, FormError, FormSuccess, TextInput } from '@/components/site/form';
+import { Field, FormError, PasswordInput } from '@/components/site/form';
+import { LOGIN_PHOTO } from '@/components/site/photos';
 import { safeNext } from '@/lib/safeNext';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import SessionExpired from '@/components/site/SessionExpired';
@@ -44,36 +46,35 @@ function ChangePasswordInner() {
   }
 
   return (
-    <SplitLayout title="Change password" back={{ href: '/account', label: 'Back to my account' }}>
-      <FormCard>
-        {needsLogin ? (
-          <SessionExpired next="/account/change-password" />
-        ) : status === 'done' ? (
-          <>
-            <FormSuccess>Password updated.</FormSuccess>
-            {nextParam && <ButtonLink href={safeNext(nextParam, '/account', window.location.origin)} block>Continue</ButtonLink>}
-          </>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <Field label="Current password" error={fieldError?.field === 'currentPassword' ? fieldError.message : null}>
-              <TextInput
-                type="password" autoComplete="current-password" required value={currentPassword}
-                onChange={(e) => { setCurrentPassword(e.target.value); if (fieldError?.field === 'currentPassword') setFieldError(null); }}
-              />
-            </Field>
-            <Field label="New password" hint="At least 8 characters." error={fieldError?.field === 'newPassword' ? fieldError.message : null}>
-              <TextInput
-                type="password" autoComplete="new-password" required minLength={8} value={newPassword}
-                onChange={(e) => { setNewPassword(e.target.value); if (fieldError?.field === 'newPassword') setFieldError(null); }}
-              />
-            </Field>
-            {error && <FormError>{error}</FormError>}
-            <Button type="submit" disabled={status === 'saving'} loading={status === 'saving'} block className="mt-1">
-              {status === 'saving' ? 'Saving…' : 'Save new password'}
-            </Button>
-          </form>
-        )}
-      </FormCard>
+    <SplitLayout title="Change password" back={{ href: '/account', label: 'Back to my account' }} photo={LOGIN_PHOTO}>
+      {status === 'done' ? (
+        <SentCard title="Password updated.">
+          {nextParam && <ButtonLink href={safeNext(nextParam, '/account', window.location.origin)}>Continue</ButtonLink>}
+        </SentCard>
+      ) : (
+        <FormCard>
+          {needsLogin ? <SessionExpired next="/account/change-password" /> : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">
+              <Field label="Current password" error={fieldError?.field === 'currentPassword' ? fieldError.message : null}>
+                <PasswordInput
+                  autoComplete="current-password" required value={currentPassword}
+                  onChange={(e) => { setCurrentPassword(e.target.value); if (fieldError?.field === 'currentPassword') setFieldError(null); }}
+                />
+              </Field>
+              <Field label="New password" hint="At least 8 characters." error={fieldError?.field === 'newPassword' ? fieldError.message : null}>
+                <PasswordInput
+                  autoComplete="new-password" required minLength={8} value={newPassword}
+                  onChange={(e) => { setNewPassword(e.target.value); if (fieldError?.field === 'newPassword') setFieldError(null); }}
+                />
+              </Field>
+              {error && <FormError>{error}</FormError>}
+              <Button type="submit" disabled={status === 'saving'} loading={status === 'saving'} block>
+                {status === 'saving' ? 'Saving…' : <>Save new password<Icon name="arrow-right" size={20} strokeWidth={2.2} /></>}
+              </Button>
+            </form>
+          )}
+        </FormCard>
+      )}
     </SplitLayout>
   );
 }

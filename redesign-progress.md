@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** batches 1 to 9 are done, and Gil's answers of 28 December are in. Next is batch 10.
+**Now:** batches 1 to 10 are done, and Gil's answers of 28 December are in. Next is batch 11.
 
 ## Batches
 
@@ -23,8 +23,8 @@ Visitors
 Members
 - [x] **8. Upcoming Events, My Match History** `/events` for members, `/matches`. PDF 74, 75, and 231 for My Match History.
 - [x] **9. Feedback, Tell A Friend** `/feedback`, `/tell-a-friend`. PDF 231.
-- [ ] **10. My Account** `/account`, `/account/edit-profile`, `/account/change-password`, `/account/finish`, `/account/unsubscribe`.
-- [ ] **11. Booking and the night** the booking part of the event page, `/events/[event]/booked`, `/events/[event]/checkin` (check-in, rating, results). Needs a Stripe test key (answer 8).
+- [x] **10. My Account** `/account`, `/account/edit-profile`, `/account/change-password`, `/account/finish`, `/account/unsubscribe`.
+- [ ] **11. Booking and the night** the booking part of the event page, `/events/[event]/booked`, `/events/[event]/checkin` (check-in, rating, results). Looks and text only: no payment testing (answer 8).
 
 Admin (Gil, and franchisees where marked F)
 - [ ] **12. Dashboard** `/admin` F, and the message for people who aren't staff. The header and menu were done in batch 1.
@@ -33,7 +33,7 @@ Admin (Gil, and franchisees where marked F)
 - [ ] **15. Blasts** `/admin/blasts`, `/new`, `/[blast]` (Preview, Send, History, Clicks), `/[blast]/edit`, `/admin/members/blast`.
 - [ ] **16. Members, Venues** `/admin/members` F, `/admin/members/new`, `/admin/members/[member]`, `/admin/venues` F.
 - [ ] **17. Social Ads, Ad Maker** `/admin/social-ads` F, `/admin/ad-maker` F. PDF 226 to 229.
-- [ ] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/account` for staff F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
+- [ ] **18. The rest** `/admin/discounts` F, `/admin/reports` F, `/admin/affiliates`, `/admin/franchises`, `/admin/event-types`, `/admin/seo`, `/admin/feedback`.
 - [ ] **19. Clean-up** old colours, fonts and unused styles, every page once more, the final lists.
 
 ## The user's answers (28 December 2026)
@@ -45,7 +45,7 @@ Admin (Gil, and franchisees where marked F)
 5. New pages are fine. Never create an event.
 6. Leave out anything that waits for Gil, and list it after the batch.
 7. New pages such as "How speed dating works" are fine, new events never. Whether they go on the Meta Pixel's list (`PIXEL_PAGES` in `src/lib/metaPixel.ts`) is ours to decide in batch 7b: read that file first.
-8. For batch 11 the user added Stripe test keys to the local `.env` on 29 December. Checked the same day: Stripe accepts the key, it's a test one, and its account is Australian. Never print a key, and use it only in the scratch copy. That test account sends its messages to the live site (`fastmatch.com.au/api/stripe/webhook`), so in batch 11 sign our own with the `.env` secret, and expect Stripe to report the others as refused.
+8. **Payments: don't test them** (the user, 29 December). They work on the live site, and the redesign doesn't touch the payment logic. In batch 11 change only looks and text around it. If something there can't be done without touching the logic, leave it out and list it. Gil makes a real payment after the deploy. (The Stripe test keys the user added to the local `.env` that day do work, should they ever be needed. Never print a key. That test account sends its messages to the live site.)
 9. The explainer video stays out for now. The user will say if it should come back.
 10. The homepage's guest quotes: replaced on 28 December with the real couples' letters.
 11. Our own wording on the homepage is fine: the three step titles, "Built on trust" and the two number tiles.
@@ -112,6 +112,9 @@ What the code does about refunds, for the wording:
 - The link under the lists says "Show events in other cities" (PDF 75), not the kit's "See events in other locations". It's on My Match History too, as before.
 - My Match History (batch 8): the sentence "Here are your matches for the past 6 months:" became the kit's small line "Your last 6 months". "Date Matches" is "Date matches", as in the kit. An event without results yet says "Today", not the kit's "Tonight", as some events are in the day. Only the latest event without matches has the kit's "See all events", so the link doesn't repeat.
 - Feedback and Tell A Friend (batch 9): the kit's button names, "Send feedback" and "Send invitation" (they were "Submit my feedback" and "Register friend"). The thanks take the form's place, in the site's own words. **Not** the kit's "Invitation sent. We've emailed Sam…": someone who is a member already gets no email, and the site never says who is one. The word "below" is out of Tell A Friend's first sentence, as the form is beside it.
+- My Account (batch 10): "Your next event", not the kit's "Your next night". The kit's "Unsubscribe" row switches at once; ours still opens the page with Gil's question (his Q16). What a member still has to do is a card of its own, "Before you can book events" (our words), above Settings. "Not confirmed" is amber, as red is for errors. Staff see the same page without the offers, and a franchisee without Edit profile, so batch 18 has nothing left to do there.
+- Someone imported without a mobile number is asked to add one on My Account, in the words of "Finish setting up your account". It said "We text a 6-digit code to ." before.
+- Edit profile, Change password, Event news and offers, and Finish setting up weren't drawn: the form at the right and a photo at the left, like Log in. "You're all set" is the one-message page.
 - YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
 
 Wording for events (PDF 66, 76, 77, 80, 81):
@@ -138,7 +141,7 @@ Small code changes the design needs. Each is reported in its batch.
 - 7b: Over 40s & 50s reads the upcoming events with the homepage's function (read only), and picks them with `forOver40sInSydney` (done).
 - After 7b: event cards load their page afresh, and `KeepPlace.tsx` keeps the place in the list (done).
 - 8: the member's first name in the greeting, from their own account. A member's bookings are asked for together with the events, not after them, so the page doesn't jump. `KeepPlace.tsx` keeps the place for every link on the page, and holds back Safari's own late scroll (done).
-- 10: the next booking on My Account, from the existing `/api/account/bookings`.
+- 10: the next booking on My Account, from the existing `/api/account/bookings`. Show and Hide on the password boxes, and `autoComplete` hints. With no connection, My Account and Event news and offers say so and offer Try again, where they said "Your session has expired"; Log out says so too, where it turned for good (done).
 - 17: the Ad Maker's drawing code, and one small change in `ad-maker/route.ts`.
 
 ## Left out, waiting for Gil
@@ -308,6 +311,13 @@ From batch 9:
 | A notice with another icon | `icon` on `Notice` in `form.tsx` |
 | A lower photo beside a form, where there's more above it | `low` in `photos.ts` |
 
+From batch 10:
+
+| Piece | Where |
+|---|---|
+| The title's side as tall as the form's, without a photo | `fillIntro` on `SplitLayout` |
+| A status pill: lime, amber or lilac | `Status` in `src/app/account/page.tsx` |
+
 ### Old names, to remove by batch 19
 
 - Colours: `plum-50` to `plum-950`, `ink-500`, `ink-600`, `ink-900`, `error-100`, `error-700`, `match-300`, `match-400`, `coral`, `cream`, `green`, `green-dark`.
@@ -341,6 +351,8 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through.
 
 ## Log
+
+**Batch 10, 29 December 2026.** My Account, Edit profile, Change password, Event news and offers, and Finish setting up your account, in every state, for members and staff. A made-up member changed everything for real in the private database, and it was saved as before. All 884 tests pass. The Meta Pixel stays silent on all of them. No change in the locked places.
 
 **Batch 9, 29 December 2026.** Feedback and Tell A Friend, in every state. The forms send what they sent before; a real message and a real invitation went through in the private database. All 884 tests pass. The Meta Pixel stays silent on both. No change in the locked places.
 

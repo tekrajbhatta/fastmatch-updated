@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import { FormCard, SentCard, SplitLayout, LoadingNote } from '@/components/site/layout';
 import { Button } from '@/components/site/button';
-import { FormError, FormSuccess } from '@/components/site/form';
+import { FormError } from '@/components/site/form';
+import LoadFailed from '@/components/site/LoadFailed';
+import { FEEDBACK_PHOTO } from '@/components/site/photos';
+import SessionExpired from '@/components/site/SessionExpired';
 import UnsubscribeChoice, { unsubscribeOutcome, type UnsubscribeResult } from '@/components/site/UnsubscribeChoice';
 
 /**
@@ -14,7 +17,9 @@ import UnsubscribeChoice, { unsubscribeOutcome, type UnsubscribeResult } from '@
  */
 export default function EventNewsPage() {
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [needsLogin, setNeedsLogin] = useState(false);
+  // The site couldn't be reached: not the same as being logged out.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [joined, setJoined] = useState(false);
@@ -24,8 +29,8 @@ export default function EventNewsPage() {
   useEffect(() => {
     fetch('/api/auth/me')
       .then((r) => r.json())
-      .then((d) => (d?.member ? setSubscribed(!!d.member.marketingOptIn) : setFailed(true)))
-      .catch(() => setFailed(true));
+      .then((d) => (d?.member ? setSubscribed(!!d.member.marketingOptIn) : setNeedsLogin(true)))
+      .catch(() => setLoadFailed(true));
   }, []);
 
   async function subscribe() {
@@ -38,27 +43,27 @@ export default function EventNewsPage() {
   }
 
   return (
-    <SplitLayout title="Event news and offers" back={{ href: '/account', label: 'Back to my account' }}>
-      {outcome ? <SentCard title={outcome.title}><p>{outcome.text}</p></SentCard> : <FormCard>
-        {failed ? (
-          <FormError>Your session has expired. Please log in again.</FormError>
-        ) : subscribed === null ? (
-          <LoadingNote>One moment…</LoadingNote>
-        ) : subscribed ? (
-          <UnsubscribeChoice mode={{ kind: 'account' }} onDone={setResult} />
-        ) : joined ? (
-          <FormSuccess>You&apos;re subscribed. You&apos;ll hear about our upcoming events and offers by email and text.</FormSuccess>
-        ) : (
-          <>
-            <p className="text-base leading-relaxed text-ink-600">
-              You&apos;re not getting our event news and offers at the moment. Would you like to hear about our upcoming events
-              by email and text? You can unsubscribe any time.
-            </p>
-            {error && <FormError>{error}</FormError>}
-            <Button onClick={subscribe} disabled={busy} loading={busy} block>{busy ? 'Subscribing…' : 'Subscribe'}</Button>
-          </>
-        )}
-      </FormCard>}
+    <SplitLayout title="Event news and offers" back={{ href: '/account', label: 'Back to my account' }} photo={FEEDBACK_PHOTO}>
+      {outcome ? <SentCard title={outcome.title}><p>{outcome.text}</p></SentCard> : joined ? (
+        <SentCard title="You're subscribed."><p>You&apos;ll hear about our upcoming events and offers by email and text.</p></SentCard>
+      ) : (
+        <FormCard>
+          {loadFailed ? <LoadFailed /> : needsLogin ? <SessionExpired next="/account/unsubscribe" /> : subscribed === null ? (
+            <LoadingNote>One moment…</LoadingNote>
+          ) : subscribed ? (
+            <UnsubscribeChoice mode={{ kind: 'account' }} onDone={setResult} />
+          ) : (
+            <>
+              <p className="text-[17px] leading-[1.55] text-ink-soft">
+                You&apos;re not getting our event news and offers at the moment. Would you like to hear about our upcoming events
+                by email and text? You can unsubscribe any time.
+              </p>
+              {error && <FormError>{error}</FormError>}
+              <Button onClick={subscribe} disabled={busy} loading={busy} block>{busy ? 'Subscribing…' : 'Subscribe'}</Button>
+            </>
+          )}
+        </FormCard>
+      )}
     </SplitLayout>
   );
 }
