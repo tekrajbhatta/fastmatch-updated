@@ -98,6 +98,8 @@ describe('Offerings', () => {
     const e = { startsAt: '2027-01-20T08:00:00Z', cost: 49, city: { name: 'Sydney' }, venue: { name: 'The Nags Head' } };
     expect(blastEventDetails({ ...e, offering: 'FOOD_AND_DRINKS' })).toContain('Cost: $49 · inc food and drinks');
     expect(blastEventDetails(e)).toMatch(/Cost: \$49$/);
+    // A free event says so, as on the site.
+    expect(blastEventDetails({ ...e, cost: '0' })).toMatch(/Cost: Free$/);
   });
 
   it('is saved with the event: no extras unless chosen', () => {

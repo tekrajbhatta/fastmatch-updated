@@ -2,7 +2,7 @@ import { venueBlock } from '../venue';
 import { priceWithOffering } from '../eventOffering';
 import { eventLabel } from '../eventLabel';
 import { timeZoneForCity } from '../timezone';
-import { formatPrice } from '../price';
+import { eventPrice } from '../price';
 import { eventPath, type EventForUrl } from '../eventUrl';
 import { eventInLink } from './clickLabels';
 
@@ -63,7 +63,7 @@ export function blastEventDetails(e: Pick<EventForBlast, 'startsAt' | 'cost' | '
   const timeZone = timeZoneForCity(e.city.name);
   const dateStr = date.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', timeZone });
   const timeStr = date.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone });
-  return `When: ${dateStr}, ${timeStr}\nWhere: ${venueBlock(e.venue, e.city.name)}\nCost: ${priceWithOffering(formatPrice(e.cost), e.offering)}`;
+  return `When: ${dateStr}, ${timeStr}\nWhere: ${venueBlock(e.venue, e.city.name)}\nCost: ${priceWithOffering(eventPrice(e.cost), e.offering)}`;
 }
 
 /**

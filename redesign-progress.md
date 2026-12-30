@@ -273,7 +273,7 @@ The steps in order. The user pushes, deploys and runs the scripts. Nothing here 
 
 7. Open the site as a visitor, a member and in the admin. A tab that was open before the deploy has to be refreshed. The old icon can stay in a browser's tab for up to four hours (Cloudflare tells browsers to keep it that long): a private window shows the new one. Send a test of any blast to yourself, to see the new email in a real inbox.
 8. **Gil makes a real payment** on a $49 event and refunds it. The Meta Pixel's Purchase should show in Events Manager.
-9. **Social Ads:** open each saved ad, look at it, and press Save. Until then its small picture shows the old design. The badge of Gil's six still says "Australia's original speed dating pioneers are back!!".
+9. **Social Ads:** `src/scripts/fixAds.ts`, first the preview, then `--confirm`. All six of Gil's saved ads gave the code FMFEBFREE, which has ended, and said "Australia's original speed dating pioneers". The one about the three free events gets new words, the other five are deleted (`src/lib/oldAds.ts`). Then open that ad once, for its new small picture, and download it. Don't press "Update the ad" there: it adds one event's details to an ad for three.
 10. **Search Console:** send `sitemap.xml` again. It has three new pages.
 11. New Valentine's events: leave their three SEO boxes empty, and write a description of their own.
 
@@ -288,7 +288,7 @@ The steps in order. The user pushes, deploys and runs the scripts. Nothing here 
     | Facebook page, Instagram, Eventbrite, Meetup | Profile picture: the square one. Cover pictures and old posts with the old logo: new ones from Social Ads. |
     | Social Ads | Step 9: a saved ad gets the new logo when it's opened and saved. |
 
-**The words in the emails are as they were** (PDF 223 to 225; the user, 30 December: no content changes). The invitation from Tell A Friend still says "Australia's original speed dating organiser, connecting people face to face since 1999", a claim the site no longer makes. Two of Gil's blasts that haven't been sent say "Australia's original speed dating pioneers" too.
+**The words in the emails are as they were** (PDF 224 and 225; the user, 30 December: no content changes), except the invitation from Tell A Friend, which has the PDF's words (223) since the user asked for it later that day. Blasts filled in from a free event say "Cost: Free". Three of Gil's "We're back!!" blasts still say "Australia's original speed dating pioneers".
 
 Seen on the way, left as it is: a link that brings a discount code (`?code=`) to an event without the code box can't be booked from ("Discount codes can't be used for this event"), as before the redesign. None of the sent emails has such a link.
 

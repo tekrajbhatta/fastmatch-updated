@@ -64,8 +64,8 @@ export const TELL_A_FRIEND_SUBJECT = "You've been invited to join FastMatch";
 export function tellAFriendEmail(opts: { friendName: string; inviterName: string; setPasswordUrl: string }) {
   const html = emailLayout(`
     <h1 style="${EMAIL_HEADING}">Hi ${escapeHtml(opts.friendName)}, you've been invited to FastMatch!</h1>
-    <p style="${PARA}"><strong>${escapeHtml(opts.inviterName)}</strong> has registered you with FastMatch, Australia's original
-      speed dating organiser, connecting people face to face since 1999.</p>
+    <p style="${PARA}"><strong>${escapeHtml(opts.inviterName)}</strong> has registered you with FastMatch. We run speed
+      dating events where people meet face to face. Established 1999.</p>
     <p style="${PARA}">Your account is ready. Set your password and fill in your profile details to see our upcoming
       events and book your place:</p>
     ${emailButton(opts.setPasswordUrl, 'Set your password')}
