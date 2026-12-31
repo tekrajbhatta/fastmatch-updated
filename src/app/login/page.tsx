@@ -113,7 +113,7 @@ function LoginInner() {
 function MatchesCard() {
   return (
     <div className="absolute bottom-4 left-4 flex w-[min(430px,calc(100%-32px))] items-center gap-3.5 rounded-photo bg-white py-3.5 pl-3.5 pr-[18px] shadow-float">
-      <span aria-hidden="true" className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name="heart" size={24} strokeWidth={2} /></span>
+      <span aria-hidden="true" className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-full bg-match text-white"><Icon name="heart" size={24} strokeWidth={2} /></span>
       <div className="flex flex-col gap-[3px]">
         <p className="text-title text-ink">Matches after midnight</p>
         <p className="text-base leading-[1.4] text-ink-soft">If it&apos;s mutual, you both get each other&apos;s contact details.</p>

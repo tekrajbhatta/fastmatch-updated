@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { Container, PageHero, SectionTitle } from '@/components/site/layout';
 
 /**
- * A page of long text (Terms, Privacy): its title over the soft light, then
- * one column no wider than is easy to read. Made of the pieces below.
+ * A page of long text (Terms, Privacy): its title, then one column no wider
+ * than is easy to read. Made of the pieces below.
  */
 export function TextPage({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (

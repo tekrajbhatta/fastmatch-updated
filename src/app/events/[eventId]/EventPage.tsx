@@ -346,7 +346,12 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
                 <div id="discount-status" aria-live="polite" className={visitor ? 'min-h-[25px]' : ''}>
                   {checkingCode && <p className="text-ink-soft">Checking…</p>}
                   {couponError && <FieldError>{couponError}</FieldError>}
-                  {coupon && !coupon.alreadyUsed && <p className="font-bold text-violet">✓ Code applied</p>}
+                  {coupon && !coupon.alreadyUsed && (
+                    <p className="flex items-center gap-2.5 font-bold text-ink">
+                      <span aria-hidden="true" className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name="check" size={14} strokeWidth={2.6} /></span>
+                      Code applied
+                    </p>
+                  )}
                   {coupon?.alreadyUsed && <FieldError>You&apos;ve already used this code</FieldError>}
                   {/* Codes are checked against the member's own history, so not before logging in. */}
                   {visitor && <p className="leading-[1.4] text-ink-soft">Codes are checked when you log in.</p>}

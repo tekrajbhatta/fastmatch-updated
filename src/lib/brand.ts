@@ -24,7 +24,7 @@ export const BRAND_TAGLINE = "Connecting People Face to Face";
 export const SITE_PALETTE = {
   plum: "#3E0A63", // plum band, footer, admin menu, selected chips, text on lime
   cta: { DEFAULT: "#D6293F", hover: "#B81530", press: "#971227", "on-plum": "#DD2C42" }, // the main button, with white text
-  match: "#D6293F", // the heart that means a match: white on it, or it on blush
+  match: "#D6293F", // the heart that means a match (white on it, or it on blush), and "face to face." on the homepage
   blush: "#FBECEA", // behind that heart, date matches and number tiles
   violet: { DEFAULT: "#5B1A99", hover: "#4A0F7A", press: "#3E0A63" },
   lime: { DEFAULT: "#C2EB4B", hover: "#D4F27A", press: "#A9D12F", soft: "#E8F7C2", tint: "#EFF8D6", pale: "#F6FBE7" }, // tint: a friend match, pale: a row you're booked into

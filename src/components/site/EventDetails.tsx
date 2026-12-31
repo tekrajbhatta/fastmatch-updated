@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon, circleClass, type IconName } from '@/components/Icon';
 import { ArrowLink, linkClass } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
 import EventPhoto from '@/components/site/EventPhoto';
@@ -193,7 +193,7 @@ function WhatToExpect({ evenPlaces }: { evenPlaces: boolean }) {
       <ul className="flex flex-col">
         {EXPECT.map(({ icon, title, body, ifEven }) => (
           <li key={title} className="flex items-start gap-4 border-t border-line py-[18px]">
-            <span aria-hidden="true" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name={icon} size={24} /></span>
+            <span aria-hidden="true" className={`flex h-11 w-11 flex-none items-center justify-center rounded-full ${circleClass(icon)}`}><Icon name={icon} size={24} /></span>
             <div className="flex min-w-0 flex-col gap-1">
               <h3 className="text-[19px] font-extrabold leading-tight tracking-[-0.006em] text-ink">{title}</h3>
               <p className="leading-[1.55] text-ink-soft">{body}{evenPlaces && ifEven}</p>

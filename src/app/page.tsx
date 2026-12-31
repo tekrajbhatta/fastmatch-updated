@@ -9,7 +9,7 @@ import { organizationJsonLd } from '@/lib/seo';
 import { pageMetadata } from '@/lib/seoMetadata';
 import { upcomingEvents } from '@/lib/upcomingEvents';
 import HomeEvents from '@/components/home/HomeEvents';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon, circleClass, type IconName } from '@/components/Icon';
 import { ANSWERS } from '@/components/site/answers';
 import { ArrowLink, ButtonLink, linkClass } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
@@ -160,10 +160,10 @@ export default async function HomePage() {
             {STEPS.map(({ icon, title, body, corner }, i) => (
               <li
                 key={title}
-                className="relative flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 overflow-hidden rounded-panel border border-[#E8DDF5] bg-white bg-glow-step px-6 pb-7 pt-[26px] shadow-[0_1px_2px_rgba(62,10,99,0.12),0_18px_44px_rgba(62,10,99,0.12)] md:px-[34px] md:pb-[38px] md:pt-[34px]"
+                className="relative flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 overflow-hidden rounded-panel border border-line bg-white px-6 pb-7 pt-[26px] shadow-step md:px-[34px] md:pb-[38px] md:pt-[34px]"
               >
-                <Icon name={icon} size={176} strokeWidth={0.9} className={`absolute rotate-[10deg] text-[#E3D5F6] ${corner}`} />
-                <span className="relative flex h-16 w-16 flex-none items-center justify-center rounded-full bg-lime text-plum shadow-[0_10px_22px_rgba(169,209,47,0.38)]">
+                <Icon name={icon} size={176} strokeWidth={0.9} className={`absolute rotate-[10deg] text-[#F1EBF6] ${corner}`} />
+                <span className={`relative flex h-16 w-16 flex-none items-center justify-center rounded-full ${circleClass(icon)}`}>
                   <Icon name={icon} size={32} />
                 </span>
                 <h3 className="relative mt-3.5 text-step text-ink md:text-[26px]"><span className="text-violet">{i + 1}.</span> {title}</h3>
@@ -206,7 +206,7 @@ export default async function HomePage() {
           </div>
           <ul className="flex flex-wrap gap-3.5">
             {FACTS.map(({ figure, caption }) => (
-              <li key={figure} className="flex min-w-0 flex-[1_1_220px] flex-col gap-2 rounded-photo bg-lilac px-6 py-[22px]">
+              <li key={figure} className="flex min-w-0 flex-[1_1_220px] flex-col gap-2 rounded-photo bg-blush px-6 py-[22px]">
                 <span className="text-[clamp(30px,2.8vw,40px)] font-extrabold leading-none tracking-[-0.035em] text-ink">{figure}</span>
                 <span className="font-semibold leading-[1.4] text-ink-soft">{caption}</span>
               </li>
@@ -221,7 +221,7 @@ export default async function HomePage() {
           <div className="grid gap-5 desk:grid-cols-3">
             {LETTERS.map(({ quote, name, from }) => (
               <figure key={name} className="flex min-w-0 flex-col gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card">
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lilac text-plum"><Icon name="heart" size={24} /></span>
+                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-blush text-match"><Icon name="heart" size={24} /></span>
                 <blockquote className={`${quoteSerif.className} text-[clamp(26px,2.3vw,32px)] leading-[1.22] tracking-[-0.01em] text-ink`}>“{quote}”</blockquote>
                 <figcaption className="mt-auto font-semibold leading-[1.4] text-ink-soft"><span className="font-bold text-ink">{name}</span>, {from}</figcaption>
               </figure>
@@ -291,9 +291,8 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section aria-labelledby="closing-title" className="relative overflow-hidden bg-plum py-[clamp(56px,6vw,96px)] text-white">
-        <div aria-hidden="true" className="absolute -right-[8%] -top-[60%] aspect-square w-[56%] rounded-full bg-[radial-gradient(closest-side,rgba(194,235,75,0.2),transparent)]" />
-        <Container className="relative flex flex-wrap items-center justify-between gap-x-12 gap-y-7">
+      <section aria-labelledby="closing-title" className="bg-plum py-[clamp(56px,6vw,96px)] text-white">
+        <Container className="flex flex-wrap items-center justify-between gap-x-12 gap-y-7">
           <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-3.5 max-md:basis-full">
             <h2 id="closing-title" className="text-balance text-[clamp(36px,4.2vw,62px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
               Five minutes with someone could <em className={`${slanted} whitespace-nowrap text-lime`}>change your life.</em>
@@ -346,7 +345,7 @@ function Hero({ next }: { next: UpcomingEvent | undefined }) {
   const { props: photo } = getImageProps({ src: '/photos/hero-pairs-at-long-tables-mobile.jpg', alt, width: 1050, height: 720, sizes: '89vw', priority: true });
 
   return (
-    <section aria-labelledby="hero-title" className="overflow-hidden bg-white bg-glow-hero">
+    <section aria-labelledby="hero-title" className="overflow-hidden bg-white">
       <Container className="flex flex-col gap-[18px] pb-11 pt-6 md:gap-10 md:py-[clamp(44px,4.6vw,84px)] desk:flex-row desk:items-center desk:gap-[clamp(32px,4.5vw,72px)]">
         <div className="contents md:flex md:min-w-0 md:flex-col md:gap-6 desk:flex-[1.3_1_560px]">
           <p className="inline-flex items-center gap-2.5 self-start rounded-full bg-lilac py-[7px] pl-[7px] pr-4 font-bold leading-tight text-plum">
@@ -354,7 +353,7 @@ function Hero({ next }: { next: UpcomingEvent | undefined }) {
             Established 1999
           </p>
           <h1 id="hero-title" className="text-[clamp(34px,11.8vw,46px)] font-extrabold leading-none tracking-[-0.035em] text-ink md:text-[clamp(46px,5vw,74px)]">
-            Speed dating <br />in Sydney, <br /><em className={`${slanted} text-violet`}>face to face.</em>
+            Speed dating <br />in Sydney, <br /><em className={`${slanted} text-match`}>face to face.</em>
           </h1>
           <p className="max-w-[30em] text-[19px] leading-[1.6] text-ink-soft max-md:order-2">
             Meet singles in your age group in one evening, five minutes at a time. On your phone, choose who you&apos;d like to see again, and we&apos;ll email your

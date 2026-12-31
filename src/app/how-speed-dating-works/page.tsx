@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon, circleClass, type IconName } from '@/components/Icon';
 import { ANSWERS } from '@/components/site/answers';
 import { ButtonLink, linkClass } from '@/components/site/button';
 import { Container, Eyebrow, PageHero, SectionTitle } from '@/components/site/layout';
@@ -114,9 +114,9 @@ export default function HowSpeedDatingWorksPage() {
         <Container className="flex flex-col items-start gap-8">
           <ol className="flex w-full flex-col gap-4 md:gap-5">
             {STEPS.map(({ icon, title, body }, i) => (
-              <li key={icon} className="flex flex-col gap-x-[clamp(32px,4vw,64px)] gap-y-4 rounded-panel border border-line bg-white bg-glow-step p-[clamp(24px,3vw,40px)] shadow-card lg:flex-row">
+              <li key={icon} className="flex flex-col gap-x-[clamp(32px,4vw,64px)] gap-y-4 rounded-panel border border-line bg-white p-[clamp(24px,3vw,40px)] shadow-card lg:flex-row">
                 <div className="flex min-w-0 items-center gap-4 max-[359px]:gap-3 lg:flex-[1_1_0] lg:self-start">
-                  <span aria-hidden="true" className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-lime text-plum max-[359px]:h-11 max-[359px]:w-11 md:h-16 md:w-16"><Icon name={icon} size={30} /></span>
+                  <span aria-hidden="true" className={`flex h-14 w-14 flex-none items-center justify-center rounded-full max-[359px]:h-11 max-[359px]:w-11 md:h-16 md:w-16 ${circleClass(icon)}`}><Icon name={icon} size={30} /></span>
                   <h2 className="min-w-0 text-balance text-step text-ink md:text-[26px]"><span className="text-violet">{i + 1}.</span> {title}</h2>
                 </div>
                 <div className="flex min-w-0 flex-col gap-3.5 text-[17px] leading-[1.65] text-ink-soft lg:flex-[1.7_1_0]">{body}</div>
