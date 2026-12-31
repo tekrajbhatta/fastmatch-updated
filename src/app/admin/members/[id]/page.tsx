@@ -317,7 +317,7 @@ export default function MemberDetailPage() {
             {member.matches.length === 0 ? <li className={ROW}>No matches yet.</li> : (
               <li className="flex flex-wrap gap-2 px-5 py-4 sm:px-6">
                 {member.matches.map((m) => (m.result === 'DATE'
-                  ? <Badge key={m.id} tone="plum"><Icon name="heart" size={16} strokeWidth={2.4} />Date match</Badge>
+                  ? <Badge key={m.id} tone="blush"><Icon name="heart" size={16} strokeWidth={2.4} className="text-match" />Date match</Badge>
                   : <Badge key={m.id} tone="lime"><Icon name="smile" size={16} strokeWidth={2.4} />Friend match</Badge>))}
               </li>
             )}

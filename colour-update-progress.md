@@ -2,7 +2,7 @@
 
 Red main buttons and the new logo, on every page and for every role. The rules are in `CLAUDE.md` under "Redesign", "Colours". Work on the branch `red-accent`, one commit per batch, never pushed.
 
-**Now:** batches 1 to 3 are done. Next is batch 4.
+**Now:** batches 1 to 4 are done. Next is batch 5.
 
 ## Batches
 
@@ -10,7 +10,7 @@ Red main buttons and the new logo, on every page and for every role. The rules a
 - [x] **1. The shared parts.** The colour list, every button on every page, fields, errors, pop-ups, shadows, header, phone menu, footer, and the soft light behind page titles and form pages. The logo and favicon went live on 31 December, before this branch.
 - [x] **2. Visitor pages.** Homepage: "face to face." in red, no light at the top or in the plum band, plain white step cards with fainter drawings, blush number tiles. A red heart at every step or point about matches (homepage, event page, How speed dating works, Log In) and on the couples' quotes. No glow is left in the code. On an event's page a discount code that works gets the site's lime tick.
 - [x] **3. Member pages.** My Match History: date matches have a red heart on blush and blush rows. Choosing at an event: once chosen, Date is red on blush, Friend lime, No grey, in the list and in the pop-up. The other member pages had only shared parts, done in batch 1.
-- [ ] **4. Admin pages,** for Gil and for franchisees. Hearts: Members "Total matches", one member's "Date match", Manage Event "Matches and choices", the Matches and choices page, Reports "Match rate".
+- [x] **4. Admin pages,** for Gil and for franchisees. Red hearts at "Total matches" (Members), "Date match" (one member), "Matches and choices" (Manage Event), "Date" (Matches and choices) and "Match rate" (Reports). The buttons, errors and shadows were done in batch 1.
 - [ ] **5. The Ad Maker's pictures.** Kit: `docs/ad-maker.md`.
 - [ ] **6. Clean-up.** The searches in part 8 of the kit's `docs/colour-update.md`, every page once more, the final list.
 - [ ] **7. The emails** (the user's answer 2): the new logo and a red main button.
@@ -45,8 +45,8 @@ Decisions:
 
 | Where | New look |
 |---|---|
-| Homepage "Get your matches" and "Mutual matches only", event page, How speed dating works, Log In (done); Members "Total matches", Reports "Match rate" | White on a red circle: `circleClass` |
-| Homepage quotes, My Match History, "Date" when choosing at an event (done); one member's "Date match", Manage Event, Matches and choices | Red on blush: `bg-blush text-match` |
+| Homepage "Get your matches" and "Mutual matches only", event page, How speed dating works, Log In, Members "Total matches", Reports "Match rate" | White on a red circle: `circleClass` |
+| Homepage quotes, My Match History, "Date" when choosing at an event, one member's "Date match", Manage Event, Matches and choices | Red on blush: `paleCircleClass`, or `bg-blush text-match` |
 
 Friend matches stay lime, "No" stays grey.
 
@@ -71,7 +71,8 @@ Friend matches stay lime, "No" stays grey.
 | `cta`, `match`, `blush`, and rust in `error` | `SITE_PALETTE` in `src/lib/brand.ts` |
 | The emails' own colours | `EMAIL_PALETTE`, same file |
 | Shadows `ticket` (plum tickets), `step` (the homepage's three steps) and `bar` (the bar at the bottom of the screen) | `tailwind.config.ts` |
-| The solid circle behind an icon: lime, red for the heart | `circleClass(icon)` in `src/components/Icon.tsx` |
+| The circle behind an icon: lime, or lilac for a pale one; red or blush for the heart | `circleClass(icon)` and `paleCircleClass(icon)` in `src/components/Icon.tsx` |
+| A date match's label in the admin | `tone="blush"` on `Badge` in `src/components/ui.tsx` |
 | Did only colours change? | `same-place.cjs` in the test tools: every element's place, words, letters and colours, against the version before |
 | Does every button have the right colour, in every state? | `button-looks.cjs` in the test tools |
 
@@ -80,6 +81,8 @@ Friend matches stay lime, "No" stays grey.
 - The year in the footer is written by the server, on Sydney's clock, and again in the browser. For a few hours at New Year a visitor in Perth gets another year there, and React draws the page once more (error 418). Harmless, and not a colour: left as it is.
 
 ## Log
+
+**Batch 4, 31 December 2026.** The admin's hearts. Compared with batch 3 by script at 390, 768 and 1440 px, for Gil and for a franchisee: 129 pages, 24,305 elements. Nothing moved and no word changed. Every list, form, filter, tab, pop-up and button of the admin was used in every state, at 32 widths, and for real in the private database: all 34 checks and 8 real runs pass, the dashboard's too, which had failed just after midnight in batch 1. All 910 unit tests, types, lint and the build pass. Pictures: `fastmatch-redesign/screenshots/batch-red-4/index.html`.
 
 **Batch 3, 31 December 2026.** The member pages. Compared with batch 2 by script at 390, 768 and 1440 px, for a member, a new member and one with everything still to do, and with the answers chosen and the pop-up open: 94 pages, 12,515 elements. Nothing moved and no word changed. Checking in, choosing, sending, booking, the history, profile, password, feedback and invitations were used in every state, with made-up answers and for real in the private database. All 910 unit tests, types, lint and the build pass. One check, for a reader in Perth, fails tonight because of the year in the footer (see "Seen on the way"). Pictures: `fastmatch-redesign/screenshots/batch-red-3/index.html`.
 

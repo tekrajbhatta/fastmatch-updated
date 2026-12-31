@@ -3,7 +3,7 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon, paleCircleClass, type IconName } from '@/components/Icon';
 import { Button, Loader, BackLink } from '@/components/ui';
 import Gone from '@/components/admin/Gone';
 import { Seats, VisibilityPill } from '@/components/admin/eventLook';
@@ -404,7 +404,7 @@ function Item({ icon, title, href, onClick, busy = false, children, below }: {
   const open = !!href || !!onClick;
   const inside = (
     <>
-      <span aria-hidden="true" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-lilac text-violet">{busy ? <Spinner className="h-5 w-5" /> : <Icon name={icon} size={22} strokeWidth={1.9} />}</span>
+      <span aria-hidden="true" className={`flex h-11 w-11 flex-none items-center justify-center rounded-full ${paleCircleClass(icon)}`}>{busy ? <Spinner className="h-5 w-5" /> : <Icon name={icon} size={22} strokeWidth={1.9} />}</span>
       <span className="flex min-h-[44px] min-w-0 flex-1 flex-col justify-center gap-[3px]">
         <span className="text-[17px] font-bold leading-[1.35] text-ink">{title}</span>
         {children && <span className="leading-[1.45] text-ink-soft">{children}</span>}

@@ -3,7 +3,7 @@ import {
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react';
 import { CONTROL, SELECT } from '@/components/controlClass';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon, circleClass, type IconName } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
 import { buttonClass } from '@/components/site/button';
 import { BackLink as SiteBackLink } from '@/components/site/layout';
@@ -154,11 +154,12 @@ export function TableCard({ children, label, className = '' }: { children: React
   );
 }
 
-export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'lime' | 'plum' | 'muted' | 'amber' | 'red' }) {
+export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'lime' | 'plum' | 'blush' | 'muted' | 'amber' | 'red' }) {
   const styles = {
     green: 'bg-lime-soft text-moss',
     lime: 'bg-lime text-plum', // checked in
     plum: 'bg-lilac text-plum',
+    blush: 'bg-blush text-plum', // a date match: its heart is red
     muted: 'bg-ink/[.08] text-ink-soft',
     amber: 'bg-amber-soft text-amber', // a draft, not paid yet
     red: 'bg-error-soft text-error', // cancelled
@@ -181,7 +182,7 @@ export const ROW_NAME = 'tap-room min-w-0 break-words rounded-sm font-bold text-
 export function Figure({ icon, value, label, children }: { icon: IconName; value: ReactNode; label: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex min-w-0 items-center gap-4 rounded-admin border border-line bg-white px-[22px] py-[18px] shadow-flat">
-      <span aria-hidden="true" className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name={icon} size={24} strokeWidth={1.9} /></span>
+      <span aria-hidden="true" className={`flex h-12 w-12 flex-none items-center justify-center rounded-full ${circleClass(icon)}`}><Icon name={icon} size={24} strokeWidth={1.9} /></span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-[24px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink">{value}</p>
         <p className="leading-[1.4] text-ink-soft">{label}</p>

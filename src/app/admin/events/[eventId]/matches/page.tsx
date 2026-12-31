@@ -21,7 +21,7 @@ interface Data extends MatchesView {
 
 // The icons are the ones members see when they choose, and on My Match History.
 const KIND: Record<ChoiceKind, { label: string; icon: IconName; mark: string }> = {
-  DATE: { label: 'Date', icon: 'heart', mark: 'bg-lilac text-violet' },
+  DATE: { label: 'Date', icon: 'heart', mark: 'bg-blush text-match' },
   FRIEND: { label: 'Friend', icon: 'smile', mark: 'bg-lime text-plum' },
   NO: { label: 'No', icon: 'close', mark: 'bg-ink/[.08] text-ink-soft' },
 };

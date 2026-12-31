@@ -52,6 +52,8 @@ export type IconName = keyof typeof PATHS;
 
 /** The colours of the solid circle an icon sits in: lime, but red for the heart, which means a match. */
 export const circleClass = (name: IconName) => (name === 'heart' ? 'bg-match text-white' : 'bg-lime text-plum');
+/** The same for a pale circle: lilac, or blush with a red heart. */
+export const paleCircleClass = (name: IconName) => (name === 'heart' ? 'bg-blush text-match' : 'bg-lilac text-violet');
 
 export function Icon({
   name, size = 20, strokeWidth = 2, className = '',
