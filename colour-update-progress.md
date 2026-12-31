@@ -2,7 +2,7 @@
 
 Red main buttons and the new logo, on every page and for every role. The rules are in `CLAUDE.md` under "Redesign", "Colours". Work on the branch `red-accent`, one commit per batch, never pushed.
 
-**Now:** batches 1 to 4 are done. Next is batch 5.
+**Now:** batches 1 to 5 are done. Next is batch 6.
 
 ## Batches
 
@@ -11,7 +11,7 @@ Red main buttons and the new logo, on every page and for every role. The rules a
 - [x] **2. Visitor pages.** Homepage: "face to face." in red, no light at the top or in the plum band, plain white step cards with fainter drawings, blush number tiles. A red heart at every step or point about matches (homepage, event page, How speed dating works, Log In) and on the couples' quotes. No glow is left in the code. On an event's page a discount code that works gets the site's lime tick.
 - [x] **3. Member pages.** My Match History: date matches have a red heart on blush and blush rows. Choosing at an event: once chosen, Date is red on blush, Friend lime, No grey, in the list and in the pop-up. The other member pages had only shared parts, done in batch 1.
 - [x] **4. Admin pages,** for Gil and for franchisees. Red hearts at "Total matches" (Members), "Date match" (one member), "Matches and choices" (Manage Event), "Date" (Matches and choices) and "Match rate" (Reports). The buttons, errors and shadows were done in batch 1.
-- [ ] **5. The Ad Maker's pictures.** Kit: `docs/ad-maker.md`.
+- [x] **5. The Ad Maker's pictures.** Both templates: a red "Book now", flat backgrounds, tickets and offer strips, grey shadows on the light one. The headline's second line is red on the light one, and stays lime on the dark one. The two template buttons show their new colours.
 - [ ] **6. Clean-up.** The searches in part 8 of the kit's `docs/colour-update.md`, every page once more, the final list.
 - [ ] **7. The emails** (the user's answer 2): the new logo and a red main button.
 
@@ -40,6 +40,7 @@ Decisions:
 - My Account and Finish setting up show up to three things to do. Each has its own box, so each keeps its own main button.
 - A small question inside a form (Replace the venue's details, Add link) works like a pop-up: a red answer and an outlined Cancel.
 - "Cancelled" labels, a bounced email address and a loss in Reports are rust, like the errors.
+- In the Ad Maker's pictures red is only for "Book now" and the light template's second headline line. The small line above the offer on the light post stays violet.
 
 ## Hearts that mean a match
 
@@ -75,12 +76,18 @@ Friend matches stay lime, "No" stays grey.
 | A date match's label in the admin | `tone="blush"` on `Badge` in `src/components/ui.tsx` |
 | Did only colours change? | `same-place.cjs` in the test tools: every element's place, words, letters and colours, against the version before |
 | Does every button have the right colour, in every state? | `button-looks.cjs` in the test tools |
+| The Ad Maker's colours for both templates | `THEMES` in `src/app/admin/ad-maker/ad-maker.html` |
+| Did only colours change in the Ad Maker's pictures? | `ad-draw.cjs` in the test tools, with `old-ad-maker.cjs` for the version before |
 
 ## Seen on the way
 
 - The year in the footer is written by the server, on Sydney's clock, and again in the browser. For a few hours at New Year a visitor in Perth gets another year there, and React draws the page once more (error 418). Harmless, and not a colour: left as it is.
 
 ## Log
+
+**Batch 5, 31 December 2026.** The Ad Maker's pictures, all in `ad-maker.html`. One line isn't a colour: words in a colour picked by hand get a box behind them when they can't be read there, and that limit went from 2.2 to 2.33. The dark template's offer strip is darker now, and violet words on it would have lost their white box. With the new limit all 78 pairs of a colour and a background are as before.
+
+Compared with the live version by script: 24 ads in four sizes, with Gil's six ads as they are now and his own photo, ads with colours picked by hand, and nearly empty ones. Every word, box, line and photo is in the same place at the same size, 12,888 in all, and every colour picked by hand is the same. The downloaded pictures match the ones in the kit's `ads/`, in both templates and all four sizes. On the page itself nothing moved. Every tool, box, photo, size and button was used, and what's saved is the same as with the live version. All 910 unit tests, types, lint and the build pass. Pictures: `fastmatch-redesign/screenshots/batch-red-5/index.html`.
 
 **Batch 4, 31 December 2026.** The admin's hearts. Compared with batch 3 by script at 390, 768 and 1440 px, for Gil and for a franchisee: 129 pages, 24,305 elements. Nothing moved and no word changed. Every list, form, filter, tab, pop-up and button of the admin was used in every state, at 32 widths, and for real in the private database: all 34 checks and 8 real runs pass, the dashboard's too, which had failed just after midnight in batch 1. All 910 unit tests, types, lint and the build pass. Pictures: `fastmatch-redesign/screenshots/batch-red-4/index.html`.
 

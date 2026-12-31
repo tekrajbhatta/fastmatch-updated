@@ -613,16 +613,17 @@ function editorValue(ed){var lines=domLines(ed);return hasWords(lines)?RICH+line
    so nothing ever leaves the picture. An empty line takes its part away. */
 const SANS="'Plus Jakarta Sans',system-ui,sans-serif",SERIF="'Instrument Serif',Georgia,serif";
 const LIME='#C2EB4B',PLUM='#3E0A63';
-/* on: the colour behind the words there, to tell whether a colour picked by hand can be read on it. */
+/* on: the colour behind the words there, to tell whether a colour picked by hand can be read on it.
+   Red is only for the booking pill and, on the light template, the headline's second line; label is the offer's small line. */
 const THEMES={
-  brand:{logo:0,bg:'#F7F3FB',glow:['217,194,255,0.85','194,235,75,0.34'],on:'#F7F3FB',
-    ink:'#1D1428',accent:'#5B1A99',soft:'#5A4F66',swash:LIME,badge:'#FFFFFF',badgeInk:PLUM,book:'#5B1A99',bookInk:'#FFFFFF',
-    card:['#3E0A63','#4F1289','#6421A8'],strip:['#4A0F7A','#5B1A99','#7230B8'],cardInk:'#FFFFFF',cardSoft:'#E3D6F2',tear:'rgba(255,255,255,0.45)',
-    code:LIME,codeInk:PLUM,codeLine:'rgba(62,10,99,0.55)',fade:'62,10,99,0.62',near:'rgba(62,10,99,0.16)',far:'rgba(62,10,99,0.26)'},
+  brand:{logo:0,bg:'#F7F3FB',on:'#F7F3FB',
+    ink:'#1D1428',accent:'#D6293F',label:'#5B1A99',soft:'#5A4F66',swash:LIME,badge:'#FFFFFF',badgeInk:PLUM,book:'#D6293F',bookInk:'#FFFFFF',
+    card:PLUM,strip:'#5B1A99',cardInk:'#FFFFFF',cardSoft:'#E3D6F2',tear:'rgba(255,255,255,0.45)',
+    code:LIME,codeInk:PLUM,codeLine:'rgba(62,10,99,0.55)',fade:'62,10,99,0.62',near:'rgba(29,20,40,0.12)',far:'rgba(29,20,40,0.20)'},
   /* "Dark mode". It took the place of "Classic black & red", and keeps its name in the saved ads. */
-  classic:{logo:1,bg:'#160A24',glow:['91,26,153,0.95','91,26,153,0.55'],on:'#160A24',
-    ink:'#F6F1FB',accent:LIME,soft:'#BFB3CC',swash:'#7A28BD',badge:'#2E1B44',badgeInk:'#F6F1FB',book:LIME,bookInk:PLUM,
-    card:['#2E1B44','#38225A','#46296B'],strip:['#221333','#2A1840','#35204F'],cardInk:'#F6F1FB',cardSoft:'#D3C6E2',tear:'rgba(246,241,251,0.36)',
+  classic:{logo:1,bg:'#160A24',on:'#160A24',
+    ink:'#F6F1FB',accent:LIME,label:LIME,soft:'#BFB3CC',swash:'#7A28BD',badge:'#2E1B44',badgeInk:'#F6F1FB',book:'#DD2C42',bookInk:'#FFFFFF',
+    card:'#2E1B44',strip:'#241536',cardInk:'#F6F1FB',cardSoft:'#D3C6E2',tear:'rgba(246,241,251,0.36)',
     code:'rgba(194,235,75,0.10)',codeInk:LIME,codeLine:LIME,fade:'22,10,36,0.66',near:'rgba(0,0,0,0.36)',far:'rgba(0,0,0,0.46)'}
 };
 function theme(){return THEMES[state.tpl]||THEMES.brand}
@@ -638,12 +639,6 @@ const SWASH='M5 26C215 8 560 1 989 13.5c8 .3 8 7.5 0 7.3C580 11.5 240 18 9 33.5c
 function icon(g,name,x,y,size,color,width){
   const c=g.c;c.save();c.translate(x,y);c.scale(size/24,size/24);
   c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke(new Path2D(ICON[name]));c.restore();
-}
-/* CSS's linear-gradient(105deg, …) over a box. */
-function slope(g,x,y,w,h,colors){
-  const a=105*Math.PI/180,sx=Math.sin(a),sy=-Math.cos(a),half=(Math.abs(w*sx)+Math.abs(h*sy))/2,cx=x+w/2,cy=y+h/2;
-  const gr=g.c.createLinearGradient(cx-sx*half,cy-sy*half,cx+sx*half,cy+sy*half);
-  gr.addColorStop(0,colors[0]);gr.addColorStop(0.58,colors[1]);gr.addColorStop(1,colors[2]);return gr;
 }
 /* A rounded box: one corner size, or [top left, top right, bottom right, bottom left]. */
 function rounded(c,x,y,w,h,r){
@@ -688,10 +683,11 @@ function light(color){
 }
 function contrast(a,b){const x=light(a),y=light(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
 /* The box behind words: their highlight, or, for a colour picked by hand that
-   can't be read there (white or yellow words on the light template), plum or white. */
+   can't be read there (white or yellow words on the light template), plum or white.
+   Below 2.33 it can't: violet words on the dark template's offer strip are just under that. */
 function boxBehind(r,look){
   if(r.bg)return r.bg;
-  if(!r.col||!look.on||contrast(r.col,look.on)>=2.2)return '';
+  if(!r.col||!look.on||contrast(r.col,look.on)>=2.33)return '';
   return light(r.col)>0.3?PLUM:'#FFFFFF';
 }
 /* One line of words, as pieces with their widths (em) at the line's own size. */
@@ -814,14 +810,7 @@ function when(){
 function inkOn(box,ink){return !box||contrast(ink,box)>=3?ink:contrast(PLUM,box)>contrast('#FFFFFF',box)?PLUM:'#FFFFFF'}
 
 /* ----- its parts ----- */
-function background(g,W,H,T){
-  const c=g.c;c.fillStyle=T.bg;c.fillRect(0,0,W,H);
-  [[0,1.04,0.34,0.52,0.72,T.glow[1]],[0.46,-0.08,0.46,0.8,0.74,T.glow[0]]].forEach(q=>{
-    c.save();c.translate(q[0]*W,q[1]*H);c.scale(q[2]*W,q[3]*H);
-    const gr=c.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba('+q[5]+')');gr.addColorStop(q[4],'rgba('+q[5].replace(/[\d.]+$/,'0')+')');
-    c.fillStyle=gr;c.fillRect(-1,-1,2,2);c.restore();
-  });
-}
+function background(g,W,H,T){g.c.fillStyle=T.bg;g.c.fillRect(0,0,W,H)}
 /* The photo covers its frame, never stretched: 14% wider than it, so it can always be moved left or right. Clip first. */
 function photograph(g,img,x,y,w,h,down,T){
   const c=g.c,f=state.focus/100,ww=w*1.14,xx=x-w*0.14*f;
@@ -875,7 +864,7 @@ function tile(g,day,x,y,t){
 }
 /* Ages, venue and time beside the tile. room: their width; post: always on two lines. */
 function facts(c,a,t,room,post,T){
-  const on=T.card[1],big={wt:800,ls:-0.035,color:T.cardInk,on},small={wt:600,color:T.cardSoft,on},ask={wt:700};
+  const on=T.card,big={wt:800,ls:-0.035,color:T.cardInk,on},small={wt:600,color:T.cardSoft,on},ask={wt:700};
   const ages=lineOf(c,a.ages,big),agesPx=fit(ages,(post?70:80)*t,room),wOf=l=>l.length?lineOf(c,l,ask).w+1.3:0;
   const v=wOf(a.venue),m=wOf(a.time),min=post?24:29*t,both=v&&m,one=v+m?room/((v+m+(both?0.75:0))*1.012):99,alone=v?room/((v+0.05)*1.012):99;
   const down=post||(both&&one<33*t),px=Math.max(min,Math.min((post?38:down?37:42)*t,down?alone:one));
@@ -937,16 +926,16 @@ function wide(g,W,H,photo,T){
   if(book)book.draw(g,104,down);
   /* Right: the offer's strip, the ages, venue and date above it, and the photo takes the rest. */
   const x=W-52-tw,top=52,bottom=H-52,r=56*t,inner=tw-92*t;
-  const code=codeBox(c,a.code,t,47*t,tw*0.42,T),deal=offer(c,a,34*t,21*t,inner-(code?code.w+30*t:0),(code?2.72:1.36)*34*t,200*t,1.34,-0.01,30*t,LIME,T.cardInk,T.strip[1],6*t);
+  const code=codeBox(c,a.code,t,47*t,tw*0.42,T),deal=offer(c,a,34*t,21*t,inner-(code?code.w+30*t:0),(code?2.72:1.36)*34*t,200*t,1.34,-0.01,30*t,LIME,T.cardInk,T.strip,6*t);
   const strip=code||deal?70*t+Math.max(code?code.h:0,deal?deal.h:0):0,tileW=a.when.day?198*t:0;
   const info=a.when.ages.length||a.when.venue.length||a.when.time.length?facts(c,a.when,t,inner-tileW,false,T):null;
   const card=info||a.when.day?72*t+Math.max(a.when.day?180*t:0,info?info.h:0):0,seam=bottom-strip,photoH=bottom-top-strip-card,nr=strip?21.5*t:0;
   const shape=()=>{c.beginPath();c.moveTo(x+r,top);c.arcTo(x+tw,top,x+tw,bottom,r);if(nr){c.lineTo(x+tw,seam-nr);c.arc(x+tw,seam,nr,-Math.PI/2,Math.PI/2,true)}
     c.arcTo(x+tw,bottom,x,bottom,r);c.arcTo(x,bottom,x,top,r);if(nr){c.lineTo(x,seam+nr);c.arc(x,seam,nr,Math.PI/2,-Math.PI/2,true)}c.arcTo(x,top,x+tw,top,r);c.closePath()};
-  lift(g,shape,T,T.card[1]);
+  lift(g,shape,T,T.card);
   c.save();shape();c.clip();
-  if(card){c.fillStyle=slope(g,x,seam-card,tw,card,T.card);c.fillRect(x,seam-card-1,tw,card+1)}
-  if(strip){c.fillStyle=slope(g,x,seam,tw,strip,T.strip);c.fillRect(x,seam,tw,strip)}
+  if(card){c.fillStyle=T.card;c.fillRect(x,seam-card-1,tw,card+1)}
+  if(strip){c.fillStyle=T.strip;c.fillRect(x,seam,tw,strip)}
   c.save();c.beginPath();c.rect(x,top,tw,photoH);c.clip();photograph(g,photo,x,top,tw,photoH,0.26,T);c.restore();
   c.restore();
   if(strip){c.save();c.strokeStyle=T.tear;c.lineWidth=2*t;c.setLineDash([8*t,4*t]);c.beginPath();c.moveTo(x+44*t,seam+t);c.lineTo(x+tw-44*t,seam+t);c.stroke();c.restore()}
@@ -967,7 +956,7 @@ function post(g,W,H,photo,T){
   /* No ages, venue or date: the offer goes in the ticket, beside the code. */
   const dealIn=!facty&&(a.offer.length||a.label.length),dealW=dealIn?w-68*t-(code?code.w+76*t:0):iw;
   const one=a.offer.length&&rows(c,[a.offer],{wt:700,ls:-0.015},25.5,dealW).length===1;
-  const deal=offer(c,a,dealIn?34:one?Math.min(29,fit(lineOf(c,a.offer,{wt:700,ls:-0.015}),29,dealW)):27,18,dealW,dealIn?140:110,dealIn?190:150,1.34,-0.015,27,dealIn?LIME:T.accent,dealIn?T.cardInk:T.ink,dealIn?T.card[1]:T.on,4);
+  const deal=offer(c,a,dealIn?34:one?Math.min(29,fit(lineOf(c,a.offer,{wt:700,ls:-0.015}),29,dealW)):27,18,dealW,dealIn?140:110,dealIn?190:150,1.34,-0.015,27,dealIn?LIME:T.label,dealIn?T.cardInk:T.ink,dealIn?T.card:T.on,4);
   const inTicket=[facty&&a.when.day?180*t:0,facty&&info?info.h:0,dealIn&&deal?deal.h:0],ticket=facty||dealIn||code?Math.max(...inTicket,code?code.h:0)+52*t:0;
   const badgeH=a.badge.length?61:0;
   const rest=(badgeH?badgeH-26:0)+(head.h?20+head.h:0)+(ticket?24+ticket:0)+(deal&&!dealIn?22+deal.h:0)+20+foot;
@@ -982,9 +971,9 @@ function post(g,W,H,photo,T){
     y+=24;const r=52*t,nr=code&&(facty||dealIn)?17.5:0,h=ticket;
     const tear=nr?x+w-(code.w+76*t):0;
     const shape=()=>{c.beginPath();c.moveTo(x+r,y);if(nr){c.lineTo(tear-nr,y);c.arc(tear,y,nr,Math.PI,0,true)}c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);if(nr){c.lineTo(tear+nr,y+h);c.arc(tear,y+h,nr,0,-Math.PI,true)}c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
-    lift(g,shape,T,T.card[1]);c.save();shape();c.clip();
-    const mainW=nr?tear-x:w;c.fillStyle=slope(g,x,y,mainW,h,T.card);c.fillRect(x,y,mainW+1,h);
-    if(nr){c.fillStyle=slope(g,tear,y,w-mainW,h,T.strip);c.fillRect(tear,y,w-mainW,h)}
+    lift(g,shape,T,T.card);c.save();shape();c.clip();
+    const mainW=nr?tear-x:w;c.fillStyle=T.card;c.fillRect(x,y,mainW+1,h);
+    if(nr){c.fillStyle=T.strip;c.fillRect(tear,y,w-mainW,h)}
     c.restore();
     if(nr){c.save();c.strokeStyle=T.tear;c.lineWidth=1.6;c.setLineDash([6.2,3.1]);c.beginPath();c.moveTo(tear+0.8,y+38*t);c.lineTo(tear+0.8,y+h-38*t);c.stroke();c.restore()}
     if(facty&&a.when.day)tile(g,a.when.day,x+34*t,y+h/2-90*t,t);
@@ -1210,7 +1199,7 @@ function buildEditors(){
 }
 
 /* ---------- UI build ---------- */
-[{id:'brand',n:'Brand colours',c:['#F7F3FB','#5B1A99','#C2EB4B']},{id:'classic',n:'Dark mode',c:['#160A24','#46296B','#C2EB4B']}].forEach(tp=>{
+[{id:'brand',n:'Brand colours',c:['#F7F3FB','#5B1A99','#D6293F']},{id:'classic',n:'Dark mode',c:['#160A24','#C2EB4B','#DD2C42']}].forEach(tp=>{
   const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('data-tpl',tp.id);
   b.innerHTML='<i aria-hidden="true">'+tp.c.map(c=>'<b style="background:'+c+'"></b>').join('')+'</i>'+tp.n;
   b.onclick=()=>{state.tpl=tp.id;syncForm();draw();save()};$('tpls').appendChild(b);
