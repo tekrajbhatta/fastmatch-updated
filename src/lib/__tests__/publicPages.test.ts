@@ -21,7 +21,7 @@ describe('the content pages', () => {
     const most = inWords[MAX_FRIENDS_PER_GENDER];
     expect(source('components/site/answers.tsx')).toContain(`get $${GROUP_DISCOUNT_PER_FRIEND} off for each one, up to ${most} women and ${most} men`);
     const months = /HISTORY_MONTHS = (\d+)/.exec(source('app/api/matches/route.ts'))?.[1];
-    expect(source('app/how-speed-dating-works/page.tsx')).toContain(`My Match History page for ${months} months`);
+    expect(source('app/how-speed-dating-works/page.tsx').replace(/<\/?strong[^>]*>/g, '')).toContain(`My Match History page for ${months} months`);
   });
 
   it('give the same refund rules as the Terms', () => {

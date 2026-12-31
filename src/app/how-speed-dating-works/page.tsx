@@ -11,7 +11,8 @@ import { seoMetadata } from '@/lib/seoMetadata';
 
 // What a first-timer wants to know before paying. Everything here matches how
 // the site and the Terms work: change them together. No number of people:
-// an event's maximums are private.
+// an event's maximums are private. The lead and the five steps are Gil's own
+// words ("How speed dating works at Fastmatch.pdf", 31 December 2026).
 export const generateMetadata = (): Metadata => seoMetadata({
   metaTitle: 'How Speed Dating Works: What to Expect | FastMatch',
   metaDescription: 'First time speed dating? See how a FastMatch event in Sydney runs, from check-in to matches, with answers on cost, ages and coming alone.',
@@ -23,8 +24,8 @@ const STEPS: { icon: IconName; title: ReactNode; body: ReactNode }[] = [
     icon: 'calendar', title: 'Before the event',
     body: (
       <>
-        <p>Sign up free and confirm your email and mobile. There are no photos to upload and no profile to write.</p>
-        <p>Choose an event that includes your age and pay for your place by card. We&apos;ll email your confirmation straight away, and a reminder a day or two before.</p>
+        <p>Sign up for free and confirm your email and mobile. There are no photos to upload and no profile to write.</p>
+        <p>Choose an event that suits your age bracket, and pay for your place by credit / debit card. We&apos;ll email your confirmation straight away, and a reminder a day or two before.</p>
         <p>Charge your phone. You&apos;ll use it to check in and make your choices.</p>
       </>
     ),
@@ -34,21 +35,28 @@ const STEPS: { icon: IconName; title: ReactNode; body: ReactNode }[] = [
     body: (
       <p>
         Come at least 10 minutes before the start, so there&apos;s time to get a drink and settle in. Scan the QR code at the venue to check in, and you&apos;ll see your
-        number for the event. Check-in opens an hour before the start.
+        badge number for the event. Check-in opens an hour before the start.
       </p>
     ),
   },
   {
-    icon: 'timer', title: <>Your <span className="whitespace-nowrap">five-minute</span> conversations</>,
+    icon: 'timer', title: <>Your <span className="whitespace-nowrap">5-minute</span> conversations</>,
     body: (
       <>
-        <p>You talk to one person at a time, for five minutes each. You don&apos;t have to walk up to anyone, because each round seats you with someone new.</p>
-        <p>There&apos;s no script. Start with the simple things: how your week&apos;s been, what you do for fun, where you&apos;d go tomorrow if you could.</p>
+        <p>
+          When it&apos;s time to begin, your host will introduce themselves and give you a quick rundown on how the event will work. You will talk to one person at a time, for
+          5 minutes each. You don&apos;t have to look around for anyone to talk to because each round seats you with someone new.
+        </p>
+        <p>
+          <strong className="text-ink">HINT</strong> - Don&apos;t ask every person you meet where they live and what they do for work... BORING!! Ask questions that will promote
+          a discussion and not one-word answers, like &lsquo;How&apos;s your week been?&rsquo;, &lsquo;What do you do for fun?&rsquo;, &lsquo;Where would we be going if we
+          travelled somewhere together?&rsquo;
+        </p>
       </>
     ),
   },
   {
-    icon: 'lock', title: 'Date, Friend or No',
+    icon: 'lock', title: 'Date, Friend or Not Interested',
     body: (
       <>
         <p>After each conversation, make your choice on your phone:</p>
@@ -58,8 +66,8 @@ const STEPS: { icon: IconName; title: ReactNode; body: ReactNode }[] = [
           <li><b>No:</b> it&apos;s not a match for you.</li>
         </Ul>
         <p>
-          Tap <strong className="text-ink">Submit matches</strong> when you&apos;ve finished. You can change your choices and submit again until midnight. Other guests only
-          find out what you chose if you match, and we don&apos;t tell anyone who said no.
+          Tap <strong className="text-ink">Submit matches</strong> when you&apos;ve finished the event and you are happy with all your choices. Matches will be sent out after
+          midnight that night. Only those who match either as a &lsquo;date&rsquo; or &lsquo;friend&rsquo; will receive your contact details.
         </p>
       </>
     ),
@@ -69,12 +77,12 @@ const STEPS: { icon: IconName; title: ReactNode; body: ReactNode }[] = [
     body: (
       <>
         <p>
-          We work out the matches at midnight and email everyone who checked in. If you both chose Date, it&apos;s a Date match. If you both said yes and at least one of you
-          chose Friend, it&apos;s a Friend match.
+          We work out the matches at midnight and email everyone who checked in. If you both chose &lsquo;Date&rsquo;, it&apos;s a Date match. If you both chose
+          &lsquo;Friend&rsquo;, or one of you chose &lsquo;Date&rsquo; and the other chose &lsquo;Friend&rsquo;, then it&apos;s a Friend match.
         </p>
         <p>
-          Either way, you each get the other&apos;s name, mobile and email. What happens next is up to the two of you. Your matches also stay on your My Match History page
-          for 6 months.
+          All mutual matches will receive each other&apos;s name, mobile and email. What happens next is up to the two of you. Your matches also stay on
+          your <strong className="text-ink">My Match History</strong> page for 6 months.
         </p>
       </>
     ),
@@ -95,7 +103,7 @@ export default function HowSpeedDatingWorksPage() {
       <PageHero
         eyebrow="What to expect"
         title="How speed dating works at FastMatch"
-        lead="You sit down with one person, talk for five minutes, then meet the next. Here's what happens, step by step."
+        lead="You sit down with one person, talk for five minutes, choose if you'd like to meet that person again, then move on to the next person. Here's what happens, step by step:"
         photo={{
           src: '/photos/event-pairs-at-tables.jpg',
           alt: 'A woman and a man laughing across a table over a glass of wine and a beer, with more pairs talking behind them',
