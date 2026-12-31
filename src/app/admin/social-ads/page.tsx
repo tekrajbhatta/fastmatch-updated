@@ -171,7 +171,7 @@ export default function SocialAdsPage() {
           {problem(deleting) && <FormError className="mt-4">{problem(deleting)}</FormError>}
           <ModalActions>
             <Button variant="ghost" onClick={() => setDeleting(null)} disabled={busy !== null}>Cancel</Button>
-            <Button variant="danger" onClick={() => remove(deleting)} disabled={busy !== null} loading={busy !== null}>Yes, delete</Button>
+            <Button variant="dangerSolid" onClick={() => remove(deleting)} disabled={busy !== null} loading={busy !== null}>Yes, delete</Button>
           </ModalActions>
         </Modal>
       )}
@@ -206,8 +206,8 @@ function AdCard({ ad, heading: Heading, busy, disabled, error, onOpen, onDuplica
         <div className="mt-auto border-t border-line pt-3.5">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             {onUse
-              ? <Button onClick={onUse} disabled={disabled} loading={busy}>Use for this event</Button>
-              : <Button onClick={onOpen} disabled={disabled}>Open</Button>}
+              ? <Button variant="helper" onClick={onUse} disabled={disabled} loading={busy}>Use for this event</Button>
+              : <Button variant="helper" onClick={onOpen} disabled={disabled}>Open</Button>}
             {onUse
               ? <button type="button" onClick={onOpen} disabled={disabled} className={wordButtonClass()}>Open</button>
               : <button type="button" onClick={onDuplicate} disabled={disabled} className={wordButtonClass()}>Duplicate</button>}

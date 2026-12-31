@@ -1,5 +1,5 @@
 import { emailLayout, emailButton, emailPanel, EMAIL_HEADING, EMAIL_SUBHEADING } from './layout';
-import { SITE_PALETTE } from '../brand';
+import { EMAIL_PALETTE } from '../brand';
 import { formatEventShort, EVENT_TIME_ZONE } from '../datetime';
 import { escapeHtml, oneLine } from '../escapeHtml';
 import { registeredAccountHtml, type RegisteredLinks } from './signupEmails';
@@ -11,7 +11,7 @@ import { contactLink, FASTMATCH_CONTACT_EMAIL } from '../contactEmail';
 // An event is named by its type and name, "Speed dating, 28-40 years"
 // (eventLabel, src/lib/eventLabel.ts): that's what the eventName options take.
 
-const SECTION = `${EMAIL_SUBHEADING}color:${SITE_PALETTE.ink.DEFAULT};`;
+const SECTION = `${EMAIL_SUBHEADING}color:${EMAIL_PALETTE.ink.DEFAULT};`;
 
 /**
  * What to do on the night, step by step, with the check-in button — in the

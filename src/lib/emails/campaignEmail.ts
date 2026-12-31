@@ -1,4 +1,4 @@
-import { SITE_PALETTE as C } from '../brand';
+import { EMAIL_PALETTE as C } from '../brand';
 import { escapeHtml, safeHref, safeSrc } from '../escapeHtml';
 import { emailButton, emailCard, emailFooter, emailLogo, emailPanel, EMAIL_FOOTER_LINK, EMAIL_HEADING, EMAIL_TEXT } from './layout';
 import { isRich, richBody, wrapLooseLines, withLinkStyles } from '../richText';

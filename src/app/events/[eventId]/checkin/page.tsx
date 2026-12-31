@@ -229,7 +229,7 @@ export default function CheckinPage() {
     setStep('submitted');
   }
 
-  if (!loaded) return <div className="flex-1 bg-mist bg-glow-form"><Container><PageLoader /></Container></div>;
+  if (!loaded) return <div className="flex-1 bg-mist"><Container><PageLoader /></Container></div>;
 
   if (loadFailed) {
     return (
@@ -335,7 +335,7 @@ export default function CheckinPage() {
         lead="Tap a name once you've met them."
         stickyIntro
         intro={(
-          <div className="flex flex-row-reverse items-center justify-end gap-4 rounded-panel bg-plum bg-glow-plum p-4 text-on-plum-soft shadow-[0_18px_44px_rgba(62,10,99,0.24)] md:gap-6 md:p-6">
+          <div className="flex flex-row-reverse items-center justify-end gap-4 rounded-panel bg-plum p-4 text-on-plum-soft shadow-ticket md:gap-6 md:p-6">
             <div className="flex min-w-0 flex-col gap-1 break-words">
               <p className="text-[19px] font-extrabold leading-[1.25] tracking-[-0.012em] text-white md:text-card">Your number for this event</p>
               {thisEvent && <p className="leading-[1.45]">{thisEvent}</p>}

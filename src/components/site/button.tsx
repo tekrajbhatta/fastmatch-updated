@@ -6,16 +6,19 @@ import { Spinner } from '@/components/Spinner';
 // Buttons for the whole site. Admin's own <Button> (components/ui.tsx) is
 // drawn with buttonClass too.
 //
-// Always pill shaped, with no shadow. Primary (violet) is the one main action
-// per view; on plum (`onDark`) it's lime with plum text. Secondary is the ink
-// outline, `light` the white outline used on plum, and `danger` the red
-// outline for removing or cancelling something.
+// Always pill shaped, with no shadow. Primary (red) is the one main action of
+// a page, form, card, tab or pop-up; on plum (`onDark`) it's a little
+// brighter. `helper` (violet) is for what helps and must not compete with it:
+// filters, a report, a test send, opening something in a list. Secondary is
+// the ink outline, `light` the white outline used on plum. Removing or
+// cancelling something is rust, never red: `danger` is the outline, and
+// `dangerSolid` only the last button of a pop-up that asks about it.
 //
 // One that can't be used now has a dashed edge and no fill (the `off:`
 // variant, tailwind.config.ts). One that's busy keeps its colour and shows a
 // spinner.
 
-export type ButtonVariant = 'primary' | 'secondary' | 'light' | 'danger';
+export type ButtonVariant = 'primary' | 'helper' | 'secondary' | 'light' | 'danger' | 'dangerSolid';
 export type ButtonSize = 'hero' | 'form' | 'section' | 'card' | 'sm';
 
 interface ButtonStyle {
@@ -30,12 +33,14 @@ interface ButtonStyle {
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-violet text-white hover:bg-violet-hover active:bg-violet-press',
+  primary: 'bg-cta text-white hover:bg-cta-hover active:bg-cta-press',
+  helper: 'bg-violet text-white hover:bg-violet-hover active:bg-violet-press',
   secondary: 'border-[1.5px] border-ink text-ink hover:bg-lilac',
   light: 'border-[1.5px] border-white text-white hover:bg-white/[.12]',
   danger: 'border-[1.5px] border-error text-error hover:bg-error-soft',
+  dangerSolid: 'border-[1.5px] border-error bg-error text-white hover:border-error-hover hover:bg-error-hover',
 };
-const PRIMARY_ON_DARK = 'bg-lime text-plum hover:bg-lime-hover active:bg-lime-press';
+const PRIMARY_ON_DARK = 'bg-cta-on-plum text-white hover:bg-cta-hover active:bg-cta-press';
 
 const SIZES: Record<ButtonSize, string> = {
   hero: 'min-h-[58px] px-[30px] text-[17.5px]',
@@ -46,7 +51,7 @@ const SIZES: Record<ButtonSize, string> = {
   // In a table row.
   sm: 'min-h-[44px] px-[18px] text-base',
 };
-// An outline button is a little narrower than the main one it sits beside.
+// An outline button is a little narrower than the filled one it sits beside.
 const OUTLINE_SIZES: Partial<Record<ButtonSize, string>> = {
   hero: 'min-h-[58px] px-6 text-[16.5px]',
   section: 'min-h-[52px] px-6 text-[16.5px]',
@@ -59,7 +64,7 @@ export function buttonClass({ variant = 'primary', size = 'form', block = false,
     onDark ? 'focus-ring-on-dark off:border-white/70 off:text-white' : 'focus-ring off:border-field off:text-ink-soft',
     wrap ? 'py-2.5 leading-tight' : 'whitespace-nowrap leading-none',
     onDark && variant === 'primary' ? PRIMARY_ON_DARK : VARIANTS[variant],
-    (variant !== 'primary' && OUTLINE_SIZES[size]) || SIZES[size],
+    (variant !== 'primary' && variant !== 'helper' && OUTLINE_SIZES[size]) || SIZES[size],
     block ? 'w-full' : '',
   ].join(' ');
 }
@@ -110,7 +115,7 @@ export function tabClass(selected: boolean) {
 }
 
 /** A word that does something, in a table row or under a picture ("Edit",
-    "Duplicate"). Removing something is red. */
+    "Duplicate"). Removing something is rust. */
 export function wordButtonClass(danger = false) {
   return `inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-[10px] px-2 text-base font-bold leading-none underline-offset-4 hover:underline focus-ring disabled:cursor-not-allowed disabled:text-ink-soft disabled:no-underline ${
     danger ? 'text-error' : 'text-violet'

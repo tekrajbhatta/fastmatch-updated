@@ -71,7 +71,7 @@ export default function EventCard({ event: e, heading: Heading = 'h2', eager = f
   return (
     <article className="hover-card relative flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card">
       {/* The photo's own width sizes what's on it (cqi), so both badges fit on the narrowest card. */}
-      <div className="relative aspect-[16/10] bg-plum bg-glow-plum [container-type:inline-size]">
+      <div className="relative aspect-[16/10] bg-plum [container-type:inline-size]">
         {showPhoto && (
           // eslint-disable-next-line @next/next/no-img-element
           <img

@@ -40,8 +40,8 @@ export function Eyebrow({ children, className = '' }: { children: ReactNode; cla
 }
 
 /**
- * What a page opens with (Upcoming Events, an event's page, …), over a soft
- * lilac glow: optional small words above, the page's <h1>, a lead line.
+ * What a page opens with (Upcoming Events, My Match History, …), on plain
+ * white: optional small words above, the page's <h1>, a lead line.
  * `aside` sits at the right of the words (My Match History's counts), and so
  * does `photo`; each goes under them where there isn't room for both.
  * `children` come below, as wide as the page (the booked-in tickets).
@@ -62,7 +62,7 @@ export function PageHero({
   photo?: { src: string; alt: string; focus?: string };
 }) {
   return (
-    <section className="bg-white bg-glow">
+    <section className="bg-white">
       <Container className="flex flex-col gap-7 py-[clamp(36px,4.4vw,64px)] md:gap-9">
         <div className={photo ? 'flex flex-col gap-7 lg:flex-row lg:items-center lg:gap-[clamp(32px,4.5vw,72px)]' : 'flex flex-wrap items-end justify-between gap-x-12 gap-y-6'}>
           <div className={`flex min-w-0 flex-col gap-3.5 ${photo ? 'lg:flex-[1.3_1_0]' : aside ? 'flex-[1_1_560px] max-md:basis-full' : ''}`}>
@@ -91,7 +91,7 @@ export function PageHero({
  * room left under the title; it isn't shown (or loaded) once they stack.
  */
 export function SplitLayout({
-  title, lead, intro, children, stickyIntro = false, fillIntro = false, back, eyebrow, photo, largeTitle = false, glow = true,
+  title, lead, intro, children, stickyIntro = false, fillIntro = false, back, eyebrow, photo, largeTitle = false,
 }: {
   /** "← Back to …" above the title. */
   back?: BackTo;
@@ -111,11 +111,9 @@ export function SplitLayout({
   photo?: { src: string; alt: string; focus?: string; low?: boolean; children?: ReactNode };
   /** The title in the larger size (Contact). */
   largeTitle?: boolean;
-  /** The soft light in the top corner. */
-  glow?: boolean;
 }) {
   return (
-    <div className={`flex-1 bg-mist ${glow ? 'bg-glow-form' : ''}`}>
+    <div className="flex-1 bg-mist">
       <Container className="flex flex-wrap gap-x-[clamp(32px,5vw,72px)] gap-y-8 py-[clamp(36px,5vw,72px)]">
         <div className="flex min-w-0 flex-[1_1_440px] flex-col">
           <div className={`flex flex-col gap-5 ${photo || fillIntro ? 'flex-1' : ''} ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
@@ -193,7 +191,7 @@ export function SentCard({ title, id, children }: { title: ReactNode; id?: strin
  */
 export function MessagePage({ children, inside = false }: { children: ReactNode; inside?: boolean }) {
   return (
-    <div className={`flex flex-1 items-start justify-center ${inside ? '' : 'bg-mist bg-glow-form px-5 py-[clamp(36px,5vw,72px)]'}`}>
+    <div className={`flex flex-1 items-start justify-center ${inside ? '' : 'bg-mist px-5 py-[clamp(36px,5vw,72px)]'}`}>
       <FormCard className="max-w-[520px] text-center">{children}</FormCard>
     </div>
   );
@@ -273,7 +271,7 @@ export function SectionTitle({ children, id, className = '' }: { children: React
  */
 export function BottomBar({ children }: { children: ReactNode }) {
   return (
-    <div data-bottom-bar className="sticky bottom-0 z-[5] border-t border-line bg-white shadow-[0_-10px_30px_rgba(62,10,99,0.12)] print:hidden">
+    <div data-bottom-bar className="sticky bottom-0 z-[5] border-t border-line bg-white shadow-bar print:hidden">
       <Container className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2.5 py-3 max-md:px-4 md:gap-x-4">{children}</Container>
     </div>
   );

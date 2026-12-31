@@ -45,8 +45,10 @@ const config: Config = {
         hero: '34px',
       },
       boxShadow: {
-        card: '0 1px 2px rgba(62, 10, 99, 0.12), 0 14px 36px rgba(62, 10, 99, 0.12)',
-        flat: '0 1px 2px rgba(62, 10, 99, 0.12)', // the admin's cards
+        card: '0 1px 2px rgba(29, 20, 40, 0.08), 0 14px 36px rgba(29, 20, 40, 0.08)',
+        flat: '0 1px 2px rgba(29, 20, 40, 0.08)', // the admin's cards
+        ticket: '0 14px 36px rgba(29, 20, 40, 0.16)', // a plum ticket
+        bar: '0 -10px 30px rgba(29, 20, 40, 0.08)', // the bar at the bottom of the screen
         float: '0 18px 44px rgba(22, 10, 36, 0.28)', // over a photo or the page
       },
       // Soft light in a page's top corner, over the colour set with it.
@@ -55,9 +57,6 @@ const config: Config = {
         'glow-hero':
           'radial-gradient(52% 72% at 92% 6%, rgba(217, 194, 255, 0.55) 0%, rgba(217, 194, 255, 0) 72%), radial-gradient(38% 52% at 0% 100%, rgba(194, 235, 75, 0.22) 0%, rgba(194, 235, 75, 0) 72%)', // over white: the homepage's top
         'glow-step': 'radial-gradient(90% 74% at 100% 0%, #EFE6FA 0%, rgba(239, 230, 250, 0) 100%)', // over white: a step's card
-        glow: 'radial-gradient(48% 90% at 94% 0%, rgba(217, 194, 255, 0.55) 0%, rgba(217, 194, 255, 0) 72%)', // over white: a page's heading
-        'glow-form': 'radial-gradient(46% 62% at 98% 0%, rgba(217, 194, 255, 0.55) 0%, rgba(217, 194, 255, 0) 72%)', // over mist: a page with a form panel
-        'glow-plum': 'radial-gradient(60% 150% at 100% 0%, rgba(125, 58, 193, 0.6) 0%, rgba(62, 10, 99, 0) 72%)', // over plum: the booked-in ticket
       },
       // The indeterminate progress bar's sliding stripe (components/Spinner).
       keyframes: {

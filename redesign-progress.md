@@ -2,7 +2,7 @@
 
 The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
 
-**Now:** everything is done and checked (batches 1 to 27), and nothing is live yet. The steps are under "Going live". On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
+**Now:** everything is done and checked (batches 1 to 27), and live since 30 December 2026. The colours change after that: see `colour-update-progress.md`. On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
 
 ## Batches
 
@@ -298,7 +298,7 @@ Seen on the way, left as it is: a link that brings a discount code (`?code=`) to
 |---|---|
 | Colours | `SITE_PALETTE` in `src/lib/brand.ts`, for the site and the emails |
 | Emails and blasts: the card, logo, button, boxes, footer | `src/lib/emails/layout.ts`. The blast editor shows a heading and links the way the email does (`RichTextEditor.tsx`): change both together. |
-| Sizes, corners, shadows, soft light | `tailwind.config.ts`: `text-h1`, `text-h2-admin`, `rounded-card`, `shadow-card`, `bg-glow` and so on |
+| Sizes, corners, shadows | `tailwind.config.ts`: `text-h1`, `text-h2-admin`, `rounded-card`, `shadow-card` and so on |
 | Focus rings, card hover, `.admin-table` | `src/app/globals.css` |
 | Icons | `<Icon name size />` in `src/components/Icon.tsx` |
 | Logo files | `public/brand/`. In a header: `HeaderLogo` in `src/components/site/HeaderLogo.tsx`. Emails have a PNG on white, `fastmatch-logo-email.png`. `public/logo.png` is only for emails sent before 30 December 2026: keep it. |
@@ -354,7 +354,7 @@ From batch 5:
 
 | Piece | Where |
 |---|---|
-| Two columns with small words above the title, a photo beside the form, a larger title, no soft light | `eyebrow`, `photo`, `largeTitle`, `glow` on `SplitLayout` in `src/components/site/layout.tsx` |
+| Two columns with small words above the title, a photo beside the form, a larger title | `eyebrow`, `photo`, `largeTitle` on `SplitLayout` in `src/components/site/layout.tsx` |
 | A form panel's title, with a note | `FormTitle`, same file |
 | What takes a form's place once it's sent | `SentCard`, same file |
 | Password box with Show and Hide | `PasswordInput` in `src/components/site/form.tsx` |

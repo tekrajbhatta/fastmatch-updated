@@ -1,4 +1,4 @@
-import { BRAND_NAME, BRAND_TAGLINE, SITE_PALETTE as C } from '../brand';
+import { BRAND_NAME, BRAND_TAGLINE, EMAIL_PALETTE as C } from '../brand';
 import { withLinkStyles } from '../richText';
 
 /**
@@ -76,7 +76,7 @@ export function emailFooter(html: string): string {
 }
 export const EMAIL_FOOTER_LINK = 'color:#ffffff;text-decoration:underline;';
 
-/** The main button: a violet pill, as on the site. `label` is HTML. (mso-padding-alt: Outlook on Windows gives a link no padding.) */
+/** The main button: a violet pill. `label` is HTML. (mso-padding-alt: Outlook on Windows gives a link no padding.) */
 export function emailButton(href: string, label: string, center = false): string {
   return `<table ${TABLE}${center ? ' align="center"' : ''} style="margin:${center ? '0 auto 24px' : '0 0 24px'};border-collapse:separate;"><tr><td bgcolor="${C.violet.DEFAULT}" style="background-color:${C.violet.DEFAULT};border-radius:999px;mso-padding-alt:17px 28px;"><a href="${href}" style="display:inline-block;padding:17px 28px;font-family:${EMAIL_FONT};font-size:17px;line-height:1.1;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">${label}</a></td></tr></table>`;
 }

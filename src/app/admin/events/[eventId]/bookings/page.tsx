@@ -222,7 +222,7 @@ export default function EventBookingsPage() {
     return (
       <>
         {canCheckIn(b) && (
-          <Button type="button" size={size} onClick={() => checkIn(b)} disabled={checkingIn === b.id} loading={checkingIn === b.id} className="flex-1">
+          <Button type="button" variant="helper" size={size} onClick={() => checkIn(b)} disabled={checkingIn === b.id} loading={checkingIn === b.id} className="flex-1">
             {checkingIn === b.id ? 'Checking in…' : 'Check in'}{whose}
           </Button>
         )}

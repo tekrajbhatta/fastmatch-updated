@@ -422,7 +422,7 @@ function Item({ icon, title, href, onClick, busy = false, children, below }: {
   );
 }
 
-/** Cancelling and deleting: apart from the rest, with a red edge. */
+/** Cancelling and deleting: apart from the rest, with a rust edge. */
 function Ending({ title, button, children, below }: { title: string; button: ReactNode; children?: ReactNode; below?: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-admin border border-error/[.35] bg-white px-5 py-[22px] shadow-flat sm:px-[26px]">

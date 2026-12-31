@@ -62,7 +62,7 @@ export default function VisitorEvents({ events, city = '', visit }: {
   return (
     <>
       <KeepPlace />
-      <section aria-labelledby="events-title" className="bg-white bg-glow">
+      <section aria-labelledby="events-title" className="bg-white">
         <Container className="flex flex-col gap-3.5 pb-6 pt-7 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-12 md:gap-y-6 md:py-[clamp(48px,5vw,80px)]">
           <div className="flex min-w-0 flex-col gap-3 md:flex-[1_1_560px] md:gap-4">
             <Eyebrow>Book a seat</Eyebrow>
@@ -155,7 +155,7 @@ export default function VisitorEvents({ events, city = '', visit }: {
                 title="No events match those filters."
                 action={
                   // The button goes away with the message, so the keyboard's place moves to the list.
-                  <Button type="button" size="section" onClick={() => { setWanted(NO_FILTERS); toList(); }}>Reset filters</Button>
+                  <Button type="button" variant="helper" size="section" onClick={() => { setWanted(NO_FILTERS); toList(); }}>Reset filters</Button>
                 }
               >
                 Try another month, clear your age or search for a venue.

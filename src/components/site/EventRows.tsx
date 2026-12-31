@@ -14,7 +14,7 @@ import { eventPrice } from '@/lib/price';
  */
 export default function EventRows({ events, main = false, showCity, profileMatch = false }: {
   events: EventListItem[];
-  /** The buttons in violet: these are the ones for them. */
+  /** The main button on each: these are the ones for them. */
   main?: boolean;
   /** Events from every city: say which. */
   showCity: boolean;

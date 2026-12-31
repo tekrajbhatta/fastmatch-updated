@@ -246,7 +246,7 @@ export default function AdminMembersPage() {
           )}
           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3.5">
             <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:[&>*]:flex-1">
-              <Button type="submit">Apply filters</Button>
+              <Button type="submit" variant="helper">Apply filters</Button>
               {isAdmin && <Button type="button" variant="ghost" onClick={handleExport}><Icon name="download" size={19} className="max-sm:hidden" />Export CSV</Button>}
             </div>
             {isAdmin && (

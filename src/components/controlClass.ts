@@ -3,7 +3,7 @@
 // its own, with no 'use client', so both can use it from either side.
 //
 // Hover turns the edge to ink; focus to violet with a soft halo; an error
-// (aria-invalid) to red. The text is 16px everywhere: an iPhone zooms the
+// (aria-invalid) to rust. The text is 16px everywhere: an iPhone zooms the
 // whole page in when a box with smaller text is tapped.
 export const CONTROL =
   'w-full min-w-0 rounded-field border-[1.5px] border-field bg-white text-base text-ink transition-[border-color,box-shadow] ' +

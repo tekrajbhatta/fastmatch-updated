@@ -126,7 +126,7 @@ export default function AdminEventTypesPage() {
           {error && <FormError className="mt-4">{error}</FormError>}
           <ModalActions>
             <Button type="button" variant="ghost" onClick={stopAsking} disabled={deleting}>Cancel</Button>
-            <Button type="button" variant="danger" onClick={() => handleDelete(confirmDelete)} disabled={deleting} loading={deleting}>Yes, delete</Button>
+            <Button type="button" variant="dangerSolid" onClick={() => handleDelete(confirmDelete)} disabled={deleting} loading={deleting}>Yes, delete</Button>
           </ModalActions>
         </Modal>
       )}

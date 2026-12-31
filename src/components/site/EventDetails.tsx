@@ -62,7 +62,7 @@ export default function EventDetails({ event, notice, children, panel, sticky = 
 
   return (
     <>
-      <section aria-labelledby="event-title" className="bg-white bg-glow">
+      <section aria-labelledby="event-title" className="bg-white">
         <Container className="pb-[clamp(40px,5vw,72px)] pt-[clamp(18px,2vw,28px)]">
           <BackLink href="/events" label="Back to upcoming events" className="!my-0" />
           <div className="mt-2 flex flex-col gap-x-[clamp(32px,4vw,56px)] gap-y-7 md:mt-3.5 min-[1080px]:flex-row">

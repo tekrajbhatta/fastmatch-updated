@@ -15,7 +15,7 @@ import { BackLink as SiteBackLink } from '@/components/site/layout';
 /**
  * A label, its box and what's wrong with it. The box is the first one in
  * `children` (a line of help may follow it): it's given the label's id and
- * turns red with an error. Something that isn't a box, such as a picture
+ * turns rust with an error. Something that isn't a box, such as a picture
  * already chosen, is left as it is. For a box of another kind (one with Show
  * and Hide), give both the same id: `boxId`.
  */
@@ -77,7 +77,7 @@ export function Tick({ label, hint, className = '', ...props }: Omit<InputHTMLAt
   );
 }
 
-const BUTTON_VARIANT = { primary: 'primary', ghost: 'secondary', danger: 'danger' } as const;
+const BUTTON_VARIANT = { primary: 'primary', helper: 'helper', ghost: 'secondary', danger: 'danger', dangerSolid: 'dangerSolid' } as const;
 
 export function Button({
   variant = 'primary',
@@ -86,7 +86,7 @@ export function Button({
   loading = false,
   children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger'; /** 'sm': in a table's row. */ size?: 'card' | 'sm'; loading?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { /** What each is for: components/site/button.tsx. */ variant?: keyof typeof BUTTON_VARIANT; /** 'sm': in a table's row. */ size?: 'card' | 'sm'; loading?: boolean }) {
   // `loading` adds a spinner beside the label while the action runs.
   // Disabled-while-busy is still up to the caller, as before.
   return (

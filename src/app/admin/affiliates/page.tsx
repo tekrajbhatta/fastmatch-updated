@@ -194,7 +194,7 @@ export default function AdminAffiliatesPage() {
           {deleteError && <FormError className="mt-4">{deleteError}</FormError>}
           <ModalActions>
             <Button type="button" variant="ghost" onClick={() => setAsking(false)} disabled={deleting}>Cancel</Button>
-            <Button type="button" variant="danger" onClick={remove} disabled={deleting} loading={deleting}>Yes, delete</Button>
+            <Button type="button" variant="dangerSolid" onClick={remove} disabled={deleting} loading={deleting}>Yes, delete</Button>
           </ModalActions>
         </Modal>
       )}

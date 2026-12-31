@@ -4,22 +4,32 @@ Next.js 15 App Router, React 19, Tailwind 3, Prisma 5 with MySQL, vitest. A push
 
 ## Redesign
 
-The site is being rebuilt to match a finished design, in batches, on the branch `redesign`. Change only how it looks and its static text. Every feature must keep working exactly as it does today.
+The site was rebuilt to match a finished design, live since 30 December 2026. Now its colours change: red main buttons, in batches, on the branch `red-accent`. Change only colours and the logo. Every feature, text, photo, size and position stays exactly as it is.
 
-`redesign-progress.md` has the checklist, the decisions already made, what was left out, and how to run the tests. Read it before starting a batch.
+`colour-update-progress.md` has the checklist, the user's answers and every button by colour. `redesign-progress.md` has the redesign's decisions, the shared pieces and how to run the tests. Read both before starting a batch.
+
+### Colours
+
+- **Red** (`cta`: #D6293F with white text, hover #B81530, pressed #971227, on plum #DD2C42) is the main action button: one in each form, card, tab or pop-up. Red is also the heart that means a match (`match`): a white heart on a red circle, or a red one on blush (`blush`, #FBECEA). Nothing else is red, except "face to face." in the homepage's title: no text, links, prices or badges.
+- **Violet** (#5B1A99) stays for links, small labels, icons, initials, progress bars, tick boxes and radio buttons, chosen photos and the focus ring. Only these solid buttons are violet (`variant="helper"`): Sign Up in the header, Apply filters, Reset filters, Generate report, Send test email, Send test SMS, Open and Use for this event on Social Ads, Bookings on the dashboard, Make an ad, and Check in on the bookings list.
+- **Outlined:** the second action, every table row's button, and a Cancel that only closes a form.
+- **Rust** (`error`, #A33000): every error, and delete, remove, refund, cancelling an event or a booking. An outline on the page (`danger`), solid only as the last button of a pop-up (`dangerSolid`).
+- **Lime** is for dates, ticks, "confirmed" and icon circles. **Plum** is flat. No glows, gradients or coloured shadows.
+- Pages and pop-ups that aren't in the kit follow the same rules. For a new button, ask the five questions in part 6 of the kit's `docs/colour-update.md`.
+- The emails (`EMAIL_PALETTE`) and the Ad Maker (`ad-maker.html`) have colours of their own.
 
 ### Sources
 
 Paths are from the folder above this one.
 
-- Design kit: `fastmatch-redesign/final-design/fastmatch-handoff`. Read `docs/design-system.md` and `docs/page-map.md` before each batch, and `docs/ad-maker.md` before the Ad Maker. `pages/` has the code of every screen, `screens/` the pictures, `assets/` the photos, icons and fonts.
-- Logo and favicon: `fastmatch-redesign/logo-final/fastmatch-logo-kit-new/fastmatch-logo-kit` (the user, 31 December 2026: "match" is lime on white). Its `README.md` replaces "Logo and favicon" in the design kit's `docs/design-system.md`, and its files the ones in the design kit's `assets/`.
+- Design kit: `fastmatch-redesign/final-design/fastmatch-handoff-v2/fastmatch-handoff`. Read `docs/colour-update.md` before each batch, and `docs/ad-maker.md` before the Ad Maker. Use it for colours and the logo only: its texts, photos, sections and sample data are older than the site. The first kit, `fastmatch-handoff`, has the old violet buttons.
+- Logo and favicon: `fastmatch-redesign/logo-final/fastmatch-logo-kit-new/fastmatch-logo-kit` (the user, 31 December 2026: "match" is lime on white), the same files as in the design kit.
 - Website text: `content-audit/fastmatch-updated-content.pdf`. Its items are numbered.
 - The lead and the five steps on How speed dating works: Gil's own text, `How speed dating works at Fastmatch.pdf` (31 December 2026). It wins over the content PDF there.
 - SEO: `seo-audit/FastMatch SEO Plan for Gil.pdf`.
 - The old website's pages, and what they do and don't prove: `old-site-content/what-we-can-use.md`. Read it before the About page. Nothing on the site may be a guess.
 
-If they disagree: the kit decides looks and button names. The content PDF decides static text, headings and Google wording (it wins over the SEO PDF). The app's own data decides facts such as events, prices, names and numbers.
+If they disagree: the site as it is decides text, photos, sections and layout. The kit decides colours. The content PDF decides new static text, headings and Google wording (it wins over the SEO PDF). The app's own data decides facts such as events, prices, names and numbers.
 
 ### Don't touch
 
@@ -40,21 +50,16 @@ Use this codebase's own components and conventions. Ask before adding a package.
 
 New pages are allowed (the user, 28 Dec 2026). Never create a new event.
 
-### Old design
+### Old styles
 
-Replace old colours, fonts, sizes and decoration with the new tokens. Delete old styles, components and images only when a search shows nothing uses them.
-
-### Each page
-
-1. List everything on the current page, including parts that show only sometimes: errors, empty lists, logged in or out, already booked, sold out. Nothing may get lost.
-2. Build the new look for phone, tablet and desktop. Pages that weren't drawn follow the last section of `docs/design-system.md`.
-3. Update the static text from the content PDF, and the SEO wording that lives in the code.
-4. Add a row to `dynamic-content.md` for every text, picture, icon or SEO value that comes from the database. Its columns are in `docs/page-map.md`.
+Delete old styles, components and images only when a search shows nothing uses them.
 
 ### Each batch
 
-- One batch at a time. Stop afterwards and wait for "next".
-- Run lint, type check, tests and build. Open every page at 390, 768 and 1440 px, compare it with `screens/`, and use each form, filter, menu and button.
+- One batch at a time. Stop afterwards and wait for the user.
+- Look at every state of a page, also the ones that show only sometimes: errors, empty lists, logged in or out, already booked, sold out, pop-ups.
+- Run lint, type check, tests and build. Open every page at 390, 768 and 1440 px, and use each form, filter, menu and button. The user doesn't want "before" pictures (31 December 2026): `same-place.cjs` in the test tools compares every element with the version before, and only colours may differ.
 - Test on localhost with test data only. Never send a blast, email or SMS to real people, take a real payment, or close or cancel a real event. The local `fastmatch_dev` database holds real members, so don't test on it.
-- Report: screenshots, files changed, every changed line that isn't markup, style or static text and why, what was left out, and questions for the user or Gil.
-- One commit on `redesign`. Never push or deploy.
+- Report: pictures, files changed, every changed line that isn't a colour, a style or the logo and why, what was left out, and questions for the user or Gil.
+- One commit on `red-accent`. Never push or deploy.
+- New text, pictures or SEO values that come from the database get a row in `dynamic-content.md`.

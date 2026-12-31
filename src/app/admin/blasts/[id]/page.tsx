@@ -488,7 +488,7 @@ function ViewBlastInner() {
             {savedParts.map((part) => (
               <div key={part.key} className="mb-4 flex flex-wrap items-center justify-between gap-x-4 rounded-tile bg-lilac py-2 pl-4 pr-2 leading-[1.45] text-ink-soft">
                 <p className="min-w-0 flex-[1_1_220px] break-words py-1">Also saved with this blast (from the Members list): <strong className="text-ink">{part.label}</strong></p>
-                <button type="button" onClick={() => removeSavedPart(part.key)} className={`${wordButtonClass()} max-sm:-ml-2`}>Remove</button>
+                <button type="button" onClick={() => removeSavedPart(part.key)} className={`${wordButtonClass(true)} max-sm:-ml-2`}>Remove</button>
               </div>
             ))}
             <Button type="button" variant="ghost" onClick={handlePreview} disabled={previewing} loading={previewing} className="max-sm:w-full">
@@ -674,7 +674,7 @@ function ViewBlastInner() {
           {headError && <FormError className="mt-4">{headError}</FormError>}
           <ModalActions>
             <Button type="button" variant="ghost" onClick={() => { setHeadError(null); setConfirmingRetire(false); }} disabled={retireBusy}>Keep using it</Button>
-            <Button type="button" variant="danger" onClick={() => setReusable(false)} disabled={retireBusy} loading={retireBusy}>Stop re-using</Button>
+            <Button type="button" variant="dangerSolid" onClick={() => setReusable(false)} disabled={retireBusy} loading={retireBusy}>Stop re-using</Button>
           </ModalActions>
         </Modal>
       )}
@@ -724,7 +724,7 @@ function ViewBlastInner() {
           {cancelError && <FormError className="mt-4">{cancelError}</FormError>}
           <ModalActions>
             <Button type="button" variant="ghost" onClick={() => setConfirmingCancel(false)} disabled={cancelling}>Keep sending</Button>
-            <Button type="button" variant="danger" onClick={handleCancel} disabled={cancelling} loading={cancelling}>Yes, cancel the send</Button>
+            <Button type="button" variant="dangerSolid" onClick={handleCancel} disabled={cancelling} loading={cancelling}>Yes, cancel the send</Button>
           </ModalActions>
         </Modal>
       )}

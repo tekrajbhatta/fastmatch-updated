@@ -63,7 +63,6 @@ export default function ContactPage() {
         eyebrow="We're here to help"
         title="Contact FastMatch"
         largeTitle
-        glow={false}
         lead={<>Questions about an event, your booking or your matches? Send us a message, or email {EMAIL}, and we&apos;ll get back to you.</>}
         intro={(
           <nav aria-labelledby="quick-answers" className="mt-1 flex flex-col gap-3">

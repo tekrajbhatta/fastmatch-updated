@@ -25,7 +25,7 @@ export default function BookedTicket({ event: e }: { event: BookedEvent }) {
   const name = ownName(e);
   const open = e.checkIn === 'open' && !e.noMatches;
   return (
-    <article className="flex flex-col gap-5 rounded-panel bg-plum bg-glow-plum p-[22px] text-on-plum-soft shadow-[0_18px_44px_rgba(62,10,99,0.24)] md:px-[34px] md:py-7 lg:flex-row lg:items-center lg:gap-[34px]">
+    <article className="flex flex-col gap-5 rounded-panel bg-plum p-[22px] text-on-plum-soft shadow-ticket md:px-[34px] md:py-7 lg:flex-row lg:items-center lg:gap-[34px]">
       <div className="flex min-w-0 items-start gap-4 md:items-center md:gap-6 lg:flex-[1.1_1_0]">
         <DateTile weekday={weekday} day={day} month={month} large />
         <div className="flex min-w-0 flex-col gap-[5px] break-words">

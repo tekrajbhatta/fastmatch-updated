@@ -16,7 +16,7 @@ export default function EventPhoto({ src, alt, fill, children }: { src: string; 
     if (img.current?.complete && !img.current.naturalWidth) img.current.src = src;
   }, [src]);
   return (
-    <div className={`relative mt-2 aspect-[16/10] overflow-hidden rounded-panel bg-plum bg-glow-plum ${fill ? 'min-[1080px]:aspect-auto min-[1080px]:min-h-[380px] min-[1080px]:flex-auto' : ''}`}>
+    <div className={`relative mt-2 aspect-[16/10] overflow-hidden rounded-panel bg-plum ${fill ? 'min-[1080px]:aspect-auto min-[1080px]:min-h-[380px] min-[1080px]:flex-auto' : ''}`}>
       {src !== failedSrc && (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={img} src={src} alt={alt} onError={() => setFailedSrc(src)} className="absolute inset-0 h-full w-full object-cover" />

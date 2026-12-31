@@ -1,6 +1,6 @@
 import { emailLayout, emailButton, emailPanel, EMAIL_HEADING, EMAIL_SUBHEADING } from './layout';
 import { escapeHtml, oneLine } from '../escapeHtml';
-import { SITE_PALETTE as C } from '../brand';
+import { EMAIL_PALETTE as C } from '../brand';
 
 /**
  * The results email: every attendee gets one after the night. With matches,

@@ -300,7 +300,7 @@ export default function ReportsPage() {
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:[&>*]:flex-1">
-                <Button type="submit" disabled={!!problem || loadingReport} loading={loadingReport}>{loadingReport ? 'Generating…' : 'Generate report'}</Button>
+                <Button type="submit" variant="helper" disabled={!!problem || loadingReport} loading={loadingReport}>{loadingReport ? 'Generating…' : 'Generate report'}</Button>
                 <Button type="button" variant="ghost" onClick={() => { setFilters(EMPTY_FILTERS); }}>Clear filters</Button>
               </div>
               {problem && <FormError className="max-w-[52em]">{problem}</FormError>}

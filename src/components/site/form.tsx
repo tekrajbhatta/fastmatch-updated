@@ -12,7 +12,7 @@ import { useKeepTyped } from '@/components/site/useKeepTyped';
 // lower, in components/ui.tsx; both draw the box with controlClass.ts.
 //
 // Labels sit above fields, bold, sentence case. An error turns the box's edge
-// red, with the message below it beside an icon, and aria-invalid /
+// rust, with the message below it beside an icon, and aria-invalid /
 // aria-describedby on the control.
 
 /**

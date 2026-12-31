@@ -349,7 +349,7 @@ export default function MemberDetailPage() {
           {error && <FormError className="mt-4">{error}</FormError>}
           <ModalActions>
             <Button type="button" variant="ghost" disabled={deleting} onClick={() => { setConfirmingDelete(false); setError(null); }}>Cancel</Button>
-            <Button type="button" variant="danger" disabled={deleting} loading={deleting} onClick={handleDelete}>{deleting ? 'Deleting…' : 'Yes, delete permanently'}</Button>
+            <Button type="button" variant="dangerSolid" disabled={deleting} loading={deleting} onClick={handleDelete}>{deleting ? 'Deleting…' : 'Yes, delete permanently'}</Button>
           </ModalActions>
         </Modal>
       )}
@@ -364,7 +364,7 @@ const CONTACT_LABELS: Record<string, string> = {
   DO_NOT_CONTACT: 'Do not contact',
 };
 
-/** One line of "Account and contact". `tone`: something to put right (red: it doesn't work). */
+/** One line of "Account and contact". `tone`: something to put right (rust: it doesn't work). */
 function InfoRow({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: 'warn' | 'bad' }) {
   return (
     <div className="flex flex-wrap justify-between gap-x-5 gap-y-0.5 py-2.5 leading-[1.45]">

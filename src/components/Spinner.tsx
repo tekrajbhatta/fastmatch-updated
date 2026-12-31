@@ -1,6 +1,6 @@
 // Loading indicators shared by the member site and admin. Colour comes from
 // the surrounding text (currentColor) unless a class says otherwise, so the
-// same spinner works inside a violet button, on plum, or beside grey text.
+// same spinner works inside a red button, on plum, or beside grey text.
 
 /** A small spinning ring. Decorative: pair it with visible text or an aria-label on its container. */
 export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {

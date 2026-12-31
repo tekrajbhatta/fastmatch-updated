@@ -1,4 +1,4 @@
-import { SITE_PALETTE } from '../brand';
+import { EMAIL_PALETTE } from '../brand';
 import { emailLayout, emailPanel, EMAIL_HEADING } from './layout';
 import { escapeHtml, oneLine } from '../escapeHtml';
 
@@ -21,7 +21,7 @@ export function memberFeedbackEmail(opts: {
       <a href="mailto:${escapeHtml(m.email)}">${escapeHtml(m.email)}</a> · ${escapeHtml(m.mobile)}</p>
     <p style="${P}"><strong>About:</strong> ${escapeHtml(about)}</p>
     ${emailPanel(escapeHtml(opts.message), 'lilac', 'white-space:pre-wrap;')}
-    <p style="margin:0 0 16px;color:${SITE_PALETTE.ink.soft};">Reply to the member at the address above. Replying to this email won't reach them.</p>
+    <p style="margin:0 0 16px;color:${EMAIL_PALETTE.ink.soft};">Reply to the member at the address above. Replying to this email won't reach them.</p>
   `);
   const subject = oneLine(opts.event ? `Feedback from ${m.name}: ${opts.event.name} (${opts.event.when})` : `Feedback from ${m.name}`);
   return { subject, html };
