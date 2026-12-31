@@ -2,14 +2,14 @@
 
 Red main buttons and the new logo, on every page and for every role. The rules are in `CLAUDE.md` under "Redesign", "Colours". Work on the branch `red-accent`, one commit per batch, never pushed.
 
-**Now:** batches 1 and 2 are done. Next is batch 3.
+**Now:** batches 1 to 3 are done. Next is batch 4.
 
 ## Batches
 
 - [x] **0. Plan.** Approved on 31 December 2026.
 - [x] **1. The shared parts.** The colour list, every button on every page, fields, errors, pop-ups, shadows, header, phone menu, footer, and the soft light behind page titles and form pages. The logo and favicon went live on 31 December, before this branch.
 - [x] **2. Visitor pages.** Homepage: "face to face." in red, no light at the top or in the plum band, plain white step cards with fainter drawings, blush number tiles. A red heart at every step or point about matches (homepage, event page, How speed dating works, Log In) and on the couples' quotes. No glow is left in the code. On an event's page a discount code that works gets the site's lime tick.
-- [ ] **3. Member pages.** My Match History: hearts and rows of date matches. Check-in: the answers in the list and in the rating pop-up.
+- [x] **3. Member pages.** My Match History: date matches have a red heart on blush and blush rows. Choosing at an event: once chosen, Date is red on blush, Friend lime, No grey, in the list and in the pop-up. The other member pages had only shared parts, done in batch 1.
 - [ ] **4. Admin pages,** for Gil and for franchisees. Hearts: Members "Total matches", one member's "Date match", Manage Event "Matches and choices", the Matches and choices page, Reports "Match rate".
 - [ ] **5. The Ad Maker's pictures.** Kit: `docs/ad-maker.md`.
 - [ ] **6. Clean-up.** The searches in part 8 of the kit's `docs/colour-update.md`, every page once more, the final list.
@@ -46,13 +46,13 @@ Decisions:
 | Where | New look |
 |---|---|
 | Homepage "Get your matches" and "Mutual matches only", event page, How speed dating works, Log In (done); Members "Total matches", Reports "Match rate" | White on a red circle: `circleClass` |
-| Homepage quotes (done); My Match History, "Date" in the check-in list, one member's "Date match", Manage Event, Matches and choices | Red on blush: `bg-blush text-match` |
+| Homepage quotes, My Match History, "Date" when choosing at an event (done); one member's "Date match", Manage Event, Matches and choices | Red on blush: `bg-blush text-match` |
 
 Friend matches stay lime, "No" stays grey.
 
 ## What colours alone can't do
 
-- The rating pop-up has a round dot beside Date, Friend and No, and no icons. Only its colours change: Date red on blush, Friend lime, No grey.
+- The rating pop-up has a round dot beside Date, Friend and No, and no icons. Only its colours changed, so there's no heart in it. The list behind it does have the icons.
 - Not on the site, though the kit's list has them: Schedule blast, a Search button, a Refund button, Cancel booking (members email Gil; staff choose "Cancelled" in a list), Reply in Member Feedback.
 - "Pay" is on Stripe's own page. Its colour is set in Stripe.
 - Pop-ups say "Yes, delete", where the kit prefers "Delete ad". That's text, so it stays.
@@ -80,6 +80,8 @@ Friend matches stay lime, "No" stays grey.
 - The year in the footer is written by the server, on Sydney's clock, and again in the browser. For a few hours at New Year a visitor in Perth gets another year there, and React draws the page once more (error 418). Harmless, and not a colour: left as it is.
 
 ## Log
+
+**Batch 3, 31 December 2026.** The member pages. Compared with batch 2 by script at 390, 768 and 1440 px, for a member, a new member and one with everything still to do, and with the answers chosen and the pop-up open: 94 pages, 12,515 elements. Nothing moved and no word changed. Checking in, choosing, sending, booking, the history, profile, password, feedback and invitations were used in every state, with made-up answers and for real in the private database. All 910 unit tests, types, lint and the build pass. One check, for a reader in Perth, fails tonight because of the year in the footer (see "Seen on the way"). Pictures: `fastmatch-redesign/screenshots/batch-red-3/index.html`.
 
 **Batch 2, 31 December 2026.** The visitor pages. Compared with batch 1 by script at 390, 768 and 1440 px, also as a member, a new member and Gil see them: 88 pages. Nothing moved and no word changed. The homepage has one element less, the light in the plum band. "✓ Code applied" lost its typed tick for the site's own (an icon in a lime circle), and its words are in ink: the one change that isn't only a colour. Every form, filter, menu, link and question was used, with every state of the pages, at 32 to 36 widths. How speed dating works says Gil's own words, compared with his PDF letter by letter. All 910 unit tests, types, lint and the build pass. Three checks, for readers in Perth and London, fail tonight only because it's 2027 in Sydney and still 2026 there (see "Seen on the way"): with the test server's clock in 2026 they pass. Pictures: `fastmatch-redesign/screenshots/batch-red-2/index.html`.
 

@@ -20,11 +20,16 @@ interface Me { id: string; name: string; email: string; mobile: string; }
 interface RosterEntry { badge: number; memberId: string; name: string; }
 type Choice = 'NO' | 'FRIEND' | 'DATE';
 
-/** What they can choose for someone, with My Match History's icons. */
-const CHOICES: { value: Choice; label: string; icon: IconName }[] = [
-  { value: 'DATE', label: 'Date', icon: 'heart' },
-  { value: 'FRIEND', label: 'Friend', icon: 'smile' },
-  { value: 'NO', label: 'No', icon: 'close' },
+/**
+ * What they can choose for someone, with My Match History's icons and
+ * colours: Date is red, Friend lime, No grey. Once it's chosen, `box` is the
+ * person's row and the answer in the pop-up, `dot` the round button there,
+ * and `pill` and `mark` the word and its icon in the list.
+ */
+const CHOICES: { value: Choice; label: string; icon: IconName; box: string; dot: string; pill: string; mark?: string }[] = [
+  { value: 'DATE', label: 'Date', icon: 'heart', box: 'border-match bg-blush', dot: 'border-match text-match', pill: 'bg-white text-ink', mark: 'text-match' },
+  { value: 'FRIEND', label: 'Friend', icon: 'smile', box: 'border-lime-edge bg-lime-soft', dot: 'border-plum text-plum', pill: 'bg-lime text-plum' },
+  { value: 'NO', label: 'No', icon: 'close', box: 'border-field bg-ink/[.06]', dot: 'border-ink-soft text-ink-soft', pill: 'bg-white text-ink-soft' },
 ];
 
 /** Where the member stands tonight (GET /api/events/:id/night). */
@@ -368,14 +373,14 @@ export default function CheckinPage() {
                   <button
                     type="button"
                     onClick={() => setActivePerson(person)}
-                    className={`flex min-h-[64px] w-full items-center gap-2.5 rounded-field border-[1.5px] px-3 py-2.5 text-left transition-colors focus-ring ${chosen ? 'border-violet bg-lilac' : 'border-field bg-white hover:border-ink'}`}
+                    className={`flex min-h-[64px] w-full items-center gap-2.5 rounded-field border-[1.5px] px-3 py-2.5 text-left transition-colors focus-ring ${chosen ? chosen.box : 'border-field bg-white hover:border-ink'}`}
                   >
                     <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-full font-extrabold leading-none text-plum ${chosen ? 'bg-white' : 'bg-lilac'}`}>{String(person.badge).padStart(2, '0')}</span>
                     <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
                       <span className="min-w-0 break-words font-bold leading-[1.3] text-ink md:text-[17px]">{person.name}</span>
                       {chosen ? (
-                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-[7px] font-bold leading-none ${chosen.value === 'NO' ? 'bg-white text-ink-soft' : 'bg-lime text-plum'}`}>
-                          <Icon name={chosen.icon} size={16} strokeWidth={2.4} />{chosen.label}
+                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-[7px] font-bold leading-none ${chosen.pill}`}>
+                          <Icon name={chosen.icon} size={16} strokeWidth={2.4} className={chosen.mark} />{chosen.label}
                         </span>
                       ) : <span className="font-bold leading-[1.3] text-violet">Tap to rate</span>}
                     </span>
@@ -409,7 +414,7 @@ export default function CheckinPage() {
               </ul>
             </div>
             <div className="mt-5 flex flex-col gap-2.5">
-              {CHOICES.map(({ value, label }) => {
+              {CHOICES.map(({ value, label, box, dot }) => {
                 const on = ratings[activePerson.memberId] === value;
                 return (
                   // Drawn as a radio, but a button: it answers and closes the box.
@@ -418,10 +423,10 @@ export default function CheckinPage() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => { selectRating(activePerson.memberId, value); setActivePerson(null); }}
-                    className={`flex min-h-[60px] w-full items-center gap-3.5 rounded-field border-[1.5px] px-[18px] text-left text-[18px] font-bold leading-[1.2] text-ink transition-colors focus-ring ${on ? 'border-violet bg-lilac' : 'border-field hover:border-ink'}`}
+                    className={`flex min-h-[60px] w-full items-center gap-3.5 rounded-field border-[1.5px] px-[18px] text-left text-[18px] font-bold leading-[1.2] text-ink transition-colors focus-ring ${on ? box : 'border-field hover:border-ink'}`}
                   >
-                    <span aria-hidden="true" className={`flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full border-2 bg-white ${on ? 'border-violet' : 'border-field'}`}>
-                      {on && <span className="h-3 w-3 rounded-full bg-violet" />}
+                    <span aria-hidden="true" className={`flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full border-2 bg-white ${on ? dot : 'border-field'}`}>
+                      {on && <span className="h-3 w-3 rounded-full bg-current" />}
                     </span>
                     {label}
                   </button>

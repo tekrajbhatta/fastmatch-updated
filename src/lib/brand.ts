@@ -27,7 +27,7 @@ export const SITE_PALETTE = {
   match: "#D6293F", // the heart that means a match (white on it, or it on blush), and "face to face." on the homepage
   blush: "#FBECEA", // behind that heart, date matches and number tiles
   violet: { DEFAULT: "#5B1A99", hover: "#4A0F7A", press: "#3E0A63" },
-  lime: { DEFAULT: "#C2EB4B", hover: "#D4F27A", press: "#A9D12F", soft: "#E8F7C2", tint: "#EFF8D6", pale: "#F6FBE7" }, // tint: a friend match, pale: a row you're booked into
+  lime: { DEFAULT: "#C2EB4B", hover: "#D4F27A", press: "#A9D12F", soft: "#E8F7C2", tint: "#EFF8D6", pale: "#F6FBE7", edge: "#7E9C1F" }, // tint: a friend match, pale: a row you're booked into, edge: round "Friend" once it's chosen
   lilac: { DEFAULT: "#EFE6FA", deep: "#D9C2FF" }, // soft panels, chips, table headings
   mist: "#F7F3FB", // alternate sections, the admin's background
   night: "#160A24", // badges on photos, behind pop-ups

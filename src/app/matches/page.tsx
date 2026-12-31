@@ -87,7 +87,7 @@ export default function MatchHistoryPage() {
             )}
             aside={dates + friends > 0 && (
               <div className="flex flex-wrap gap-2.5">
-                {dates > 0 && <Total icon="heart" tone="bg-lilac text-violet">{matches(dates, 'date')}</Total>}
+                {dates > 0 && <Total icon="heart" tone="bg-blush text-match">{matches(dates, 'date')}</Total>}
                 {friends > 0 && <Total icon="smile" tone="bg-lime text-plum">{matches(friends, 'friend')}</Total>}
               </div>
             )}
@@ -176,7 +176,7 @@ function Night({ item: { event, matchesCalculated, dateMatches, friendMatches },
         </div>
       ) : (
         <div className="grid items-start gap-x-[34px] gap-y-[26px] lg:grid-cols-2">
-          <MatchList title="Date matches" icon="heart" mark="bg-lilac text-violet" tint="bg-lilac" people={dateMatches} />
+          <MatchList title="Date matches" icon="heart" mark="bg-blush text-match" tint="bg-blush" people={dateMatches} />
           <MatchList title="Friend matches" icon="smile" mark="bg-lime text-plum" tint="bg-lime-tint" people={friendMatches} />
         </div>
       )}
