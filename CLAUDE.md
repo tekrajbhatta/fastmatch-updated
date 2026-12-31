@@ -13,8 +13,9 @@ The site is being rebuilt to match a finished design, in batches, on the branch 
 Paths are from the folder above this one.
 
 - Design kit: `fastmatch-redesign/final-design/fastmatch-handoff`. Read `docs/design-system.md` and `docs/page-map.md` before each batch, and `docs/ad-maker.md` before the Ad Maker. `pages/` has the code of every screen, `screens/` the pictures, `assets/` the photos, icons and fonts.
-- Logo and favicon: `fastmatch-redesign/logo-final/fastmatch-logo-kit` (the user, 30 December 2026). Its `README.md` replaces "Logo and favicon" in the design kit's `docs/design-system.md`, and its files the ones in the design kit's `assets/`.
+- Logo and favicon: `fastmatch-redesign/logo-final/fastmatch-logo-kit-new/fastmatch-logo-kit` (the user, 31 December 2026: "match" is lime on white). Its `README.md` replaces "Logo and favicon" in the design kit's `docs/design-system.md`, and its files the ones in the design kit's `assets/`.
 - Website text: `content-audit/fastmatch-updated-content.pdf`. Its items are numbered.
+- The lead and the five steps on How speed dating works: Gil's own text, `How speed dating works at Fastmatch.pdf` (31 December 2026). It wins over the content PDF there.
 - SEO: `seo-audit/FastMatch SEO Plan for Gil.pdf`.
 - The old website's pages, and what they do and don't prove: `old-site-content/what-we-can-use.md`. Read it before the About page. Nothing on the site may be a guess.
 
