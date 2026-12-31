@@ -4,7 +4,7 @@ Next.js 15 App Router, React 19, Tailwind 3, Prisma 5 with MySQL, vitest. A push
 
 ## Redesign
 
-The site was rebuilt to match a finished design, live since 30 December 2026. Now its colours change: red main buttons, in batches, on the branch `red-accent`. Change only colours and the logo. Every feature, text, photo, size and position stays exactly as it is.
+The site was rebuilt to match a finished design, live since 30 December 2026. Then its colours changed: red main buttons and a new logo, on the site, in the Ad Maker's pictures and in the emails. All seven batches are done on the branch `red-accent`; the user puts them live. Only colours and the logo changed: every feature, text, photo, size and position is as it was.
 
 `colour-update-progress.md` has the checklist, the user's answers and every button by colour. `redesign-progress.md` has the redesign's decisions, the shared pieces and how to run the tests. Read both before starting a batch.
 
@@ -36,7 +36,7 @@ If they disagree: the site as it is decides text, photos, sections and layout. T
 - Business logic, server actions, API routes, queries, database, migrations, login, roles, booking, payments, discount codes, matching, check-in, email and SMS sending, scheduled jobs, redirects, URLs, environment variables.
 - Form field names, ids, types, values, hidden fields, validation rules. Query parameters and test ids.
 - The Meta Pixel and other tracking: same events, same places.
-- The words of the emails and the SMS. The emails have the site's look since 30 December 2026 (the user asked): `src/lib/emails/layout.ts` has their colours, buttons and boxes. Emails sent before that day still ask for `public/logo.png`, so that file stays.
+- The words of the emails and the SMS. The emails have the site's look since 30 December 2026, and its red main button and new logo since the colour update (the user asked for both): `src/lib/emails/layout.ts` has their colours, buttons and boxes. Emails sent before 30 December still ask for `public/logo.png`, so that file stays.
 - Anything stored in the database or edited in admin, including the SEO page's values. List it in `dynamic-content.md` instead. The user updates it later with scripts.
 - These places must show no change in Git: `src/app/api`, `src/app/r`, `src/lib/campaigns`, `src/lib/reports`, `src/lib/sms`, `src/scripts`, `src/middleware.ts`, `prisma`, `members-import`, `.github`, `.env*`, `next.config.mjs`, `package*.json`.
 

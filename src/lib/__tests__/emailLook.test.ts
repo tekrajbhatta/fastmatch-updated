@@ -5,8 +5,9 @@ import { emailButton, emailLayout, emailLogo, emailPanel } from '@/lib/emails/la
 import { renderCampaignEmailHtml } from '@/lib/emails/campaignEmail';
 
 /**
- * The emails and blasts in the website's look, with the new logo (the user,
- * 30 Dec 2026). Their words are the same as before: only the look changed.
+ * The emails and blasts in the website's look (the user, 30 Dec 2026), with
+ * its red main button and its logo of 31 Dec 2026. Their words are the same as
+ * before: only the look changed.
  */
 const root = process.cwd();
 const png = (file: string) => {
@@ -39,10 +40,10 @@ describe('the look of the emails', () => {
     for (const html of emails) expect([...html.matchAll(/font-size:(\d+)/g)].map((m) => Number(m[1])).filter((n) => n < 16)).toEqual([]);
   });
 
-  it('a link without a colour of its own is violet, a button is a violet pill, and both keep their address', () => {
+  it('a link without a colour of its own is violet, a button is a red pill, and both keep their address', () => {
     expect(emails[0]).toContain('<a href="https://x.test" style="color:#5B1A99;text-decoration:underline;">two</a>');
-    expect(emails[0]).toMatch(/background-color:#5B1A99;border-radius:999px;[^"]*"><a href="https:\/\/x\.test\/b" style="[^"]*color:#ffffff;text-decoration:none;[^"]*">Four<\/a>/);
-    expect(emails[1]).toMatch(/background-color:#5B1A99;[^"]*"><a href="[^"]*\/events" style="[^"]*">Book Now<\/a>/);
+    expect(emails[0]).toMatch(/bgcolor="#D6293F" style="background-color:#D6293F;border-radius:999px;[^"]*"><a href="https:\/\/x\.test\/b" style="[^"]*color:#ffffff;text-decoration:none;[^"]*">Four<\/a>/);
+    expect(emails[1]).toMatch(/background-color:#D6293F;[^"]*"><a href="[^"]*\/events" style="[^"]*">Book Now<\/a>/);
   });
 
   it('none of the old colours is left in a template', () => {

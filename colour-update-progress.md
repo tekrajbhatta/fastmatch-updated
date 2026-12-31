@@ -2,7 +2,7 @@
 
 Red main buttons and the new logo, on every page and for every role. The rules are in `CLAUDE.md` under "Redesign", "Colours". Work on the branch `red-accent`, one commit per batch, never pushed.
 
-**Now:** batches 1 to 6 are done: the site itself is finished. Next is batch 7, the emails.
+**Now:** all seven batches are done. Next, the user puts the branch live. No database change, script or setting is needed for it.
 
 ## Batches
 
@@ -13,7 +13,7 @@ Red main buttons and the new logo, on every page and for every role. The rules a
 - [x] **4. Admin pages,** for Gil and for franchisees. Red hearts at "Total matches" (Members), "Date match" (one member), "Matches and choices" (Manage Event), "Date" (Matches and choices) and "Match rate" (Reports). The buttons, errors and shadows were done in batch 1.
 - [x] **5. The Ad Maker's pictures.** Both templates: a red "Book now", flat backgrounds, tickets and offer strips, grey shadows on the light one. The headline's second line is red on the light one, and stays lime on the dark one. The two template buttons show their new colours.
 - [x] **6. Clean-up.** The searches in part 8 of the kit's `docs/colour-update.md`, every page once more, also in Safari's engine, and the final list: "Decisions", "What colours alone can't do", "Pages that weren't on the user's list" and "After going live" below.
-- [ ] **7. The emails** (the user's answer 2): the new logo and a red main button.
+- [x] **7. The emails** (the user's answer 2). The main button of every email and blast is red, and the logo picture is the new one. Nothing else changed: the "Date matches" box in the results email is still lilac.
 
 ## The user's answers (31 December 2026)
 
@@ -77,6 +77,7 @@ Affiliates have no login and no pages of their own.
 ## After going live (the user)
 
 - Stripe, Settings, Branding: the button colour, #D6293F.
+- Emails already in people's inboxes get the new logo by themselves, within about 4 hours. Their button stays violet: a sent email can't be changed.
 - Social Ads: open each saved ad and press Save, or its small picture keeps the old colours and logo. Pictures already posted don't change.
 - The files in `fastmatch-redesign/logo-final/for-other-sites` have the logo of 30 December. New ones are needed before the logo goes to Stripe, Google, Facebook and the rest.
 
@@ -85,7 +86,7 @@ Affiliates have no login and no pages of their own.
 | Piece | Where |
 |---|---|
 | `cta`, `match`, `blush`, and rust in `error` | `SITE_PALETTE` in `src/lib/brand.ts` |
-| The emails' own colours | `EMAIL_PALETTE`, same file |
+| The emails' own colours, with their red button (`cta`) | `EMAIL_PALETTE`, same file. The button is `emailButton` in `src/lib/emails/layout.ts` |
 | Shadows `ticket` (plum tickets), `step` (the homepage's three steps) and `bar` (the bar at the bottom of the screen) | `tailwind.config.ts` |
 | The circle behind an icon: lime, or lilac for a pale one; red or blush for the heart | `circleClass(icon)` and `paleCircleClass(icon)` in `src/components/Icon.tsx` |
 | A date match's label in the admin | `tone="blush"` on `Badge` in `src/components/ui.tsx` |
@@ -100,6 +101,10 @@ Affiliates have no login and no pages of their own.
 - The year in the footer is written by the server, on Sydney's clock, and again in the browser. For a few hours at New Year a visitor in Perth gets another year there, and React draws the page once more (error 418). Harmless, and not a colour: left as it is.
 
 ## Log
+
+**Batch 7, 31 December 2026.** The emails. `emailButton` is red (#D6293F, white words), from a colour of the emails' own. `public/brand/fastmatch-logo-email.png` has the new logo, drawn from the site's own file at the same size, with the same 16 px of white around it and the same file name.
+
+All 34 emails the site can send, blasts and the alerts to Gil included, were made with made-up people from the live code and the new code. The button's colour is the only difference in them, letter for letter; 15 have no button, so only their logo changed. The same links, pictures, unsubscribe links and subjects. Nothing moved, at computer and phone width, and they look right in Safari's engine (Apple Mail) and in a mail app that darkens everything. The blast previews in the admin show the new look. None of the 25 saved blasts has HTML or a banner of its own, so all of them follow. Nothing was sent. All 910 unit tests, types, lint and the build pass. Pictures: `fastmatch-redesign/screenshots/batch-red-7/index.html`.
 
 **Batch 6, 31 December 2026.** The clean-up. Two colours that nothing used any more are out of the list: the old lime button's, under the mouse and pressed. All else the searches find is meant to stay: violet where violet stays, and plum at half strength only in the Ad Maker's pictures, as in the design. No old error red, pink, glow or purple shadow is left on the site, and every picture and logo file is in use.
 

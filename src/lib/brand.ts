@@ -56,6 +56,7 @@ export const SITE_PALETTE = {
  */
 export const EMAIL_PALETTE = {
   plum: "#3E0A63",
+  cta: "#D6293F", // the main button, with white text
   violet: { DEFAULT: "#5B1A99" },
   lime: { DEFAULT: "#C2EB4B", tint: "#EFF8D6" },
   lilac: { DEFAULT: "#EFE6FA" },
