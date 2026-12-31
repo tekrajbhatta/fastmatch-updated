@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { GROUP_DISCOUNT_PER_FRIEND, MAX_FRIENDS_PER_GENDER } from '@/lib/bookingPrice';
@@ -42,5 +42,15 @@ describe('the content pages', () => {
     for (const file of ['app/how-speed-dating-works/page.tsx', 'app/speed-dating-over-40s-sydney/page.tsx', 'app/about/page.tsx', 'components/site/answers.tsx']) {
       expect(source(file), file).not.toMatch(/up to 12|original|pioneer|since 1999|Fast Date|Fast Match/i);
     }
+  });
+
+  it('have a video with all its files, and its voice says none of that either', () => {
+    const name = /<Video name="([^"]+)"/.exec(source('app/how-speed-dating-works/page.tsx'))?.[1];
+    const file = (end: string) => path.resolve(__dirname, `../../../public/video/${name}${end}`);
+    for (const end of ['-1080p.mp4', '-720p.mp4', '.jpg', '.vtt']) expect(existsSync(file(end)), `${name}${end}`).toBe(true);
+    // The captions are what the voice says. Only their words: a sentence can go on in the next caption.
+    const voice = readFileSync(file('.vtt'), 'utf8').replace(/^(WEBVTT|\d+|.* --> .*)$/gm, '').replace(/\s+/g, ' ');
+    expect(voice).toContain('FastMatch speed dating, that’s where. Chat, laugh, drink');
+    expect(voice).not.toMatch(/up to (12|twelve)|(6|six) minutes|original|pioneer|since 1999/i);
   });
 });

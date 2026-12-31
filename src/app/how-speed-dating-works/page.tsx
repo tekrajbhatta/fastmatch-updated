@@ -7,6 +7,7 @@ import { ButtonLink, linkClass } from '@/components/site/button';
 import { Container, Eyebrow, PageHero, SectionTitle } from '@/components/site/layout';
 import Questions from '@/components/site/Questions';
 import { Ul } from '@/components/site/text';
+import Video from '@/components/site/Video';
 import { seoMetadata } from '@/lib/seoMetadata';
 
 // What a first-timer wants to know before paying. Everything here matches how
@@ -89,6 +90,9 @@ const STEPS: { icon: IconName; title: ReactNode; body: ReactNode }[] = [
   },
 ];
 
+// What the content PDF (item 19) calls it.
+const VIDEO_TITLE = 'How FastMatch speed dating works';
+
 const A = ANSWERS;
 const QUESTIONS = [
   { title: 'Coming along', items: [A.alone, A.nervous, A.wear, A.prepare, A.friends] },
@@ -123,6 +127,14 @@ export default function HowSpeedDatingWorksPage() {
               </li>
             ))}
           </ol>
+          <section aria-labelledby="video-title" className="flex w-full flex-col overflow-hidden rounded-panel shadow-ticket lg:flex-row">
+            <div className="flex min-w-0 flex-col gap-2.5 bg-plum p-[clamp(24px,3vw,40px)] lg:flex-[1_1_0] lg:justify-center">
+              <p className="font-bold leading-[1.3] text-lime">Watch the video</p>
+              <h2 id="video-title" className="text-balance text-panel text-white">{VIDEO_TITLE}</h2>
+              <p className="text-[17px] leading-[1.65] text-on-plum">1 minute 17 seconds, with captions.</p>
+            </div>
+            <Video name="how-it-works" title={VIDEO_TITLE} className="min-w-0 lg:flex-[1.7_1_0]" />
+          </section>
           <ButtonLink href="/events" size="section">See all events<Icon name="arrow-right" strokeWidth={2.2} /></ButtonLink>
         </Container>
       </section>

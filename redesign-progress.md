@@ -1,8 +1,8 @@
 # Redesign progress
 
-The rules are in `CLAUDE.md`, under "Redesign". Work on the branch `redesign`, one commit per batch, never pushed. The last section says how to run the tests.
+The rules are in `CLAUDE.md`, under "Redesign". It was made on the branch `redesign`, one commit per batch. The last section says how to run the tests.
 
-**Now:** everything is done and checked (batches 1 to 27), and live since 30 December 2026. The colours change after that: see `colour-update-progress.md`. On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
+**Now:** everything is done and checked (batches 1 to 27), and live since 30 December 2026. The colours changed after that, live since 31 December 2026: see `colour-update-progress.md`. Then How speed dating works got a video: see the log. On hold: the Valentine's page (157 to 166, 220) and its links, until the user decides.
 
 ## Batches
 
@@ -58,7 +58,7 @@ Changes the user asked for before going live (30 December)
 6. Leave out anything that waits for Gil, and list it after the batch.
 7. New pages such as "How speed dating works" are fine, new events never. Whether they go on the Meta Pixel's list (`PIXEL_PAGES` in `src/lib/metaPixel.ts`) is ours to decide in batch 7b: read that file first.
 8. **Payments: don't test them** (the user, 29 December). They work on the live site, and the redesign doesn't touch the payment logic. In batch 11 change only looks and text around it. If something there can't be done without touching the logic, leave it out and list it. Gil makes a real payment after the deploy. (The Stripe test keys the user added to the local `.env` that day do work, should they ever be needed. Never print a key. That test account sends its messages to the live site.)
-9. The explainer video stays out for now. The user will say if it should come back.
+9. The explainer video stays off the homepage. On 31 December the user asked for the new one on How speed dating works: see the log.
 10. The homepage's guest quotes: replaced on 28 December with the real couples' letters.
 11. Our own wording on the homepage is fine: the three step titles, "Built on trust" and the two number tiles.
 12. Going back before a page has loaded: fix it the best way. Done in batch 3 with `StalePageGuard.tsx`, see "Shared pieces".
@@ -172,7 +172,7 @@ What the code does about refunds, for the wording:
 - Member Feedback has the same page numbers as Members, in place of "Page 1 of 3".
 - Reports: the figures and the lilac strip of Members, then the table. On a phone a table scrolls sideways and its first column stays. Both charts are violet: lime can't be seen well on white. The months under them are short ("Sep 2026").
 - On Reports, red is only for a loss. Commissions and expenses have their minus sign, in ink.
-- YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast.
+- YouTube is out of the Privacy Policy, as the new homepage has no video (the user, 29 December). If the video comes back, so do those words: "YouTube (the video on our home page, which YouTube provides under its own privacy policy)", after Cellcast. (The video on How speed dating works, 31 December, is on our own server, so they stay out.)
 
 Wording for events (PDF 66, 76, 77, 80, 81):
 
@@ -231,7 +231,7 @@ Also left out:
 - PDF 223 to 225: the words of the emails and SMS, which this job doesn't touch.
 - PDF 100 and 101: these messages are inside the booking logic.
 - Group sizes such as "up to 12 people" (6, 84, 126, 141, 164). The site keeps maximums private, and one event has 15 places. The homepage leaves the number out. Do the same in batches 4 and 7b.
-- PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video (answer 2). 32, 33 and 36: the age buttons do that job.
+- PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video on the homepage (answer 2): its title is over the one on How speed dating works. 32, 33 and 36: the age buttons do that job.
 - PDF 141, "How many people will I meet?": without a number there's no answer to give, so the question is left out.
 - PDF 200 and 201, venues and franchises on Contact (Gil's answer).
 - The Ad Maker's four sample photos in the design. The page keeps its own four: the saved ads point at them, and `docs/ad-maker.md` says to keep the photo choice as it is. More photos would need a change in what an ad may save (`img` in `src/lib/socialAd.ts`). "Upload your own" takes any photo.
@@ -277,11 +277,11 @@ The steps in order. The user pushes, deploys and runs the scripts. Nothing here 
 10. **Search Console:** send `sitemap.xml` again. It has three new pages.
 11. New Valentine's events: leave their three SEO boxes empty, and write a description of their own.
 
-12. **The new logo on other sites**, once the site is live. The files are in `fastmatch-redesign/logo-final/for-other-sites`: `fastmatch-profile-picture-1080.png` (square, made from the kit's icon, with room for a round crop) and `fastmatch-logo-on-white.png` (wide).
+12. **The new logo on other sites**, once the site is live. The files are in `fastmatch-redesign/logo-final/for-other-sites`, with the logo of 31 December ("match" in lime): `fastmatch-profile-picture-1080.png` (square, the letters fm on white, with room for a round crop), `fastmatch-logo-for-stripe.png` (wide, see-through, without the tagline) and `fastmatch-logo-on-white.png` (wide). The README there has the steps too.
 
     | Where | What to do |
     |---|---|
-    | Stripe | Settings > Business > Branding. Icon: the square picture. Logo: the wide one. Brand colour #5B1A99, accent colour #F7F3FB. Look at its preview, then save. It shows on the payment page, receipts and invoices. |
+    | Stripe | Settings > Business > Branding. Icon: the square picture. Logo: `fastmatch-logo-for-stripe.png`. Brand colour #5B1A99, accent colour #F7F3FB. Then its Checkout page: button colour #D6293F, background colour #F7F3FB. Look at the preview, then save. It shows on the payment page, receipts and invoices. |
     | Google Search | It takes the favicon from the homepage by itself. To hurry it: Search Console, inspect `https://fastmatch.com.au/`, Request indexing. It can take days or weeks. |
     | Google Business Profile, if Gil has one | Photos, Change logo: the square picture. (Google wants 10 KB or more, so not the kit's 512 px icon.) A new cover photo too, if the old one has the old logo. |
     | Gil's email account | Its profile picture, and the logo in his signature. |
@@ -487,6 +487,8 @@ From batch 17:
 
 From batch 19: `openAfresh` in `src/lib/openAfresh.ts`, for the next page after a save in the admin.
 
+From the video, 31 December 2026: `src/components/site/Video.tsx` shows one of our own videos. It needs four files in `public/video`: `<name>-1080p.mp4`, `<name>-720p.mp4` for phones, `<name>.jpg` and `<name>.vtt`.
+
 From batch 18:
 
 | Piece | Where |
@@ -521,6 +523,15 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through. `phone.cjs` measures every page for use with a finger.
 
 ## Log
+
+**The video on How speed dating works, 31 December 2026.** The user asked for the new animated video there. It's in a plum block under the five steps, where the design kit has it, because Gil's opening line leads straight into them. Branch `how-it-works-video`, for the user to check and put live. Its title is PDF 19. Our own words: "Watch the video", "1 minute 17 seconds, with captions." and, for screen readers, "Play the video: How FastMatch speed dating works". Nothing else on the page changed, compared with the live version by script at four widths, nor on the other visitor pages.
+
+- The files add 15 MB to the project. Only the picture (70 KB) loads with the page. The rest waits until someone presses play: 5 MB on a phone, 10 MB on a computer.
+- `Video.tsx` has a violet play button of its own, as Chrome on a computer shows only a thin bar. Before the page's code runs, or without it, the browser's own controls are there.
+- Two things that aren't obvious in it. Pressing play sets the video's address in the code: with `<source>` alone Chrome never says that nothing could be loaded. And the picture is behind the video as well, because Safari's engine takes the poster off as soon as play is pressed, which left an empty panel on a slow line.
+- Without a connection it says so, and the button is back. When the line drops on the way, Chrome tries for half a minute first; then a press goes on from the same second.
+- A unit test looks for the four files, and for words the captions may not have.
+- Checked with `pages-use.cjs V` in Chrome, and in Safari's engine with the video in another format, as that engine can't play MP4 on this computer. **Not tested: a real iPhone.** The user also still has to listen to the place where a sentence was cut from the voice, 0:47 to 0:51.
 
 **After the launch, 31 December 2026: the new logo colours, and Gil's text for How speed dating works.** The files of `fastmatch-redesign/logo-final/fastmatch-logo-kit-new` are over the ones of 30 December, with the same names and sizes: "match" is lime on white, and the favicon has no violet tile any more. The emails kept the logo of 30 December in `fastmatch-logo-email.png` until batch 7 of the colour update. Gil's words are on the page as he wrote them, with the spelling and punctuation put right and one correction: his "Matches will be sent out by midnight" says "after midnight", as the results go out after midnight and his own step 5 says so. His text says a host opens every event.
 

@@ -1,8 +1,8 @@
 # Colour update progress
 
-Red main buttons and the new logo, on every page and for every role. The rules are in `CLAUDE.md` under "Redesign", "Colours". Work on the branch `red-accent`, one commit per batch, never pushed.
+Red main buttons and the new logo, on every page and for every role. The rules are in `CLAUDE.md` under "Redesign", "Colours". It was made on the branch `red-accent`, one commit per batch.
 
-**Now:** all seven batches are done. Next, the user puts the branch live. No database change, script or setting is needed for it.
+**Now:** all seven batches are live since 31 December 2026 (`4344124`). What's left for the user is under "After going live".
 
 ## Batches
 
@@ -28,7 +28,7 @@ Red main buttons and the new logo, on every page and for every role. The rules a
 | Look | Which |
 |---|---|
 | **Red** (`primary`, the default) | The main action of every page, form, card, tab and pop-up. On plum (`onDark`): Find your night, Check in, Choose your matches |
-| **Violet** (`helper`) | Sign Up in the header (its own classes), Apply filters, Reset filters, Generate report, Send test email, Send test SMS, Open, Use for this event, Bookings on the dashboard, Make an ad, Check in on the bookings list |
+| **Violet** (`helper`) | Sign Up in the header (its own classes), Apply filters, Reset filters, Generate report, Send test email, Send test SMS, Open, Use for this event, Bookings on the dashboard, Make an ad, Check in on the bookings list, and the play button on a video (its own classes, in `Video.tsx`) |
 | **Outlined** (`secondary`, `ghost`, `light` on plum) | As before |
 | **Rust outline** (`danger`) | Cancel event, Finish cancelling, Delete event, Delete selected, Delete member, Delete promotion, Delete franchisee, Cancel (a blast that's sending), Remove link, and the answers to questions that open in the page itself: "Yes, cancel and refund", "Yes, delete it", "Yes, delete" and "Yes" (a series) |
 | **Solid rust** (`dangerSolid`) | Only the last button of a pop-up: "Yes, delete", "Yes, delete permanently", "Yes, cancel the send", Stop re-using |
@@ -79,7 +79,7 @@ Affiliates have no login and no pages of their own.
 - Stripe, Settings, Branding: the button colour, #D6293F.
 - Emails already in people's inboxes get the new logo by themselves, within about 4 hours. Their button stays violet: a sent email can't be changed.
 - Social Ads: open each saved ad and press Save, or its small picture keeps the old colours and logo. Pictures already posted don't change.
-- The files in `fastmatch-redesign/logo-final/for-other-sites` have the logo of 30 December. New ones are needed before the logo goes to Stripe, Google, Facebook and the rest.
+- The logo on Stripe, Google, Facebook and the rest: the files in `fastmatch-redesign/logo-final/for-other-sites` have the new one since 31 December, and the README there says which goes where.
 
 ## Shared pieces, new in this update
 
