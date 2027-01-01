@@ -29,7 +29,7 @@ export default function WatchButton() {
   }
   return (
     <a href="#how-it-works" onClick={go} className={`${buttonClass({ variant: 'secondary', size: 'hero' })} !gap-[11px] !pl-4 !pr-[26px] max-md:min-h-[56px] max-md:!gap-2.5 max-md:!pl-[13px] max-md:!pr-[18px]`}>
-      <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full bg-violet text-white md:h-7 md:w-7"><Icon name="play" strokeWidth={0} size={14} className="fill-current" /></span>
+      <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full bg-cta text-white md:h-7 md:w-7"><Icon name="play" strokeWidth={0} size={14} className="fill-current" /></span>
       Watch how it works
     </a>
   );

@@ -74,7 +74,7 @@ export default function Video({ lazy = false, className = '' }: { lazy?: boolean
             className="group absolute inset-0 block h-full w-full outline-none"
           >
             <Image src={`${FILES}.svg`} alt="" width={1360} height={765} priority={!lazy} className="h-full w-full object-cover" />
-            <span className="absolute left-1/2 top-1/2 flex h-[60px] w-[60px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-violet text-white ring-[5px] ring-white/[.78] transition-colors group-hover:bg-violet-hover group-active:bg-violet-press md:h-[84px] md:w-[84px] md:ring-8">
+            <span className="absolute left-1/2 top-1/2 flex h-[60px] w-[60px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cta text-white ring-[5px] ring-white/[.78] transition-colors group-hover:bg-cta-hover group-active:bg-cta-press md:h-[84px] md:w-[84px] md:ring-8">
               {state === 'starting' ? <Spinner className="h-7 w-7 md:h-9 md:w-9" /> : <Icon name="play" strokeWidth={0} className="h-[52%] w-[52%] fill-current" />}
             </span>
             <span className="absolute right-2.5 top-2.5 rounded-full bg-white px-3 py-[7px] text-base font-bold leading-none text-ink md:right-4 md:top-4 md:px-[15px] md:py-2.5">1 min 17 sec</span>
