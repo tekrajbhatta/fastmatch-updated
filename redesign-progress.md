@@ -88,7 +88,7 @@ What the code does about refunds, for the wording:
 - An event's heading is built from its type, city and ages. The name typed in admin shows too when it says more than the ages.
 - "inc one drink" shows only where the event has it.
 - The homepage has the kit's three steps, worded from the PDF's six. Its age buttons show an event when at least half of its ages are in the group, or when it takes everyone in the group. A button with no events doesn't show.
-- The homepage's "next event" is the first that isn't sold out, and that the member hasn't booked and could book.
+- The homepage's "next event" is the first that isn't sold out, and that the member hasn't booked and could book. Since 1 January 2027 the first paid one, under "Coming up": see the log.
 - Lists of events show "Booked in" or "Sold out" in place of the price, with "View event" as the button.
 - The heading over the homepage's events names Sydney only while every listed event is there.
 - The filters on Upcoming Events offer only the months, types and cities that are in the list, and one with a single choice doesn't show. So there's no City filter while every event is in Sydney.
@@ -526,7 +526,7 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 
 **The banner's event, and two photos, 1 January 2027.** The user's two requests. Branch `paid-banner-and-photos`.
 
-- **Homepage banner:** the first paid event the visitor can still book, with its own photo, on the ticket and in the bar at the bottom (`bannerEvent` in `src/lib/eventDisplay.ts`). A free one only when no paid one is left. The events under it still start with the first one. Both still say "Next event", though free ones come before it: the user was asked.
+- **Homepage banner:** the first paid event the visitor can still book, with its own photo, on the ticket and in the bar at the bottom (`bannerEvent` in `src/lib/eventDisplay.ts`). A free one only when no paid one is left. The events under it still start with the first one. Both say "Coming up" in place of "Next event", as free ones can come before it (the user).
 - **Log In and Sign Up** have other photos, both from Gil's uploads. Log In's (`event-pair-red-candle`) is a middle-aged pair in the evening: the one before looked like lunch. Other guests on the sofa behind him were taken out, and its contrast is a little deeper. Sign Up's (`event-pair-laughing-blonde`) is a laughing woman at a speed dating table, with the name tag softened: in the one before, a man bent over right behind the pair. The pages that share them follow (`photos.ts`). `event-pair-laughing` is on no page now.
 - **Every photo on every page was looked at** (`photos.cjs` in the test tools). All are from FastMatch's own events, except the photo of the 9 March event, which looks like a stock photo. It's in admin, so the user or Gil can change it there.
 - Seen on the way, and put right: the letters' font came late, which made the couples' cards 95 px shorter on a phone. So a direct link to `/#how-it-works` landed a little under the header in 2 of 60 first visits. The font loads with the page now.

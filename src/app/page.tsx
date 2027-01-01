@@ -417,7 +417,7 @@ function NextEventTicket({ event }: { event: UpcomingEvent }) {
     <div className="relative mx-3 -mt-11 flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-photo bg-white p-3.5 shadow-float md:absolute md:bottom-4 md:left-4 md:m-0 md:w-[min(468px,calc(100%-32px))]">
       <DateTile weekday={weekday} day={day} month={month} />
       <div className="flex min-w-0 flex-[1_1_136px] flex-col gap-[3px] break-words">
-        <p className="font-bold leading-[1.35] text-violet">Next event · <span className="sr-only">{weekday} {day} {month}, </span>{time}<ZoneNote startsAt={startsAt} city={city} /></p>
+        <p className="font-bold leading-[1.35] text-violet">Coming up · <span className="sr-only">{weekday} {day} {month}, </span>{time}<ZoneNote startsAt={startsAt} city={city} /></p>
         <p className="text-lg font-extrabold leading-[1.2] tracking-[-0.006em] text-ink">{agesText(event)}</p>
         <p className="leading-[1.3] text-ink-soft">{where}&nbsp;· <strong className="font-bold text-ink">{eventPrice(Number(event.cost))}</strong></p>
       </div>
@@ -441,7 +441,7 @@ function NextEventBar({ event }: { event: UpcomingEvent }) {
           <span className="max-md:hidden"> · {time}<ZoneNote startsAt={startsAt} city={city} /></span>
         </span>
         <span className="max-md:hidden">
-          <strong className="font-bold text-ink">Next event: {ages.toLowerCase()}</strong>
+          <strong className="font-bold text-ink">Coming up: {ages.toLowerCase()}</strong>
           <span className="max-[1099px]:hidden"> · {where}</span>
         </span>
       </div>
