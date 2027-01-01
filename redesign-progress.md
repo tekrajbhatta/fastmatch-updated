@@ -524,6 +524,13 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 
 ## Log
 
+**The banner's event, and two photos, 1 January 2027.** The user's two requests. Branch `paid-banner-and-photos`.
+
+- **Homepage banner:** the first paid event the visitor can still book, with its own photo, on the ticket and in the bar at the bottom (`bannerEvent` in `src/lib/eventDisplay.ts`). A free one only when no paid one is left. The events under it still start with the first one. Both still say "Next event", though free ones come before it: the user was asked.
+- **Log In and Sign Up** have other photos, both from Gil's uploads. Log In's (`event-pair-red-candle`) is a middle-aged pair in the evening: the one before looked like lunch. Other guests on the sofa behind him were taken out, and its contrast is a little deeper. Sign Up's (`event-pair-laughing-blonde`) is a laughing woman at a speed dating table, with the name tag softened: in the one before, a man bent over right behind the pair. The pages that share them follow (`photos.ts`). `event-pair-laughing` is on no page now.
+- **Every photo on every page was looked at** (`photos.cjs` in the test tools). All are from FastMatch's own events, except the photo of the 9 March event, which looks like a stock photo. It's in admin, so the user or Gil can change it there.
+- Seen on the way, and put right: the letters' font came late, which made the couples' cards 95 px shorter on a phone. So a direct link to `/#how-it-works` landed a little under the header in 2 of 60 first visits. The font loads with the page now.
+
 **The homepage's sections, 1 January 2027.** The user's design, given as a picture and a list of classes. Branch `homepage-couples-venues`. Nothing else on the homepage changed, nor on any other page.
 
 - **"Couples who met at FastMatch"** comes before "How FastMatch speed dating works". It's on mist now and how it works on white, so the two colours still take turns.

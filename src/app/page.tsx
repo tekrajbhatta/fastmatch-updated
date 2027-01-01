@@ -3,7 +3,7 @@ import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { Instrument_Serif } from 'next/font/google';
 import { getCurrentMember } from '@/lib/auth';
-import { agesShort, agesText, eventDateParts, nextThemedDates, suburbOf } from '@/lib/eventDisplay';
+import { agesShort, agesText, bannerEvent, eventDateParts, nextThemedDates, suburbOf } from '@/lib/eventDisplay';
 import { eventPrice } from '@/lib/price';
 import { organizationJsonLd } from '@/lib/seo';
 import { pageMetadata } from '@/lib/seoMetadata';
@@ -33,11 +33,12 @@ import ZoneNote from '@/components/site/ZoneNote';
 // /admin/seo.
 export const generateMetadata = (): Promise<Metadata> => pageMetadata('home');
 
-// The slanted letters in two headings, and the couples' letters further down
-// (their font can wait). Loaded here, as no other page uses them.
+// The slanted letters in two headings, and the couples' letters. Loaded here,
+// as no other page uses them, and both with the page: when one comes late, the
+// couples' cards get shorter and "How it works" jumps up.
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'italic', display: 'swap' });
 const slanted = `${serif.className} tracking-[-0.01em]`;
-const quoteSerif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'normal', display: 'swap', preload: false });
+const quoteSerif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'normal', display: 'swap' });
 
 type UpcomingEvent = Awaited<ReturnType<typeof upcomingEvents>>[number];
 
@@ -113,9 +114,9 @@ export default async function HomePage() {
     console.error("Couldn't read the venues' pictures for the homepage", err);
     return [];
   });
-  // The one the ticket and the bar at the bottom offer: the first this
+  // The one the ticket and the bar at the bottom offer: the first paid one this
   // visitor could still book. The photo behind the ticket is its own one too.
-  const next = events?.find((e) => !e.bookedByMe && !e.soldOut && !e.fullForYou);
+  const next = bannerEvent(events ?? []);
   const pictured = next ?? events?.[0];
   // They all are today. Once one isn't, the heading leaves the city out.
   const allInSydney = !events?.some((e) => e.city.name !== 'Sydney');

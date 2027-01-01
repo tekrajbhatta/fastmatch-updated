@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /**
- * The photo at the top of the homepage: the next event's own (Gil, 1 January
- * 2027), so it changes by itself as events come and go. `children` is the
+ * The photo at the top of the homepage: the next paid event's own (Gil, 1
+ * January 2027), so it changes by itself as events come and go. `children` is the
  * site's own photo, for when there's no event with one, or it won't load.
  */
 export default function HeroPhoto({ photo, className, children }: { photo: { src: string; alt: string } | null; className: string; children: ReactNode }) {

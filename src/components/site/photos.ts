@@ -3,14 +3,14 @@
  * Every photo on the site is from FastMatch's own events, never a stock photo (Gil, 1 January 2027).
  */
 export const LOGIN_PHOTO = {
-  src: '/photos/event-pair-marble-table.jpg',
-  alt: 'A blonde woman and a man with short grey hair smiling at each other across a marble table',
-  focus: 'object-[55%_30%]',
+  src: '/photos/event-pair-red-candle.jpg',
+  alt: 'A man in a denim shirt and a blonde woman leaning towards each other over drinks and a candle',
+  focus: 'object-[20%_15%]',
 };
 export const JOIN_PHOTO = {
-  src: '/photos/event-pair-laughing.jpg',
-  alt: 'A man and a woman laughing together across a table',
-  focus: 'object-[50%_20%]',
+  src: '/photos/event-pair-laughing-blonde.jpg',
+  alt: 'A blonde woman laughing with a man across a table, with more pairs talking behind them',
+  focus: 'object-[70%_15%]',
 };
 /** Members' pages: Feedback, and Tell A Friend. */
 export const FEEDBACK_PHOTO = {

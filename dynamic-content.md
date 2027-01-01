@@ -27,7 +27,7 @@ Text, pictures and SEO values the new design shows but doesn't own: they come fr
 
 ## Event cards: homepage, Upcoming Events
 
-The next-event ticket and the bar at the bottom of the homepage use the same fields.
+The next-event ticket and the bar at the bottom of the homepage use the same fields. They show the first paid event that can still be booked, and a free one only when there's no other (the user, 1 January 2027).
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
 |---|---|---|---|---|---|

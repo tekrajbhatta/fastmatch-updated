@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { AGE_GROUPS, agesShort, agesText, datesInWords, dayOrdinal, eventDateParts, eventsNearAge, forOver40sInSydney, inAgeGroup, nextThemedDates, ownName, suburbOf } from '@/lib/eventDisplay';
+import { Prisma } from '@prisma/client';
+import { AGE_GROUPS, agesShort, agesText, bannerEvent, datesInWords, dayOrdinal, eventDateParts, eventsNearAge, forOver40sInSydney, inAgeGroup, nextThemedDates, ownName, suburbOf } from '@/lib/eventDisplay';
 
 /** How the redesigned pages write an event (Dec 2026). */
 
@@ -35,6 +36,25 @@ describe('the top bar', () => {
     expect(nextThemedDates(['01', '02', '03', '04', '05'].map((d) => at(d, 'Seniors speed dating')))?.dates).toBe('1, 2, 3 & 4 February');
     // Only the one city's dates: "in Sydney" must stay true.
     expect(nextThemedDates([at('01', 'Seniors speed dating'), at('02', 'Seniors speed dating', 'Perth')])).toEqual({ title: 'Seniors speed dating in Sydney', dates: '1 February' });
+  });
+});
+
+describe('the event in the homepage\'s banner', () => {
+  const event = (id: string, cost: unknown, x: Partial<{ bookedByMe: boolean; soldOut: boolean; fullForYou: boolean }> = {}) => ({ id, cost, bookedByMe: false, soldOut: false, fullForYou: false, ...x });
+
+  it('is the first paid one, also when free ones come before it', () => {
+    expect(bannerEvent([event('a', 0), event('b', '0.00'), event('c', new Prisma.Decimal(0)), event('d', new Prisma.Decimal(49)), event('e', 49)])?.id).toBe('d');
+    expect(bannerEvent([event('a', '49'), event('b', 0)])?.id).toBe('a');
+  });
+
+  it('is one this visitor can still book', () => {
+    expect(bannerEvent([event('a', 49, { soldOut: true }), event('b', 49, { bookedByMe: true }), event('c', 49, { fullForYou: true }), event('d', 0), event('e', 49)])?.id).toBe('e');
+  });
+
+  it('is a free one only when no paid one is left', () => {
+    expect(bannerEvent([event('a', 0, { soldOut: true }), event('b', 0), event('c', 49, { soldOut: true })])?.id).toBe('b');
+    expect(bannerEvent([event('a', 0, { soldOut: true })])).toBeUndefined();
+    expect(bannerEvent([])).toBeUndefined();
   });
 });
 

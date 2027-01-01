@@ -102,6 +102,16 @@ export function nextThemedDates(events: { startsAt: string | Date; theme: { name
 }
 
 /**
+ * The event in the homepage's banner, and in the bar at its bottom: the first
+ * paid one this visitor can still book (the user, 1 January 2027). A free one
+ * only when no paid one is left.
+ */
+export function bannerEvent<E extends { cost: unknown; bookedByMe: boolean; soldOut: boolean; fullForYou: boolean }>(events: E[]): E | undefined {
+  const open = events.filter((e) => !e.bookedByMe && !e.soldOut && !e.fullForYou);
+  return open.find((e) => Number(e.cost) > 0) ?? open[0];
+}
+
+/**
  * "More events near your age", on an event's page: three others that can be
  * booked, the most alike in ages first. For a visitor, those that share some
  * ages with this one; for a member, those they're the right age for.
