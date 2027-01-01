@@ -524,7 +524,9 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 
 ## Log
 
-**Gil's ten changes, 1 January 2027.** Given by the user with seven pictures. Branch `gil-changes-2-jan`.
+**The homepage's title, 1 January 2027.** The user's sizes: "Speed dating in Sydney" 52 px on a desktop and the red line under it 32 px, both smaller on a phone (31.6 and 19.6 px at 390). The title is on one line now at every width from 320 px, measured in both engines. Branch `homepage-title-size`.
+
+**Gil's ten changes, 1 January 2027.** Given by the user with seven pictures. Live the same day.
 
 - **Homepage banner:** the next event's own photo, the same event as on the ticket, or its venue's when it has none (`HeroPhoto.tsx`). When nothing is left to book it's the first event's. Our own photo is only for when no event has one, or it won't load. Under the title, in place of "face to face.": "Real people. Real conversations. Real matches.", on one line at every width.
 - **No stock photos any more.** Six went, from the design kit: Sign Up and the pages around it, both on Over 40s & 50s, Feedback and Event news, Tell A Friend, and the first one under "Built on trust". In their place, real event photos: two from the old site (`p3_greens_omar`, `p2_couple_table`, from Git), one that's on the homepage too (`p6_greens_floral`), and three of Gil's uploads. Only cropped, and the writing on readable name tags is softened, as on 30 December. Nobody has confirmed yet that the people in the photos agreed to be on the site.

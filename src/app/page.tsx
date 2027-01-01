@@ -363,11 +363,10 @@ function Hero({ next, eventPhoto }: { next: UpcomingEvent | undefined; eventPhot
             Established 1999
           </p>
           <div className="flex flex-col gap-2">
-            <h1 id="hero-title" className="text-[clamp(40px,calc(31.2px+2.25vw),60px)] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink">
-              Speed dating <br />in Sydney
-            </h1>
-            {/* The old site's words (Gil, 1 January 2027). On one line, as large as a phone has room for. */}
-            <p className={`${slanted} text-[min(5.5vw,36px)] leading-[1.15] text-match`}>Real&nbsp;people. Real&nbsp;conversations. Real&nbsp;matches.</p>
+            {/* Each on one line at every width: 52px and 32px on a desktop (the user), and never wider than a phone. */}
+            <h1 id="hero-title" className="text-balance text-[min(8.1vw,calc(23.2px+2.25vw),52px)] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink">Speed dating in Sydney</h1>
+            {/* The old site's words (Gil, 1 January 2027). */}
+            <p className={`${slanted} text-[min(5.4vw,calc(14.1px+1.4vw),32px)] leading-[1.15] text-match`}>Real&nbsp;people. Real&nbsp;conversations. Real&nbsp;matches.</p>
           </div>
           <p className="max-w-[30em] text-[19px] leading-[1.6] text-ink-soft max-md:order-2">
             Meet singles in your age group in one evening, five minutes at a time. On your phone, choose who you&apos;d like to see again, and we&apos;ll email your
