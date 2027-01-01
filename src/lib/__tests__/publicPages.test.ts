@@ -44,10 +44,10 @@ describe('the content pages', () => {
     }
   });
 
-  it('have a video with all its files, and its voice says none of that either', () => {
-    const name = /<Video name="([^"]+)"/.exec(source('app/how-speed-dating-works/page.tsx'))?.[1];
-    const file = (end: string) => path.resolve(__dirname, `../../../public/video/${name}${end}`);
-    for (const end of ['-1080p.mp4', '-720p.mp4', '.jpg', '.vtt']) expect(existsSync(file(end)), `${name}${end}`).toBe(true);
+  it('have a video (the homepage too) with all its files, and its voice says none of that either', () => {
+    const files = /FILES = '([^']+)'/.exec(source('components/site/Video.tsx'))?.[1];
+    const file = (end: string) => path.resolve(__dirname, `../../../public${files}${end}`);
+    for (const end of ['-1080p.mp4', '-720p.mp4', '.svg', '.vtt']) expect(existsSync(file(end)), `${files}${end}`).toBe(true);
     // The captions are what the voice says. Only their words: a sentence can go on in the next caption.
     const voice = readFileSync(file('.vtt'), 'utf8').replace(/^(WEBVTT|\d+|.* --> .*)$/gm, '').replace(/\s+/g, ' ');
     expect(voice).toContain('FastMatch speed dating, that’s where. Chat, laugh, drink');

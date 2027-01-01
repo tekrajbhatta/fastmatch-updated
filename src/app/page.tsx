@@ -22,6 +22,8 @@ import NoEvents from '@/components/site/NoEvents';
 import Points from '@/components/site/Points';
 import Questions from '@/components/site/Questions';
 import ScrollToHash from '@/components/site/ScrollToHash';
+import Video from '@/components/site/Video';
+import WatchButton from '@/components/site/WatchButton';
 import ZoneNote from '@/components/site/ZoneNote';
 
 // The public homepage. The events on it are the ones on Upcoming Events; the
@@ -148,13 +150,18 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* The id is where the "How it works" button at the top goes. */}
+      {/* Links to /#how-it-works come here. "Watch how it works" at the top goes to #watch (WatchButton). */}
       <section id="how-it-works" aria-labelledby="how-title" className="bg-mist py-section">
         <Container className="flex flex-col items-center gap-9">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <Eyebrow>How it works</Eyebrow>
-            <h2 id="how-title" className="text-balance text-h2-home text-ink">How FastMatch speed dating works</h2>
-            <p className="max-w-[34em] text-balance text-[17px] leading-[1.6] text-ink-soft">Three steps, from signing up free to getting your matches.</p>
+          <div id="watch" className="flex w-full flex-col items-center gap-9">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <Eyebrow>How it works</Eyebrow>
+              <h2 id="how-title" className="text-balance text-h2-home text-ink">How FastMatch speed dating works</h2>
+              <p className="max-w-[34em] text-balance text-[17px] leading-[1.6] text-ink-soft">Three steps, from signing up free to getting your matches.</p>
+            </div>
+            <div id="watch-video" className="w-full max-w-[900px] rounded-[35px] border border-line bg-white p-1.5 shadow-step md:rounded-[41px] md:p-3">
+              <Video lazy className="rounded-panel" />
+            </div>
           </div>
           <ol className="flex w-full flex-wrap items-stretch justify-center gap-4 md:gap-6">
             {STEPS.map(({ icon, title, body, corner }, i) => (
@@ -359,11 +366,11 @@ function Hero({ next }: { next: UpcomingEvent | undefined }) {
             Meet singles in your age group in one evening, five minutes at a time. On your phone, choose who you&apos;d like to see again, and we&apos;ll email your
             matches after midnight.
           </p>
-          <div className="flex flex-wrap gap-2.5 max-md:order-3 md:gap-3">
+          <div className="flex gap-2.5 max-md:order-3 max-md:flex-col max-md:items-start md:gap-3">
             <ButtonLink href="/events" size="hero" className="max-md:min-h-[56px] max-md:px-5 max-md:text-[17px]">
               Find your night<Icon name="arrow-right" strokeWidth={2.2} />
             </ButtonLink>
-            <ButtonLink href="/#how-it-works" variant="secondary" size="hero" className="max-md:min-h-[56px] max-md:px-[18px]">How it works</ButtonLink>
+            <WatchButton />
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-3 max-md:order-4">
             {['Free to join', 'No subscription', 'No app to download'].map((point) => (

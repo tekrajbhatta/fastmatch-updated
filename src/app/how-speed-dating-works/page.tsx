@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Icon, circleClass, type IconName } from '@/components/Icon';
 import { ANSWERS } from '@/components/site/answers';
 import { ButtonLink, linkClass } from '@/components/site/button';
-import { Container, Eyebrow, PageHero, SectionTitle } from '@/components/site/layout';
+import { Container, Eyebrow, SectionTitle } from '@/components/site/layout';
 import Questions from '@/components/site/Questions';
 import { Ul } from '@/components/site/text';
 import Video from '@/components/site/Video';
@@ -13,7 +14,8 @@ import { seoMetadata } from '@/lib/seoMetadata';
 // What a first-timer wants to know before paying. Everything here matches how
 // the site and the Terms work: change them together. No number of people:
 // an event's maximums are private. The lead and the five steps are Gil's own
-// words ("How speed dating works at Fastmatch.pdf", 31 December 2026).
+// words ("How speed dating works at Fastmatch.pdf", 31 December 2026), except
+// the lead's last sentence, about the video (the user, 1 January 2027).
 export const generateMetadata = (): Metadata => seoMetadata({
   metaTitle: 'How Speed Dating Works: What to Expect | FastMatch',
   metaDescription: 'First time speed dating? See how a FastMatch event in Sydney runs, from check-in to matches, with answers on cost, ages and coming alone.',
@@ -90,9 +92,6 @@ const STEPS: { icon: IconName; title: ReactNode; body: ReactNode }[] = [
   },
 ];
 
-// What the content PDF (item 19) calls it.
-const VIDEO_TITLE = 'How FastMatch speed dating works';
-
 const A = ANSWERS;
 const QUESTIONS = [
   { title: 'Coming along', items: [A.alone, A.nervous, A.wear, A.prepare, A.friends] },
@@ -104,15 +103,21 @@ const QUESTIONS = [
 export default function HowSpeedDatingWorksPage() {
   return (
     <>
-      <PageHero
-        eyebrow="What to expect"
-        title="How speed dating works at FastMatch"
-        lead="You sit down with one person, talk for five minutes, choose if you'd like to meet that person again, then move on to the next person. Here's what happens, step by step:"
-        photo={{
-          src: '/photos/event-pairs-at-tables.jpg',
-          alt: 'A woman and a man laughing across a table over a glass of wine and a beer, with more pairs talking behind them',
-        }}
-      />
+      {/* On a phone one column: words, video, button. Beside each other, the button is under the words. */}
+      <section className="bg-white">
+        <Container className="grid gap-6 py-[clamp(36px,4.4vw,64px)] lg:grid-cols-[1fr_1.38fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-14 lg:gap-y-0">
+          <div className="flex min-w-0 flex-col gap-3.5 lg:row-start-2">
+            <Eyebrow>What to expect</Eyebrow>
+            <h1 className="text-h1 text-balance text-ink">How speed dating works at FastMatch</h1>
+            <p className="max-w-[28em] text-intro text-ink-soft">
+              You sit down with one person, talk for five minutes, choose if you&apos;d like to meet that person again, then move on to the next person.{' '}
+              <br className="max-lg:hidden" />Watch the video, or read it step by step below.
+            </p>
+          </div>
+          <div className="min-w-0 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-center"><Video className="rounded-hero" /></div>
+          <div className="lg:row-start-3 lg:mt-[26px]"><ButtonLink href="/events" size="section">See all events<Icon name="arrow-right" strokeWidth={2.2} /></ButtonLink></div>
+        </Container>
+      </section>
 
       <section aria-label="Step by step" className="bg-mist py-section">
         <Container className="flex flex-col items-start gap-8">
@@ -127,14 +132,6 @@ export default function HowSpeedDatingWorksPage() {
               </li>
             ))}
           </ol>
-          <section aria-labelledby="video-title" className="flex w-full flex-col overflow-hidden rounded-panel shadow-ticket lg:flex-row">
-            <div className="flex min-w-0 flex-col gap-2.5 bg-plum p-[clamp(24px,3vw,40px)] lg:flex-[1_1_0] lg:justify-center">
-              <p className="font-bold leading-[1.3] text-lime">Watch the video</p>
-              <h2 id="video-title" className="text-balance text-panel text-white">{VIDEO_TITLE}</h2>
-              <p className="text-[17px] leading-[1.65] text-on-plum">1 minute 17 seconds, with captions.</p>
-            </div>
-            <Video name="how-it-works" title={VIDEO_TITLE} className="min-w-0 lg:flex-[1.7_1_0]" />
-          </section>
           <ButtonLink href="/events" size="section">See all events<Icon name="arrow-right" strokeWidth={2.2} /></ButtonLink>
         </Container>
       </section>
@@ -144,6 +141,11 @@ export default function HowSpeedDatingWorksPage() {
           <div className="flex min-w-0 flex-col gap-3.5 lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:flex-[1_1_0]">
             <Eyebrow>Before you book</Eyebrow>
             <SectionTitle id="questions-title">Common questions</SectionTitle>
+            <Image
+              src="/photos/event-pairs-at-tables.jpg" width={1400} height={928} sizes="(min-width: 1440px) 395px, (min-width: 1024px) 28vw, 89vw"
+              alt="A woman and a man laughing across a table over a glass of wine and a beer, with more pairs talking behind them"
+              className="mt-3 aspect-[4/3] w-full rounded-panel object-cover"
+            />
           </div>
           <div className="flex min-w-0 flex-col gap-10 lg:flex-[2_1_0]">
             {QUESTIONS.map(({ title, items }) => (

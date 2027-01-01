@@ -46,6 +46,13 @@
     outline-offset: 3px;
     box-shadow: 0 0 0 7px theme('colors.ring');
   }
+  /* The same round a box that cuts off what's in it. (A rule of its own: a
+     browser that doesn't know :has() drops the whole rule it's in.) */
+  .focus-ring-within:has(:focus-visible) {
+    outline: 3px solid theme('colors.violet.DEFAULT');
+    outline-offset: 3px;
+    box-shadow: 0 0 0 7px theme('colors.ring');
+  }
   .focus-ring-on-dark:focus-visible {
     outline: 3px solid theme('colors.lime.DEFAULT');
     outline-offset: 2px;

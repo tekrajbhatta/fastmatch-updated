@@ -58,7 +58,7 @@ Changes the user asked for before going live (30 December)
 6. Leave out anything that waits for Gil, and list it after the batch.
 7. New pages such as "How speed dating works" are fine, new events never. Whether they go on the Meta Pixel's list (`PIXEL_PAGES` in `src/lib/metaPixel.ts`) is ours to decide in batch 7b: read that file first.
 8. **Payments: don't test them** (the user, 29 December). They work on the live site, and the redesign doesn't touch the payment logic. In batch 11 change only looks and text around it. If something there can't be done without touching the logic, leave it out and list it. Gil makes a real payment after the deploy. (The Stripe test keys the user added to the local `.env` that day do work, should they ever be needed. Never print a key. That test account sends its messages to the live site.)
-9. The explainer video stays off the homepage. On 31 December the user asked for the new one on How speed dating works: see the log.
+9. The explainer video stays off the homepage. On 31 December the user asked for the new one on How speed dating works, and on 1 January 2027 for the homepage too: see the log.
 10. The homepage's guest quotes: replaced on 28 December with the real couples' letters.
 11. Our own wording on the homepage is fine: the three step titles, "Built on trust" and the two number tiles.
 12. Going back before a page has loaded: fix it the best way. Done in batch 3 with `StalePageGuard.tsx`, see "Shared pieces".
@@ -231,7 +231,7 @@ Also left out:
 - PDF 223 to 225: the words of the emails and SMS, which this job doesn't touch.
 - PDF 100 and 101: these messages are inside the booking logic.
 - Group sizes such as "up to 12 people" (6, 84, 126, 141, 164). The site keeps maximums private, and one event has 15 places. The homepage leaves the number out. Do the same in batches 4 and 7b.
-- PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video on the homepage (answer 2): its title is over the one on How speed dating works. 32, 33 and 36: the age buttons do that job.
+- PDF 27 to 31 and 43 to 45, two homepage sections (answer 3). 19, the video on the homepage (answer 2), until 1 January 2027: see the log. 32, 33 and 36: the age buttons do that job.
 - PDF 141, "How many people will I meet?": without a number there's no answer to give, so the question is left out.
 - PDF 200 and 201, venues and franchises on Contact (Gil's answer).
 - The Ad Maker's four sample photos in the design. The page keeps its own four: the saved ads point at them, and `docs/ad-maker.md` says to keep the photo choice as it is. More photos would need a change in what an ad may save (`img` in `src/lib/socialAd.ts`). "Upload your own" takes any photo.
@@ -487,7 +487,7 @@ From batch 17:
 
 From batch 19: `openAfresh` in `src/lib/openAfresh.ts`, for the next page after a save in the admin.
 
-From the video, 31 December 2026: `src/components/site/Video.tsx` shows one of our own videos. It needs four files in `public/video`: `<name>-1080p.mp4`, `<name>-720p.mp4` for phones, `<name>.jpg` and `<name>.vtt`.
+From the video, 31 December 2026 and 1 January 2027: `src/components/site/Video.tsx` is our video with its drawn cover, on How speed dating works and the homepage. Its files are in `public/video`: two MP4s, `.svg` (the cover) and `.vtt`. `WatchButton.tsx` is the homepage's "Watch how it works". `focus-ring-within` (`globals.css`) is the focus ring round a box that cuts off what's in it.
 
 From batch 18:
 
@@ -524,6 +524,15 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 
 ## Log
 
+**The video at the top of How speed dating works, and on the homepage, 1 January 2027.** The user's design (`homepage-and-how-it-works-updated`), from which only the listed changes were taken.
+
+- **How speed dating works:** the video in place of the photo, a red "See all events" under the lead, and the photo under "Common questions". The lead ends with "Watch the video, or read it step by step below." in place of Gil's "Here's what happens, step by step:". The plum block of 31 December is gone. The steps and questions are word for word as they were.
+- **Homepage:** "How it works" at the top is "Watch how it works", which scrolls to the video above the three cards and doesn't start it. The heading and the whole video show together where the screen has about 850 px of height, and the whole video on lower ones. `/#how-it-works` and the menu work as before.
+- **The video was drawn again with the very old logo.** Only the logos changed, and the sound is the same. The letters come from the old video's own still frames, each put where it is in the old logo file.
+- **Captions are off** until someone turns them on (the user): they lie over some of the video's words.
+- The cover is the design's drawing, 8 KB, straight away on How speed dating works and lazy on the homepage. The video loads only when it's pressed.
+- Checked with `pages-use.cjs V` on both pages in both browser engines. Real iPhones are still untested.
+
 **The very old logo, red admin buttons, smaller titles, 1 January 2027.** Gil's and the user's requests, three commits on `how-it-works-video`.
 
 - **Logo and favicon:** the ones from before the redesign, in the header, footer, emails, check-in poster, Ad Maker and browser tab. Only soft pictures of that logo exist, so it's the real picture with its rough white edge taken out (`fastmatch-redesign/logo-final/very-old-logo`). On plum and in the dark ads "fast" is white. The "fm" letters above messages and empty lists are gone, with nothing in their place.
@@ -531,7 +540,7 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 - **Later that day,** with the user's yes: Sign Up in the header is red, and every heading has the shared size of its kind (`CLAUDE.md`, "Headings"). "Common questions" on Contact, "Events you are currently booked into", the titles of empty lists, the ages on a booked ticket, Manage Event on phones and the small headings changed.
 - **Titles:** `h1` 34 to 48 px, the homepage's 40 to 60, the admin's 32, section titles 28 to 36 (homepage 30 to 42). Left as they were: the 28 px titles of one-message pages.
 - Every page compared with the live version at 390, 768 and 1440 px: no other word changed. `titles.cjs` in the test tools measures every title: none is cut off, too wide or touching. Pictures: `fastmatch-redesign/screenshots/old-logo-buttons-titles/index.html`.
-- **The logo files for other sites** (step 12 under "Going live") and the video still have the newer logo.
+- **The logo files for other sites** (step 12 under "Going live") still have the newer logo.
 
 **The video on How speed dating works, 31 December 2026.** The user asked for the new animated video there. It's in a plum block under the five steps, where the design kit has it, because Gil's opening line leads straight into them. Branch `how-it-works-video`, for the user to check and put live. Its title is PDF 19. Our own words: "Watch the video", "1 minute 17 seconds, with captions." and, for screen readers, "Play the video: How FastMatch speed dating works". Nothing else on the page changed, compared with the live version by script at four widths, nor on the other visitor pages.
 

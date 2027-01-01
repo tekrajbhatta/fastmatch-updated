@@ -27,10 +27,10 @@ One size for each kind, from `tailwind.config.ts`, never typed by hand (the user
 Paths are from the folder above this one.
 
 - Design kit: `fastmatch-redesign/final-design/fastmatch-handoff-v2/fastmatch-handoff`. Read `docs/colour-update.md` before each batch, and `docs/ad-maker.md` before the Ad Maker. Use it for colours and the logo only: its texts, photos, sections and sample data are older than the site. The first kit, `fastmatch-handoff`, has the old violet buttons.
-- Logo and favicon: **the very old ones**, from the site before the redesign (Gil, 1 January 2027), not the kits'. `public/logo.png` and `public/brand/`; how they were made: `fastmatch-redesign/logo-final/very-old-logo`. No "fm" letters anywhere. The video still has the newer logo.
+- Logo and favicon: **the very old ones**, from the site before the redesign (Gil, 1 January 2027), not the kits'. `public/logo.png` and `public/brand/`; how they were made: `fastmatch-redesign/logo-final/very-old-logo`. No "fm" letters anywhere. That folder also has a clean drawing (SVG) of the logo, which the video uses.
 - Website text: `content-audit/fastmatch-updated-content.pdf`. Its items are numbered.
-- The lead and the five steps on How speed dating works: Gil's own text, `How speed dating works at Fastmatch.pdf` (31 December 2026). It wins over the content PDF there.
-- The video on that page: `new-animated-video`, whose README says how to change it. The site's copies are in `public/video`. It's on our own server, so the Privacy Policy doesn't name YouTube.
+- The lead and the five steps on How speed dating works: Gil's own text, `How speed dating works at Fastmatch.pdf` (31 December 2026). It wins over the content PDF there. Only the lead's last sentence is the user's (1 January 2027).
+- The top of that page, and the video on it and on the homepage: the user's design in `fastmatch-redesign/final-design/homepage-and-how-it-works-updated`, for the look only. The video: `new-animated-video`, whose README says how to change it. The site's copies are in `public/video`. It's on our own server, so the Privacy Policy doesn't name YouTube.
 - SEO: `seo-audit/FastMatch SEO Plan for Gil.pdf`.
 - The old website's pages, and what they do and don't prove: `old-site-content/what-we-can-use.md`. Read it before the About page. Nothing on the site may be a guess.
 
