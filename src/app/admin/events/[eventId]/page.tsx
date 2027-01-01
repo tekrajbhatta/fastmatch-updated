@@ -211,7 +211,7 @@ export default function AdminEventDetailPage() {
           <DateTile {...eventDateParts(event.startsAt, event.city.name)} large />
           <div className="flex min-w-0 flex-col gap-1.5 break-words">
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
-              <h1 className="min-w-0 text-h1-admin text-balance text-ink max-sm:text-[30px]">{event.name}</h1>
+              <h1 className="min-w-0 text-h1-admin text-balance text-ink">{event.name}</h1>
               <VisibilityPill event={event} />
             </div>
             <p className="text-[17px] leading-normal text-ink-soft">

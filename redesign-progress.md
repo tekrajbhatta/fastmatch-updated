@@ -528,7 +528,8 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 
 - **Logo and favicon:** the ones from before the redesign, in the header, footer, emails, check-in poster, Ad Maker and browser tab. Only soft pictures of that logo exist, so it's the real picture with its rough white edge taken out (`fastmatch-redesign/logo-final/very-old-logo`). On plum and in the dark ads "fast" is white. The "fm" letters above messages and empty lists are gone, with nothing in their place.
 - **Buttons:** Send test email, Send test SMS, Apply filters, Generate report, Open, Use for this event, Make an ad, Check in, and Bookings on the dashboard are red, as on the old site.
-- **Titles:** `h1` 34 to 48 px, the homepage's 40 to 60, the admin's 32, section titles 28 to 36 (homepage 30 to 42). Left as they were: the 28 px titles of one-message pages, Manage Event's 30 px on phones, and "Common questions" on Contact (32 to 46).
+- **Later that day,** with the user's yes: Sign Up in the header is red, and every heading has the shared size of its kind (`CLAUDE.md`, "Headings"). "Common questions" on Contact, "Events you are currently booked into", the titles of empty lists, the ages on a booked ticket, Manage Event on phones and the small headings changed.
+- **Titles:** `h1` 34 to 48 px, the homepage's 40 to 60, the admin's 32, section titles 28 to 36 (homepage 30 to 42). Left as they were: the 28 px titles of one-message pages.
 - Every page compared with the live version at 390, 768 and 1440 px: no other word changed. `titles.cjs` in the test tools measures every title: none is cut off, too wide or touching. Pictures: `fastmatch-redesign/screenshots/old-logo-buttons-titles/index.html`.
 - **The logo files for other sites** (step 12 under "Going live") and the video still have the newer logo.
 

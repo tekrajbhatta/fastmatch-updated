@@ -17,12 +17,12 @@ const config: Config = {
         // Plus Jakarta Sans, loaded with next/font in the root layout.
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
-      // The design's type scale. Sizes with vw grow with the screen between
-      // the phone and desktop designs. Nothing on the site is smaller than
+      // The type scale: one size for each kind of heading, so none is typed by
+      // hand (only the homepage's title and its last one have their own).
+      // Sizes with vw grow with the screen between phones and computers. Nothing on the site is smaller than
       // text-base (16px), except the note under a price (14px).
       fontSize: {
         h1: ['clamp(34px, calc(27.9px + 1.57vw), 48px)', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '800' }],
-        'h1-lg': ['clamp(34px, calc(27.9px + 1.57vw), 48px)', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '800' }], // Contact: the same as h1
         h2: ['clamp(28px, calc(24.5px + 0.9vw), 36px)', { lineHeight: '1.06', letterSpacing: '-0.035em', fontWeight: '800' }],
         'h2-home': ['clamp(30px, calc(24.7px + 1.35vw), 42px)', { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '800' }],
         'h1-admin': ['32px', { lineHeight: '1.15', letterSpacing: '-0.03em', fontWeight: '800' }],

@@ -35,7 +35,7 @@ export default function MemberEvents({ name }: { name?: string }) {
       <Hero name={name}>
         {booked.length > 0 && (
           <section aria-labelledby="booked-title" className="flex flex-col gap-4">
-            <h2 id="booked-title" className="text-card text-ink">Events you are currently booked into</h2>
+            <h2 id="booked-title" className="text-h2 text-balance text-ink">Events you are currently booked into</h2>
             {booked.map((e) => <BookedTicket key={e.id} event={e} />)}
           </section>
         )}

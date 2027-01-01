@@ -11,12 +11,16 @@ The site was rebuilt to match a finished design, live since 30 December 2026. Th
 ### Colours
 
 - **Red** (`cta`: #D6293F with white text, hover #B81530, pressed #971227, on plum #DD2C42) is the main action button: one in each form, card, tab or pop-up. Red is also the heart that means a match (`match`): a white heart on a red circle, or a red one on blush (`blush`, #FBECEA). Nothing else is red, except "face to face." in the homepage's title: no text, links, prices or badges.
-- **Violet** (#5B1A99) stays for links, small labels, icons, initials, progress bars, tick boxes and radio buttons, chosen photos and the focus ring. Two solid buttons are violet: Sign Up in the header, and Reset filters on Upcoming Events (`variant="helper"`). The admin's violet ones are red again, as on the old site (the user, 1 January 2027), also where a card then has two, such as Send test email and Send test SMS. The play button on a video is violet too (`Video.tsx`): it isn't the page's main action.
+- **Violet** (#5B1A99) stays for links, small labels, icons, initials, progress bars, tick boxes and radio buttons, chosen photos and the focus ring. The only solid violet button is Reset filters on Upcoming Events (`variant="helper"`). Sign Up in the header and the admin's violet ones are red again, as on the old site (the user, 1 January 2027), also where a card then has two, such as Send test email and Send test SMS. The play button on a video is violet too (`Video.tsx`): it isn't the page's main action.
 - **Outlined:** the second action, every table row's button, and a Cancel that only closes a form.
 - **Rust** (`error`, #A33000): every error, and delete, remove, refund, cancelling an event or a booking. An outline on the page (`danger`), solid only as the last button of a pop-up (`dangerSolid`).
 - **Lime** is for dates, ticks, "confirmed" and icon circles. **Plum** is flat. No glows, gradients or coloured shadows.
 - Pages and pop-ups that aren't in the kit follow the same rules. For a new button, ask the five questions in part 6 of the kit's `docs/colour-update.md`.
 - The emails (`EMAIL_PALETTE`) and the Ad Maker (`ad-maker.html`) have colours of their own.
+
+### Headings
+
+One size for each kind, from `tailwind.config.ts`, never typed by hand (the user, 1 January 2027): page title `text-h1`, section title `text-h2` (`SectionTitle`), title of a form, pop-up or message `text-panel`, step or form part `text-step` (26 px on the steps' cards from 768 px), card `text-card`, small heading in a list or card `text-title`. Admin: `text-h1-admin` and `text-h2-admin`. The homepage has its own title, section titles (`text-h2-home`) and plum band, in the sizes the user gave.
 
 ### Sources
 

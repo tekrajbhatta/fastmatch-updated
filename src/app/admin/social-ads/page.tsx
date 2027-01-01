@@ -196,7 +196,7 @@ function AdCard({ ad, heading: Heading, busy, disabled, error, onOpen, onDuplica
           : <img src={`/api/admin/social-ads/${ad.id}/picture?v=${encodeURIComponent(ad.updatedAt)}`} alt="" loading="lazy" onError={() => setNoPicture(true)} className="block h-full w-full object-cover" />}
       </button>
       <div className="flex flex-1 flex-col px-5 pb-4 pt-5 sm:px-[22px]">
-        <Heading className="break-words text-[20px] font-extrabold leading-[1.25] tracking-[-0.012em] text-ink">{ad.name}</Heading>
+        <Heading className="break-words text-title text-ink">{ad.name}</Heading>
         <ul className="mb-4 mt-2.5 flex flex-col gap-1">
           {ad.event ? <><Fact icon="calendar">#{ad.event.number} · {when}</Fact><Fact icon="pin">{where.join(' · ')}</Fact></> : <Fact icon="tag">General ad</Fact>}
           <Fact icon="check">

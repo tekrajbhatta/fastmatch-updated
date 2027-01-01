@@ -30,7 +30,7 @@ export default function BookedTicket({ event: e }: { event: BookedEvent }) {
         <DateTile weekday={weekday} day={day} month={month} large />
         <div className="flex min-w-0 flex-col gap-[5px] break-words">
           <p className="flex items-center gap-2 font-bold leading-[1.3] text-lime"><Icon name="check" size={16} strokeWidth={2.6} />You&apos;re booked in</p>
-          <h3 className="text-[26px] font-extrabold leading-[1.12] tracking-[-0.025em] text-white md:text-[32px]">{agesText(e)}<span className="sr-only">, {longDate}</span></h3>
+          <h3 className="text-panel text-white">{agesText(e)}<span className="sr-only">, {longDate}</span></h3>
           <p className="leading-normal">
             {e.theme.name}{name && ` · ${name}`}<span className="max-md:hidden"> · </span><br className="md:hidden" />{venueLineWithCity(e.venue, e.city.name)}
           </p>

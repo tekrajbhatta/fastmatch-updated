@@ -118,7 +118,7 @@ export default function SiteChrome({
     `min-h-[44px] items-center whitespace-nowrap rounded-full text-base leading-none transition-colors hover:bg-lilac focus-ring ${
       isCurrent(href) ? 'bg-lilac font-bold text-plum' : 'font-semibold text-ink'
     }`;
-  const signUp = 'items-center whitespace-nowrap rounded-full bg-violet text-base font-bold leading-none text-white transition-colors hover:bg-violet-hover active:bg-violet-press focus-ring';
+  const signUp = 'items-center whitespace-nowrap rounded-full bg-cta text-base font-bold leading-none text-white transition-colors hover:bg-cta-hover active:bg-cta-press focus-ring';
   // The violet disc of the My Account button: a member's initials, or a
   // person for staff.
   const accountMark = (size: string, iconSize: number) => (

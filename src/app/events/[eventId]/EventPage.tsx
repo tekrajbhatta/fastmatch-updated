@@ -401,7 +401,7 @@ export default function EventPage({ eventId, path, preview, evenPlaces = false, 
               // The Book buttons in the events tables lead here (the user,
               // 7 Oct): said kindly, with the way to the events that suit.
               <div role="status" className="flex flex-col gap-1.5 rounded-tile bg-lilac px-5 py-4 text-center text-ink-soft">
-                <p className="text-[19px] font-extrabold text-ink">Not your age group</p>
+                <p className="text-title text-ink">Not your age group</p>
                 <p className="leading-normal">This event is for ages {event.ageMin} to {event.ageMax}. Here are the events for your age group.</p>
                 <Link href="/events" className={`${linkClass} tap-room mt-1 leading-normal`}>See events for your age group</Link>
               </div>

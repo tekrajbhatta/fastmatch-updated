@@ -694,7 +694,7 @@ function ViewBlastInner() {
           )}
           {campaign.sendSms && (
             <div className="mt-4">
-              <h3 className="mb-2 font-bold text-ink">Text message</h3>
+              <h3 className="mb-2 text-title text-ink">Text message</h3>
               <TextMessage body={campaign.smsBody ?? ''} />
             </div>
           )}

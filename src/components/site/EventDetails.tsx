@@ -167,7 +167,7 @@ function Venue({ venue, city }: { venue: ShownEvent['venue']; city: string }) {
         <span aria-hidden="true" className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name="store" size={26} /></span>
       )}
       <div className="flex min-w-0 flex-col gap-[3px] break-words">
-        <h3 className="text-[19px] font-extrabold leading-tight tracking-[-0.006em] text-ink">{venue.name}</h3>
+        <h3 className="text-title text-ink">{venue.name}</h3>
         {where && <p className="leading-[1.45] text-ink-soft">{where}</p>}
       </div>
     </div>
@@ -195,7 +195,7 @@ function WhatToExpect({ evenPlaces }: { evenPlaces: boolean }) {
           <li key={title} className="flex items-start gap-4 border-t border-line py-[18px]">
             <span aria-hidden="true" className={`flex h-11 w-11 flex-none items-center justify-center rounded-full ${circleClass(icon)}`}><Icon name={icon} size={24} /></span>
             <div className="flex min-w-0 flex-col gap-1">
-              <h3 className="text-[19px] font-extrabold leading-tight tracking-[-0.006em] text-ink">{title}</h3>
+              <h3 className="text-title text-ink">{title}</h3>
               <p className="leading-[1.55] text-ink-soft">{body}{evenPlaces && ifEven}</p>
             </div>
           </li>

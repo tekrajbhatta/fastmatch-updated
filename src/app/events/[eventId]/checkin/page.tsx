@@ -353,7 +353,7 @@ export default function CheckinPage() {
           <div className="-mb-2.5 -mt-2 flex flex-wrap items-center gap-x-1">
             {/* "5 women checked in." on an "Opposite gender only" night: the
                 list shows only the people this member can rate. */}
-            <h2 className="font-bold leading-[1.3] tracking-[-0.01em] text-ink md:text-title">
+            <h2 className="text-title text-ink">
               {night?.event.ratingAudience === 'OPPOSITE_GENDER'
                 ? rosterCountLabel('OPPOSITE_GENDER', night.myGender, others.length)
                 : rosterCountLabel('EVERYONE', night?.myGender, roster.length)}

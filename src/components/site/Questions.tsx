@@ -19,7 +19,7 @@ export default function Questions({ name, items, heading: Heading = 'h3' }: {
       {items.map(({ question, answer, id }) => (
         <details key={question} id={id} name={name} className="group rounded-photo border border-line bg-white px-[22px]">
           <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 rounded-md py-3.5 text-ink transition-colors hover:text-violet focus-ring [&::-webkit-details-marker]:hidden">
-            <Heading className="text-[19px] font-extrabold leading-[1.3] tracking-[-0.006em]">{question}</Heading>
+            <Heading className="text-title">{question}</Heading>
             {/* Plus, or minus when it's open: drawn, as a typed + sits a little low in its circle. */}
             <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-lilac text-plum">
               <Icon name="plus" size={18} strokeWidth={3.6} className="group-open:hidden" />

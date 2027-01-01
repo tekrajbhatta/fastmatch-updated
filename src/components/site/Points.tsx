@@ -8,7 +8,7 @@ export default function Points({ items }: { items: { icon: IconName; title: stri
         <li key={title} className="flex items-start gap-4 border-t border-line py-4">
           <span className={`flex h-11 w-11 flex-none items-center justify-center rounded-full ${circleClass(icon)}`}><Icon name={icon} size={26} /></span>
           <div className="flex min-w-0 flex-col gap-1">
-            <h3 className="text-[19px] font-extrabold leading-[1.25] tracking-[-0.006em] text-ink">{title}</h3>
+            <h3 className="text-title text-ink">{title}</h3>
             <p className="leading-[1.55] text-ink-soft">{body}</p>
           </div>
         </li>

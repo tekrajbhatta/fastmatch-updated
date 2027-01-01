@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/Icon';
-import { Container, Eyebrow, FormCard, FormTitle, SentCard, SplitLayout } from '@/components/site/layout';
+import { Container, Eyebrow, FormCard, FormTitle, SectionTitle, SentCard, SplitLayout } from '@/components/site/layout';
 import { ANSWERS } from '@/components/site/answers';
 import { Field, TextInput, TextArea, FormError } from '@/components/site/form';
 import { Button, linkClass } from '@/components/site/button';
@@ -62,7 +62,6 @@ export default function ContactPage() {
       <SplitLayout
         eyebrow="We're here to help"
         title="Contact FastMatch"
-        largeTitle
         lead={<>Questions about an event, your booking or your matches? Send us a message, or email {EMAIL}, and we&apos;ll get back to you.</>}
         intro={(
           <nav aria-labelledby="quick-answers" className="mt-1 flex flex-col gap-3">
@@ -125,7 +124,7 @@ export default function ContactPage() {
         <Container className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-8">
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 max-md:basis-full">
             <Eyebrow>Before you write</Eyebrow>
-            <h2 id="questions-title" className="text-balance text-[clamp(32px,3.4vw,46px)] font-extrabold leading-[1.04] tracking-[-0.035em] text-ink">Common questions</h2>
+            <SectionTitle id="questions-title">Common questions</SectionTitle>
             <p className="leading-[1.55] text-ink-soft">Can&apos;t see yours? Send us a message and we&apos;ll get back to you.</p>
           </div>
           <div className="min-w-0 flex-[2_1_560px] max-md:basis-full"><Questions name="contact-questions" items={QUESTIONS} /></div>

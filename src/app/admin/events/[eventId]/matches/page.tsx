@@ -102,7 +102,7 @@ export default function EventMatchesPage() {
           <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
             {(['DATE', 'FRIEND'] as const).map((k) => (
               <div key={k}>
-                <h3 className="mb-2 flex items-center gap-2.5 font-bold text-ink"><Mark kind={k} />{KIND[k].label} matches ({pairs[k].length})</h3>
+                <h3 className="mb-2 flex items-center gap-2.5 text-title text-ink"><Mark kind={k} />{KIND[k].label} matches ({pairs[k].length})</h3>
                 {pairs[k].length === 0 ? <p className="text-ink-soft">None</p> : (
                   <ul className="space-y-1 break-words leading-[1.45] text-ink">
                     {pairs[k].map(([a, b]) => <li key={`${a.id}-${b.id}`}>{who(a)} &amp; {who(b)}</li>)}

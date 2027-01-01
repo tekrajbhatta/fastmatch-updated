@@ -195,7 +195,7 @@ function Email({ address }: { address: string }) {
 function MatchList({ title, icon, mark, tint, people }: { title: string; icon: IconName; mark: string; tint: string; people: Person[] }) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <h3 className="flex items-center gap-2.5 text-[17px] font-bold leading-[1.3] text-ink">
+      <h3 className="flex items-center gap-2.5 text-title text-ink">
         <span aria-hidden="true" className={`flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full ${mark}`}><Icon name={icon} size={18} /></span>
         {title}
       </h3>

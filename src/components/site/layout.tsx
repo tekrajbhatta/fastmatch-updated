@@ -91,7 +91,7 @@ export function PageHero({
  * room left under the title; it isn't shown (or loaded) once they stack.
  */
 export function SplitLayout({
-  title, lead, intro, children, stickyIntro = false, fillIntro = false, back, eyebrow, photo, largeTitle = false,
+  title, lead, intro, children, stickyIntro = false, fillIntro = false, back, eyebrow, photo,
 }: {
   /** "← Back to …" above the title. */
   back?: BackTo;
@@ -109,8 +109,6 @@ export function SplitLayout({
   eyebrow?: ReactNode;
   /** `children` lie over its lower edge. `focus` is an object-position class. `low`: it may be lower, where there's more above it. */
   photo?: { src: string; alt: string; focus?: string; low?: boolean; children?: ReactNode };
-  /** The title in the larger size (Contact). */
-  largeTitle?: boolean;
 }) {
   return (
     <div className="flex-1 bg-mist">
@@ -119,7 +117,7 @@ export function SplitLayout({
           <div className={`flex flex-col gap-5 ${photo || fillIntro ? 'flex-1' : ''} ${stickyIntro ? 'sticky top-[calc(var(--header-h)+40px)]' : ''}`}>
             {back && <BackLink {...back} />}
             {eyebrow && <Eyebrow className="break-words">{eyebrow}</Eyebrow>}
-            <h1 className={`${largeTitle ? 'text-h1-lg' : 'text-h1'} text-balance break-words text-ink`}>{title}</h1>
+            <h1 className="text-h1 text-balance break-words text-ink">{title}</h1>
             {lead && <p className="max-w-[28em] text-intro text-ink-soft">{lead}</p>}
             {intro}
             {photo && (
@@ -221,7 +219,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 export function NothingHere({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-4 rounded-card border-[1.5px] border-dashed border-field bg-white px-6 py-14 text-center">
-      <p className="text-balance text-[30px] font-extrabold leading-[1.1] tracking-[-0.012em] text-ink">{title}</p>
+      <p className="text-panel text-balance text-ink">{title}</p>
       {children && <p className="max-w-[34em] text-balance text-base leading-normal text-ink-soft">{children}</p>}
       {action}
     </div>

@@ -127,7 +127,7 @@ export default async function AdminDashboard() {
                   <Link href={l.href} className="hover-card flex items-start gap-4 rounded-admin border border-line bg-white p-5 shadow-flat focus-ring sm:min-h-[126px]">
                     <span aria-hidden="true" className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-lilac text-violet"><Icon name={l.icon} size={24} strokeWidth={1.9} /></span>
                     <span className="flex min-w-0 flex-col gap-1">
-                      <span className="text-[19px] font-extrabold leading-[1.3] tracking-[-0.006em] text-ink">{l.title}</span>
+                      <span className="text-title text-ink">{l.title}</span>
                       <span className="leading-[1.45] text-ink-soft">{l.desc}</span>
                     </span>
                   </Link>
