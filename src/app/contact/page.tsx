@@ -123,7 +123,7 @@ export default function ContactPage() {
       <section aria-labelledby="questions-title" className="bg-white py-[clamp(64px,7vw,104px)]">
         <Container className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-8">
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 max-md:basis-full">
-            <Eyebrow>Before you write</Eyebrow>
+            <Eyebrow>Before you send us an enquiry</Eyebrow>
             <SectionTitle id="questions-title">Common questions</SectionTitle>
             <p className="leading-[1.55] text-ink-soft">Can&apos;t see yours? Send us a message and we&apos;ll get back to you.</p>
           </div>

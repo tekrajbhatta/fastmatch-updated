@@ -13,7 +13,7 @@ import { linkClass } from '@/components/site/button';
 export const ANSWERS = {
   alone: {
     question: 'Can I come on my own?',
-    answer: "Yes. You don't need to bring anyone, and you won't have to work the room: each round seats you with the next person.",
+    answer: 'Most people come on their own because that gives them a chance to mingle with everyone after the event. However, feel free to bring a friend if that makes you more comfortable, and you can both participate in the event and then meet everyone afterwards.',
   },
   nervous: {
     question: "I'm nervous. Is that normal?",

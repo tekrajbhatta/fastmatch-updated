@@ -177,7 +177,7 @@ function Venue({ venue, city }: { venue: ShownEvent['venue']; city: string }) {
 const EXPECT: { icon: IconName; title: string; body: ReactNode; ifEven?: string }[] = [
   { icon: 'qr-code', title: 'Arriving', body: "Come at least 10 minutes before the start. Scan the QR code at the venue to check in, and you'll see your number for the event. Check-in opens an hour before." },
   { icon: 'timer', title: 'Your conversations', body: "You'll meet people one at a time, for five minutes each.", ifEven: " There's the same number of places for women and men." },
-  { icon: 'lock', title: 'Your choices', body: "After each conversation, choose Date, Friend or No on your phone. There's no app to download, and other guests only find out if you match. Send your choices before midnight." },
+  { icon: 'lock', title: 'Your choices', body: "After each conversation, choose Date, Friend or Not interested on your phone. There's no app to download, and other guests only find out if you match. Send your choices before midnight." },
   { icon: 'heart', title: 'Your matches', body: "We email your results after midnight. If it's mutual, you each get the other's name, mobile and email." },
   { icon: 'smile', title: 'What to wear', body: "It's entirely up to you. Smart casual is always a safe bet." },
   {

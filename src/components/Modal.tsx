@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 /**
  * A question or a short task in a box over the page: "Delete this venue?" and
- * "Confirm and send" in admin, choosing Date, Friend or No at an event. It
+ * "Confirm and send" in admin, choosing Date, Friend or Not interested at an event. It
  * shows wherever someone is on the page, which a box drawn above a long list
  * did not (it opened out of view).
  *

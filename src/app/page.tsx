@@ -8,6 +8,7 @@ import { eventPrice } from '@/lib/price';
 import { organizationJsonLd } from '@/lib/seo';
 import { pageMetadata } from '@/lib/seoMetadata';
 import { upcomingEvents } from '@/lib/upcomingEvents';
+import HeroPhoto from '@/components/home/HeroPhoto';
 import HomeEvents from '@/components/home/HomeEvents';
 import { Icon, circleClass, type IconName } from '@/components/Icon';
 import { ANSWERS } from '@/components/site/answers';
@@ -46,7 +47,7 @@ const STEPS: { icon: IconName; title: string; body: string; corner: string }[] =
   },
   {
     icon: 'timer', title: 'Meet face to face', corner: '-right-[52px] -top-7',
-    body: 'Come at least 10 minutes before the start and scan the QR code to check in. You meet one person at a time, for five minutes each. After each conversation, choose Date, Friend or No on your phone.',
+    body: 'Come at least 10 minutes before the start and scan the QR code to check in. You meet one person at a time, for five minutes each. After each conversation, choose Date, Friend or Not interested on your phone.',
   },
   {
     icon: 'heart', title: 'Get your matches', corner: '-right-[52px] -top-7',
@@ -80,7 +81,7 @@ const LETTERS = [
 ];
 
 const GALLERY = [
-  { photo: 'gallery-woman-laughing', alt: 'A blonde woman laughing in conversation at a bar', width: 880, height: 1100 },
+  { photo: 'gallery-woman-pink-top', alt: 'A woman in a pink top laughing in conversation at a table', width: 552, height: 690 },
   { photo: 'gallery-pair-laughing', alt: 'A man and a woman laughing together across a table', width: 720, height: 900 },
   { photo: 'gallery-pair-orange-chairs', alt: 'A woman and a man talking in orange armchairs, with drinks and a candle on the table between them', width: 880, height: 1100 },
   { photo: 'gallery-row-at-the-table', alt: 'Men and women talking across a long table in front of a red wall', width: 880, height: 1100 },
@@ -89,7 +90,7 @@ const GALLERY = [
 const REASONS: { icon: IconName; title: string; body: string }[] = [
   { icon: 'users', title: 'Even numbers', body: 'The same number of places for women and men at every event.' },
   { icon: 'shield-check', title: 'Confirmed members', body: 'Members confirm their email and mobile before they can book.' },
-  { icon: 'lock', title: 'Private choices', body: 'Date, Friend or No, on your phone. Other guests only find out if you match.' },
+  { icon: 'lock', title: 'Private choices', body: 'Date, Friend or Not interested, on your phone. Other guests only find out if you match.' },
   { icon: 'heart', title: 'Mutual matches only', body: "You only get each other's contact details if you both chose Date or Friend." },
 ];
 
@@ -111,8 +112,9 @@ export default async function HomePage() {
     return null;
   });
   // The one the ticket and the bar at the bottom offer: the first this
-  // visitor could still book.
+  // visitor could still book. The photo behind the ticket is its own one too.
   const next = events?.find((e) => !e.bookedByMe && !e.soldOut && !e.fullForYou);
+  const pictured = next ?? events?.[0];
   // They all are today. Once one isn't, the heading leaves the city out.
   const allInSydney = !events?.some((e) => e.city.name !== 'Sydney');
 
@@ -122,7 +124,7 @@ export default async function HomePage() {
       <ScrollToHash />
       <KeepPlace />
       <TopBar events={events ?? []} />
-      <Hero next={next} />
+      <Hero next={next} eventPhoto={pictured ? eventCard(pictured).photo : null} />
 
       <section aria-labelledby="events-title" className="py-section">
         <Container className="flex flex-col gap-[26px]">
@@ -340,13 +342,14 @@ function TopBar({ events }: { events: UpcomingEvent[] }) {
 }
 
 /**
- * The words and the photo with the next event's ticket on it. Side by side
+ * The words and the next event's photo with its ticket on it. Side by side
  * on a desktop, the photo under the words on a tablet. On a phone the photo
  * comes straight after the heading: the words' own box goes away (contents)
  * and `order` puts everything in one column.
  */
-function Hero({ next }: { next: UpcomingEvent | undefined }) {
-  // One photo in two crops: a phone never downloads the taller one.
+function Hero({ next, eventPhoto }: { next: UpcomingEvent | undefined; eventPhoto: { src: string; alt: string } | null }) {
+  const shape = 'block aspect-[35/24] w-full rounded-hero object-cover md:aspect-auto md:h-[480px] desk:aspect-[28/25] desk:h-auto';
+  // For when no event has a photo. One photo in two crops: a phone never downloads the taller one.
   const alt = 'A man and a woman smiling at each other across a white table, with more pairs talking in rows behind them';
   const { props: { srcSet: tall } } = getImageProps({ src: '/photos/hero-pairs-at-long-tables.jpg', alt, width: 1344, height: 1200, sizes: '100vw' });
   const { props: photo } = getImageProps({ src: '/photos/hero-pairs-at-long-tables-mobile.jpg', alt, width: 1050, height: 720, sizes: '89vw', priority: true });
@@ -359,9 +362,13 @@ function Hero({ next }: { next: UpcomingEvent | undefined }) {
             <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-lime"><Icon name="shield-check" size={16} /></span>
             Established 1999
           </p>
-          <h1 id="hero-title" className="text-[clamp(40px,calc(31.2px+2.25vw),60px)] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink">
-            Speed dating <br />in Sydney, <br /><em className={`${slanted} text-match`}>face to face.</em>
-          </h1>
+          <div className="flex flex-col gap-2">
+            <h1 id="hero-title" className="text-[clamp(40px,calc(31.2px+2.25vw),60px)] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink">
+              Speed dating <br />in Sydney
+            </h1>
+            {/* The old site's words (Gil, 1 January 2027). On one line, as large as a phone has room for. */}
+            <p className={`${slanted} text-[min(5.5vw,36px)] leading-[1.15] text-match`}>Real&nbsp;people. Real&nbsp;conversations. Real&nbsp;matches.</p>
+          </div>
           <p className="max-w-[30em] text-[19px] leading-[1.6] text-ink-soft max-md:order-2">
             Meet singles in your age group in one evening, five minutes at a time. On your phone, choose who you&apos;d like to see again, and we&apos;ll email your
             matches after midnight.
@@ -384,12 +391,14 @@ function Hero({ next }: { next: UpcomingEvent | undefined }) {
 
         <div className="relative min-w-0 max-md:order-1 desk:flex-[1_1_400px]">
           <div className="relative">
-            <picture>
-              <source media="(min-width: 1200px)" srcSet={tall} sizes="(min-width: 1440px) 511px, 36vw" />
-              <source media="(min-width: 768px)" srcSet={tall} sizes="89vw" />
-              {/* eslint-disable-next-line jsx-a11y/alt-text */}
-              <img {...photo} className="block aspect-[35/24] w-full rounded-hero object-cover md:aspect-auto md:h-[480px] md:object-[50%_18%] desk:aspect-[28/25] desk:h-auto" />
-            </picture>
+            <HeroPhoto photo={eventPhoto} className={shape}>
+              <picture>
+                <source media="(min-width: 1200px)" srcSet={tall} sizes="(min-width: 1440px) 511px, 36vw" />
+                <source media="(min-width: 768px)" srcSet={tall} sizes="89vw" />
+                {/* eslint-disable-next-line jsx-a11y/alt-text */}
+                <img {...photo} className={`${shape} md:object-[50%_18%]`} />
+              </picture>
+            </HeroPhoto>
             {/* On a phone it's right above the ticket: at the top it covered two faces. */}
             <p className={`absolute inline-flex items-center gap-2 rounded-full bg-night/[.86] px-[15px] py-2.5 font-extrabold leading-none text-lime md:right-4 md:top-4 ${next ? 'max-md:bottom-[52px] max-md:right-3' : 'max-md:bottom-4 max-md:right-4'}`}>
               <Icon name="timer" size={18} strokeWidth={2.2} />5-minute dates

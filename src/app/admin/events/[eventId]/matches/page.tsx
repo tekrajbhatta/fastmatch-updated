@@ -23,13 +23,13 @@ interface Data extends MatchesView {
 const KIND: Record<ChoiceKind, { label: string; icon: IconName; mark: string }> = {
   DATE: { label: 'Date', icon: 'heart', mark: 'bg-blush text-match' },
   FRIEND: { label: 'Friend', icon: 'smile', mark: 'bg-lime text-plum' },
-  NO: { label: 'No', icon: 'close', mark: 'bg-ink/[.08] text-ink-soft' },
+  NO: { label: 'Not interested', icon: 'close', mark: 'bg-ink/[.08] text-ink-soft' },
 };
 const who = (p: ViewPerson) => `${String(p.badge).padStart(2, '0')} ${p.name}`;
 
 /**
  * "Matches and choices" (Gil, 4 Oct): who matched with whom, and everyone's
- * Date / Friend / No choices, both ways — for checking a member's question
+ * Date / Friend / Not interested choices, both ways — for checking a member's question
  * about their results. Private: only admins can open it.
  */
 export default function EventMatchesPage() {

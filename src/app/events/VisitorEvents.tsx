@@ -174,8 +174,8 @@ export default function VisitorEvents({ events, city = '', visit }: {
             <h2 id="choose-title" className="min-w-0 flex-[1_1_300px] text-balance text-h2 text-ink">Which event should I choose?</h2>
             <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-4 max-md:basis-full">
               <p className="text-[17px] leading-[1.65] text-ink-soft">
-                You can book any event that includes your age. If more than one does, choose the group you&apos;d feel most at home in, or the venue that&apos;s easier to get to. The
-                Nocturne is in Surry Hills and The Nag&apos;s Head is in Glebe, both close to the city.
+                You can book into any event that matches your age. The system will automatically stop you from booking into an event outside of your age group. Feel free to book into
+                multiple events to test out the best age group for you, or the venue that&apos;s easier to get to.
               </p>
               {moreToRead}
             </div>

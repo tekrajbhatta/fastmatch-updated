@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { DonePage, SplitLayout, FormCard, LoadingNote } from '@/components/site/layout';
 import { Field, TextInput, FormError, FormSuccess } from '@/components/site/form';
-import { JOIN_PHOTO_LOW } from '@/components/site/photos';
+import { JOIN_PHOTO } from '@/components/site/photos';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
 import { Spinner } from '@/components/Spinner';
 import { safeNext } from '@/lib/safeNext';
@@ -89,7 +89,7 @@ function VerifyMobileInner() {
 
   if (!loaded) {
     return (
-      <SplitLayout title="Verify your mobile" photo={JOIN_PHOTO_LOW}>
+      <SplitLayout title="Verify your mobile" photo={JOIN_PHOTO}>
         <FormCard>{loadFailed ? <LoadFailed /> : <LoadingNote>Loading…</LoadingNote>}</FormCard>
       </SplitLayout>
     );
@@ -152,7 +152,7 @@ function VerifyMobileInner() {
           </>
         )
       }
-      photo={JOIN_PHOTO_LOW}
+      photo={JOIN_PHOTO}
     >
       <FormCard>
         {askFirst ? (

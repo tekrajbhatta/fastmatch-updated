@@ -9,7 +9,7 @@ import EmailText from '@/components/site/EmailText';
 import { FormError, Notice } from '@/components/site/form';
 import ResendConfirmation from '@/components/ResendConfirmation';
 import LoadFailed from '@/components/site/LoadFailed';
-import { JOIN_PHOTO_LOW } from '@/components/site/photos';
+import { JOIN_PHOTO } from '@/components/site/photos';
 import SessionExpired from '@/components/site/SessionExpired';
 import { safeNext } from '@/lib/safeNext';
 import { unfinishedSteps, finishSetupHref, verifyMobileHref } from '@/lib/accountSetup';
@@ -64,7 +64,7 @@ function FinishSetupInner() {
 
   if (!me) {
     return (
-      <SplitLayout title="Finish setting up your account" photo={JOIN_PHOTO_LOW}>
+      <SplitLayout title="Finish setting up your account" photo={JOIN_PHOTO}>
         <FormCard>{!loaded ? <LoadingNote>Loading…</LoadingNote> : loadFailed ? <LoadFailed /> : <SessionExpired next={finishSetupHref(next)} />}</FormCard>
       </SplitLayout>
     );
@@ -90,7 +90,7 @@ function FinishSetupInner() {
     <SplitLayout
       title="Finish setting up your account"
       lead={steps.length ? 'A few things to do before you can book events.' : 'One last thing.'}
-      photo={JOIN_PHOTO_LOW}
+      photo={JOIN_PHOTO}
     >
       <FormCard>
         {askPassword && (

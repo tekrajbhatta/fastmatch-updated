@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { DonePage, SplitLayout, FormCard, LoadingNote, MessagePage } from '@/components/site/layout';
 import { Field, PasswordInput } from '@/components/site/form';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
-import { JOIN_PHOTO_LOW } from '@/components/site/photos';
+import { JOIN_PHOTO } from '@/components/site/photos';
 import { NETWORK_ERROR } from '@/lib/networkError';
 
 // Landing page for the link in the "confirm your email to finish joining"
@@ -151,7 +151,7 @@ function CompleteSignupInner() {
   }
 
   return (
-    <SplitLayout eyebrow="Finish signing up" title="Welcome to FastMatch" lead={askText} photo={JOIN_PHOTO_LOW}>
+    <SplitLayout eyebrow="Finish signing up" title="Welcome to FastMatch" lead={askText} photo={JOIN_PHOTO}>
       <FormCard>
         <form onSubmit={handlePassword} className="flex flex-col gap-[22px]">
           <Field label="Password" error={passwordError}>

@@ -28,12 +28,11 @@ const EASIER: { icon: IconName; title: string; body: string }[] = [
   { icon: 'users', title: 'You know the age group before you book', body: "Every event has an age range, and it's on the event's page." },
   { icon: 'chat', title: 'No profile to write', body: 'There are no photos to choose and nothing to swipe. You meet the person, not the profile.' },
   { icon: 'smile', title: 'Friends count too', body: "Choose Friend for anyone whose company you enjoyed. If they chose you too, you'll each get the other's details." },
-  { icon: 'lock', title: 'Nobody says no to your face', body: "You both choose privately on your phones, and we don't tell anyone who said no." },
+  { icon: 'lock', title: 'Choose your matches privately', body: 'After every five-minute conversation, make your choice on your phone. No one except you sees the result of the matches.' },
 ];
 
 const QUESTIONS = [
-  { question: 'Do I need to be good with phones?', answer: 'No. You scan a code at the venue and tap Date, Friend or No. If you get stuck, ask our host.' },
-  { question: "I'm divorced or widowed. Is that okay?", answer: "Of course. If you're single and ready to meet someone, you're welcome." },
+  { question: 'Do I need to be good with phones?', answer: 'No. You scan a code at the venue and tap Date, Friend or Not interested. If you get stuck, ask our host.' },
   ANSWERS.alone,
 ];
 
@@ -53,7 +52,10 @@ export default async function Over40sPage() {
         eyebrow="Over 40s and 50s"
         title="Speed dating for over 40s and 50s in Sydney"
         lead={<>Meeting someone new after 40 shouldn&apos;t mean learning another app. Our events put you face to face with single people around your age, one five-minute conversation at&nbsp;a&nbsp;time.</>}
-        photo={{ src: '/photos/event-couple-martini.jpg', alt: 'A silver-haired man smiling at a woman with short dark curls over a martini at a dark timber bar' }}
+        photo={{
+          src: '/photos/event-pair-marble-table.jpg', focus: 'object-[50%_35%]',
+          alt: 'A blonde woman and a man with short grey hair smiling at each other across a marble table, with wine and score cards on it',
+        }}
       />
 
       <section aria-labelledby="events-title" className="bg-mist py-section">
@@ -82,11 +84,11 @@ export default async function Over40sPage() {
         <Container className="flex flex-col gap-x-[clamp(32px,5vw,80px)] gap-y-9 lg:flex-row lg:items-center">
           <div className="relative aspect-[16/10] w-full overflow-hidden rounded-photo bg-plum md:max-lg:aspect-[2/1] lg:aspect-[4/3] lg:flex-[1_1_0]">
             <Image
-              src="/photos/event-couple-pub-booth.jpg"
-              alt="A woman with silver hair smiling at a man across a pub table, a beer between them"
+              src="/photos/event-pairs-numbered-tables.jpg"
+              alt="A woman and a man talking at table 20, with more pairs at numbered tables behind them"
               fill
               sizes="(min-width: 1440px) 600px, (min-width: 1024px) 42vw, 89vw"
-              className="object-cover"
+              className="object-cover object-[50%_30%]"
             />
           </div>
           <div className="flex min-w-0 flex-col gap-5 lg:flex-[1_1_0]">
@@ -99,10 +101,16 @@ export default async function Over40sPage() {
       <section aria-labelledby="years-title" className="bg-mist py-section">
         <Container className="flex flex-col gap-x-[clamp(40px,6vw,96px)] gap-y-5 lg:flex-row lg:items-start">
           <SectionTitle id="years-title" className="lg:flex-[1_1_0]">Haven&apos;t been on a first date in years?</SectionTitle>
-          <p className="min-w-0 text-[17px] leading-[1.65] text-ink-soft lg:flex-[2_1_0]">
-            You don&apos;t need any practice. Say hello and talk for five minutes. If it doesn&apos;t flow, the next person is moments away. If it does, choose Date or Friend
-            and we&apos;ll pass on your details if they did too.
-          </p>
+          <div className="flex min-w-0 flex-col gap-3.5 text-[17px] leading-[1.65] text-ink-soft lg:flex-[2_1_0]">
+            <p>
+              You don&apos;t need to be nervous, and you don&apos;t need to prepare any questions. Just be yourself&hellip; It&apos;s only five minutes&hellip; Ask them a question,
+              they will ask you one, and then your five minutes is almost up.
+            </p>
+            <p>
+              <strong className="text-ink">HINT</strong> - try and choose as many people as you can when you are making your match choices, because that results in you expanding your
+              circle of friends and increases your chances of meeting someone special.
+            </p>
+          </div>
         </Container>
       </section>
 

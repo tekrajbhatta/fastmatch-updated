@@ -253,7 +253,7 @@ export default function AdminEventDetailPage() {
         {!noMatchesEvent && (
           <Section title="On the night">
             <Item icon="qr-code" title="Printable check-in QR code" href={`/admin/events/${event.id}/checkin-qr`}>Display or print at the venue for attendees to scan when they check in</Item>
-            {isAdmin && <Item icon="heart" title="Matches and choices" href={`/admin/events/${event.id}/matches`}>Who matched with whom, and everyone&apos;s Date, Friend and No choices</Item>}
+            {isAdmin && <Item icon="heart" title="Matches and choices" href={`/admin/events/${event.id}/matches`}>Who matched with whom, and everyone&apos;s Date, Friend and Not interested choices</Item>}
             <Item icon="timer" title="Close event & calculate matches" below={(
               <>
                 {closeStatus?.matchesCalculated && !closeResult ? (

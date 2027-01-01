@@ -22,14 +22,14 @@ type Choice = 'NO' | 'FRIEND' | 'DATE';
 
 /**
  * What they can choose for someone, with My Match History's icons and
- * colours: Date is red, Friend lime, No grey. Once it's chosen, `box` is the
+ * colours: Date is red, Friend lime, Not interested grey. Once it's chosen, `box` is the
  * person's row and the answer in the pop-up, `dot` the round button there,
  * and `pill` and `mark` the word and its icon in the list.
  */
 const CHOICES: { value: Choice; label: string; icon: IconName; box: string; dot: string; pill: string; mark?: string }[] = [
   { value: 'DATE', label: 'Date', icon: 'heart', box: 'border-match bg-blush', dot: 'border-match text-match', pill: 'bg-white text-ink', mark: 'text-match' },
   { value: 'FRIEND', label: 'Friend', icon: 'smile', box: 'border-lime-edge bg-lime-soft', dot: 'border-plum text-plum', pill: 'bg-lime text-plum' },
-  { value: 'NO', label: 'No', icon: 'close', box: 'border-field bg-ink/[.06]', dot: 'border-ink-soft text-ink-soft', pill: 'bg-white text-ink-soft' },
+  { value: 'NO', label: 'Not interested', icon: 'close', box: 'border-field bg-ink/[.06]', dot: 'border-ink-soft text-ink-soft', pill: 'bg-white text-ink-soft' },
 ];
 
 /** Where the member stands tonight (GET /api/events/:id/night). */
@@ -379,7 +379,7 @@ export default function CheckinPage() {
                     <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
                       <span className="min-w-0 break-words font-bold leading-[1.3] text-ink md:text-[17px]">{person.name}</span>
                       {chosen ? (
-                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-[7px] font-bold leading-none ${chosen.pill}`}>
+                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-[7px] font-bold leading-none max-[339px]:px-2 ${chosen.pill}`}>
                           <Icon name={chosen.icon} size={16} strokeWidth={2.4} className={chosen.mark} />{chosen.label}
                         </span>
                       ) : <span className="font-bold leading-[1.3] text-violet">Tap to rate</span>}
@@ -410,7 +410,7 @@ export default function CheckinPage() {
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 <li>Click &lsquo;Date&rsquo; if you are really interested and see some potential.</li>
                 <li>Click &lsquo;Friend&rsquo; if you just want to hang out as friends.</li>
-                <li>Click &lsquo;No&rsquo; if you are not interested at all.</li>
+                <li>Click &lsquo;Not interested&rsquo; if you are not interested at all.</li>
               </ul>
             </div>
             <div className="mt-5 flex flex-col gap-2.5">

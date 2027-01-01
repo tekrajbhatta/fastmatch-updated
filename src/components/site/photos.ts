@@ -1,26 +1,27 @@
-/** The photos beside the forms (SplitLayout's `photo`). One for members logging in, one for people joining. */
+/**
+ * The photos beside the forms (SplitLayout's `photo`). One for members logging in, one for people joining.
+ * Every photo on the site is from FastMatch's own events, never a stock photo (Gil, 1 January 2027).
+ */
 export const LOGIN_PHOTO = {
   src: '/photos/hero-pairs-at-long-tables.jpg',
   alt: 'A man and a woman smiling at each other across a white table, with more pairs talking in rows behind them',
   focus: 'object-[50%_30%]',
 };
 export const JOIN_PHOTO = {
-  src: '/photos/gallery-friends-laughing.jpg',
-  alt: 'A woman and a man laughing over drinks and a candle',
-  focus: 'object-[50%_22%]',
+  src: '/photos/event-pair-laughing.jpg',
+  alt: 'A man and a woman laughing together across a table',
+  focus: 'object-[50%_20%]',
 };
-/** The same, for a page with a short form: the room for the photo is low there, and their faces are near its top. */
-export const JOIN_PHOTO_LOW = { ...JOIN_PHOTO, focus: 'object-[50%_7%]' };
 /** Members' pages: Feedback, and Tell A Friend. */
 export const FEEDBACK_PHOTO = {
-  src: '/photos/event-group-at-the-bar.jpg',
-  alt: 'Men and women of different ages chatting and clinking bottles at a bar',
-  focus: 'object-[50%_46%]',
+  src: '/photos/event-pairs-long-table.jpg',
+  alt: 'Men and women talking across a long table in front of a red wall',
+  focus: 'object-[50%_30%]',
   low: true,
 };
 export const FRIENDS_PHOTO = {
-  src: '/photos/gallery-clinking-glasses.jpg',
-  alt: 'People clinking glasses across a bar table, a woman smiling in the middle',
-  focus: 'object-[50%_34%]',
+  src: '/photos/event-pair-shaking-hands.jpg',
+  alt: 'A man and a woman laughing and shaking hands across a small round table',
+  focus: 'object-[50%_33%]',
   low: true,
 };

@@ -524,6 +524,15 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 
 ## Log
 
+**Gil's ten changes, 1 January 2027.** Given by the user with seven pictures. Branch `gil-changes-2-jan`.
+
+- **Homepage banner:** the next event's own photo, the same event as on the ticket, or its venue's when it has none (`HeroPhoto.tsx`). When nothing is left to book it's the first event's. Our own photo is only for when no event has one, or it won't load. Under the title, in place of "face to face.": "Real people. Real conversations. Real matches.", on one line at every width.
+- **No stock photos any more.** Six went, from the design kit: Sign Up and the pages around it, both on Over 40s & 50s, Feedback and Event news, Tell A Friend, and the first one under "Built on trust". In their place, real event photos: two from the old site (`p3_greens_omar`, `p2_couple_table`, from Git), one that's on the homepage too (`p6_greens_floral`), and three of Gil's uploads. Only cropped, and the writing on readable name tags is softened, as on 30 December. Nobody has confirmed yet that the people in the photos agreed to be on the site.
+- **Texts:** the six listed in `CLAUDE.md` under "Sources". The user's words, with slips of the pen put right ("events. to test", "friends. and increases", "comfortable. and you can", "five minute conversation").
+- **"Not interested" in place of "No":** homepage, How it works, Over 40s & 50s, event pages, Privacy Policy, check-in (the pop-up and the list), and the admin's Matches and choices. The video's phone says it too: it was drawn again, and only that scene changed. **Not changed:** the booking and reminder emails still say "Date, Friend or No" (`src/lib/emails/eventEmails.ts`), because the words of the emails are on the don't-touch list. Waiting for the user.
+- Seen on the way, and left: since the "fm" letters went, the title on the booked page moves up 70 px when "Confirming your payment…" turns into "You're booked in!", because nothing takes the spinner's place.
+- Every page compared with the live version at 390, 768 and 1440 px: no other word or position changed. The banner was tried with all seven live events' photos at five widths, and in every state (booked, sold out, no events, no photo, a photo that won't load). Checked in Chrome's and Safari's engines. Real iPhones are still untested. Pictures: `fastmatch-redesign/screenshots/gil-ten-changes/index.html`.
+
 **The video at the top of How speed dating works, and on the homepage, 1 January 2027.** The user's design (`homepage-and-how-it-works-updated`), from which only the listed changes were taken.
 
 - **How speed dating works:** the video in place of the photo, a red "See all events" under the lead, and the photo under "Common questions". The lead ends with "Watch the video, or read it step by step below." in place of Gil's "Here's what happens, step by step:". The plum block of 31 December is gone. The steps and questions are word for word as they were.

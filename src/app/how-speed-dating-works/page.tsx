@@ -66,7 +66,7 @@ const STEPS: { icon: IconName; title: ReactNode; body: ReactNode }[] = [
         <Ul>
           <li><b>Date:</b> you&apos;re interested and you see some potential.</li>
           <li><b>Friend:</b> you&apos;d like to stay in touch as friends.</li>
-          <li><b>No:</b> it&apos;s not a match for you.</li>
+          <li><b>Not interested:</b> it&apos;s not a match for you.</li>
         </Ul>
         <p>
           Tap <strong className="text-ink">Submit matches</strong> when you&apos;ve finished the event and you are happy with all your choices. Matches will be sent out after

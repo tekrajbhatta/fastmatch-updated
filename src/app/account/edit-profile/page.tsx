@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { FormCard, LoadingNote, SplitLayout } from '@/components/site/layout';
 import { Button, linkClass } from '@/components/site/button';
 import { Field, FormError, FormSuccess, PasswordInput, SelectInput, TextInput } from '@/components/site/form';
-import { JOIN_PHOTO_LOW } from '@/components/site/photos';
+import { JOIN_PHOTO } from '@/components/site/photos';
 import { latestAdultDateOfBirth } from '@/lib/age';
 import { NETWORK_ERROR } from '@/lib/networkError';
 import SessionExpired from '@/components/site/SessionExpired';
@@ -80,7 +80,7 @@ export default function EditProfilePage() {
   const maxDob = latestAdultDateOfBirth();
 
   return (
-    <SplitLayout title="Edit profile" lead="Keep your details up to date." back={{ href: '/account', label: 'Back to my account' }} photo={JOIN_PHOTO_LOW}>
+    <SplitLayout title="Edit profile" lead="Keep your details up to date." back={{ href: '/account', label: 'Back to my account' }} photo={JOIN_PHOTO}>
       <FormCard>
         {needsLogin ? <SessionExpired next="/account/edit-profile" /> : loadFailed ? <LoadFailed /> : !loaded ? <LoadingNote>Loading your details…</LoadingNote> : (
         <form onSubmit={handleSave} className="flex flex-col gap-[22px]">
