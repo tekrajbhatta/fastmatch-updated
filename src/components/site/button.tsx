@@ -6,13 +6,13 @@ import { Spinner } from '@/components/Spinner';
 // Buttons for the whole site. Admin's own <Button> (components/ui.tsx) is
 // drawn with buttonClass too.
 //
-// Always pill shaped, with no shadow. Primary (red) is the one main action of
-// a page, form, card, tab or pop-up; on plum (`onDark`) it's a little
-// brighter. `helper` (violet) is for what helps and must not compete with it:
-// filters, a report, a test send, opening something in a list. Secondary is
-// the ink outline, `light` the white outline used on plum. Removing or
-// cancelling something is rust, never red: `danger` is the outline, and
-// `dangerSolid` only the last button of a pop-up that asks about it.
+// Always pill shaped, with no shadow. Primary (red) is the main action of a
+// page, form, card, tab or pop-up; on plum (`onDark`) it's a little brighter.
+// `helper` (violet) is only for Reset filters on Upcoming Events: the admin's
+// went back to red. Secondary is the ink outline, `light` the white outline
+// used on plum. Removing or cancelling something is rust, never red: `danger`
+// is the outline, and `dangerSolid` only the last button of a pop-up that asks
+// about it.
 //
 // One that can't be used now has a dashed edge and no fill (the `off:`
 // variant, tailwind.config.ts). One that's busy keeps its colour and shows a

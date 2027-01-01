@@ -206,8 +206,8 @@ function AdCard({ ad, heading: Heading, busy, disabled, error, onOpen, onDuplica
         <div className="mt-auto border-t border-line pt-3.5">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             {onUse
-              ? <Button variant="helper" onClick={onUse} disabled={disabled} loading={busy}>Use for this event</Button>
-              : <Button variant="helper" onClick={onOpen} disabled={disabled}>Open</Button>}
+              ? <Button onClick={onUse} disabled={disabled} loading={busy}>Use for this event</Button>
+              : <Button onClick={onOpen} disabled={disabled}>Open</Button>}
             {onUse
               ? <button type="button" onClick={onOpen} disabled={disabled} className={wordButtonClass()}>Open</button>
               : <button type="button" onClick={onDuplicate} disabled={disabled} className={wordButtonClass()}>Duplicate</button>}

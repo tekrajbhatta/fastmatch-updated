@@ -71,7 +71,7 @@ function TestRow({ label, button, sending, disabled, onSend, ...box }: InputHTML
         <label htmlFor={id} className="font-bold leading-[1.2] text-ink">{label}</label>
         <Input id={id} {...box} />
       </div>
-      <Button type="button" variant="helper" onClick={onSend} disabled={disabled} loading={sending} className="max-sm:w-full">{sending ? 'Sending…' : button}</Button>
+      <Button type="button" onClick={onSend} disabled={disabled} loading={sending} className="max-sm:w-full">{sending ? 'Sending…' : button}</Button>
     </div>
   );
 }

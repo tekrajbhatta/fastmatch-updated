@@ -109,7 +109,7 @@ export default function AdminEventsPage() {
       {madeEvent && (
         <Notice tone="good" className="flex flex-wrap items-center justify-between gap-3">
           <p className="min-w-0 leading-normal"><b>Event #{madeEvent.number} is saved.</b> Make an ad for it to post on social media?</p>
-          <a href={`/admin/social-ads?event=${madeEvent.id}`} className={buttonClass({ variant: 'helper', size: 'sm' })}>Make an ad</a>
+          <a href={`/admin/social-ads?event=${madeEvent.id}`} className={buttonClass({ size: 'sm' })}>Make an ad</a>
         </Notice>
       )}
 

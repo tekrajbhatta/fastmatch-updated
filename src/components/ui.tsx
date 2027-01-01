@@ -77,7 +77,7 @@ export function Tick({ label, hint, className = '', ...props }: Omit<InputHTMLAt
   );
 }
 
-const BUTTON_VARIANT = { primary: 'primary', helper: 'helper', ghost: 'secondary', danger: 'danger', dangerSolid: 'dangerSolid' } as const;
+const BUTTON_VARIANT = { primary: 'primary', ghost: 'secondary', danger: 'danger', dangerSolid: 'dangerSolid' } as const;
 
 export function Button({
   variant = 'primary',

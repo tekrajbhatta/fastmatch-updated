@@ -173,7 +173,7 @@ function ComingUp({ event: e }: { event: Awaited<ReturnType<typeof comingUpEvent
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2.5 max-sm:[&>*]:!px-2 sm:flex sm:flex-none sm:max-lg:pl-[86px]">
-        <ButtonLink href={`/admin/events/${e.id}/bookings`} variant="helper" size="card" className={e.noMatches ? '' : 'max-sm:col-span-2'}>Bookings{whose}</ButtonLink>
+        <ButtonLink href={`/admin/events/${e.id}/bookings`} size="card" className={e.noMatches ? '' : 'max-sm:col-span-2'}>Bookings{whose}</ButtonLink>
         {!e.noMatches && <ButtonLink href={`/admin/events/${e.id}/checkin-qr`} variant="secondary" size="card">Check-in QR{whose}</ButtonLink>}
         <ButtonLink href={`/admin/events/${e.id}`} variant="secondary" size="card">Event page{whose}</ButtonLink>
       </div>
