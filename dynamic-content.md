@@ -14,6 +14,7 @@ Text, pictures and SEO values the new design shows but doesn't own: they come fr
 | `/` | Google description | `PageSeo.metaDescription`, key `home` (SEO) | Meet real people face to face with FastMatch, Australia's original speed dating pioneer since 1999. Book fun Sydney speed dating & singles events today. | Speed dating in Sydney for singles, grouped by age. Meet face to face at a real venue, not on an app. Established 1999. See dates and book online. (PDF 2). Emptying the box does the same. | |
 | `/` | Keywords | `PageSeo.keywords`, key `home` (SEO) | Ten phrases, some naming Melbourne, Brisbane, Adelaide and Perth | Empty (PDF 3). The page then has no keywords tag. | |
 | `/` | Lime bar at the top | Made from the next events whose type isn't "Speed dating", four dates at most | FREE SPEED DATING in Sydney · 27 January, 2 & 3 February | Nothing to type. It follows the event type's name, and disappears after the last date. | |
+| `/` | "Where we meet in Sydney": the venues' pictures | `Venue.imageUrl`, or `Venue.logoUrl` when it's empty (Venues), of The Nocturne and The Nag's Head in Sydney, found by name | The Nocturne: its round sign, 1040 × 1387, and no logo. The Nag's Head: the front of the pub, 480 × 640, and a photo of its hanging sign as the logo. | Fine as they are. A larger photo of The Nag's Head would be sharper on phones. A new picture shows by itself, cut where today's is: if a sign is cut off, change `focus` in `VENUES` (`src/app/page.tsx`). | 2:1 on phones and tablets, square or a little taller on computers. Best 1040 wide or more, with the sign in the middle. |
 
 ## Upcoming Events
 
@@ -141,7 +142,7 @@ How speed dating works and About show nothing from the database.
 
 These name facts that otherwise come from admin. Change them in the code when the facts change.
 
-- Homepage (`src/app/page.tsx`), "Where we meet in Sydney": the two venues, with the correct name and address already.
+- Homepage (`src/app/page.tsx`), "Where we meet in Sydney": the two venues, with the correct name and address already, and the address in their links to Google Maps. Their pictures are found in admin by these names (capitals and apostrophes don't matter): when a venue is renamed there, change `VENUES` too, or it shows an icon.
 - The shared answers (`src/components/site/answers.tsx`: How speed dating works, the homepage, Contact, Over 40s & 50s): "Most events are $49, including GST", the refund rules, which must agree with the Terms, and bringing friends ($10 off each, up to five women and five men).
 - Upcoming Events (`src/app/events/VisitorEvents.tsx`), "Which event should I choose?": The Nocturne in Surry Hills and The Nag's Head in Glebe.
 - An event's page (`src/components/site/EventDetails.tsx`), "What to expect": five minutes each, arriving 10 minutes early, and the refund rules, which must agree with the Terms.

@@ -389,7 +389,7 @@ From batch 7b:
 | Piece | Where |
 |---|---|
 | Common questions and answers, in the same words on every page | `ANSWERS` in `src/components/site/answers.tsx` |
-| Points with an icon in a lime circle | `src/components/site/Points.tsx` |
+| Points with an icon in a lime circle | `src/components/site/Points.tsx`, on Over 40s & 50s. The homepage has its own, in two columns. |
 | A link on its own line, with an arrow | `ArrowLink` in `src/components/site/button.tsx` |
 | A page's title with a photo beside it | `photo` on `PageHero` in `src/components/site/layout.tsx` |
 | Questions under smaller headings | `heading` on `Questions.tsx` |
@@ -523,6 +523,14 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through. `phone.cjs` measures every page for use with a finger.
 
 ## Log
+
+**The homepage's sections, 1 January 2027.** The user's design, given as a picture and a list of classes. Branch `homepage-couples-venues`. Nothing else on the homepage changed, nor on any other page.
+
+- **"Couples who met at FastMatch"** comes before "How FastMatch speed dating works". It's on mist now and how it works on white, so the two colours still take turns.
+- **"Built on trust"** is the lower part of "What a night actually looks like", with its four points in two columns. Gone: the four number boxes (1999, 5 min, Midnight, Mutual), two photos of each section, the small violet labels and the "See all events" button there. Four photos in `public/photos` are on no page now (`p1_white_dress`, `p4_pink_shirt`, `gallery-woman-pink-top`, `gallery-pair-laughing`): the user wants them left.
+- **"Where we meet in Sydney"** has each venue's picture from admin, and two links. `src/lib/venuePictures.ts` finds the venues by name and city and only reads. `VenuePhoto.tsx` shows the Venue image, or the Venue logo whole on white when there's no image, or the icon when there's neither or it won't load.
+- "See events here" goes to plain `/events`: that page takes only a city from its address (`?city=`), not a venue or a search word. The user didn't want it built.
+- Checked with `home-sections.cjs` in the test tools, in Chrome's and Safari's engines. Real iPhones are still untested. Pictures: `fastmatch-redesign/screenshots/homepage-couples-venues/index.html`.
 
 **Log In's photo and the play buttons, 1 January 2027.** The user: the young pair beside Log In is now the middle-aged pair from The Greens, also at the top of Over 40s & 50s. The pages that share Log In's photo have it too: Forgot password, Set a new password, Change password and check-in. The play buttons are the main red instead of violet: on the video, and the small one in "Watch how it works". Branch `login-photo-red-play`.
 

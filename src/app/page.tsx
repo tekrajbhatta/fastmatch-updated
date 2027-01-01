@@ -8,8 +8,10 @@ import { eventPrice } from '@/lib/price';
 import { organizationJsonLd } from '@/lib/seo';
 import { pageMetadata } from '@/lib/seoMetadata';
 import { upcomingEvents } from '@/lib/upcomingEvents';
+import { venuePictures } from '@/lib/venuePictures';
 import HeroPhoto from '@/components/home/HeroPhoto';
 import HomeEvents from '@/components/home/HomeEvents';
+import VenuePhoto from '@/components/home/VenuePhoto';
 import { Icon, circleClass, type IconName } from '@/components/Icon';
 import { ANSWERS } from '@/components/site/answers';
 import { ArrowLink, ButtonLink, linkClass } from '@/components/site/button';
@@ -20,7 +22,6 @@ import KeepPlace from '@/components/site/KeepPlace';
 import { BottomBar, Container, Eyebrow } from '@/components/site/layout';
 import LoadFailed from '@/components/site/LoadFailed';
 import NoEvents from '@/components/site/NoEvents';
-import Points from '@/components/site/Points';
 import Questions from '@/components/site/Questions';
 import ScrollToHash from '@/components/site/ScrollToHash';
 import Video from '@/components/site/Video';
@@ -59,16 +60,9 @@ const STEPS: { icon: IconName; title: string; body: string; corner: string }[] =
 // night actually looks like". Shown square, `focus` keeping the faces in.
 const NIGHT_PHOTOS = [
   { photo: 'p6_greens_floral', alt: 'Couple chatting across a table at a FastMatch night', width: 900, height: 675, focus: 'object-[60%_50%]' },
-  { photo: 'p1_white_dress', alt: 'Woman laughing during a speed date', width: 900, height: 596, focus: 'object-[45%_50%]' },
+  { photo: 'gallery-pair-orange-chairs', alt: 'A woman and a man talking in orange armchairs, with drinks and a candle on the table between them', width: 880, height: 1100, focus: 'object-[50%_30%]' },
   { photo: 'night-two-pairs-candlelight', alt: 'Two pairs talking beside a long table lit by candles', width: 900, height: 900, focus: 'object-center' },
-  { photo: 'p4_pink_shirt', alt: 'Woman smiling at her date', width: 900, height: 596, focus: 'object-[85%_50%]' },
-];
-
-const FACTS = [
-  { figure: '1999', caption: 'The year we were established' },
-  { figure: '5 min', caption: 'Every date, face to face' },
-  { figure: 'Midnight', caption: 'When your matches are worked out' },
-  { figure: 'Mutual', caption: "Contact details only when it's mutual" },
+  { photo: 'gallery-row-at-the-table', alt: 'Men and women talking across a long table in front of a red wall', width: 880, height: 1100, focus: 'object-[50%_62%]' },
 ];
 
 // Letters from the old site's Testimonials page: real couples, and Gil said
@@ -80,13 +74,6 @@ const LETTERS = [
   { quote: 'I nearly pulled out on the day of the event as I was very nervous...', name: 'Carmen', from: 'Adelaide, who met her husband Tim that night' },
 ];
 
-const GALLERY = [
-  { photo: 'gallery-woman-pink-top', alt: 'A woman in a pink top laughing in conversation at a table', width: 552, height: 690 },
-  { photo: 'gallery-pair-laughing', alt: 'A man and a woman laughing together across a table', width: 720, height: 900 },
-  { photo: 'gallery-pair-orange-chairs', alt: 'A woman and a man talking in orange armchairs, with drinks and a candle on the table between them', width: 880, height: 1100 },
-  { photo: 'gallery-row-at-the-table', alt: 'Men and women talking across a long table in front of a red wall', width: 880, height: 1100 },
-];
-
 const REASONS: { icon: IconName; title: string; body: string }[] = [
   { icon: 'users', title: 'Even numbers', body: 'The same number of places for women and men at every event.' },
   { icon: 'shield-check', title: 'Confirmed members', body: 'Members confirm their email and mobile before they can book.' },
@@ -94,9 +81,19 @@ const REASONS: { icon: IconName; title: string; body: string }[] = [
   { icon: 'heart', title: 'Mutual matches only', body: "You only get each other's contact details if you both chose Date or Friend." },
 ];
 
-const VENUES: { icon: IconName; name: string; body: string }[] = [
-  { icon: 'cocktail', name: 'The Nocturne, Surry Hills', body: 'A small cocktail bar at 557 Crown Street. We have the upstairs area to ourselves.' },
-  { icon: 'pub-beer', name: "The Nag's Head, Glebe", body: 'A classic pub at 162 St Johns Road, with a gastropub menu and a good range of cocktails, beers and wines.' },
+// `venue` is its name under Venues in admin, where its picture comes from.
+// `focus` keeps the signs whole in the photos they have now (January 2027).
+const VENUES: { icon: IconName; venue: string; suburb: string; body: string; focus: string; mapsUrl: string }[] = [
+  {
+    icon: 'cocktail', venue: 'The Nocturne', suburb: 'Surry Hills', focus: 'object-[50%_40%]',
+    body: 'A small cocktail bar at 557 Crown Street. We have the upstairs area to ourselves.',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Nocturne+557+Crown+St+Surry+Hills+NSW',
+  },
+  {
+    icon: 'pub-beer', venue: "The Nag's Head", suburb: 'Glebe', focus: 'object-[50%_46%]',
+    body: 'A classic pub at 162 St Johns Road, with a gastropub menu and a good range of cocktails, beers and wines.',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Nags+Head+162+St+Johns+Rd+Glebe+NSW',
+  },
 ];
 
 const QUESTIONS = [ANSWERS.alone, ANSWERS.wear, ANSWERS.evenNumbers, ANSWERS.choices, ANSWERS.cost];
@@ -110,6 +107,11 @@ export default async function HomePage() {
   const events = await upcomingEvents(member).catch((err) => {
     console.error("Couldn't read the upcoming events for the homepage", err);
     return null;
+  });
+  // None when they can't be read: each venue then shows its icon.
+  const pictures = await venuePictures(VENUES.map((v) => v.venue), 'Sydney').catch((err) => {
+    console.error("Couldn't read the venues' pictures for the homepage", err);
+    return [];
   });
   // The one the ticket and the bar at the bottom offer: the first this
   // visitor could still book. The photo behind the ticket is its own one too.
@@ -152,8 +154,24 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <section aria-labelledby="letters-title" className="bg-mist py-section">
+        <Container className="flex flex-col gap-7">
+          <h2 id="letters-title" className="text-balance text-h2-home text-ink">Couples who met at FastMatch</h2>
+          <div className="grid gap-5 desk:grid-cols-3">
+            {LETTERS.map(({ quote, name, from }) => (
+              <figure key={name} className="flex min-w-0 flex-col gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card">
+                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-blush text-match"><Icon name="heart" size={24} /></span>
+                <blockquote className={`${quoteSerif.className} text-[clamp(26px,2.3vw,32px)] leading-[1.22] tracking-[-0.01em] text-ink`}>“{quote}”</blockquote>
+                <figcaption className="mt-auto font-semibold leading-[1.4] text-ink-soft"><span className="font-bold text-ink">{name}</span>, {from}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="leading-[1.55] text-ink-soft">From letters sent to us after FastMatch&apos;s earlier events.</p>
+        </Container>
+      </section>
+
       {/* Links to /#how-it-works come here. "Watch how it works" at the top goes to #watch (WatchButton). */}
-      <section id="how-it-works" aria-labelledby="how-title" className="bg-mist py-section">
+      <section id="how-it-works" aria-labelledby="how-title" className="py-section">
         <Container className="flex flex-col items-center gap-9">
           <div id="watch" className="flex w-full flex-col items-center gap-9">
             <div className="flex flex-col items-center gap-3 text-center">
@@ -193,15 +211,12 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section aria-labelledby="night-title" className="py-section">
+      <section aria-labelledby="night-title" className="bg-mist py-section">
         <Container className="flex flex-col gap-7">
-          <div className="flex flex-col gap-3">
-            <Eyebrow>Real people, real conversations</Eyebrow>
-            <h2 id="night-title" className="text-balance text-h2-home text-ink">What a night actually looks like</h2>
-          </div>
+          <h2 id="night-title" className="text-balance text-h2-home text-ink">What a night actually looks like</h2>
           <div className="grid grid-cols-2 items-start gap-3.5 md:grid-cols-4">
             {NIGHT_PHOTOS.map(({ photo, alt, width, height, focus }) => (
-              // Square from landscape photos, so the source needs about 1.5× the box's width.
+              // Square, so a landscape photo's source needs up to 1.5× the box's width.
               <Image
                 key={photo}
                 src={`/photos/${photo}.jpg`}
@@ -213,73 +228,47 @@ export default async function HomePage() {
               />
             ))}
           </div>
-          <ul className="flex flex-wrap gap-3.5">
-            {FACTS.map(({ figure, caption }) => (
-              <li key={figure} className="flex min-w-0 flex-[1_1_220px] flex-col gap-2 rounded-photo bg-blush px-6 py-[22px]">
-                <span className="text-[clamp(30px,2.8vw,40px)] font-extrabold leading-none tracking-[-0.035em] text-ink">{figure}</span>
-                <span className="font-semibold leading-[1.4] text-ink-soft">{caption}</span>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      <section aria-labelledby="letters-title" className="pb-section">
-        <Container className="flex flex-col gap-7">
-          <h2 id="letters-title" className="text-balance text-h2-home text-ink">Couples who met at FastMatch</h2>
-          <div className="grid gap-5 desk:grid-cols-3">
-            {LETTERS.map(({ quote, name, from }) => (
-              <figure key={name} className="flex min-w-0 flex-col gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card">
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-blush text-match"><Icon name="heart" size={24} /></span>
-                <blockquote className={`${quoteSerif.className} text-[clamp(26px,2.3vw,32px)] leading-[1.22] tracking-[-0.01em] text-ink`}>“{quote}”</blockquote>
-                <figcaption className="mt-auto font-semibold leading-[1.4] text-ink-soft"><span className="font-bold text-ink">{name}</span>, {from}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="leading-[1.55] text-ink-soft">From letters sent to us after FastMatch&apos;s earlier events.</p>
-        </Container>
-      </section>
-
-      <section aria-labelledby="why-title" className="bg-mist py-section">
-        <Container className="flex flex-wrap items-center gap-x-[clamp(32px,5vw,80px)] gap-y-10">
-          <div className="grid min-w-0 flex-[1_1_440px] grid-cols-2 items-start gap-3.5 max-md:basis-full">
-            {GALLERY.map(({ photo, alt, width, height }) => (
-              <Image
-                key={photo}
-                src={`/photos/${photo}.jpg`}
-                alt={alt}
-                width={width}
-                height={height}
-                sizes="(min-width: 1440px) 295px, (min-width: 1040px) 21vw, 44vw"
-                className="aspect-[4/5] w-full rounded-photo object-cover even:mt-9"
-              />
-            ))}
-          </div>
-          <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-5 max-md:basis-full">
-            <Eyebrow>Why FastMatch</Eyebrow>
-            <h2 id="why-title" className="text-balance text-h2-home text-ink">Built on trust</h2>
-            <Points items={REASONS} />
-            <ButtonLink href="/events" size="section" className="self-start">See all events<Icon name="arrow-right" strokeWidth={2.2} /></ButtonLink>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-[clamp(32px,5vw,80px)]">
+            <h3 className="text-step text-ink md:text-h2 lg:w-[24%] lg:flex-none lg:pt-3.5">Built on trust</h3>
+            <ul className="grid min-w-0 flex-1 md:grid-cols-2 md:gap-x-[clamp(24px,3vw,48px)]">
+              {REASONS.map(({ icon, title, body }) => (
+                <li key={title} className="flex items-start gap-4 border-t border-line py-4">
+                  <span className={`flex h-11 w-11 flex-none items-center justify-center rounded-full ${circleClass(icon)}`}><Icon name={icon} size={26} /></span>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <h4 className="text-title text-ink">{title}</h4>
+                    <p className="leading-[1.55] text-ink-soft">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </Container>
       </section>
 
       <section aria-labelledby="venues-title" className="py-section">
         <Container className="flex flex-col gap-7">
-          <div className="flex flex-col gap-3">
-            <Eyebrow>Venues</Eyebrow>
-            <h2 id="venues-title" className="text-balance text-h2-home text-ink">Where we meet in Sydney</h2>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            {VENUES.map(({ icon, name, body }) => (
-              <div key={name} className="flex items-start gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card">
-                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-lime text-plum"><Icon name={icon} size={26} /></span>
-                <div className="flex min-w-0 flex-col gap-1.5">
-                  <h3 className="text-card text-ink">{name}</h3>
-                  <p className="text-[17px] leading-[1.6] text-ink-soft">{body}</p>
+          <h2 id="venues-title" className="text-balance text-h2-home text-ink">Where we meet in Sydney</h2>
+          <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+            {VENUES.map(({ icon, venue, suburb, body, focus, mapsUrl }, i) => {
+              const name = `${venue}, ${suburb}`;
+              const which = <span className="sr-only">: {name}</span>;
+              return (
+                <div key={name} className="flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card desk:flex-row">
+                  <VenuePhoto picture={pictures[i]} alt={name} focus={focus} icon={icon} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-[22px] pb-3 pt-[18px] desk:justify-center desk:px-7 desk:py-5">
+                    <h3 className="text-card text-ink">{name}</h3>
+                    <p className="text-[17px] leading-[1.6] text-ink-soft">{body}</p>
+                    <div className="flex flex-wrap gap-x-[18px] desk:gap-x-5">
+                      <ArrowLink href="/events">See events here{which}</ArrowLink>
+                      {/* Like an ArrowLink, with a pin. */}
+                      <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={`${linkClass} inline-flex min-h-[44px] items-center gap-2 leading-[1.3]`}>
+                        Open in Maps{which}<Icon name="pin" size={18} strokeWidth={2.2} />
+                      </a>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </Container>
       </section>
