@@ -131,7 +131,8 @@ export default async function HomePage() {
       <TopBar events={events ?? []} />
       <Hero next={next} eventPhoto={pictured ? eventCard(pictured).photo : null} />
 
-      <section aria-labelledby="events-title" className="py-section">
+      {/* No space of its own at the top: it's white like the banner, whose space below would add to it. */}
+      <section aria-labelledby="events-title" className="pb-section">
         <Container className="flex flex-col gap-[26px]">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div className="flex min-w-0 flex-col gap-3">
@@ -348,7 +349,7 @@ function Hero({ next, eventPhoto }: { next: UpcomingEvent | undefined; eventPhot
 
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden bg-white">
-      <Container className="flex flex-col gap-[18px] pb-11 pt-6 md:gap-10 md:py-[clamp(44px,4.6vw,84px)] desk:flex-row desk:items-center desk:gap-[clamp(32px,4.5vw,72px)]">
+      <Container className="flex flex-col gap-[18px] pb-section pt-5 md:gap-10 md:pt-[clamp(36px,3.6vw,64px)] desk:flex-row desk:items-center desk:gap-[clamp(32px,4.5vw,72px)]">
         <div className="contents md:flex md:min-w-0 md:flex-col md:gap-6 desk:flex-[1.3_1_560px]">
           <p className="inline-flex items-center gap-2.5 self-start rounded-full bg-lilac py-[7px] pl-[7px] pr-4 font-bold leading-tight text-plum">
             <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-lime"><Icon name="shield-check" size={16} /></span>

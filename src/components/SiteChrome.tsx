@@ -135,7 +135,7 @@ export default function SiteChrome({
           away (siteHeaderLayout). print:hidden — printed reports are just
           the report. */}
       <header ref={header} className={`sticky top-0 z-40 border-line bg-white print:hidden ${bp.header}`}>
-        <div className={`mx-auto flex min-h-[78px] items-center justify-between gap-4 ${container}`}>
+        <div className={`mx-auto flex min-h-[78px] lg:min-h-[72px] items-center justify-between gap-4 ${container}`}>
           <div className="flex min-w-0 items-center gap-[18px]">
             {/* The homepage for visitors and members. The logo used to point at
                 /events, which sent a logged-out visitor into the app rather

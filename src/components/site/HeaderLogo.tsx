@@ -9,7 +9,7 @@ export default function HeaderLogo() {
   return (
     <picture>
       <source media="(max-width: 344px)" srcSet="/brand/fastmatch-logo-no-tagline.png" width={448} height={94} />
-      <Image src="/logo.png" alt="" width={208} height={64} priority className="h-auto w-[min(191.5px,calc(44.2vw-1px))]" />
+      <Image src="/logo.png" alt="" width={208} height={64} priority className="h-auto w-[min(191.5px,calc(44.2vw-1px))] lg:w-[175px]" />
     </picture>
   );
 }
