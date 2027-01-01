@@ -29,7 +29,7 @@ export function checkInStepsHtml(checkInUrl: string | null): string {
     <ol style="margin:0 0 18px;padding-left:22px;">
       <li style="margin:0 0 8px;">When you arrive at the venue, tap <strong>Check in</strong> below on your phone, or scan the QR code at the venue. Check-in opens an hour before the start.</li>
       <li style="margin:0 0 8px;">Log in if you're asked to, check your details and tap <strong>Confirm &amp; check in</strong>. You'll see your number for this event.</li>
-      <li style="margin:0 0 8px;">After you meet each person, tap their name and choose <strong>Date</strong>, <strong>Friend</strong> or <strong>No</strong>. Then tap <strong>Submit matches</strong> before midnight.</li>
+      <li style="margin:0 0 8px;">After you meet each person, tap their name and choose <strong>Date</strong>, <strong>Friend</strong> or <strong>Not interested</strong>. Then tap <strong>Submit matches</strong> before midnight.</li>
     </ol>
     ${emailButton(checkInUrl, 'Check in')}
     <p style="margin:0;">Your matches are emailed to you after midnight, and shown on your My Match History page.</p>

@@ -58,6 +58,8 @@ describe('how to check in to the event (Gil: the old line was unclear)', () => {
     expect(html).not.toContain('How to check in on the night');
     expect(html).toContain('Check-in opens an hour before the start');
     expect(html).toContain('Confirm &amp; check in');
+    // The buttons' own names on the check-in page.
+    expect(html).toContain('<strong>Date</strong>, <strong>Friend</strong> or <strong>Not interested</strong>');
     expect(html).toContain('Submit matches</strong> before midnight');
     expect(html).toContain(`href="${url}"`);
   });
