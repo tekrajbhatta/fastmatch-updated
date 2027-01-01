@@ -66,7 +66,7 @@ export default function VisitorEvents({ events, city = '', visit }: {
         <Container className="flex flex-col gap-3.5 pb-6 pt-7 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-12 md:gap-y-6 md:py-[clamp(48px,5vw,80px)]">
           <div className="flex min-w-0 flex-col gap-3 md:flex-[1_1_560px] md:gap-4">
             <Eyebrow>Book a seat</Eyebrow>
-            <h1 id="events-title" className="text-balance text-[clamp(36px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-[-0.035em] text-ink md:text-[clamp(46px,calc(7.3vw-33px),72px)] md:leading-none">
+            <h1 id="events-title" className="text-h1 text-balance text-ink">
               Upcoming Speed Dating &amp; Singles Events{allInSydney && ' in Sydney'}
             </h1>
             <p className="max-w-[34em] text-[19px] leading-normal text-ink-soft md:text-balance">

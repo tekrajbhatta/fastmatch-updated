@@ -11,7 +11,7 @@ The site was rebuilt to match a finished design, live since 30 December 2026. Th
 ### Colours
 
 - **Red** (`cta`: #D6293F with white text, hover #B81530, pressed #971227, on plum #DD2C42) is the main action button: one in each form, card, tab or pop-up. Red is also the heart that means a match (`match`): a white heart on a red circle, or a red one on blush (`blush`, #FBECEA). Nothing else is red, except "face to face." in the homepage's title: no text, links, prices or badges.
-- **Violet** (#5B1A99) stays for links, small labels, icons, initials, progress bars, tick boxes and radio buttons, chosen photos and the focus ring. Only these solid buttons are violet (`variant="helper"`): Sign Up in the header, Apply filters, Reset filters, Generate report, Send test email, Send test SMS, Open and Use for this event on Social Ads, Bookings on the dashboard, Make an ad, and Check in on the bookings list. The play button on a video is violet too (`Video.tsx`): it isn't the page's main action.
+- **Violet** (#5B1A99) stays for links, small labels, icons, initials, progress bars, tick boxes and radio buttons, chosen photos and the focus ring. Two solid buttons are violet: Sign Up in the header, and Reset filters on Upcoming Events (`variant="helper"`). The admin's violet ones are red again, as on the old site (the user, 1 January 2027), also where a card then has two, such as Send test email and Send test SMS. The play button on a video is violet too (`Video.tsx`): it isn't the page's main action.
 - **Outlined:** the second action, every table row's button, and a Cancel that only closes a form.
 - **Rust** (`error`, #A33000): every error, and delete, remove, refund, cancelling an event or a booking. An outline on the page (`danger`), solid only as the last button of a pop-up (`dangerSolid`).
 - **Lime** is for dates, ticks, "confirmed" and icon circles. **Plum** is flat. No glows, gradients or coloured shadows.
@@ -23,7 +23,7 @@ The site was rebuilt to match a finished design, live since 30 December 2026. Th
 Paths are from the folder above this one.
 
 - Design kit: `fastmatch-redesign/final-design/fastmatch-handoff-v2/fastmatch-handoff`. Read `docs/colour-update.md` before each batch, and `docs/ad-maker.md` before the Ad Maker. Use it for colours and the logo only: its texts, photos, sections and sample data are older than the site. The first kit, `fastmatch-handoff`, has the old violet buttons.
-- Logo and favicon: `fastmatch-redesign/logo-final/fastmatch-logo-kit-new/fastmatch-logo-kit` (the user, 31 December 2026: "match" is lime on white), the same files as in the design kit.
+- Logo and favicon: **the very old ones**, from the site before the redesign (Gil, 1 January 2027), not the kits'. `public/logo.png` and `public/brand/`; how they were made: `fastmatch-redesign/logo-final/very-old-logo`. No "fm" letters anywhere. The video still has the newer logo.
 - Website text: `content-audit/fastmatch-updated-content.pdf`. Its items are numbered.
 - The lead and the five steps on How speed dating works: Gil's own text, `How speed dating works at Fastmatch.pdf` (31 December 2026). It wins over the content PDF there.
 - The video on that page: `new-animated-video`, whose README says how to change it. The site's copies are in `public/video`. It's on our own server, so the Privacy Policy doesn't name YouTube.

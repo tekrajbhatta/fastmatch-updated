@@ -294,7 +294,7 @@ export default async function HomePage() {
       <section aria-labelledby="closing-title" className="bg-plum py-[clamp(56px,6vw,96px)] text-white">
         <Container className="flex flex-wrap items-center justify-between gap-x-12 gap-y-7">
           <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-3.5 max-md:basis-full">
-            <h2 id="closing-title" className="text-balance text-[clamp(36px,4.2vw,62px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+            <h2 id="closing-title" className="text-balance text-[clamp(34px,calc(27.9px+1.57vw),48px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
               Five minutes with someone could <em className={`${slanted} whitespace-nowrap text-lime`}>change your life.</em>
             </h2>
             <p className="text-lg leading-normal text-on-plum">Pick an event for your age group and book online.</p>
@@ -352,7 +352,7 @@ function Hero({ next }: { next: UpcomingEvent | undefined }) {
             <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-lime"><Icon name="shield-check" size={16} /></span>
             Established 1999
           </p>
-          <h1 id="hero-title" className="text-[clamp(34px,11.8vw,46px)] font-extrabold leading-none tracking-[-0.035em] text-ink md:text-[clamp(46px,5vw,74px)]">
+          <h1 id="hero-title" className="text-[clamp(40px,calc(31.2px+2.25vw),60px)] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink">
             Speed dating <br />in Sydney, <br /><em className={`${slanted} text-match`}>face to face.</em>
           </h1>
           <p className="max-w-[30em] text-[19px] leading-[1.6] text-ink-soft max-md:order-2">

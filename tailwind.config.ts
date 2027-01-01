@@ -21,11 +21,11 @@ const config: Config = {
       // the phone and desktop designs. Nothing on the site is smaller than
       // text-base (16px), except the note under a price (14px).
       fontSize: {
-        h1: ['clamp(46px, 5vw, 72px)', { lineHeight: '1', letterSpacing: '-0.035em', fontWeight: '800' }],
-        'h1-lg': ['clamp(48px, 5.8vw, 86px)', { lineHeight: '0.98', letterSpacing: '-0.035em', fontWeight: '800' }], // Contact, the visitors' Upcoming Events
-        h2: ['clamp(30px, 3vw, 42px)', { lineHeight: '1.06', letterSpacing: '-0.035em', fontWeight: '800' }],
-        'h2-home': ['clamp(34px, 3.8vw, 54px)', { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '800' }],
-        'h1-admin': ['38px', { lineHeight: '1.1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        h1: ['clamp(34px, calc(27.9px + 1.57vw), 48px)', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'h1-lg': ['clamp(34px, calc(27.9px + 1.57vw), 48px)', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '800' }], // Contact: the same as h1
+        h2: ['clamp(28px, calc(24.5px + 0.9vw), 36px)', { lineHeight: '1.06', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'h2-home': ['clamp(30px, calc(24.7px + 1.35vw), 42px)', { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'h1-admin': ['32px', { lineHeight: '1.15', letterSpacing: '-0.03em', fontWeight: '800' }],
         'h2-admin': ['21px', { lineHeight: '1.25', letterSpacing: '-0.012em', fontWeight: '800' }],
         panel: ['28px', { lineHeight: '1.1', letterSpacing: '-0.012em', fontWeight: '800' }],
         step: ['24px', { lineHeight: '1.2', letterSpacing: '-0.012em', fontWeight: '800' }],

@@ -524,6 +524,14 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 
 ## Log
 
+**The very old logo, red admin buttons, smaller titles, 1 January 2027.** Gil's and the user's requests, three commits on `how-it-works-video`.
+
+- **Logo and favicon:** the ones from before the redesign, in the header, footer, emails, check-in poster, Ad Maker and browser tab. Only soft pictures of that logo exist, so it's the real picture with its rough white edge taken out (`fastmatch-redesign/logo-final/very-old-logo`). On plum and in the dark ads "fast" is white. The "fm" letters above messages and empty lists are gone, with nothing in their place.
+- **Buttons:** Send test email, Send test SMS, Apply filters, Generate report, Open, Use for this event, Make an ad, Check in, and Bookings on the dashboard are red, as on the old site.
+- **Titles:** `h1` 34 to 48 px, the homepage's 40 to 60, the admin's 32, section titles 28 to 36 (homepage 30 to 42). Left as they were: the 28 px titles of one-message pages, Manage Event's 30 px on phones, and "Common questions" on Contact (32 to 46).
+- Every page compared with the live version at 390, 768 and 1440 px: no other word changed. `titles.cjs` in the test tools measures every title: none is cut off, too wide or touching. Pictures: `fastmatch-redesign/screenshots/old-logo-buttons-titles/index.html`.
+- **The logo files for other sites** (step 12 under "Going live") and the video still have the newer logo.
+
 **The video on How speed dating works, 31 December 2026.** The user asked for the new animated video there. It's in a plum block under the five steps, where the design kit has it, because Gil's opening line leads straight into them. Branch `how-it-works-video`, for the user to check and put live. Its title is PDF 19. Our own words: "Watch the video", "1 minute 17 seconds, with captions." and, for screen readers, "Play the video: How FastMatch speed dating works". Nothing else on the page changed, compared with the live version by script at four widths, nor on the other visitor pages.
 
 - The files add 15 MB to the project. Only the picture (70 KB) loads with the page. The rest waits until someone presses play: 5 MB on a phone, 10 MB on a computer.

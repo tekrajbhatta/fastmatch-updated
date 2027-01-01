@@ -4,6 +4,8 @@ Red main buttons and the new logo, on every page and for every role. The rules a
 
 **Now:** all seven batches are live since 31 December 2026 (`4344124`). What's left for the user is under "After going live".
 
+**Changed on 1 January 2027 (Gil and the user):** the very old logo and favicon are back, the "fm" letters are gone, and the admin's violet buttons are red again. That replaces the first answer below, the violet row under "Buttons" and the lines about the new logo. See the log in `redesign-progress.md`.
+
 ## Batches
 
 - [x] **0. Plan.** Approved on 31 December 2026.
