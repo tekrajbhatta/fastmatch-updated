@@ -20,7 +20,7 @@ The site was rebuilt to match a finished design, live since 30 December 2026. Th
 
 ### Headings
 
-One size for each kind, from `tailwind.config.ts`, never typed by hand (the user, 1 January 2027): page title `text-h1`, section title `text-h2` (`SectionTitle`), title of a form, pop-up or message `text-panel`, step or form part `text-step` (26 px on the steps' cards from 768 px), card `text-card`, small heading in a list or card `text-title`. Admin: `text-h1-admin` and `text-h2-admin`. The homepage has its own title, section titles (`text-h2-home`) and plum band, in the sizes the user gave.
+One size for each kind, from `tailwind.config.ts`, never typed by hand (the user, 1 January 2027): page title `text-h1`, section title `text-h2` (`SectionTitle`), title of a form, pop-up or message `text-panel`, step or form part `text-step`, card `text-card`, small heading in a list or card `text-title`. Admin: `text-h1-admin` and `text-h2-admin`. The homepage has its own title, section titles (`text-h2-home`) and plum band. Since 1 January 2027 they're smaller, in step with the homepage's `h1` (52 px on a desktop): `text-h2-home` 36, `text-h2` 32, `text-panel` 24, `text-step` 22, `text-card` 20, `text-title` 17.
 
 ### Sources
 

@@ -23,14 +23,14 @@ const config: Config = {
       // text-base (16px), except the note under a price (14px).
       fontSize: {
         h1: ['clamp(34px, calc(27.9px + 1.57vw), 48px)', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '800' }],
-        h2: ['clamp(28px, calc(24.5px + 0.9vw), 36px)', { lineHeight: '1.06', letterSpacing: '-0.035em', fontWeight: '800' }],
-        'h2-home': ['clamp(30px, calc(24.7px + 1.35vw), 42px)', { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '800' }],
+        h2: ['clamp(25px, calc(23.4px + 0.68vw), 32px)', { lineHeight: '1.06', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'h2-home': ['clamp(25px, calc(21.6px + 1.13vw), 36px)', { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '800' }],
         'h1-admin': ['32px', { lineHeight: '1.15', letterSpacing: '-0.03em', fontWeight: '800' }],
         'h2-admin': ['21px', { lineHeight: '1.25', letterSpacing: '-0.012em', fontWeight: '800' }],
-        panel: ['28px', { lineHeight: '1.1', letterSpacing: '-0.012em', fontWeight: '800' }],
-        step: ['24px', { lineHeight: '1.2', letterSpacing: '-0.012em', fontWeight: '800' }],
-        card: ['22px', { lineHeight: '1.25', letterSpacing: '-0.012em', fontWeight: '800' }],
-        title: ['18px', { lineHeight: '1.3', letterSpacing: '-0.006em', fontWeight: '800' }],
+        panel: ['24px', { lineHeight: '1.1', letterSpacing: '-0.012em', fontWeight: '800' }],
+        step: ['22px', { lineHeight: '1.2', letterSpacing: '-0.012em', fontWeight: '800' }],
+        card: ['20px', { lineHeight: '1.25', letterSpacing: '-0.012em', fontWeight: '800' }],
+        title: ['17px', { lineHeight: '1.3', letterSpacing: '-0.006em', fontWeight: '800' }],
         intro: ['18.5px', { lineHeight: '1.55' }],
       },
       // Above and below a section of the homepage or a visitors' page.

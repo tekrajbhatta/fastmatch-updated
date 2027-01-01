@@ -524,7 +524,9 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 
 ## Log
 
-**The homepage's title, 1 January 2027.** The user's sizes: "Speed dating in Sydney" 52 px on a desktop and the red line under it 32 px, both smaller on a phone (31.6 and 19.6 px at 390). The title is on one line now at every width from 320 px, measured in both engines. Branch `homepage-title-size`.
+**Smaller headings, 1 January 2027.** The user: smaller `h2`, `h3`, `h4`, based on the homepage's smaller `h1`. Only sizes in `tailwind.config.ts` changed, so every page follows. On a desktop, before and now: homepage sections 42, 36; the plum band 48, 42; sections of other pages 36, 32; titles of forms, pop-ups and one-message pages 28, 24; steps and form parts 24 (26 on the steps' cards), 22; cards 22, 20; small titles and questions 18, 17. On a phone the sections are 26 (were 30 and 28) and the plum band 27 (was 34). The bigger ones shrink by 13 to 14%, like the `h1`, the small ones less, or they'd be no bigger than the text under them. The `h1` of every page and the admin's own two sizes (32, 21) are as they were. Branch `smaller-headings`.
+
+**The homepage's title, 1 January 2027.** The user's sizes: "Speed dating in Sydney" 52 px on a desktop and the red line under it 32 px, both smaller on a phone (31.6 and 19.6 px at 390). The title is on one line now at every width from 320 px, measured in both engines. Live the same day.
 
 **Gil's ten changes, 1 January 2027.** Given by the user with seven pictures. Live the same day.
 

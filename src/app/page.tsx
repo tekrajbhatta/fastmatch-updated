@@ -175,7 +175,7 @@ export default async function HomePage() {
                 <span className={`relative flex h-16 w-16 flex-none items-center justify-center rounded-full ${circleClass(icon)}`}>
                   <Icon name={icon} size={32} />
                 </span>
-                <h3 className="relative mt-3.5 text-step text-ink md:text-[26px]"><span className="text-violet">{i + 1}.</span> {title}</h3>
+                <h3 className="relative mt-3.5 text-step text-ink"><span className="text-violet">{i + 1}.</span> {title}</h3>
                 <p className="relative text-[17px] leading-[1.6] text-ink-soft">{body}</p>
               </li>
             ))}
@@ -303,7 +303,7 @@ export default async function HomePage() {
       <section aria-labelledby="closing-title" className="bg-plum py-[clamp(56px,6vw,96px)] text-white">
         <Container className="flex flex-wrap items-center justify-between gap-x-12 gap-y-7">
           <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-3.5 max-md:basis-full">
-            <h2 id="closing-title" className="text-balance text-[clamp(34px,calc(27.9px+1.57vw),48px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+            <h2 id="closing-title" className="text-balance text-[clamp(25px,calc(20.4px+1.69vw),42px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
               Five minutes with someone could <em className={`${slanted} whitespace-nowrap text-lime`}>change your life.</em>
             </h2>
             <p className="text-lg leading-normal text-on-plum">Pick an event for your age group and book online.</p>
