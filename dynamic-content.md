@@ -90,11 +90,11 @@ The booked page shows nothing from the database but the number of friends booked
 
 Tell A Friend shows nothing from the database.
 
-## Over 40s & 50s
+## Over 20s, 30s, 40s, 50s and 60s
 
 | Page | What it is | Table and field (admin page) | Now | Suggested | Picture |
 |---|---|---|---|---|---|
-| `/speed-dating-over-40s-sydney` | The event cards | Every listed event in Sydney whose oldest age (`Event.ageMax`) is 50 or more. The cards show the same fields as on Upcoming Events. | On 29 December four of the live site's seven events: 41, 37, 42 and 40 | Nothing to type. With none, the page says so and offers to sign up. | As on Upcoming Events |
+| `/speed-dating-over-20s-sydney` to `/speed-dating-over-60s-sydney` | The event cards | The listed events in Sydney that suit the age: `Event.ageMin` to `Event.ageMax` takes at least half of the ten years, or starts at one of them (`onAgePage` in `src/lib/agePages.ts`). The cards show the same fields as on Upcoming Events. | On 1 January 2027, of the live site's seven events: over 20s one (52, ages 27 to 42), 30s three, 40s four, 50s four, 60s two | Nothing to type. With none, the page says so and offers event news. An event for the early 20s, and one that goes past 65, would fill the two thin pages. | |
 
 How speed dating works and About show nothing from the database.
 
@@ -143,11 +143,11 @@ How speed dating works and About show nothing from the database.
 These name facts that otherwise come from admin. Change them in the code when the facts change.
 
 - Homepage (`src/app/page.tsx`), "Where we meet in Sydney": the two venues, with the correct name and address already, and the address in their links to Google Maps. Their pictures are found in admin by these names (capitals and apostrophes don't matter): when a venue is renamed there, change `VENUES` too, or it shows an icon.
-- The shared answers (`src/components/site/answers.tsx`: How speed dating works, the homepage, Contact, Over 40s & 50s): "Most events are $49, including GST", the refund rules, which must agree with the Terms, and bringing friends ($10 off each, up to five women and five men).
+- The shared answers (`src/components/site/answers.tsx`: How speed dating works, the homepage, Contact, the age pages): "Most events are $49, including GST", the refund rules, which must agree with the Terms, and bringing friends ($10 off each, up to five women and five men).
 - Upcoming Events (`src/app/events/VisitorEvents.tsx`), "Which event should I choose?": The Nocturne in Surry Hills and The Nag's Head in Glebe.
 - An event's page (`src/components/site/EventDetails.tsx`), "What to expect": five minutes each, arriving 10 minutes early, and the refund rules, which must agree with the Terms.
 - How speed dating works (`src/app/how-speed-dating-works/page.tsx`): the reminder a day or two before, check-in from an hour before, choices until midnight, matches kept for 6 months.
 - About (`src/app/about/page.tsx`): the story, how the events are run, and Gil's name, photo (`public/photos/gil-avenaim.jpg`, 344 × 386: a larger one can be shown larger) and words.
-- The Google wording of these two pages and of Over 40s & 50s: at the top of each page's file.
+- The Google wording of these two pages and of the five age pages: at the top of each page's file.
 - Homepage (`src/app/page.tsx`), "Couples who met at FastMatch": three real letters from the old site. Keep the words exactly as they are.
 - Ad Maker (`src/app/admin/ad-maker/ad-maker.html`, `PRESETS`): the four starting texts, with their offers and the codes FMOLD50, FMNEW25 and FMDC25. None of those three codes was in admin, Discount codes, in the copy of the live database of 27 December: they have to be made before such an ad goes out.

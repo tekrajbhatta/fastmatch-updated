@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { AGE_PAGES } from '@/lib/agePages';
 import { bookingPixelEvent, pixelAllowedOn, validPixelId } from '@/lib/metaPixel';
 import { claimPixelPurchase } from '@/lib/pixelPurchase';
 
@@ -27,7 +28,7 @@ beforeEach(() => {
 
 describe('where the pixel runs', () => {
   it('the public pages, events and the booked page', () => {
-    for (const p of ['/', '/events', '/events/', '/events/speed-dating-35-to-50-sydney-34', '/events/cmw7f9kit0001ggaoae4d69me/booked', '/how-speed-dating-works', '/speed-dating-over-40s-sydney', '/about', '/contact', '/privacy', '/terms', '/login', '/register']) expect(pixelAllowedOn(p), p).toBe(true);
+    for (const p of ['/', '/events', '/events/', '/events/speed-dating-35-to-50-sydney-34', '/events/cmw7f9kit0001ggaoae4d69me/booked', '/how-speed-dating-works', ...AGE_PAGES.map((x) => x.path), '/about', '/contact', '/privacy', '/terms', '/login', '/register']) expect(pixelAllowedOn(p), p).toBe(true);
   });
   it('never the admin, members\' own pages, check-in or pages reached from emailed links', () => {
     for (const p of ['/admin', '/admin/members/m1', '/account', '/account/unsubscribe', '/matches', '/feedback', '/tell-a-friend', '/verify-mobile', '/events/e1/checkin',

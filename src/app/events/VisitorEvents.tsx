@@ -3,7 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
-import { ArrowLink, Button, chipClass, linkClass } from '@/components/site/button';
+import AgeLinks from '@/components/site/AgeLinks';
+import { Button, chipClass, linkClass } from '@/components/site/button';
 import EventGrid, { type ListedEvent } from '@/components/site/EventGrid';
 import { Field, SearchInput, SelectInput, TextInput } from '@/components/site/form';
 import KeepPlace from '@/components/site/KeepPlace';
@@ -53,10 +54,10 @@ export default function VisitorEvents({ events, city = '', visit }: {
   const allInSydney = events.every((e) => e.city === 'Sydney');
   // With the advice under the list, or straight after it when there's nothing to choose between.
   const moreToRead = (
-    <p className="flex flex-wrap items-center gap-x-7 text-[17px] leading-[1.6] text-ink-soft">
-      <span>New to speed dating? <Link href="/how-speed-dating-works" className={linkClass}>See what to expect</Link></span>
-      <ArrowLink href="/speed-dating-over-40s-sydney" className="text-base">Over 40s and 50s</ArrowLink>
-    </p>
+    <div className="flex flex-col gap-2">
+      <p className="text-[17px] leading-[1.6] text-ink-soft">New to speed dating? <Link href="/how-speed-dating-works" className={linkClass}>See what to expect</Link></p>
+      <AgeLinks />
+    </div>
   );
 
   return (

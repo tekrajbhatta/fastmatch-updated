@@ -118,7 +118,7 @@ What the code does about refunds, for the wording:
 
 - New pages (batch 7b): they weren't drawn, so they use drawn parts: the homepage's step cards, icon list and question boxes, and the kit's photos. The button after the steps says "See all events", the kit's name for that link. About has no stock photos, as they'd look like pictures of our own events.
 - About: Gil's quote is word for word from his signed page on the old site, without its claims about numbers. "..." marks what's left out. He's called "Founder of FastMatch" (his page says "CEO and Founder").
-- Over 40s & 50s lists every upcoming Sydney event that takes someone of 50 (PDF 171).
+- Over 40s & 50s lists every upcoming Sydney event that takes someone of 50 (PDF 171). Since 1 January 2027 there's a page for each age: see the log.
 - The new pages' Google wording is in their own files, not on the SEO page in admin: the PDF has it "in the code".
 - Members' Upcoming Events (batch 8): the tables are gone, as in the kit. What they're booked into is a plum ticket, events for their age are cards, other events are rows. "View" is the title, "Book" is "Book a seat". The heading "Events you are currently booked into" stays (PDF 74), though the kit has none. The page title stays "Upcoming Events", not "Upcoming nights".
 - The link under the lists says "Show events in other cities" (PDF 75), not the kit's "See events in other locations". It's on My Match History too, as before.
@@ -389,7 +389,7 @@ From batch 7b:
 | Piece | Where |
 |---|---|
 | Common questions and answers, in the same words on every page | `ANSWERS` in `src/components/site/answers.tsx` |
-| Points with an icon in a lime circle | `src/components/site/Points.tsx`, on Over 40s & 50s. The homepage has its own, in two columns. |
+| Points with an icon in a lime circle | `src/components/site/Points.tsx`, on the age pages; `wide` puts them in two columns. The homepage has its own. |
 | A link on its own line, with an arrow | `ArrowLink` in `src/components/site/button.tsx` |
 | A page's title with a photo beside it | `photo` on `PageHero` in `src/components/site/layout.tsx` |
 | Questions under smaller headings | `heading` on `Questions.tsx` |
@@ -523,6 +523,16 @@ The tools and their steps are in `fastmatch-redesign/test-tools`, beside this pr
 Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, then the pictures at 390, 768 and 1440 px, and `iphone.cjs`. `gallery.cjs` saves them in `fastmatch-redesign/screenshots/batch-N` with a page to scroll through. `phone.cjs` measures every page for use with a finger.
 
 ## Log
+
+**A page for each age, and the details for search engines, 1 January 2027.** The user's two requests. Branch `structured-data-and-age-pages`.
+
+- **Over 20s, 30s, 40s, 50s and 60s**, each at `/speed-dating-over-…s-sydney`. Over 40s keeps its address and its words (Gil's too) and only lost the 50s. The other four are new, with our own words: nothing in them that the site doesn't say already. They share a layout (`AgePage.tsx`), and no sentence, photo or title is on two of them, as Google treats near copies as spam.
+- **Which events:** the ones in Sydney that take at least half of the ten years, or start at one of them (`src/lib/agePages.ts`). Before, Over 40s & 50s had every event that went to 50.
+- **Photos:** the marble table pair went to Over 50s. Over 40s has the numbered tables at the top and Log In's pair below. We have no real photo with guests in their 60s: that page has the two pairs by candlelight.
+- **Links to all five:** a row of their own in the footer, "Speed dating by age", and under the events on the homepage and Upcoming Events, in place of "Over 40s and 50s". Also in the sitemap and on the Meta Pixel's list, like the other public pages.
+- **Structured data** (`src/lib/seo.ts`). Events had the name, start, venue, price, status and organiser already. New: the address part by part (street, suburb, state), the age range and whether it's free; the homepage names the site for Google ("WebSite"), and events point to the same company. `faqJsonLd.ts` gives the 18 questions on How speed dating works. Google stopped showing those in May 2026; Microsoft says such details help Copilot.
+- **Left out, as we don't know it:** links to our pages elsewhere (`sameAs`: the Meetup group is gone, and nobody has given us the Facebook or Instagram address) and when an event ends (`endDate`).
+- Checked with `ages-use.cjs` and `pixel.cjs` in the test tools, in Chrome's and Safari's engines, and with schema.org's validator: no errors. Google's Rich Results Test asks for a login: for the user, once it's live.
 
 **The banner's event, and two photos, 1 January 2027.** The user's two requests. Branch `paid-banner-and-photos`.
 

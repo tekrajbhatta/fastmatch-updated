@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Prisma } from '@prisma/client';
-import { AGE_GROUPS, agesShort, agesText, bannerEvent, datesInWords, dayOrdinal, eventDateParts, eventsNearAge, forOver40sInSydney, inAgeGroup, nextThemedDates, ownName, suburbOf } from '@/lib/eventDisplay';
+import { AGE_GROUPS, agesShort, agesText, bannerEvent, datesInWords, dayOrdinal, eventDateParts, eventsNearAge, inAgeGroup, nextThemedDates, ownName, suburbOf } from '@/lib/eventDisplay';
 
 /** How the redesigned pages write an event (Dec 2026). */
 
@@ -133,12 +133,6 @@ describe('more events near your age', () => {
   it('only ones they can still book', () => {
     const taken = [here, e('b', 50, 65, 2, { soldOut: true }), e('c', 45, 60, 20, { bookedByMe: true }), e('d', 40, 55, 4, { fullForYou: true }), e('g', 48, 58, 7)];
     expect(ids(eventsNearAge(taken, here, null))).toBe('g');
-  });
-
-  it('the over 40s and 50s page has every Sydney event someone of 50 can book', () => {
-    const on = (ageMin: number, ageMax: number, city = 'Sydney') => forOver40sInSydney({ ageMin, ageMax, city: { name: city } });
-    expect([on(50, 65), on(45, 60), on(40, 50), on(18, 75), on(60, 75)]).toEqual([true, true, true, true, true]);
-    expect([on(35, 49), on(27, 42), on(45, 60, 'Melbourne')]).toEqual([false, false, false]);
   });
 
   it('the day in words', () => {

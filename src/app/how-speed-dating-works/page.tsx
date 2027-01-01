@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { Icon, circleClass, type IconName } from '@/components/Icon';
 import { ANSWERS } from '@/components/site/answers';
 import { ButtonLink, linkClass } from '@/components/site/button';
+import JsonLd from '@/components/site/JsonLd';
 import { Container, Eyebrow, SectionTitle } from '@/components/site/layout';
 import Questions from '@/components/site/Questions';
 import { Ul } from '@/components/site/text';
 import Video from '@/components/site/Video';
+import { faqJsonLd } from '@/lib/faqJsonLd';
 import { seoMetadata } from '@/lib/seoMetadata';
 
 // What a first-timer wants to know before paying. Everything here matches how
@@ -103,6 +105,7 @@ const QUESTIONS = [
 export default function HowSpeedDatingWorksPage() {
   return (
     <>
+      <JsonLd data={faqJsonLd(QUESTIONS.flatMap((group) => group.items))} />
       {/* On a phone one column: words, video, button. Beside each other, the button is under the words. */}
       <section className="bg-white">
         <Container className="grid gap-6 py-[clamp(36px,4.4vw,64px)] lg:grid-cols-[1fr_1.38fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-14 lg:gap-y-0">

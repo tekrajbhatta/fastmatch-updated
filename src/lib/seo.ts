@@ -157,13 +157,23 @@ export function siteUrl(path: string): string {
   return /^https?:\/\//i.test(path) ? path : `${(process.env.APP_URL ?? '').replace(/\/+$/, '')}${path}`;
 }
 
-/** Search engines' "Organization" details, on the homepage. The old site wrote the name as two words. */
+/** The company's own address in structured data: an event's organiser and the site point to the homepage's details with it. */
+const companyId = () => siteUrl('/#organization');
+/** Other ways people write the name. The old site wrote it as two words. */
+const OTHER_NAMES = ['Fast Match', 'Fastmatch'];
+
+/**
+ * Search engines' "Organization" details, on the homepage. No `sameAs`: it's
+ * for our own pages elsewhere (Facebook, Instagram), and we don't have their
+ * addresses yet. The Meetup group is gone (January 2027).
+ */
 export function organizationJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': companyId(),
     name: 'FastMatch',
-    alternateName: ['Fast Match', 'Fastmatch'],
+    alternateName: OTHER_NAMES,
     url: siteUrl('/'),
     logo: siteUrl('/logo.png'),
     description: PAGE_SEO.home.metaDescription,
@@ -171,6 +181,49 @@ export function organizationJsonLd() {
     foundingDate: '1999',
     areaServed: { '@type': 'Country', name: 'Australia' },
     contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', url: siteUrl('/contact'), areaServed: 'AU' },
+  };
+}
+
+/** "WebSite", on the homepage: where Google takes the name it shows above a result. The address last, for when it uses none of the names. */
+export function websiteJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': siteUrl('/#website'),
+    name: 'FastMatch',
+    alternateName: [...OTHER_NAMES, new URL(siteUrl('/')).hostname],
+    url: siteUrl('/'),
+    inLanguage: 'en-AU',
+    publisher: { '@id': companyId() },
+  };
+}
+
+/** The state of each of our cities (prisma/seed.ts). */
+const STATES: Record<string, string> = {
+  Sydney: 'NSW', Newcastle: 'NSW', 'Central Coast': 'NSW', Wollongong: 'NSW', 'North Coast (NSW)': 'NSW', Canberra: 'ACT',
+  Melbourne: 'VIC', Geelong: 'VIC', Brisbane: 'QLD', 'Gold Coast': 'QLD', 'Sunshine Coast': 'QLD', Townsville: 'QLD', Cairns: 'QLD', Rockhampton: 'QLD',
+  Adelaide: 'SA', Perth: 'WA', Fremantle: 'WA', Hobart: 'TAS', Darwin: 'NT',
+};
+
+/**
+ * "162 St Johns Rd, Glebe" in Sydney, part by part as Google asks for it: the
+ * street, Glebe, NSW. An address that names no suburb stays whole, with the
+ * city as its place.
+ */
+function postalAddress(address: string | null, cityName: string) {
+  const city = cityName.trim();
+  const suburb = suburbOf(address, city);
+  const postcode = /\b(\d{4})(?:[\s,]+Australia)?\s*$/i.exec(address ?? '')?.[1];
+  const parts = (address ?? '').replace(/(?:[\s,]+(?:NSW|VIC|QLD|SA|WA|TAS|ACT|NT|Australia|\d{4}))+\s*$/i, '').split(',').map((p) => p.trim()).filter(Boolean);
+  const at = parts.map((p) => p.toLowerCase()).lastIndexOf(suburb.toLowerCase());
+  const street = (at > 0 ? parts.slice(0, at) : parts).join(', ');
+  return {
+    '@type': 'PostalAddress',
+    ...(street ? { streetAddress: street } : {}),
+    addressLocality: suburb,
+    ...(STATES[city] ? { addressRegion: STATES[city] } : {}),
+    ...(postcode ? { postalCode: postcode } : {}),
+    addressCountry: 'AU',
   };
 }
 
@@ -183,9 +236,10 @@ function startWithOffset(at: Date, timeZone: string): string {
 }
 
 /**
- * Search engines' "Event" details (date, venue, price, city), on an event's
- * page. Only what the page itself shows. Tickets are listed only while it can
- * be booked.
+ * Search engines' "Event" details (date, venue, ages, price), on an event's
+ * page: Google lists events from them. Only what the page itself shows, so no
+ * end time (we don't keep one) and never how many places there are. Tickets
+ * are listed only while it can be booked.
  */
 export function eventJsonLd(
   e: SeoEvent & EventForUrl & {
@@ -206,20 +260,13 @@ export function eventJsonLd(
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     url,
     ...(photo ? { image: [siteUrl(photo)] } : {}),
-    location: {
-      '@type': 'Place',
-      name: e.venue.name,
-      address: {
-        '@type': 'PostalAddress',
-        ...(e.venue.address ? { streetAddress: e.venue.address } : {}),
-        addressLocality: e.city.name,
-        addressCountry: 'AU',
-      },
-    },
+    location: { '@type': 'Place', name: e.venue.name, address: postalAddress(e.venue.address, e.city.name) },
+    typicalAgeRange: `${e.ageMin}-${e.ageMax}`,
+    isAccessibleForFree: Number(e.cost) === 0,
     ...(state.availability === 'open'
       ? { offers: { '@type': 'Offer', url, price: Number(e.cost).toFixed(2), priceCurrency: 'AUD', availability: `https://schema.org/${state.soldOut ? 'SoldOut' : 'InStock'}` } }
       : {}),
-    organizer: { '@type': 'Organization', name: 'FastMatch', url: siteUrl('/') },
+    organizer: { '@type': 'Organization', '@id': companyId(), name: 'FastMatch', url: siteUrl('/') },
   };
 }
 

@@ -5,7 +5,7 @@ import { Instrument_Serif } from 'next/font/google';
 import { getCurrentMember } from '@/lib/auth';
 import { agesShort, agesText, bannerEvent, eventDateParts, nextThemedDates, suburbOf } from '@/lib/eventDisplay';
 import { eventPrice } from '@/lib/price';
-import { organizationJsonLd } from '@/lib/seo';
+import { organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import { pageMetadata } from '@/lib/seoMetadata';
 import { upcomingEvents } from '@/lib/upcomingEvents';
 import { venuePictures } from '@/lib/venuePictures';
@@ -13,6 +13,7 @@ import HeroPhoto from '@/components/home/HeroPhoto';
 import HomeEvents from '@/components/home/HomeEvents';
 import VenuePhoto from '@/components/home/VenuePhoto';
 import { Icon, circleClass, type IconName } from '@/components/Icon';
+import AgeLinks from '@/components/site/AgeLinks';
 import { ANSWERS } from '@/components/site/answers';
 import { ArrowLink, ButtonLink, linkClass } from '@/components/site/button';
 import DateTile from '@/components/site/DateTile';
@@ -124,6 +125,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={websiteJsonLd()} />
       <ScrollToHash />
       <KeepPlace />
       <TopBar events={events ?? []} />
@@ -146,9 +148,9 @@ export default async function HomePage() {
           ) : (
             <>
               <HomeEvents events={events.map((e) => ({ id: e.id, ageMin: e.ageMin, ageMax: e.ageMax, card: eventCard(e) }))} />
-              <div className="flex flex-wrap gap-x-7">
+              <div className="flex flex-col items-start">
                 <AllEventsLink className="md:hidden" />
-                <ArrowLink href="/speed-dating-over-40s-sydney">Over 40s and 50s</ArrowLink>
+                <AgeLinks />
               </div>
             </>
           )}

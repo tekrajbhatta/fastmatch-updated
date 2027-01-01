@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { AGE_PAGES } from '@/lib/agePages';
 import { BRAND_TAGLINE } from '@/lib/brand';
 import { Icon } from '@/components/Icon';
 import PageErrorBoundary from '@/components/PageErrorBoundary';
@@ -283,20 +284,16 @@ function SiteFooter({
       ] : []),
       // From every page, so search engines find them too.
       { href: '/how-speed-dating-works', label: 'How Speed Dating Works' },
-      { href: '/speed-dating-over-40s-sydney', label: 'Over 40s & 50s' },
       { href: '/about', label: 'About' },
     ]),
     ...LEGAL_LINKS,
   ];
-  const nav = (
-    <nav aria-label="Footer" className="flex flex-wrap gap-1">
-      {links.map((l) => (
-        <Link key={l.href} href={l.href} className="inline-flex min-h-[44px] items-center rounded-full px-3.5 text-base font-semibold leading-none text-white transition-colors hover:bg-white/[.12] focus-ring-on-dark">
-          {l.label}
-        </Link>
-      ))}
-    </nav>
-  );
+  const list = (items: NavLink[]) => items.map((l) => (
+    <Link key={l.href} href={l.href} className="inline-flex min-h-[44px] items-center rounded-full px-3.5 text-base font-semibold leading-none text-white transition-colors hover:bg-white/[.12] focus-ring-on-dark">
+      {l.label}
+    </Link>
+  ));
+  const nav = <nav aria-label="Footer" className="flex flex-wrap gap-1">{list(links)}</nav>;
   const smallPrint = `© ${new Date().getFullYear()} FastMatch. ${BRAND_TAGLINE}. Established 1999.`;
 
   // One row for staff, as on the rest of their pages.
@@ -319,6 +316,11 @@ function SiteFooter({
           </Link>
           {nav}
         </div>
+        {/* A row of their own, with a name: "Over 20s" alone says little. */}
+        <nav aria-labelledby="footer-ages" className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+          <p id="footer-ages" className="text-base text-on-plum">Speed dating by age</p>
+          <div className="flex flex-wrap gap-1">{list(AGE_PAGES.map(({ path, label }) => ({ href: path, label })))}</div>
+        </nav>
         <p className="border-t border-white/[.16] pt-6 text-base text-on-plum-faint">{smallPrint}</p>
       </div>
     </footer>

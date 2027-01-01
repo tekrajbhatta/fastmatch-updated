@@ -126,9 +126,3 @@ export function eventsNearAge<T extends Ages & { id: string; startsAt: string | 
     .sort((a, b) => apart(a) - apart(b) || new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
     .slice(0, 3);
 }
-
-/**
- * Whether an event goes on "Speed dating for over 40s and 50s in Sydney"
- * (/speed-dating-over-40s-sydney): in Sydney, and open to someone of 50.
- */
-export const forOver40sInSydney = (e: Ages & { city: { name: string } }) => e.city.name.trim() === 'Sydney' && e.ageMax >= 50;

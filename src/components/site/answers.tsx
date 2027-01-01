@@ -4,7 +4,7 @@ import { linkClass } from '@/components/site/button';
 
 /**
  * Common questions and their answers. How speed dating works has them all;
- * the homepage, Contact and Over 40s & 50s show some of them, always in the
+ * the homepage, Contact and the age pages show some of them, always in the
  * same words.
  *
  * Some name facts that can change: the price, the refund rules (the Terms say

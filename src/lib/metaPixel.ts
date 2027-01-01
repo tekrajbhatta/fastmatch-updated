@@ -1,3 +1,5 @@
+import { AGE_PAGES } from './agePages';
+
 /**
  * The Meta Pixel (Dec 2026, Gil): tells Meta which public pages are visited
  * (PageView) and when a member books, from the booked page (Purchase, or
@@ -33,7 +35,7 @@ export const validPixelId = (id: string | null | undefined): string | null => (i
 
 /** The public pages, and an event's page and its booking confirmation (not its check-in). */
 const PIXEL_PAGES = [
-  '/', '/events', '/how-speed-dating-works', '/speed-dating-over-40s-sydney', '/about', '/contact', '/privacy', '/terms', '/login', '/register',
+  '/', '/events', '/how-speed-dating-works', ...AGE_PAGES.map((p) => p.path), '/about', '/contact', '/privacy', '/terms', '/login', '/register',
 ];
 export function pixelAllowedOn(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '') || '/';

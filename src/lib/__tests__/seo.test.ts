@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { PAGE_KEYS, PAGE_SEO, SEO_FIELDS, SEO_MAX, autoEventSeo, autoSeoUpdates, eventJsonLd, jsonLdText, organizationJsonLd, withFallback } from '@/lib/seo';
+import { PAGE_KEYS, PAGE_SEO, SEO_FIELDS, SEO_MAX, autoEventSeo, autoSeoUpdates, eventJsonLd, jsonLdText, organizationJsonLd, websiteJsonLd, withFallback } from '@/lib/seo';
 import { checkEventEdit, checkEventFields } from '@/lib/eventInput';
 
 /** SEO wording for the public pages and events (Dec 2026). */
@@ -109,14 +109,33 @@ describe('robots.txt', () => {
 });
 
 describe('structured data for search engines', () => {
-  it('gives the event\'s date on its city\'s clock, venue, price and city', () => {
+  it('gives the event\'s date on its city\'s clock, venue, ages and price', () => {
     expect(eventJsonLd(event, { availability: 'open', soldOut: false })).toMatchObject({
       '@type': 'Event', name: 'Speed dating, 35 to 50 years, Sydney', startDate: '2027-01-19T19:00:00+11:00', description: 'A great intimate bar',
       eventStatus: 'https://schema.org/EventScheduled', url: 'https://fastmatch.com.au/events/speed-dating-35-to-50-sydney-34', image: ['https://fastmatch.com.au/api/uploads/n.jpg'],
-      location: { name: 'The Nocturne', address: { streetAddress: '557 Crown St Surry Hills', addressLocality: 'Sydney', addressCountry: 'AU' } },
-      offers: { price: '49.00', priceCurrency: 'AUD', availability: 'https://schema.org/InStock' },
+      location: { name: 'The Nocturne', address: { streetAddress: '557 Crown St Surry Hills', addressLocality: 'Sydney', addressRegion: 'NSW', addressCountry: 'AU' } },
+      offers: { price: '49.00', priceCurrency: 'AUD', availability: 'https://schema.org/InStock' }, typicalAgeRange: '35-50', isAccessibleForFree: false,
     });
+    expect(eventJsonLd({ ...event, cost: '0.00' }, { availability: 'open', soldOut: false })).toMatchObject({ offers: { price: '0.00' }, isAccessibleForFree: true });
     expect(eventJsonLd({ ...event, city: { name: 'Adelaide' } }, { availability: 'open', soldOut: true })).toMatchObject({ startDate: '2027-01-19T18:30:00+10:30', offers: { availability: 'https://schema.org/SoldOut' } });
+  });
+
+  it('gives the address part by part, and nothing that isn\'t in it', () => {
+    const at = (address: string | null, city = 'Sydney') => eventJsonLd({ ...event, city: { name: city }, venue: { ...event.venue, address } }, { availability: 'open', soldOut: false }).location.address;
+    const AU = { '@type': 'PostalAddress', addressCountry: 'AU' };
+    expect(at('162 St Johns Rd, Glebe')).toEqual({ ...AU, streetAddress: '162 St Johns Rd', addressLocality: 'Glebe', addressRegion: 'NSW' });
+    expect(at('162 St Johns Rd, Glebe NSW 2037')).toEqual({ ...AU, streetAddress: '162 St Johns Rd', addressLocality: 'Glebe', addressRegion: 'NSW', postalCode: '2037' });
+    expect(at('Level 1, 557 Crown St, Surry Hills, Sydney NSW 2010, Australia')).toEqual({ ...AU, streetAddress: 'Level 1, 557 Crown St', addressLocality: 'Surry Hills', addressRegion: 'NSW', postalCode: '2010' });
+    expect(at('25/1 Bligh St, Sydney')).toEqual({ ...AU, streetAddress: '25/1 Bligh St', addressLocality: 'Sydney', addressRegion: 'NSW' });
+    expect(at('23 Walker St, North Sydney')).toEqual({ ...AU, streetAddress: '23 Walker St', addressLocality: 'North Sydney', addressRegion: 'NSW' });
+    expect(at('1 Eagle St, Brisbane City', 'Brisbane')).toEqual({ ...AU, streetAddress: '1 Eagle St', addressLocality: 'Brisbane City', addressRegion: 'QLD' });
+    expect(at(null, 'Perth')).toEqual({ ...AU, addressLocality: 'Perth', addressRegion: 'WA' });
+    expect(at('5 High St', 'Albury')).toEqual({ ...AU, streetAddress: '5 High St', addressLocality: 'Albury' });
+  });
+
+  it('never says how many places there are', () => {
+    const data = eventJsonLd({ ...event, maxMen: 12, maxWomen: 12 } as typeof event, { availability: 'open', soldOut: false });
+    expect(JSON.stringify(data)).not.toMatch(/capacity|inventory|attendee|"12"|:12\b/i);
   });
 
   it('a cancelled or finished event has no tickets, and a cancelled one says so', () => {
@@ -128,7 +147,15 @@ describe('structured data for search engines', () => {
     const text = jsonLdText(eventJsonLd({ ...event, name: '</script><script>alert(1)</script>' }, { availability: 'open', soldOut: false }));
     expect(text).not.toContain('<');
     expect(JSON.parse(text).name).toContain('</script>');
-    expect(organizationJsonLd()).toMatchObject({ name: 'FastMatch', url: 'https://fastmatch.com.au/', alternateName: ['Fast Match', 'Fastmatch'] });
+  });
+
+  it('the homepage gives the company and the site\'s name, and an event points to the same company', () => {
+    const company = organizationJsonLd(), site = websiteJsonLd();
+    expect(company).toMatchObject({ '@type': 'Organization', name: 'FastMatch', url: 'https://fastmatch.com.au/', alternateName: ['Fast Match', 'Fastmatch'], foundingDate: '1999', logo: 'https://fastmatch.com.au/logo.png' });
+    expect(site).toMatchObject({ '@type': 'WebSite', name: 'FastMatch', url: 'https://fastmatch.com.au/', alternateName: ['Fast Match', 'Fastmatch', 'fastmatch.com.au'] });
+    expect(company['@id']).toBe('https://fastmatch.com.au/#organization');
+    expect(site.publisher['@id']).toBe(company['@id']);
+    expect(eventJsonLd(event, { availability: 'open', soldOut: false }).organizer['@id']).toBe(company['@id']);
   });
 });
 
