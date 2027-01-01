@@ -43,7 +43,7 @@ export default function CheckinQrPage() {
         <Notice><strong className="text-ink">{eventName}</strong> has no check-in or matches, so there&apos;s no check-in QR code to display.</Notice>
       ) : (
         <div className="mx-auto flex w-full max-w-[600px] flex-col items-center gap-5 rounded-card border border-line bg-white p-6 text-center shadow-card sm:p-10 print:max-w-none print:gap-8 print:border-none print:p-0 print:shadow-none">
-          <Image src="/brand/fastmatch-logo.svg" alt="FastMatch" width={416} height={128} priority className="h-auto w-[190px] print:w-[260px]" />
+          <Image src="/logo.png" alt="FastMatch" width={416} height={128} priority className="h-auto w-[190px] print:w-[260px]" />
           <div className="flex flex-col gap-1">
             <h2 className="text-panel text-balance break-words text-ink print:text-[40px]">{eventName}</h2>
             <p className="hidden text-[26px] text-ink-soft print:block">Check-in QR code</p>

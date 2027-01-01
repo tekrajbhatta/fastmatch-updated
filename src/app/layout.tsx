@@ -13,8 +13,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   // Each page names itself in the browser tab ("Log in | FastMatch"); the
-  // home page keeps the site's own title. The tab icon is the logo's letters
-  // (icon.svg, favicon.ico and apple-icon.png beside this file); the larger
+  // home page keeps the site's own title. The tab icon is the logo's "f"
+  // (icon.png, favicon.ico and apple-icon.png beside this file); the larger
   // ones, for a phone's home screen, are public/icon-*.png, listed in
   // manifest.webmanifest.
   title: { default: 'FastMatch - Speed Dating Sydney', template: SITE_TITLE_TEMPLATE },

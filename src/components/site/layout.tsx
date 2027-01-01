@@ -165,18 +165,11 @@ export function FormTitle({ children, note }: { children: ReactNode; note?: Reac
   );
 }
 
-/** The logo's two letters, above a message. The file has room above and below them: the margins take that back. */
-const Letters = ({ large = false }: { large?: boolean }) => {
-  const size = large ? 90 : 78;
-  return <Image src="/brand/fastmatch-icon.svg" alt="" width={size} height={size} className={large ? '-my-3.5' : '-my-3'} />;
-};
-
-/** In a form's place once it's sent: the logo's letters, what was done, and what comes next. */
+/** In a form's place once it's sent: what was done, and what comes next. */
 export function SentCard({ title, id, children }: { title: ReactNode; id?: string; children?: ReactNode }) {
   return (
     <FormCard className="flex-1 justify-center">
       <div id={id} role="status" className="flex flex-col items-start gap-4 text-[17px] leading-[1.55] text-ink-soft">
-        <Letters />
         <h2 className="text-panel text-balance text-ink">{title}</h2>
         {children}
       </div>
@@ -198,11 +191,11 @@ export function MessagePage({ children, inside = false }: { children: ReactNode;
 }
 
 /**
- * MessagePage with the logo's letters, for the end of something: an email confirmed, a
- * booking confirmed, a link that didn't work. `title` and `text` say what
+ * MessagePage for the end of something: an email confirmed, a booking
+ * confirmed, a link that didn't work. `title` and `text` say what
  * happened (read out at once when it's a `problem`); `text` is a sentence or
  * two, or several <p>. `children` is the one button, with a smaller link under
- * it at most. `busy`: still being checked, so a spinner in the letters' place.
+ * it at most. `busy`: still being checked, so a spinner above it.
  */
 export function DonePage({ title, text, problem = false, busy = false, inside, children }: {
   title: ReactNode; text?: ReactNode; problem?: boolean; busy?: boolean; inside?: boolean; children?: ReactNode;
@@ -210,7 +203,7 @@ export function DonePage({ title, text, problem = false, busy = false, inside, c
   return (
     <MessagePage inside={inside}>
       <div role={problem ? 'alert' : 'status'} className="flex flex-col items-center gap-4">
-        {busy ? <Spinner className="h-[54px] w-[54px] text-violet" /> : <Letters />}
+        {busy && <Spinner className="h-[54px] w-[54px] text-violet" />}
         <h1 className="text-panel text-balance text-ink [overflow-wrap:anywhere]">{title}</h1>
         {text && <div className="space-y-3 text-balance text-[17px] leading-[1.55] text-ink-soft">{text}</div>}
       </div>
@@ -228,7 +221,6 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 export function NothingHere({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-4 rounded-card border-[1.5px] border-dashed border-field bg-white px-6 py-14 text-center">
-      <Letters large />
       <p className="text-balance text-[30px] font-extrabold leading-[1.1] tracking-[-0.012em] text-ink">{title}</p>
       {children && <p className="max-w-[34em] text-balance text-base leading-normal text-ink-soft">{children}</p>}
       {action}

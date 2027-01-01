@@ -165,7 +165,7 @@ export function organizationJsonLd() {
     name: 'FastMatch',
     alternateName: ['Fast Match', 'Fastmatch'],
     url: siteUrl('/'),
-    logo: siteUrl('/brand/fastmatch-logo.png'),
+    logo: siteUrl('/logo.png'),
     description: PAGE_SEO.home.metaDescription,
     slogan: 'Connecting People Face to Face',
     foundingDate: '1999',

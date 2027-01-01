@@ -315,7 +315,7 @@ function SiteFooter({
       <div className={`mx-auto flex flex-col gap-7 pb-10 pt-14 ${container}`}>
         <div className="flex flex-wrap items-center justify-between gap-5">
           <Link href="/" aria-label="FastMatch: home page" className="inline-flex min-h-[44px] items-center rounded-md focus-ring-on-dark">
-            <Image src="/brand/fastmatch-logo-no-tagline-on-dark.svg" alt="" width={416} height={80} className="h-auto w-[149px]" />
+            <Image src="/brand/fastmatch-logo-no-tagline-on-dark.png" alt="" width={448} height={94} unoptimized className="h-auto w-[149px]" />
           </Link>
           {nav}
         </div>

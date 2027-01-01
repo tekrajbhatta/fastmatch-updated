@@ -1003,7 +1003,7 @@ function render(c,f,photo){
 const logos=[new Image(),new Image()];
 /* The fonts and both logos, before anything is drawn: a picture never goes out in another font. */
 const ready=Promise.all(['500 40px "Plus Jakarta Sans"','italic 500 40px "Plus Jakarta Sans"','italic 400 40px "Instrument Serif"'].map(f=>document.fonts.load(f).then(got=>{if(!got.length)throw new Error(f)}))
-  .concat(['/brand/fastmatch-logo.svg','/brand/fastmatch-logo-on-dark.svg'].map((src,i)=>new Promise((yes,no)=>{logos[i].onload=yes;logos[i].onerror=no;logos[i].src=src}))));
+  .concat(['/logo.png','/brand/fastmatch-logo-on-dark.png'].map((src,i)=>new Promise((yes,no)=>{logos[i].onload=yes;logos[i].onerror=no;logos[i].src=src}))));
 function currentPhoto(cb){
   const src=state.photo?'/api/uploads/'+state.photo:IMGS[state.img];
   let im=imgCache[src];
