@@ -541,7 +541,7 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 - **Every photo on every page was looked at** (`photos.cjs` in the test tools). All are from FastMatch's own events, except the photo of the 9 March event, which looks like a stock photo. It's in admin, so the user or Gil can change it there.
 - Seen on the way, and put right: the letters' font came late, which made the couples' cards 95 px shorter on a phone. So a direct link to `/#how-it-works` landed a little under the header in 2 of 60 first visits. The font loads with the page now.
 
-**Other photos on Sign Up and Over 20s, 2 January 2027.** The user's choice. Sign Up has `event-pair-red-hair` (their `uploads/register.jpg`), in place of `event-pair-white-top`, which is on no page now. Over 20s has Log In's `event-pair-blue-tie` at the top. The homepage keeps `hero-pairs-at-long-tables` for when no event has a photo.
+**Other photos on Sign Up and Over 20s, 2 January 2027.** The user's choice. Sign Up has `event-pair-red-hair` (their `uploads/register.jpg`, with the camera's red taken out of her eyes: `fastmatch-redesign/red-eye-fix-2-jan`), in place of `event-pair-white-top`, which is on no page now. Over 20s has Log In's `event-pair-blue-tie` at the top. The homepage keeps `hero-pairs-at-long-tables` for when no event has a photo.
 
 **Social Ads in the admin's menu, 2 January 2027.** The user's request. With thirteen items the staff's menu bar starts at 1280 px (before 1190: narrower screens have the menu button), and its items have 1 px less on each side. The Ad Maker's own copy of the header follows (`ad-maker.html`). Franchisees have it in their menu too. On About, "From Gil's letter on our earlier website." is gone from under his words (the user).
 
