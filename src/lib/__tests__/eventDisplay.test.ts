@@ -17,6 +17,7 @@ describe('dates', () => {
     expect(datesInWords(['2027-02-09T08:00:00Z'], 'Sydney')).toBe('9 February');
     expect(datesInWords(['2027-02-09T08:00:00Z', '2027-02-10T08:00:00Z', '2027-02-16T08:00:00Z'], 'Sydney')).toBe('9, 10 & 16 February');
     expect(datesInWords(['2027-02-24T08:00:00Z', '2027-03-03T08:00:00Z', '2027-03-10T08:00:00Z'], 'Sydney')).toBe('24 February, 3 & 10 March');
+    expect(datesInWords(['2027-02-24T08:00:00Z', '2027-03-03T08:00:00Z', '2027-03-10T08:00:00Z'], 'Sydney', 'short')).toBe('24 Feb, 3 & 10 Mar');
     // Two events on one day are one date.
     expect(datesInWords(['2027-02-09T06:00:00Z', '2027-02-09T08:00:00Z'], 'Sydney')).toBe('9 February');
   });
@@ -27,7 +28,7 @@ describe('the top bar', () => {
 
   it('announces the next special type of event', () => {
     expect(nextThemedDates([at('02', 'Speed dating'), at('09', 'Valentine\'s Day speed dating'), at('10', 'Valentine\'s Day speed dating'), at('12', 'Dog Lovers speed dating')]))
-      .toEqual({ title: 'Valentine\'s Day speed dating in Sydney', dates: '9 & 10 February' });
+      .toEqual({ title: 'Valentine\'s Day speed dating in Sydney', dates: '9 & 10 February', short: 'Valentine\'s Day events: 9 & 10 Feb' });
   });
 
   it('says nothing when there is none, and stops at four dates', () => {
@@ -35,7 +36,14 @@ describe('the top bar', () => {
     expect(nextThemedDates([at('02', 'Speed dating'), at('03', ' speed Dating ')])).toBeNull();
     expect(nextThemedDates(['01', '02', '03', '04', '05'].map((d) => at(d, 'Seniors speed dating')))?.dates).toBe('1, 2, 3 & 4 February');
     // Only the one city's dates: "in Sydney" must stay true.
-    expect(nextThemedDates([at('01', 'Seniors speed dating'), at('02', 'Seniors speed dating', 'Perth')])).toEqual({ title: 'Seniors speed dating in Sydney', dates: '1 February' });
+    expect(nextThemedDates([at('01', 'Seniors speed dating'), at('02', 'Seniors speed dating', 'Perth')])).toEqual({ title: 'Seniors speed dating in Sydney', dates: '1 February', short: 'Seniors events: 1 Feb' });
+  });
+
+  it('has a short line for phones, with the same dates', () => {
+    const free = ['2027-01-27', '2027-02-02', '2027-02-03'].map((d) => ({ startsAt: `${d}T08:00:00Z`, theme: { name: 'Free speed dating ' }, city: { name: 'Sydney' } }));
+    expect(nextThemedDates(free)).toEqual({ title: 'Free speed dating in Sydney', dates: '27 January, 2 & 3 February', short: 'Free events: 27 Jan, 2 & 3 Feb' });
+    // Never called free by mistake, and a type with other words keeps its name.
+    expect(nextThemedDates([at('09', 'Speed dating for seniors')])?.short).toBe('Speed dating for seniors: 9 Feb');
   });
 });
 

@@ -10,6 +10,7 @@ import { pageMetadata } from '@/lib/seoMetadata';
 import { upcomingEvents } from '@/lib/upcomingEvents';
 import { venuePictures } from '@/lib/venuePictures';
 import HeroPhoto from '@/components/home/HeroPhoto';
+import HomeBottomBar from '@/components/home/HomeBottomBar';
 import HomeEvents from '@/components/home/HomeEvents';
 import VenuePhoto from '@/components/home/VenuePhoto';
 import { Icon, circleClass, type IconName } from '@/components/Icon';
@@ -20,7 +21,7 @@ import DateTile from '@/components/site/DateTile';
 import { AllEventsLink, eventCard } from '@/components/site/EventGrid';
 import JsonLd from '@/components/site/JsonLd';
 import KeepPlace from '@/components/site/KeepPlace';
-import { BottomBar, Container, Eyebrow } from '@/components/site/layout';
+import { Container, Eyebrow } from '@/components/site/layout';
 import LoadFailed from '@/components/site/LoadFailed';
 import NoEvents from '@/components/site/NoEvents';
 import Questions from '@/components/site/Questions';
@@ -163,7 +164,8 @@ export default async function HomePage() {
             <>
               <HomeEvents events={events.map((e) => ({ id: e.id, ageMin: e.ageMin, ageMax: e.ageMax, card: eventCard(e) }))} />
               <div className="flex flex-col items-start">
-                <AllEventsLink className="md:hidden" />
+                <ButtonLink href="/events" variant="secondary" size="section" block className="md:hidden">See all events<Icon name="arrow-right" /></ButtonLink>
+                <p className="mt-6 font-bold leading-[1.2] text-ink md:hidden">Speed dating by age</p>
                 <AgeLinks />
               </div>
             </>
@@ -174,9 +176,14 @@ export default async function HomePage() {
       <section aria-labelledby="letters-title" className="bg-mist py-section">
         <Container className="flex flex-col gap-7">
           <h2 id="letters-title" className="text-balance text-h2-home text-ink">Couples who met at FastMatch</h2>
-          <div className="grid gap-5 desk:grid-cols-3">
+          {/* On a phone they're swiped sideways, and the edge of the next one shows. The room above and below is for their shadows. */}
+          <div
+            role="group"
+            aria-labelledby="letters-title"
+            className="grid gap-5 desk:grid-cols-3 max-md:-mx-[clamp(20px,5.5vw,80px)] max-md:-mb-[50px] max-md:-mt-[22px] max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-[clamp(20px,5.5vw,80px)] max-md:gap-3 max-md:overflow-x-auto max-md:overflow-y-hidden max-md:overscroll-x-contain max-md:px-[clamp(20px,5.5vw,80px)] max-md:pb-[50px] max-md:pt-[22px] max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden"
+          >
             {LETTERS.map(({ quote, name, from }) => (
-              <figure key={name} className="flex min-w-0 flex-col gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card">
+              <figure key={name} className="flex min-w-0 flex-col gap-[18px] rounded-card border border-line bg-white p-[clamp(24px,2.6vw,34px)] shadow-card max-md:w-[min(82vw,420px)] max-md:flex-none max-md:snap-start">
                 <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-blush text-match"><Icon name="heart" size={24} /></span>
                 <blockquote className={`${quoteSerif.className} text-[clamp(26px,2.3vw,32px)] leading-[1.22] tracking-[-0.01em] text-ink`}>“{quote}”</blockquote>
                 <figcaption className="mt-auto font-semibold leading-[1.4] text-ink-soft"><span className="font-bold text-ink">{name}</span>, {from}</figcaption>
@@ -326,17 +333,21 @@ export default async function HomePage() {
  * The lime bar above the header, with the next special events ("Valentine's
  * Day speed dating in Sydney · 9 & 10 February"). Only while some are coming
  * up. On this page <main> has no box of its own (SiteChrome), so order-first
- * puts the bar at the top of the body.
+ * puts the bar at the top of the body. On a phone it's one short line, all of
+ * it a link; one too long for a small phone ends in "…".
  */
 function TopBar({ events }: { events: UpcomingEvent[] }) {
   const themed = nextThemedDates(events);
   if (!themed) return null;
   return (
     <div className="order-first bg-lime text-plum print:hidden">
-      <Container className="flex min-h-[44px] flex-wrap items-center justify-center gap-x-3.5 text-center font-bold leading-[1.3] max-md:block max-md:pb-2.5 max-md:pt-[9px] max-md:leading-normal">
+      <Link href="/events" className="flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap px-4 font-bold leading-[1.3] underline decoration-2 underline-offset-4 focus-ring-on-lime focus-visible:-outline-offset-[5px] md:hidden">
+        <span className="truncate py-1.5">{themed.short}</span><span className="sr-only">. See all events</span><Icon name="arrow-right" size={16} strokeWidth={2.2} className="flex-none" />
+      </Link>
+      <Container className="flex min-h-[44px] flex-wrap items-center justify-center gap-x-3.5 text-center font-bold leading-[1.3] max-md:hidden">
         <span>{themed.title} · <span className="min-[360px]:whitespace-nowrap">{themed.dates}</span></span>{' '}
-        <Link href="/events" className="whitespace-nowrap rounded-sm underline decoration-2 underline-offset-4 focus-ring-on-lime max-md:ml-2 max-md:py-3 md:inline-flex md:min-h-[44px] md:items-center md:gap-1.5">
-          See all events<Icon name="arrow-right" size={16} strokeWidth={2.2} className="max-md:ml-[5px] max-md:inline max-md:align-[-3px]" />
+        <Link href="/events" className="whitespace-nowrap rounded-sm underline decoration-2 underline-offset-4 focus-ring-on-lime md:inline-flex md:min-h-[44px] md:items-center md:gap-1.5">
+          See all events<Icon name="arrow-right" size={16} strokeWidth={2.2} />
         </Link>
       </Container>
     </div>
@@ -440,12 +451,12 @@ function NextEventTicket({ event }: { event: UpcomingEvent }) {
   );
 }
 
-/** The next event again, at the bottom of the screen all the way down the page, and above the footer at its end. */
+/** The next event again, at the bottom of the screen all the way down the page (on a phone, after the event cards), and above the footer at its end. */
 function NextEventBar({ event }: { event: UpcomingEvent }) {
   const { weekday, day, month, time, startsAt, city, where } = nextEvent(event);
   const ages = agesText(event);
   return (
-    <BottomBar>
+    <HomeBottomBar>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 font-medium leading-[1.35] text-ink-soft">
         <span className="whitespace-nowrap rounded-full bg-lime px-[clamp(10px,calc(10vw-26px),13px)] py-2 font-extrabold leading-none text-plum">
           {weekday} {day} {month}
@@ -463,6 +474,6 @@ function NextEventBar({ event }: { event: UpcomingEvent }) {
           Book a seat<span className="sr-only">: {event.theme.name}, {ages.toLowerCase()}, {weekday} {day} {month}</span><Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-md:hidden" />
         </ButtonLink>
       </div>
-    </BottomBar>
+    </HomeBottomBar>
   );
 }

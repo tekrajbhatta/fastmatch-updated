@@ -258,10 +258,13 @@ export function SectionTitle({ children, id, className = '' }: { children: React
  * The white bar at the bottom of the screen all the way down a page, and
  * above the footer at its end: what it's for at the left, "Book a seat" at
  * the right. data-bottom-bar keeps it off whatever is jumped to (globals.css).
+ * With `shown`, a phone fades it in and out, and it keeps its place meanwhile
+ * (the homepage's, HomeBottomBar). Without, it's always there.
  */
-export function BottomBar({ children }: { children: ReactNode }) {
+export function BottomBar({ shown, children }: { shown?: boolean; children: ReactNode }) {
+  const fades = shown === undefined ? '' : ' max-md:transition-[opacity,visibility] max-md:duration-200 max-md:motion-reduce:transition-none max-md:data-[shown=false]:invisible max-md:data-[shown=false]:opacity-0';
   return (
-    <div data-bottom-bar className="sticky bottom-0 z-[5] border-t border-line bg-white shadow-bar print:hidden">
+    <div data-bottom-bar data-shown={shown} className={`sticky bottom-0 z-[5] border-t border-line bg-white shadow-bar print:hidden${fades}`}>
       <Container className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2.5 py-3 max-md:px-4 md:gap-x-4">{children}</Container>
     </div>
   );

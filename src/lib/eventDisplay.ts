@@ -84,17 +84,17 @@ export function inAgeGroup(e: Ages, [from, to]: AgeGroup): boolean {
   return (e.ageMin <= from && e.ageMax >= to) || (shared >= 0 && shared >= (e.ageMax - e.ageMin) / 2);
 }
 
-/** "9, 10 & 16 February", or "24 February, 3 & 10 March". Give the starts in order. */
-export function datesInWords(starts: (string | Date)[], cityName: string): string {
+/** "9, 10 & 16 February", or "24 February, 3 & 10 March" ("24 Feb, 3 & 10 Mar" when short). Give the starts in order. */
+export function datesInWords(starts: (string | Date)[], cityName: string, month: 'long' | 'short' = 'long'): string {
   const timeZone = timeZoneForCity(cityName);
   const months: { name: string; days: string[] }[] = [];
   for (const s of starts) {
     const at = new Date(s);
-    const name = at.toLocaleDateString('en-AU', { month: 'long', timeZone });
+    const name = at.toLocaleDateString('en-AU', { month, timeZone });
     const day = at.toLocaleDateString('en-AU', { day: 'numeric', timeZone });
-    const month = months[months.length - 1];
-    if (month?.name !== name) months.push({ name, days: [day] });
-    else if (!month.days.includes(day)) month.days.push(day);
+    const last = months[months.length - 1];
+    if (last?.name !== name) months.push({ name, days: [day] });
+    else if (!last.days.includes(day)) last.days.push(day);
   }
   return months.map(({ name, days }) => `${days.length > 1 ? `${days.slice(0, -1).join(', ')} & ` : ''}${days[days.length - 1]} ${name}`).join(', ');
 }
@@ -102,13 +102,20 @@ export function datesInWords(starts: (string | Date)[], cityName: string): strin
 /**
  * What the homepage's top bar announces: the next special type of event
  * (any but plain "Speed dating") and its next dates, four at most. Null when
- * none is coming up. Give the events in date order.
+ * none is coming up. Give the events in date order. `short` is the same on one
+ * line of a phone: "Free speed dating" becomes "Free events: 27 Jan, 2 & 3 Feb".
  */
-export function nextThemedDates(events: { startsAt: string | Date; theme: { name: string }; city: { name: string } }[]): { title: string; dates: string } | null {
+export function nextThemedDates(events: { startsAt: string | Date; theme: { name: string }; city: { name: string } }[]): { title: string; dates: string; short: string } | null {
   const first = events.find((e) => e.theme.name.trim().toLowerCase() !== 'speed dating');
   if (!first) return null;
   const same = events.filter((e) => e.theme.name === first.theme.name && e.city.name === first.city.name).slice(0, 4);
-  return { title: `${first.theme.name.trim()} in ${first.city.name}`, dates: datesInWords(same.map((e) => e.startsAt), first.city.name) };
+  const type = first.theme.name.trim();
+  const starts = same.map((e) => e.startsAt);
+  return {
+    title: `${type} in ${first.city.name}`,
+    dates: datesInWords(starts, first.city.name),
+    short: `${type.replace(/\bspeed dating$/i, 'events')}: ${datesInWords(starts, first.city.name, 'short')}`,
+  };
 }
 
 /**

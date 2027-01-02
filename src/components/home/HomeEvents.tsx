@@ -6,6 +6,9 @@ import EventCard, { type EventCardProps } from '@/components/site/EventCard';
 import { EVENT_CARDS } from '@/components/site/EventGrid';
 import { AGE_GROUPS, inAgeGroup, type AgeGroup } from '@/lib/eventDisplay';
 
+/** The box round the cards, which the bar at the bottom watches on a phone (HomeBottomBar). */
+export const EVENT_CARDS_ID = 'home-event-cards';
+
 interface HomeEvent { id: string; ageMin: number; ageMax: number; card: EventCardProps }
 
 /**
@@ -35,7 +38,7 @@ export default function HomeEvents({ events }: { events: HomeEvent[] }) {
       )}
       <p aria-live="polite" className="sr-only">Showing events for {group ? `ages ${group[0]} to ${group[1]}` : 'all ages'}</p>
       {/* A fourth fills the hole where the cards sit two by two: EVENT_CARDS' two columns need 664px, its three 1008px. */}
-      <div className="[container-type:inline-size]">
+      <div id={EVENT_CARDS_ID} className="[container-type:inline-size]">
         <div className={`${EVENT_CARDS} [@container_(max-width:663.9px)]:[&>:nth-child(4)]:hidden [@container_(min-width:1008px)]:[&>:nth-child(4)]:hidden`}>
           {shown.map((e) => <EventCard key={e.id} event={e.card} heading="h3" />)}
         </div>
