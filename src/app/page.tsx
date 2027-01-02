@@ -122,6 +122,19 @@ export default async function HomePage() {
   // They all are today. Once one isn't, the heading leaves the city out.
   const allInSydney = !events?.some((e) => e.city.name !== 'Sydney');
 
+  // Under "How it works", shown in one of two places: beside the video from
+  // 1024px, and after the three steps on smaller screens. Nothing to sign up
+  // for once you're in.
+  const signUpFree = !isLoggedIn && (
+    <>
+      <ButtonLink href="/register" size="section">Sign up for free<Icon name="arrow-right" strokeWidth={2.2} /></ButtonLink>
+      <span className="text-center font-semibold leading-[1.3] text-ink-soft">Free to join · pay only when you book</span>
+    </>
+  );
+  const whatToExpect = (
+    <>New to speed dating? <Link href="/how-speed-dating-works" className={linkClass}>See what to expect</Link></>
+  );
+
   return (
     <>
       <JsonLd data={organizationJsonLd()} />
@@ -177,13 +190,17 @@ export default async function HomePage() {
       {/* Links to /#how-it-works come here. "Watch how it works" at the top goes to #watch (WatchButton). */}
       <section id="how-it-works" aria-labelledby="how-title" className="py-section">
         <Container className="flex flex-col items-center gap-9">
-          <div id="watch" className="flex w-full flex-col items-center gap-9">
-            <div className="flex flex-col items-center gap-3 text-center">
+          <div id="watch" className="flex w-full flex-col items-center gap-9 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.395fr)] lg:gap-14">
+            <div className="flex flex-col items-center gap-3 text-center lg:items-start lg:text-left">
               <Eyebrow>How it works</Eyebrow>
               <h2 id="how-title" className="text-balance text-h2-home text-ink">How FastMatch speed dating works</h2>
               <p className="max-w-[34em] text-balance text-[17px] leading-[1.6] text-ink-soft">Three steps, from signing up free to getting your matches.</p>
+              <div className="mt-4 flex flex-col items-start gap-4 max-lg:hidden">
+                {signUpFree && <div className="flex flex-wrap items-center gap-x-[18px] gap-y-3">{signUpFree}</div>}
+                <p className="text-[17px] leading-[1.6] text-ink-soft">{whatToExpect}</p>
+              </div>
             </div>
-            <div id="watch-video" className="w-full max-w-[900px] rounded-[35px] border border-line bg-white p-1.5 shadow-step md:rounded-[41px] md:p-3">
+            <div id="watch-video" className="w-full max-w-[900px] lg:max-w-none rounded-[35px] border border-line bg-white p-1.5 shadow-step md:rounded-[41px] md:p-3">
               <Video lazy className="rounded-panel" />
             </div>
           </div>
@@ -191,27 +208,19 @@ export default async function HomePage() {
             {STEPS.map(({ icon, title, body, corner }, i) => (
               <li
                 key={title}
-                className="relative flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 overflow-hidden rounded-panel border border-line bg-white px-6 pb-7 pt-[26px] shadow-step md:px-[34px] md:pb-[38px] md:pt-[34px]"
+                className="relative grid min-w-0 flex-[1_1_300px] grid-cols-[48px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 overflow-hidden rounded-panel border border-line bg-white px-6 py-[22px] shadow-step md:flex md:flex-col md:items-stretch md:gap-2.5 md:px-[34px] md:pb-[38px] md:pt-[34px]"
               >
-                <Icon name={icon} size={176} strokeWidth={0.9} className={`absolute rotate-[10deg] text-[#F1EBF6] ${corner}`} />
-                <span className={`relative flex h-16 w-16 flex-none items-center justify-center rounded-full ${circleClass(icon)}`}>
-                  <Icon name={icon} size={32} />
+                <Icon name={icon} size={176} strokeWidth={0.9} className={`absolute rotate-[10deg] text-[#F1EBF6] max-md:hidden ${corner}`} />
+                <span className={`relative flex h-12 w-12 flex-none items-center justify-center rounded-full md:h-16 md:w-16 ${circleClass(icon)}`}>
+                  <Icon name={icon} size={32} className="h-6 w-6 md:h-8 md:w-8" />
                 </span>
-                <h3 className="relative mt-3.5 text-step text-ink"><span className="text-violet">{i + 1}.</span> {title}</h3>
-                <p className="relative text-[17px] leading-[1.6] text-ink-soft">{body}</p>
+                <h3 className="relative text-step text-ink md:mt-3.5"><span className="text-violet">{i + 1}.</span> {title}</h3>
+                <p className="relative col-span-2 text-[17px] leading-[1.6] text-ink-soft">{body}</p>
               </li>
             ))}
           </ol>
-          {/* Nothing to sign up for once you're in. */}
-          {!isLoggedIn && (
-            <div className="flex flex-wrap items-center justify-center gap-x-[18px] gap-y-3">
-              <ButtonLink href="/register" size="section">Sign up for free<Icon name="arrow-right" strokeWidth={2.2} /></ButtonLink>
-              <span className="text-center font-semibold leading-[1.3] text-ink-soft">Free to join · pay only when you book</span>
-            </div>
-          )}
-          <p className="text-center text-[17px] leading-[1.6] text-ink-soft">
-            New to speed dating? <Link href="/how-speed-dating-works" className={linkClass}>See what to expect</Link>
-          </p>
+          {signUpFree && <div className="flex flex-wrap items-center justify-center gap-x-[18px] gap-y-3 lg:hidden">{signUpFree}</div>}
+          <p className="text-center text-[17px] leading-[1.6] text-ink-soft lg:hidden">{whatToExpect}</p>
         </Container>
       </section>
 
