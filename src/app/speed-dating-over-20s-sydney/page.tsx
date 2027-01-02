@@ -16,8 +16,8 @@ export default function Over20sPage() {
       from={20}
       lead="Swap an evening of swiping for real conversations. You meet people one at a time, for five minutes each, and choose who you'd like to talk to again."
       photo={{
-        src: '/photos/hero-pairs-at-long-tables.jpg', focus: 'object-[50%_15%]',
-        alt: 'A man and a woman smiling at each other across a white table, with more pairs talking in rows behind them',
+        src: '/photos/event-pair-blue-tie.jpg', focus: 'object-[50%_30%]',
+        alt: 'A man in a blue tie and a blonde woman smiling at each other across a table, with more pairs talking behind them',
       }}
       points={{
         title: "How it's different from the apps",

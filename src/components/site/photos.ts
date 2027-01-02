@@ -19,9 +19,9 @@ export const LOGIN_PAGE_PHOTO = {
   focus: 'object-[50%_30%]',
 };
 export const REGISTER_PAGE_PHOTO = {
-  src: '/photos/event-pair-white-top.jpg',
-  alt: 'A blonde woman in a white top laughing with the man across the table',
-  focus: 'object-[35%_25%]',
+  src: '/photos/event-pair-red-hair.jpg',
+  alt: 'A man in a black shirt leaning in to talk to a smiling woman with red hair, with a beer on the table',
+  focus: 'object-[50%_35%]',
 };
 /** Members' pages: Feedback, and Tell A Friend. */
 export const FEEDBACK_PHOTO = {
