@@ -541,7 +541,7 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 - **Every photo on every page was looked at** (`photos.cjs` in the test tools). All are from FastMatch's own events, except the photo of the 9 March event, which looks like a stock photo. It's in admin, so the user or Gil can change it there.
 - Seen on the way, and put right: the letters' font came late, which made the couples' cards 95 px shorter on a phone. So a direct link to `/#how-it-works` landed a little under the header in 2 of 60 first visits. The font loads with the page now.
 
-**Social Ads in the admin's menu, 2 January 2027.** The user's request. With thirteen items the staff's menu bar starts at 1280 px (before 1190: narrower screens have the menu button), and its items have 1 px less on each side. The Ad Maker's own copy of the header follows (`ad-maker.html`). Franchisees keep Gil's list, without Social Ads. On About, "From Gil's letter on our earlier website." is gone from under his words (the user).
+**Social Ads in the admin's menu, 2 January 2027.** The user's request. With thirteen items the staff's menu bar starts at 1280 px (before 1190: narrower screens have the menu button), and its items have 1 px less on each side. The Ad Maker's own copy of the header follows (`ad-maker.html`). Franchisees have it in their menu too. On About, "From Gil's letter on our earlier website." is gone from under his words (the user).
 
 **The event card, and the photos beside Log In and Sign Up, 2 January 2027.** The user's design (`fastmatch-redesign/final-design/event-card-a1`) and their own two photos. Branch `event-card-a1`.
 

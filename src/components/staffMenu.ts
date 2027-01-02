@@ -18,12 +18,13 @@ export const ADMIN_MENU = [
 ];
 
 // Gil's list for franchisees (Nov), in his menu's order, plus Members to
-// search (his answer 3).
+// search (his answer 3) and Social Ads (the user, 2 January 2027).
 export const FRANCHISEE_MENU = [
   { href: '/admin', label: 'Dashboard' },
   { href: '/admin/events', label: 'Events' },
   { href: '/admin/members', label: 'Members' },
   { href: '/admin/venues', label: 'Venues' },
+  { href: '/admin/social-ads', label: 'Social Ads' },
   { href: '/admin/discounts', label: 'Discount codes' },
   { href: '/admin/reports', label: 'Reports' },
 ];
