@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: 'Dashboard' };
 
 interface LinkGroup { title: string; links: { href: string; icon: IconName; title: string; desc: string }[] }
 
-/** Gil's links. Social Ads isn't in the menu: that one is full. */
+/** Gil's links. */
 const GIL_LINKS: LinkGroup[] = [
   {
     title: 'Events',

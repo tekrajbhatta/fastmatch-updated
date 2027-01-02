@@ -206,7 +206,7 @@ export default function SiteChrome({
                   key={l.href}
                   href={l.href}
                   aria-current={current(l.href)}
-                  className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-[clamp(7px,calc(3.75vw-38.4px),13px)] text-base leading-none transition-colors focus-ring-on-dark ${
+                  className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-[clamp(6px,calc(3.75vw-42px),12px)] text-base leading-none transition-colors focus-ring-on-dark ${
                     isCurrent(l.href) ? 'bg-lime font-extrabold text-plum' : 'font-semibold text-white hover:bg-white/[.12]'
                   }`}
                 >
@@ -218,7 +218,7 @@ export default function SiteChrome({
         )}
 
         {/* The phone's menu, over the page. It scrolls by itself when the
-            staff's thirteen links are taller than the screen. */}
+            staff's fourteen links are taller than the screen. */}
         {mobileOpen && (
           <nav
             id="site-menu"

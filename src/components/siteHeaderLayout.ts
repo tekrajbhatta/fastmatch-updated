@@ -6,7 +6,7 @@ import { shortName } from '@/lib/personName';
 //
 // Each menu collapses into the menu button where it stops fitting on one
 // line: the visitors' at 900px, the members' (five longer items) at 1024px,
-// and the staff's own bar (Gil's twelve items) at 1190px.
+// and the staff's own bar (Gil's thirteen items) at 1280px.
 //
 // --header-h is what stays on screen while the page scrolls: the bar (78px,
 // and 72px from 1024px, where the logo is smaller) and its 1px line, or on a wide staff screen only the 58px menu bar (the
@@ -20,10 +20,10 @@ import { shortName } from '@/lib/personName';
 export function siteHeaderLayout(isLoggedIn: boolean, isStaff: boolean) {
   return isStaff
     ? {
-        headerH: '[--header-h:79px] lg:[--header-h:73px] min-[1190px]:[--header-h:58px]',
-        header: 'border-b min-[1190px]:-top-[72px] min-[1190px]:border-b-0 min-[1190px]:has-[:focus-visible]:top-0',
-        nav: 'hidden min-[1190px]:flex',
-        burger: 'min-[1190px]:hidden',
+        headerH: '[--header-h:79px] lg:[--header-h:73px] xl:[--header-h:58px]',
+        header: 'border-b xl:-top-[72px] xl:border-b-0 xl:has-[:focus-visible]:top-0',
+        nav: 'hidden xl:flex',
+        burger: 'xl:hidden',
         links: '',
       }
     : isLoggedIn

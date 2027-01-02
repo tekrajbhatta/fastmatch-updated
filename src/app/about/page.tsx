@@ -74,7 +74,6 @@ export default function AboutPage() {
                 </p>
                 <p>For me personally, it&apos;s been a hugely rewarding experience...”</p>
               </blockquote>
-              <p className="leading-[1.55] text-ink-soft">From Gil&apos;s letter on our earlier website.</p>
             </div>
           </figure>
         </Container>
