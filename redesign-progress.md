@@ -541,6 +541,12 @@ Each batch: `npx tsc --noEmit`, `npm test`, the build, `lint.sh`, `a11y.cjs`, th
 - **Every photo on every page was looked at** (`photos.cjs` in the test tools). All are from FastMatch's own events, except the photo of the 9 March event, which looks like a stock photo. It's in admin, so the user or Gil can change it there.
 - Seen on the way, and put right: the letters' font came late, which made the couples' cards 95 px shorter on a phone. So a direct link to `/#how-it-works` landed a little under the header in 2 of 60 first visits. The font loads with the page now.
 
+**The event card, and the photos beside Log In and Sign Up, 2 January 2027.** The user's design (`fastmatch-redesign/final-design/event-card-a1`) and their own two photos. Branch `event-card-a1`.
+
+- **The card** (`EventCard.tsx`), everywhere it's used: the homepage, Upcoming Events, the age pages and "More events near your age" (the user said yes to all). The date, time and suburb moved from the photo to a white panel over its lower edge. The street is no longer on the card, but the search on Upcoming Events still finds it. Of the description only the first sentence shows (`firstSentence` in `src/lib/eventDisplay.ts`).
+- **Not in the design, kept from before:** "Booked in" for a member, an event's own name under its ages, and "(Sydney time)" for a reader elsewhere. "View event" has no arrow, as before (the design's file had one).
+- **Log In and Sign Up** have photos of their own now: `event-pair-blue-tie` and `event-pair-white-top`, made from the larger originals on the old site, with the name tags softened (`fastmatch-redesign/login-signup-photos-2-jan/make.cjs`). The pages around them (Forgot password, Check-in, Edit profile and so on) keep the two from 1 January.
+
 **The homepage's sections, 1 January 2027.** The user's design, given as a picture and a list of classes. Branch `homepage-couples-venues`. Nothing else on the homepage changed, nor on any other page.
 
 - **"Couples who met at FastMatch"** comes before "How FastMatch speed dating works". It's on mist now and how it works on white, so the two colours still take turns.

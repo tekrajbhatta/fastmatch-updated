@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Prisma } from '@prisma/client';
-import { AGE_GROUPS, agesShort, agesText, bannerEvent, datesInWords, dayOrdinal, eventDateParts, eventsNearAge, inAgeGroup, nextThemedDates, ownName, suburbOf } from '@/lib/eventDisplay';
+import { AGE_GROUPS, agesShort, agesText, bannerEvent, datesInWords, dayOrdinal, eventDateParts, eventsNearAge, firstSentence, inAgeGroup, nextThemedDates, ownName, suburbOf } from '@/lib/eventDisplay';
 
 /** How the redesigned pages write an event (Dec 2026). */
 
@@ -140,5 +140,27 @@ describe('more events near your age', () => {
     expect(['01', '02', '03', '04', '11', '12', '13', '21', '22', '23', '31'].map(day)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '31st']);
     // 10 pm UTC on the 8th is already the 9th in Sydney.
     expect(dayOrdinal('2027-03-08T22:00:00Z', 'Sydney')).toBe('9th');
+  });
+});
+
+describe('the first sentence of a description, on its card', () => {
+  it('stops at the first end, whatever it is', () => {
+    expect(firstSentence("Meeting someone new should feel easy. Here it's one table.")).toBe('Meeting someone new should feel easy.');
+    expect(firstSentence("Tired of chats that fizzle out before you've even met? Do it the other way round.")).toBe("Tired of chats that fizzle out before you've even met?");
+    expect(firstSentence('“Come along!” We said it to everyone.')).toBe('“Come along!”');
+  });
+
+  it('goes on over new lines, and writes them as spaces', () => {
+    expect(firstSentence("  An easy\nevening  out.\n\nIt's at The Nocturne.")).toBe('An easy evening out.');
+  });
+
+  it("isn't stopped by a full stop inside a sentence", () => {
+    expect(firstSentence('It costs $49.50 and starts at 7 p.m. as always. Book now.')).toBe('It costs $49.50 and starts at 7 p.m. as always.');
+  });
+
+  it('gives all of a text with no end, and nothing for nothing', () => {
+    expect(firstSentence('A classic pub in Glebe')).toBe('A classic pub in Glebe');
+    expect(firstSentence('Only one sentence.')).toBe('Only one sentence.');
+    expect(firstSentence('')).toBe('');
   });
 });

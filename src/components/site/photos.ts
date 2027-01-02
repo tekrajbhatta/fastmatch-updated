@@ -12,6 +12,17 @@ export const JOIN_PHOTO = {
   alt: 'A blonde woman laughing with a man across a table, with more pairs talking behind them',
   focus: 'object-[70%_15%]',
 };
+/** On /login and /register themselves (the user, 2 January 2027). The pages around them keep the two above. */
+export const LOGIN_PAGE_PHOTO = {
+  src: '/photos/event-pair-blue-tie.jpg',
+  alt: 'A man in a blue tie and a blonde woman smiling at each other across a table, with more pairs talking behind them',
+  focus: 'object-[50%_30%]',
+};
+export const REGISTER_PAGE_PHOTO = {
+  src: '/photos/event-pair-white-top.jpg',
+  alt: 'A blonde woman in a white top laughing with the man across the table',
+  focus: 'object-[35%_25%]',
+};
 /** Members' pages: Feedback, and Tell A Friend. */
 export const FEEDBACK_PHOTO = {
   src: '/photos/event-pairs-long-table.jpg',

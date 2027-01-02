@@ -64,6 +64,16 @@ export function ownName(e: { name: string; theme: { name: string }; city: { name
   return words(e.name).some((w) => !shown.has(w)) ? e.name.trim() : null;
 }
 
+/**
+ * The first sentence of an event's description, for its card. All of it when
+ * it has no end. An abbreviation followed by a capital ("St. Kilda") counts
+ * as an end.
+ */
+export function firstSentence(text: string): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.match(/^.*?[.!?]["”'’)]?(?=\s+["“'‘(]?[A-Z0-9]|$)/)?.[0] ?? t;
+}
+
 /** The homepage's age group buttons. Only those with an event in them show. */
 export const AGE_GROUPS = [[18, 30], [25, 45], [30, 50], [45, 60], [50, 65], [60, 75]] as const;
 export type AgeGroup = (typeof AGE_GROUPS)[number];

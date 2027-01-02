@@ -20,8 +20,8 @@ export function eventPhoto(event: { photoUrl?: string | null; venue: { imageUrl?
  * The text shown for an event, on its card in Upcoming Events and on its own
  * page: the event's own description, or its venue's when the event has none.
  * Null when neither has one (blank counts as none), so neither place leaves
- * an empty gap. The card cuts it off after three lines; the event's page
- * shows all of it, so what a card starts can be read in full there.
+ * an empty gap. The card shows its first sentence (firstSentence,
+ * eventDisplay.ts), the event's page all of it.
  */
 export function eventDescription(event: { description?: string | null; venue: { description?: string | null } }): string | null {
   return event.description?.trim() || event.venue.description?.trim() || null;

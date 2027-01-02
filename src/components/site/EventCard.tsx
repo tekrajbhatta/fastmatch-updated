@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { ButtonLink } from '@/components/site/button';
 import ZoneNote from '@/components/site/ZoneNote';
+import { firstSentence } from '@/lib/eventDisplay';
 
 export interface EventCardProps {
   href: string;
@@ -15,19 +16,21 @@ export interface EventCardProps {
   name: string | null;
   /** "Ages 45 to 60" */
   ages: string;
-  /** "Tue 9 Feb" */
-  date: string;
-  /** "7 pm", on the event city's clock. */
+  /** "Tue", "9" and "Feb", on the event city's clock, as is the time. */
+  weekday: string;
+  day: string;
+  month: string;
+  /** "7 pm" */
   time: string;
   startsAt: string;
   city: string;
   venue: string;
-  /** "162 St Johns Rd, Glebe, Sydney" */
+  /** "162 St Johns Rd, Glebe, Sydney". Not on the card, only for the search on Upcoming Events. */
   address: string | null;
   suburb: string;
   /** Without one (or if it fails to load) the card shows a plain plum panel of the same size. */
   photo: { src: string; alt: string } | null;
-  /** Cut off after two lines. Left out when empty. */
+  /** The card shows its first sentence. Left out when empty. */
   description: string | null;
   /** "$49" */
   price: string;
@@ -38,12 +41,13 @@ export interface EventCardProps {
 }
 
 /**
- * One event, on the homepage and Upcoming Events: its photo with the date
- * and suburb on it, its type and ages, venue, the opening of its description
- * and its price. "Book a seat" is the card's one link, stretched over all of
- * it, so a tap anywhere opens the event. (With `bookHref` the title is that
- * link, and the button one of its own.) The bottom row is pushed down, so
- * cards in a row line up.
+ * One event, on the homepage and every list of events: its photo, and a white
+ * panel over the photo's lower edge with its date, type, ages, time, place,
+ * the first sentence of its description and its price. "Book a seat" is the
+ * card's one link, stretched over all of it (from the article, so the panel
+ * must not be `relative`): a tap anywhere opens the event. (With `bookHref`
+ * the title is that link, and the button one of its own.) The bottom row is
+ * pushed down, so cards in a row line up.
  */
 export default function EventCard({ event: e, heading: Heading = 'h2', eager = false }: {
   event: EventCardProps;
@@ -63,15 +67,15 @@ export default function EventCard({ event: e, heading: Heading = 'h2', eager = f
   useEffect(() => {
     if (src && img.current?.complete && !img.current.naturalWidth) img.current.src = src;
   }, [src]);
+  const date = `${e.weekday} ${e.day} ${e.month}`;
   // For screen readers and search engines, which event the link is for.
-  const which = <span className="sr-only">: {e.type}, {e.ages.toLowerCase()}, {e.date}, {e.venue}</span>;
+  const which = <span className="sr-only">: {e.type}, {e.ages.toLowerCase()}, {date}, {e.venue}</span>;
 
   const twoLinks = !!e.bookHref && !e.status;
 
   return (
-    <article className="hover-card relative flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card">
-      {/* The photo's own width sizes what's on it (cqi), so both badges fit on the narrowest card. */}
-      <div className="relative aspect-[16/10] bg-plum [container-type:inline-size]">
+    <article className="group relative isolate flex flex-col">
+      <div className="relative aspect-[16/10] w-full flex-none overflow-hidden rounded-card bg-plum">
         {showPhoto && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -84,56 +88,53 @@ export default function EventCard({ event: e, heading: Heading = 'h2', eager = f
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        <div className="absolute inset-x-[clamp(8px,calc(25cqi-65.5px),14px)] bottom-[clamp(8px,calc(25cqi-65.5px),14px)] flex flex-wrap-reverse items-center justify-between gap-1.5 text-[clamp(14px,5.05cqi,16px)] leading-none">
-          <span className="whitespace-nowrap rounded-full bg-lime px-[13px] py-2 font-extrabold text-plum">
-            {e.date} · {e.time}<ZoneNote startsAt={e.startsAt} city={e.city} />
-          </span>
-          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-night/[.86] px-3 py-2 font-bold text-white">
-            {/* The pin gives way first, on a card under 340px. */}
-            <Icon name="pin" size={16} strokeWidth={2.2} className="mr-[clamp(0px,calc((100cqi-340px)*999),7px)] w-[clamp(0px,calc((100cqi-340px)*999),16px)]" />
-            {e.suburb}
-          </span>
-        </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 px-[22px] pb-[22px] pt-5 text-ink-soft">
-        <div className="break-words">
-          <p className="font-bold leading-[1.35] text-violet">{e.type}</p>
-          <Heading className="mt-0.5 text-card text-ink">
-            {twoLinks ? (
-              <a href={e.href} aria-label={`View event: ${e.ages.toLowerCase()}, ${e.date}, ${e.venue}`} className="rounded-sm underline-offset-4 after:absolute after:inset-0 hover:underline focus-ring">{e.ages}</a>
-            ) : e.ages}
-          </Heading>
-          {e.name && <p className="mt-1 font-bold leading-[1.35] text-ink">{e.name}</p>}
+      <div className="z-[1] mx-3.5 -mt-[52px] flex flex-1 flex-col rounded-[20px] border border-line bg-white p-[18px] text-ink-soft shadow-card transition-[border-color,box-shadow] group-hover:border-violet group-hover:shadow-[0_0_0_3px_rgba(91,26,153,0.22)]">
+        <div className="flex items-center gap-3.5">
+          <p className={`flex h-[78px] w-[66px] flex-none flex-col items-center justify-center gap-[3px] rounded-2xl font-bold leading-none text-plum ${e.status === 'sold-out' ? 'bg-lilac' : 'bg-lime'}`}>
+            <span>{e.weekday}</span> <span className="text-[27px] font-extrabold tracking-[-0.03em]">{e.day}</span> <span>{e.month}</span>
+          </p>
+          <div className="min-w-0 flex-1 break-words">
+            <p className="font-bold leading-[1.35] text-violet">{e.type}</p>
+            <Heading className="mt-0.5 text-[26px] font-extrabold leading-[1.12] tracking-[-0.03em] text-ink">
+              {twoLinks ? (
+                <a href={e.href} aria-label={`View event: ${e.ages.toLowerCase()}, ${date}, ${e.venue}`} className="rounded-sm underline-offset-4 after:absolute after:inset-0 hover:underline focus-ring">{e.ages}</a>
+              ) : e.ages}
+            </Heading>
+            {e.name && <p className="mt-1 font-bold leading-[1.35] text-ink">{e.name}</p>}
+          </div>
         </div>
-        {/* text-wrap: Safari's "pretty" lines would put a short address on two. */}
-        <p className="flex items-start gap-2 text-wrap break-words leading-[1.45]">
-          <Icon name="pin" size={18} strokeWidth={1.9} className="mt-0.5 text-violet" />
-          <span className="min-w-0">{e.venue}{e.address && <>,<br />{e.address}</>}</span>
-        </p>
-        {e.description && <p className="line-clamp-2 break-words leading-[1.55]">{e.description}</p>}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2.5">
-          {e.status === 'booked' ? (
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-lime px-3 py-[7px] font-bold leading-[1.3] text-plum">
-              <Icon name="check" size={16} strokeWidth={2.6} />Booked in
-            </span>
-          ) : e.status === 'sold-out' ? (
-            <span className="whitespace-nowrap rounded-full bg-ink/[.08] px-3 py-[7px] font-bold leading-[1.3]">Sold out</span>
-          ) : (
-            <p className="flex flex-col gap-px">
-              <span className="text-card text-ink">{e.price}</span>
-              {e.offering && <span className="text-sm font-semibold leading-[1.3]">{e.offering}</span>}
-            </p>
-          )}
-          <ButtonLink
-            href={twoLinks ? e.bookHref! : e.href}
-            fullLoad
-            size="card"
-            variant={e.status ? 'secondary' : 'primary'}
-            className={`!px-[clamp(13px,calc(25vw-70px),20px)] ${twoLinks ? 'relative z-[1]' : 'after:absolute after:inset-0'}`}
-          >
-            {e.status ? <>View event{which}</> : <>Book a seat{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-[339px]:hidden" /></>}
-          </ButtonLink>
+        <div className="mt-3.5 flex flex-col gap-1.5 break-words">
+          <p className="flex items-start gap-2 leading-[1.45]">
+            <Icon name="pin" size={18} strokeWidth={1.9} className="mt-[3px] text-violet" />
+            <span className="min-w-0"><span className="font-bold text-ink">{e.time}<ZoneNote startsAt={e.startsAt} city={e.city} /></span> at {e.venue}, {e.suburb}</span>
+          </p>
+          {/* text-wrap: Safari's "pretty" lines would need a fifth one on a small phone, and cut it off. */}
+          {e.description && <p className="line-clamp-4 text-wrap leading-[1.5] max-[359px]:line-clamp-5">{firstSentence(e.description)}</p>}
+        </div>
+        <div className="mt-auto pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3.5">
+            {e.status === 'booked' ? (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-lime px-3 py-[7px] font-bold leading-[1.3] text-plum">
+                <Icon name="check" size={16} strokeWidth={2.6} />Booked in
+              </span>
+            ) : (
+              <p className="flex flex-col gap-px">
+                <span className="text-[22px] font-extrabold leading-[1.15] tracking-[-0.015em] text-ink">{e.status === 'sold-out' ? 'Sold out' : e.price}</span>
+                {!e.status && e.offering && <span className="text-sm font-semibold leading-[1.3]">{e.offering}</span>}
+              </p>
+            )}
+            <ButtonLink
+              href={twoLinks ? e.bookHref! : e.href}
+              fullLoad
+              size="card"
+              variant={e.status ? 'secondary' : 'primary'}
+              className={`!px-[clamp(13px,calc(25vw-70px),20px)] ${twoLinks ? 'relative z-[1]' : 'after:absolute after:inset-0'}`}
+            >
+              {e.status ? <>View event{which}</> : <>Book a seat{which}<Icon name="arrow-right" size={18} strokeWidth={2.2} className="max-[359px]:hidden" /></>}
+            </ButtonLink>
+          </div>
         </div>
       </div>
     </article>

@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { SplitLayout, FormCard, FormTitle, SentCard } from '@/components/site/layout';
 import { Field, TextInput, PasswordInput, SelectInput, Checkbox, RadioCards, FormError } from '@/components/site/form';
 import { Button, linkClass } from '@/components/site/button';
-import { JOIN_PHOTO } from '@/components/site/photos';
+import { REGISTER_PAGE_PHOTO } from '@/components/site/photos';
 import { NETWORK_ERROR } from '@/lib/networkError';
 
 interface City { id: string; name: string; }
@@ -64,7 +64,7 @@ export default function RegisterPage() {
 
   if (sentTo) {
     return (
-      <SplitLayout title="Check your email" lead="One more step to finish creating your profile." photo={JOIN_PHOTO}>
+      <SplitLayout title="Check your email" lead="One more step to finish creating your profile." photo={REGISTER_PAGE_PHOTO}>
         <SentCard title={<>We&apos;ve sent an email to <span className="mt-2 block text-title [overflow-wrap:anywhere]">{sentTo}.</span></>}>
           <p>
             Click the link in it to confirm your email address and finish signing up. Then we&apos;ll text a
@@ -96,7 +96,7 @@ export default function RegisterPage() {
           ))}
         </ul>
       )}
-      photo={JOIN_PHOTO}
+      photo={REGISTER_PAGE_PHOTO}
     >
       <FormCard>
         {/* Said here, so nobody ticks the offers box because they think they must. */}

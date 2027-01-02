@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { SplitLayout, FormCard, FormTitle } from '@/components/site/layout';
 import { Field, TextInput, PasswordInput, FormError, Notice } from '@/components/site/form';
 import { Button, ButtonLink, linkClass } from '@/components/site/button';
-import { LOGIN_PHOTO } from '@/components/site/photos';
+import { LOGIN_PAGE_PHOTO } from '@/components/site/photos';
 import { safeNext } from '@/lib/safeNext';
 import { finishSetupHref, isAdminPath } from '@/lib/accountSetup';
 import { NETWORK_ERROR } from '@/lib/networkError';
@@ -62,7 +62,7 @@ function LoginInner() {
       eyebrow="Members"
       title="Welcome back"
       lead="Log in to book events, update your profile, or check your matches."
-      photo={{ ...LOGIN_PHOTO, children: <MatchesCard /> }}
+      photo={{ ...LOGIN_PAGE_PHOTO, children: <MatchesCard /> }}
     >
       <FormCard>
         <FormTitle>Log in</FormTitle>
