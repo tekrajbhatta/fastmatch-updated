@@ -214,7 +214,7 @@ export default async function HomePage() {
                 <span className={`relative flex h-12 w-12 flex-none items-center justify-center rounded-full md:h-16 md:w-16 ${circleClass(icon)}`}>
                   <Icon name={icon} size={32} className="h-6 w-6 md:h-8 md:w-8" />
                 </span>
-                <h3 className="relative text-step text-ink md:mt-3.5"><span className="text-violet">{i + 1}.</span> {title}</h3>
+                <h3 className="relative text-step text-ink md:mt-3.5">{i + 1}. {title}</h3>
                 <p className="relative col-span-2 text-[17px] leading-[1.6] text-ink-soft">{body}</p>
               </li>
             ))}
