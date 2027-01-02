@@ -17,7 +17,7 @@ export default function GlobalError() {
       <body className="flex flex-col bg-white font-sans">
         <title>Something went wrong | FastMatch</title>
         <header className="border-b border-line">
-          <Container className="flex h-[78px] items-center lg:h-[72px]">
+          <Container className="flex h-[62px] items-center md:h-[68px]">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/" aria-label="FastMatch: home page" className="flex min-h-[44px] items-center rounded-md focus-ring">
               <HeaderLogo />

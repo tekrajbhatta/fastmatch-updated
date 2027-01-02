@@ -8,10 +8,10 @@ import { shortName } from '@/lib/personName';
 // line: the visitors' at 900px, the members' (five longer items) at 1024px,
 // and the staff's own bar (Gil's thirteen items) at 1280px.
 //
-// --header-h is what stays on screen while the page scrolls: the bar (78px,
-// and 72px from 1024px, where the logo is smaller) and its 1px line, or on a wide staff screen only the 58px menu bar (the
-// row with the logo scrolls away). Everything that has to clear the sticky
-// header reads it — the homepage hero (100dvh minus the header), sticky
+// --header-h is what stays on screen while the page scrolls: the bar (62px on
+// a phone, 68px from 768px, where the logo is larger) and its 1px line, or on a
+// wide staff screen only the 58px menu bar (the row with the logo scrolls
+// away). Everything that has to clear the sticky header reads it: sticky
 // panels' `top`, and the page's scroll-padding for anchors and keyboard focus.
 //
 // Full class strings, not interpolated fragments — Tailwind only generates
@@ -20,15 +20,15 @@ import { shortName } from '@/lib/personName';
 export function siteHeaderLayout(isLoggedIn: boolean, isStaff: boolean) {
   return isStaff
     ? {
-        headerH: '[--header-h:79px] lg:[--header-h:73px] xl:[--header-h:58px]',
-        header: 'border-b xl:-top-[72px] xl:border-b-0 xl:has-[:focus-visible]:top-0',
+        headerH: '[--header-h:63px] md:[--header-h:69px] xl:[--header-h:58px]',
+        header: 'border-b xl:-top-[68px] xl:border-b-0 xl:has-[:focus-visible]:top-0',
         nav: 'hidden xl:flex',
         burger: 'xl:hidden',
         links: '',
       }
     : isLoggedIn
-      ? { headerH: '[--header-h:79px] lg:[--header-h:73px]', header: 'border-b', nav: 'hidden lg:flex', burger: 'lg:hidden', links: 'px-2.5 min-[1120px]:px-4' }
-      : { headerH: '[--header-h:79px] lg:[--header-h:73px]', header: 'border-b', nav: 'hidden min-[900px]:flex', burger: 'min-[900px]:hidden', links: 'px-3 min-[960px]:px-4' };
+      ? { headerH: '[--header-h:63px] md:[--header-h:69px]', header: 'border-b', nav: 'hidden lg:flex', burger: 'lg:hidden', links: 'px-2.5 min-[1120px]:px-4' }
+      : { headerH: '[--header-h:63px] md:[--header-h:69px]', header: 'border-b', nav: 'hidden min-[900px]:flex', burger: 'min-[900px]:hidden', links: 'px-3 min-[960px]:px-4' };
 }
 
 /** "Anna Smith" -> "AS", for the header's My Account button. */
